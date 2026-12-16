@@ -1,0 +1,155 @@
+<Goals>
+- объяснить, что делает каждый из трёх слоёв
+- определить, каким действиям нужен virtual warehouse, а каким нет
+- сказать, за что вы платите в каждом слое
+- сравнить Snowflake с базами shared-disk и shared-nothing
+</Goals>
+
+<Section id="hybrid" title="Гибрид двух классических схем">
+
+Базы данных, которые работают на многих машинах, обычно строят по одной из двух схем. В shared-disk все машины работают с общим хранилищем. В shared-nothing каждая машина хранит свою часть данных. Snowflake берёт по одной идее из каждой схемы.
+
+| Что взял Snowflake | Откуда | Что это даёт |
+|---|---|---|
+| Одно центральное хранилище, доступное всем вычислительным узлам | Shared-disk | Простое управление данными |
+| Кластеры, которые выполняют запрос параллельно (MPP), и каждый узел держит часть данных у себя | Shared-nothing | Скорость и простое масштабирование |
+
+Поэтому хранение и вычисления разделены. Можно добавлять данные, не покупая вычислительную мощность, и добавлять мощность, не перемещая данные.
+
+</Section>
+
+<Section id="layers" title="Три слоя">
+
+| Слой | Что делает | За что вы платите |
+|---|---|---|
+| Cloud services | Проверяет вход и права, оптимизирует запросы, хранит метаданные | Credits, но только сверх 10% от расхода warehouses за день |
+| Compute | Выполняет запросы и загрузку в virtual warehouses | Credits за время работы warehouse |
+| Database storage | Хранит таблицы в сжатом колоночном виде | Фиксированная цена за терабайт в месяц |
+
+Выберите действие и посмотрите, какие слои в нём участвуют.
+
+<LayerMap
+  items={[
+    { action: 'Соединить две большие таблицы', layers: ['services', 'compute', 'storage'], warehouse: true, why: 'Cloud services проверяет права и строит план. Warehouse читает из хранилища нужные micro-partitions и выполняет работу.' },
+    { action: 'Повторить тот же запрос через час', layers: ['services'], warehouse: false, why: 'Если данные и запрос не изменились, Snowflake вернёт сохранённый результат и не будет выполнять запрос.' },
+    { action: 'SELECT COUNT(*) FROM orders', layers: ['services'], warehouse: false, why: 'Число строк уже есть в метаданных, читать таблицу не нужно.' },
+    { action: 'Загрузить файлы через COPY INTO', layers: ['services', 'compute', 'storage'], warehouse: true, why: 'Warehouse читает файлы и записывает в хранилище новые micro-partitions.' },
+    { action: 'Загрузить файлы через Snowpipe', layers: ['services', 'compute', 'storage'], warehouse: false, why: 'Вычисления нужны и здесь, но их даёт сам Snowflake. Это называется serverless, и ваш warehouse не используется.' },
+    { action: 'Клонировать таблицу', layers: ['services'], warehouse: false, why: 'При клонировании создаются только новые метаданные. Сами данные не копируются.' },
+    { action: 'Войти в Snowsight', layers: ['services'], warehouse: false, why: 'За аутентификацию отвечает cloud services.' },
+  ]}
+/>
+
+</Section>
+
+<Section id="storage" title="Database storage">
+
+Когда вы загружаете данные в обычную таблицу, Snowflake переписывает их в собственный сжатый колоночный формат и делит на micro-partitions. Размером файлов, структурой, сжатием и статистикой занимается Snowflake, а не вы.
+
+Есть три основных типа таблиц.
+
+| Таблица | Как хранит данные | Для чего подходит |
+|---|---|---|
+| Snowflake table | Колоночные micro-partitions в хранилище Snowflake | Аналитика |
+| Apache Iceberg table | Файлы во внешнем облачном хранилище, которым управляете вы | Уже существующий data lake |
+| Hybrid table | Строки и копия в object storage для больших чтений | Транзакции с быстрым чтением и записью отдельных строк |
+
+Snowflake работает со структурированными, полуструктурированными (JSON, XML) и неструктурированными данными (документы, изображения, аудио).
+
+Счёт зависит от среднего сжатого объёма за каждый день месяца. В него входят и файлы в stages, и исторические данные для Time Travel и Fail-safe.
+
+</Section>
+
+<Section id="compute" title="Compute">
+
+Virtual warehouse — это отдельный кластер, который не делит ресурсы с другими warehouses. Поэтому тяжёлая загрузка на одном не замедляет отчёты на другом, даже если оба читают одну таблицу.
+
+Warehouse не хранит таблицы. Во время работы он держит только локальный кэш прочитанных данных. При остановке кэш удаляется, а таблицы остаются на месте.
+
+Не все вычисления идут на warehouse:
+
+- **serverless**-функции, например Snowpipe и Search Optimization, работают на ресурсах, которыми Snowflake управляет сам
+- **compute pools** запускают контейнеры в Snowpark Container Services
+
+Размеры, credits и масштабирование разобраны в модуле 1.4.
+
+</Section>
+
+<Section id="services" title="Cloud services">
+
+Этот слой связывает остальные. Он отвечает за аутентификацию и права доступа, разбор и оптимизацию запросов, метаданные и управление инфраструктурой.
+
+Некоторым командам достаточно только этого слоя:
+
+```sql
+SHOW TABLES;
+CREATE TABLE orders_copy CLONE orders;
+SELECT COUNT(*) FROM orders;
+SELECT table_name FROM INFORMATION_SCHEMA.TABLES;
+```
+
+Warehouse в них не участвует. Но с последней командой будьте внимательны: представления в `INFORMATION_SCHEMA` используют только cloud services, а похожим представлениям в `ACCOUNT_USAGE` нужен warehouse.
+
+За cloud services вы платите, только если расход за день больше 10% от расхода warehouses за тот же день.
+
+| Warehouses, credits | Cloud services, credits | Вы платите за cloud services |
+|---|---|---|
+| 100 | 8 | 0 |
+| 100 | 14 | 4 |
+
+Расчёт делается каждый день по UTC. Serverless-функции в эти 10% не входят.
+
+</Section>
+
+<Section id="managed" title="Сервис, а не программа">
+
+Здесь нечего устанавливать, настраивать и обновлять: оборудование, программы и новые версии поддерживает Snowflake. Взамен у вас меньше выбора, где всё это работает.
+
+- Все три слоя работают на одной облачной платформе: AWS, Azure или Google Cloud.
+- Один аккаунт находится в одном регионе. Чтобы работать в нескольких регионах, нужен аккаунт в каждом.
+- Аккаунты одной организации могут быть на разных платформах.
+- Snowflake нельзя установить на свои серверы или в частное облако.
+
+<Scenarios
+  title="Нужен ли warehouse?"
+  options={{ yes: 'Нужен', no: 'Не нужен' }}
+  items={[
+    { text: 'Аналитик соединяет заказы с клиентами и считает выручку по странам.', answer: 'yes', why: 'Запрос должен прочитать и обработать данные таблиц.' },
+    { text: 'Скрипт мониторинга каждые пять минут выполняет SHOW WAREHOUSES.', answer: 'no', why: 'Команды SHOW читают только метаданные, поэтому достаточно cloud services.' },
+    { text: 'Дашборд отправляет точно такой же запрос, как час назад. Таблицы не изменились.', answer: 'no', why: 'Вернётся сохранённый результат. Он хранится 24 часа.' },
+    { text: 'Администратор смотрит расходы за прошлый месяц в ACCOUNT_USAGE.', answer: 'yes', why: 'Запросы к ACCOUNT_USAGE выполняет warehouse, в отличие от запросов к INFORMATION_SCHEMA.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Оптимизатор и метаданные относятся к cloud services, а не к compute. Warehouse только выполняет готовый план.
+- Cloud services не всегда бесплатен. Он бесплатен только в пределах 10% от дневного расхода warehouses.
+- Ответы «чистый shared-disk» и «чистый shared-nothing» оба неверны. Snowflake — гибрид.
+- Serverless не значит «без вычислений». Вычислениями управляет Snowflake, но вы за них платите.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Когда warehouse остановлен, загруженные им таблицы недоступны другим warehouses.">
+Таблицы лежат в слое хранения, и их может читать любой warehouse. При остановке пропадает только локальный кэш.
+</Check>
+
+<Check answer={true} statement="За день warehouses потратили 50 credits, а cloud services — 4. За cloud services вы не платите ничего.">
+10% от 50 — это 5 credits. Расход в 4 credits укладывается в этот предел.
+</Check>
+
+<Check answer={false} statement="Компания со строгими правилами может запустить Snowflake в собственном дата-центре.">
+Snowflake работает только в публичных облаках. Для строгой изоляции есть edition Virtual Private Snowflake, о нём следующий урок.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Key concepts and architecture](https://docs.snowflake.com/en/user-guide/intro-key-concepts)
+- [Understanding overall cost](https://docs.snowflake.com/en/user-guide/cost-understanding-overall)
+- [Understanding compute cost](https://docs.snowflake.com/en/user-guide/cost-understanding-compute)
+- [Optimizing cloud services](https://docs.snowflake.com/en/user-guide/cost-optimize-cloud-services)
+- [Supported cloud platforms](https://docs.snowflake.com/en/user-guide/intro-cloud-platforms)
+</Docs>

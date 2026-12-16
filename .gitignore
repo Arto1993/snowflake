@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+.firebase/
+*-debug.log
+# Study guide PDF, Drive tests and other third-party material: never commit
+sources/

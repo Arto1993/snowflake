@@ -1,0 +1,150 @@
+<Goals>
+- назвать самый низкий edition, в котором есть нужная функция
+- отличить Business Critical от Virtual Private Snowflake
+- объяснить, от чего зависит цена credit
+- изменить edition аккаунта
+</Goals>
+
+<Section id="four" title="Четыре edition, и каждый включает предыдущий">
+
+| Edition | Что добавляет | Для кого |
+|---|---|---|
+| Standard | Все основные функции | Команды, которым не нужно то, что ниже |
+| Enterprise | Более длинный Time Travel, multi-cluster warehouses, политики защиты данных | Крупные компании |
+| Business Critical | Failover, приватное подключение, свой ключ шифрования | Особо чувствительные данные, например медицинские |
+| Virtual Private Snowflake (VPS) | Полностью отдельная среда | Самые строгие требования, например в банках |
+
+Учить всю таблицу функций не нужно. Запомните границу: в каком edition функция появляется впервые. Во всех edition выше она тоже есть.
+
+</Section>
+
+<Section id="enterprise" title="Что начинается с Enterprise">
+
+| Область | Функции |
+|---|---|
+| Восстановление | Time Travel до 90 дней вместо 1 |
+| Вычисления | Multi-cluster warehouses |
+| Скорость | Materialized views, Search Optimization, Query Acceleration |
+| Доступ к данным | Masking policies, row access policies, aggregation и projection policies |
+| Контроль | Классификация чувствительных данных, представление `ACCESS_HISTORY`, метрики качества данных |
+| Шифрование | Ежегодная замена ключей с перешифровкой данных (rekeying) |
+| Релизы | Доступ к новым еженедельным релизам на 24 часа раньше |
+
+</Section>
+
+<Section id="critical" title="Business Critical и VPS">
+
+Business Critical добавляет три вещи, которые легко узнать в вопросе:
+
+- **Failover и failback.** Если один аккаунт недоступен, работа продолжается в другом, а подключения клиентов перенаправляются.
+- **Приватное подключение.** Трафик идёт через AWS PrivateLink, Azure Private Link или Google Cloud Private Service Connect.
+- **Tri-Secret Secure.** Одним из ключей шифрования управляете вы сами.
+
+Этот edition поддерживает и медицинские данные (PHI, по требованиям HIPAA и HITRUST CSF), и данные платёжных карт (PCI DSS). Прежде чем хранить PHI, нужно ещё подписать со Snowflake соглашение, которое называется BAA.
+
+В VPS те же функции, но в среде, которая не делит оборудование с другими аккаунтами Snowflake. У неё своё хранилище метаданных и свой пул вычислительных ресурсов. Плата за изоляцию: нет Snowflake Marketplace и публичных listings.
+
+</Section>
+
+<Section id="everywhere" title="Что есть в любом edition">
+
+Эти функции звучат «продвинуто», но есть и в Standard.
+
+- шифрование всех данных, MFA, SSO, OAuth и network policies
+- управление доступом на основе ролей
+- Time Travel до 1 дня и Fail-safe на 7 дней
+- resource monitors
+- streams, tasks и dynamic tables
+- Snowpipe, Snowpipe Streaming и Snowpark
+- clustering keys, hybrid tables и Iceberg tables
+- репликация баз и shares в другой аккаунт организации
+- создание и назначение тегов; для распространения тегов и маскирования по тегам нужен Enterprise
+
+Отметьте, что нужно компании, и посмотрите, какой самый низкий edition подойдёт.
+
+<EditionPicker
+  items={[
+    { need: 'Шифрование данных и вход с MFA', edition: 'standard' },
+    { need: 'Лимит credits через resource monitor', edition: 'standard' },
+    { need: 'Копия базы данных в другом аккаунте', edition: 'standard' },
+    { need: 'Восстановление таблицы в том виде, какой она была 30 дней назад', edition: 'enterprise' },
+    { need: 'Несколько кластеров в одном warehouse', edition: 'enterprise' },
+    { need: 'Скрытие персональных данных в столбце от некоторых ролей', edition: 'enterprise' },
+    { need: 'Materialized views', edition: 'enterprise' },
+    { need: 'Переключение на другой аккаунт при сбое', edition: 'critical' },
+    { need: 'Подключение через AWS PrivateLink', edition: 'critical' },
+    { need: 'Управление собственным ключом шифрования', edition: 'critical' },
+    { need: 'Оборудование, которое не делится с другими аккаунтами Snowflake', edition: 'vps' },
+  ]}
+/>
+
+</Section>
+
+<Section id="price" title="От чего зависит цена">
+
+Edition меняет **цену одного credit**, а не их количество. Medium Gen1 warehouse расходует 4 credits в час в любом edition, но каждый credit в Enterprise дороже, чем в Standard.
+
+Цена зависит ещё от двух вещей:
+
+- облачная платформа и регион аккаунта
+- модель оплаты: **On Demand** (оплата по факту, без долгих обязательств) или **Capacity** (цена ниже, но объём оплачивается вперёд)
+
+Пробный аккаунт работает 30 дней или пока не закончится бесплатный баланс, смотря что наступит раньше.
+
+</Section>
+
+<Section id="change" title="Как изменить edition">
+
+Edition указывают при создании аккаунта. Позже его может изменить администратор организации:
+
+```sql
+ALTER ACCOUNT acct_1 SET EDITION = 'ENTERPRISE';
+```
+
+- Перед понижением нужно отказаться от функций более высокого edition. Например, пока в аккаунте есть masking policies, вернуться на Standard нельзя.
+- После изменения понизить edition в тот же день нельзя.
+- Перейти на VPS можно только через Snowflake Support.
+
+<Scenarios
+  title="Какой самый низкий edition подойдёт?"
+  options={{ standard: 'Standard', enterprise: 'Enterprise', critical: 'Business Critical', vps: 'VPS' }}
+  items={[
+    { text: 'Стартап загружает файлы через Snowpipe, преобразует их с помощью streams и tasks и ограничивает расходы через resource monitor.', answer: 'standard', why: 'Все эти функции есть в любом edition.' },
+    { text: 'Магазин хочет видеть таблицу продаж такой, какой она была две недели назад.', answer: 'enterprise', why: 'В Standard Time Travel ограничен 1 днём. В Enterprise — до 90 дней.' },
+    { text: 'Клиника хранит PHI и должна продолжать работу, если основной регион недоступен.', answer: 'critical', why: 'И поддержка PHI, и failover начинаются с Business Critical.' },
+    { text: 'Банк не разрешает обрабатывать свои данные на оборудовании, которым пользуются другие аккаунты Snowflake.', answer: 'vps', why: 'Полностью отдельная среда есть только в VPS.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Репликация и failover — разные вещи. Скопировать базу в другой аккаунт можно в любом edition, а для failover нужен Business Critical.
+- Все данные зашифрованы в любом edition. Business Critical нужен только для Tri-Secret Secure, то есть для собственного ключа.
+- PrivateLink не означает VPS. Приватное подключение есть уже в Business Critical.
+- Fail-safe для permanent-таблиц длится 7 дней в любом edition. От edition зависит только максимальная длина Time Travel.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Аккаунт на Standard Edition не может реплицировать базу данных в другой аккаунт своей организации.">
+Репликация баз и shares есть в любом edition. В Standard нет failover.
+</Check>
+
+<Check answer={false} statement="Один и тот же Medium warehouse в Enterprise расходует больше credits в час, чем в Standard.">
+Количество credits одинаковое. Отличается цена каждого credit.
+</Check>
+
+<Check answer={true} statement="Enterprise-аккаунт с masking policies нельзя понизить до Standard, пока эти политики не удалены.">
+Перед понижением нужно отказаться от всего, чего нет в более низком edition.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowflake editions](https://docs.snowflake.com/en/user-guide/intro-editions)
+- [Working with account editions](https://docs.snowflake.com/en/user-guide/organizations-manage-accounts-editions)
+- [Replication and failover](https://docs.snowflake.com/en/user-guide/account-replication-intro)
+- [Object tagging](https://docs.snowflake.com/en/user-guide/object-tagging/introduction)
+- [Trial accounts](https://docs.snowflake.com/en/user-guide/admin-trial-account)
+</Docs>

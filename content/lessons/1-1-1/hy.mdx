@@ -1,0 +1,155 @@
+<Goals>
+- բացատրել, թե ինչ է անում երեք շերտերից ամեն մեկը
+- որոշել, թե որ գործողությանն է պետք virtual warehouse, և որին՝ ոչ
+- ասել, թե ինչի համար ես վճարում ամեն շերտում
+- համեմատել Snowflake-ը shared-disk և shared-nothing բազաների հետ
+</Goals>
+
+<Section id="hybrid" title="Երկու դասական սխեմայի հիբրիդ">
+
+Շատ մեքենաների վրա աշխատող տվյալների բազաները սովորաբար կառուցված են երկու սխեմայից մեկով։ Shared-disk-ում բոլոր մեքենաներն աշխատում են մեկ ընդհանուր պահեստի հետ։ Shared-nothing-ում ամեն մեքենա պահում է տվյալների իր մասը։ Snowflake-ն ամեն սխեմայից մեկ գաղափար է վերցրել։
+
+| Ինչ է վերցրել Snowflake-ը | Որտեղից | Ինչ է դա տալիս |
+|---|---|---|
+| Մեկ կենտրոնական պահեստ, որը հասանելի է բոլոր հաշվողական հանգույցներին | Shared-disk | Տվյալների պարզ կառավարում |
+| Կլաստերներ, որոնք հարցումը կատարում են զուգահեռ (MPP), և ամեն հանգույց տվյալների մի մասը պահում է իր մոտ | Shared-nothing | Արագություն և հեշտ մասշտաբավորում |
+
+Դրա համար էլ պահպանումն ու հաշվարկը բաժանված են։ Կարող ես տվյալներ ավելացնել՝ առանց նոր հաշվողական հզորություն գնելու, և հզորություն ավելացնել՝ առանց տվյալները տեղափոխելու։
+
+</Section>
+
+<Section id="layers" title="Երեք շերտ">
+
+| Շերտ | Ինչ է անում | Ինչի համար ես վճարում |
+|---|---|---|
+| Cloud services | Ստուգում է մուտքն ու իրավունքները, օպտիմալացնում հարցումները, պահում metadata-ն | Credit-ներ, բայց միայն warehouse-ների օրվա ծախսի 10%-ից ավելի մասի համար |
+| Compute | Virtual warehouse-ներում կատարում է հարցումներն ու բեռնումը | Credit-ներ՝ warehouse-ի աշխատած ժամանակի համար |
+| Database storage | Պահում է աղյուսակները սեղմված, սյունակային ձևով | Ամսական ֆիքսված գին ամեն տերաբայթի համար |
+
+Ընտրիր գործողություն և տես, թե որ շերտերն են մասնակցում։
+
+<LayerMap
+  items={[
+    { action: 'Միացնել երկու մեծ աղյուսակ', layers: ['services', 'compute', 'storage'], warehouse: true, why: 'Cloud services-ը ստուգում է իրավունքներդ և կազմում պլանը։ Warehouse-ը պահեստից կարդում է պետքական micro-partition-ները և կատարում աշխատանքը։' },
+    { action: 'Կրկնել նույն հարցումը մեկ ժամ հետո', layers: ['services'], warehouse: false, why: 'Եթե տվյալներն ու հարցումը չեն փոխվել, Snowflake-ը վերադարձնում է պահված արդյունքը և հարցումը չի կատարում։' },
+    { action: 'SELECT COUNT(*) FROM orders', layers: ['services'], warehouse: false, why: 'Տողերի քանակն արդեն կա metadata-ում, աղյուսակը կարդալ պետք չէ։' },
+    { action: 'Ֆայլեր բեռնել COPY INTO-ով', layers: ['services', 'compute', 'storage'], warehouse: true, why: 'Warehouse-ը կարդում է ֆայլերը և պահեստում գրում նոր micro-partition-ներ։' },
+    { action: 'Ֆայլեր բեռնել Snowpipe-ով', layers: ['services', 'compute', 'storage'], warehouse: false, why: 'Հաշվողական հզորություն այստեղ էլ է պետք, բայց այն տալիս է Snowflake-ը։ Սա կոչվում է serverless, և քո warehouse-ը չի օգտագործվում։' },
+    { action: 'Կլոնավորել աղյուսակ', layers: ['services'], warehouse: false, why: 'Կլոնավորելիս ստեղծվում է միայն նոր metadata։ Բուն տվյալները չեն պատճենվում։' },
+    { action: 'Մուտք գործել Snowsight', layers: ['services'], warehouse: false, why: 'Մուտքի ստուգումը cloud services-ի գործն է։' },
+  ]}
+/>
+
+</Section>
+
+<Section id="storage" title="Database storage">
+
+Երբ տվյալներ ես բեռնում սովորական աղյուսակի մեջ, Snowflake-ը դրանք վերագրում է իր սեղմված, սյունակային ձևաչափով և բաժանում micro-partition-ների։ Ֆայլերի չափով, կառուցվածքով, սեղմումով և վիճակագրությամբ զբաղվում է Snowflake-ը, ոչ թե դու։
+
+Աղյուսակների երեք հիմնական տեսակ կա։
+
+| Աղյուսակ | Ինչպես է պահում տվյալները | Ինչի համար է հարմար |
+|---|---|---|
+| Snowflake table | Սյունակային micro-partition-ներ Snowflake-ի պահեստում | Վերլուծություն |
+| Apache Iceberg table | Ֆայլեր արտաքին cloud պահեստում, որը դու ես կառավարում | Արդեն գոյություն ունեցող data lake |
+| Hybrid table | Տողեր, և պատճեն object storage-ում՝ մեծ ընթերցումների համար | Տրանզակցիաներ, որտեղ պետք է արագ կարդալ և գրել առանձին տողեր |
+
+Snowflake-ն աշխատում է կառուցվածքային, կիսակառուցվածքային (JSON, XML) և ոչ կառուցվածքային տվյալների հետ (փաստաթղթեր, նկարներ, աուդիո)։
+
+Հաշիվը կախված է ամսվա ամեն օրվա միջին սեղմված ծավալից։ Դրա մեջ մտնում են նաև stage-երի ֆայլերը և այն պատմական տվյալները, որոնք պահվում են Time Travel-ի և Fail-safe-ի համար։
+
+</Section>
+
+<Section id="compute" title="Compute">
+
+Virtual warehouse-ն առանձին կլաստեր է, որն իր ռեսուրսները չի կիսում ուրիշ warehouse-ների հետ։ Դրա համար մեկի վրա ծանր բեռնումը չի դանդաղեցնում մյուսի հաշվետվությունները, նույնիսկ եթե երկուսն էլ կարդում են նույն աղյուսակը։
+
+Warehouse-ն աղյուսակներ չի պահում։ Աշխատելիս այն պահում է միայն իր կարդացած տվյալների լոկալ cache-ը։ Երբ կանգնում է, cache-ը ջնջվում է, իսկ աղյուսակները մնում են տեղում։
+
+Ամեն հաշվարկ չէ, որ warehouse-ով է արվում.
+
+- **serverless** հնարավորությունները, օրինակ՝ Snowpipe-ը և Search Optimization-ը, աշխատում են ռեսուրսներով, որոնք Snowflake-ն ինքն է կառավարում
+- **compute pool**-երն աշխատեցնում են կոնտեյներներ Snowpark Container Services-ում
+
+Չափերը, credit-ները և մասշտաբավորումը 1.4 մոդուլում են։
+
+</Section>
+
+<Section id="services" title="Cloud services">
+
+Այս շերտը կապում է մյուսներն իրար։ Այն զբաղվում է մուտքով և իրավունքներով, հարցումների վերլուծմամբ ու օպտիմալացմամբ, metadata-ով և ենթակառուցվածքի կառավարմամբ։
+
+Որոշ հրամանների միայն այս շերտն է պետք.
+
+```sql
+SHOW TABLES;
+CREATE TABLE orders_copy CLONE orders;
+SELECT COUNT(*) FROM orders;
+SELECT table_name FROM INFORMATION_SCHEMA.TABLES;
+```
+
+Warehouse-ը դրանց չի մասնակցում։ Բայց վերջին հրամանի հետ զգույշ եղիր. `INFORMATION_SCHEMA`-ի view-երն օգտագործում են միայն cloud services, իսկ `ACCOUNT_USAGE`-ի նման view-երին warehouse է պետք։
+
+Cloud services-ի համար վճարում ես միայն այն դեպքում, երբ օրվա ծախսը գերազանցում է նույն օրվա warehouse-ների ծախսի 10%-ը։
+
+| Warehouse-ներ, credit | Cloud services, credit | Cloud services-ի համար վճարում ես |
+|---|---|---|
+| 100 | 8 | 0 |
+| 100 | 14 | 4 |
+
+Հաշվարկն արվում է ամեն օր՝ UTC ժամանակով։ Serverless հնարավորություններն այս 10%-ի մեջ չեն մտնում։
+
+</Section>
+
+<Section id="managed" title="Ծառայություն, ոչ թե ծրագիր">
+
+Այստեղ տեղադրելու, կարգավորելու կամ թարմացնելու բան չկա. սարքերը, ծրագրերը և նոր տարբերակները Snowflake-ի հոգսն են։ Փոխարենն ավելի քիչ ընտրություն ունես, թե որտեղ է այդ ամենն աշխատում։
+
+- Երեք շերտն էլ աշխատում են մեկ cloud հարթակում՝ AWS, Azure կամ Google Cloud։
+- Մեկ account-ը գտնվում է մեկ region-ում։ Մի քանի region-ում աշխատելու համար ամեն մեկում առանձին account է պետք։
+- Նույն organization-ի account-ները կարող են տարբեր հարթակներում լինել։
+- Snowflake-ը հնարավոր չէ տեղադրել քո սերվերների վրա կամ մասնավոր cloud-ում։
+
+<Scenarios
+  title="Warehouse պե՞տք է"
+  options={{ yes: 'Պետք է', no: 'Պետք չէ' }}
+  items={[
+    { text: 'Վերլուծաբանը պատվերները միացնում է հաճախորդների հետ և հաշվում եկամուտն ըստ երկրների։', answer: 'yes', why: 'Հարցումը պետք է կարդա և մշակի աղյուսակների տվյալները։' },
+    { text: 'Մոնիթորինգի script-ը հինգ րոպեն մեկ կատարում է SHOW WAREHOUSES։', answer: 'no', why: 'SHOW հրամանները կարդում են միայն metadata, ուստի cloud services-ը բավական է։' },
+    { text: 'Dashboard-ն ուղարկում է ճիշտ նույն հարցումը, ինչ մեկ ժամ առաջ։ Աղյուսակները չեն փոխվել։', answer: 'no', why: 'Վերադարձվում է պահված արդյունքը։ Այն պահվում է 24 ժամ։' },
+    { text: 'Ադմինիստրատորը ACCOUNT_USAGE-ում նայում է անցած ամսվա ծախսերը։', answer: 'yes', why: 'ACCOUNT_USAGE-ի հարցումները warehouse-ն է կատարում, ի տարբերություն INFORMATION_SCHEMA-ի հարցումների։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Optimizer-ը և metadata-ն պատկանում են cloud services-ին, ոչ թե compute-ին։ Warehouse-ը միայն կատարում է պատրաստի պլանը։
+- Cloud services-ը միշտ չէ, որ անվճար է։ Անվճար է միայն warehouse-ների օրվա ծախսի 10%-ի սահմաններում։
+- «Մաքուր shared-disk» և «մաքուր shared-nothing» պատասխանները երկուսն էլ սխալ են։ Snowflake-ը հիբրիդ է։
+- Serverless չի նշանակում «առանց հաշվողական հզորության»։ Այն կառավարում է Snowflake-ը, բայց վճարում ես դու։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Երբ warehouse-ը կանգնեցված է, նրա բեռնած աղյուսակները հասանելի չեն մյուս warehouse-ներին։">
+Աղյուսակները պահեստի շերտում են, և դրանք կարող է կարդալ ցանկացած warehouse։ Կանգնելիս ջնջվում է միայն լոկալ cache-ը։
+</Check>
+
+<Check answer={true} statement="Մեկ օրում warehouse-ները ծախսել են 50 credit, իսկ cloud services-ը՝ 4։ Cloud services-ի համար ոչինչ չես վճարում։">
+50-ի 10%-ը 5 credit է։ 4 credit-ն այդ սահմանի մեջ է։
+</Check>
+
+<Check answer={false} statement="Խիստ կանոններ ունեցող ընկերությունը կարող է Snowflake-ն աշխատեցնել իր սեփական տվյալների կենտրոնում։">
+Snowflake-ն աշխատում է միայն հանրային cloud-ներում։ Խիստ մեկուսացման համար կա Virtual Private Snowflake edition-ը, որի մասին հաջորդ դասն է։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Key concepts and architecture](https://docs.snowflake.com/en/user-guide/intro-key-concepts)
+- [Understanding overall cost](https://docs.snowflake.com/en/user-guide/cost-understanding-overall)
+- [Understanding compute cost](https://docs.snowflake.com/en/user-guide/cost-understanding-compute)
+- [Optimizing cloud services](https://docs.snowflake.com/en/user-guide/cost-optimize-cloud-services)
+- [Supported cloud platforms](https://docs.snowflake.com/en/user-guide/intro-cloud-platforms)
+</Docs>

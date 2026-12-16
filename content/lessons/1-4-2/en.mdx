@@ -1,0 +1,128 @@
+<Goals>
+- tell a problem that needs a bigger warehouse from one that needs more clusters
+- read `MIN_CLUSTER_COUNT` and `MAX_CLUSTER_COUNT` and name the mode
+- choose between the Standard and Economy scaling policies
+- calculate the credits of a multi-cluster warehouse
+</Goals>
+
+<Section id="up-out" title="Scale up or scale out">
+
+There are two ways to give a workload more compute, and they solve different problems.
+
+| | Scale up | Scale out |
+|---|---|---|
+| What changes | The size of the warehouse | The number of clusters |
+| Helps when | One large, complex query is slow | Many queries wait in a queue |
+| How | `WAREHOUSE_SIZE` | `MAX_CLUSTER_COUNT` |
+| Edition | Any | Enterprise or higher |
+
+The question to ask is: **is the query slow, or is it waiting?** A slow query needs a bigger size. Extra clusters do not help it, because one query runs on one cluster. A queue of fast queries needs more clusters.
+
+<Scenarios
+  options={{ up: 'Scale up', out: 'Scale out', none: 'Neither' }}
+  items={[
+    { text: 'A nightly report joins several huge tables and runs for two hours. Nothing is queued.', answer: 'up', why: 'One heavy query needs more compute inside the cluster.' },
+    { text: 'At 9 am two hundred analysts open their dashboards. Every query is quick, but most of them wait.', answer: 'out', why: 'The problem is concurrency, so more clusters empty the queue.' },
+    { text: 'A lookup by key returns in half a second on X-Small. The team wants it on X-Large to be safe.', answer: 'none', why: 'Small, simple queries gain almost nothing from a bigger size.' },
+    { text: 'The number of users changes a lot during the day, and someone resizes the warehouse by hand.', answer: 'out', why: 'In Auto-scale mode clusters start and stop by themselves.' },
+  ]}
+/>
+
+</Section>
+
+<Section id="modes" title="Maximized and Auto-scale">
+
+A warehouse becomes multi-cluster when `MAX_CLUSTER_COUNT` is greater than 1. The two settings together decide the mode.
+
+| Setting | Mode | What happens |
+|---|---|---|
+| `MIN` = `MAX`, above 1 | Maximized | All clusters start together and keep running |
+| `MIN` < `MAX` | Auto-scale | Clusters start and stop with the load |
+
+Maximized fits a large load that hardly changes. In every other case Snowflake recommends Auto-scale, starting small: a minimum of 1 and a maximum of 2 or 3. Raise the minimum above 1 when the warehouse must survive the failure of a cluster.
+
+```sql
+CREATE WAREHOUSE bi_wh
+  WAREHOUSE_SIZE = MEDIUM
+  MIN_CLUSTER_COUNT = 1
+  MAX_CLUSTER_COUNT = 3
+  SCALING_POLICY = 'STANDARD';
+```
+
+The highest maximum depends on the size:
+
+| Size | Up to |
+|---|---|
+| X-Small, Small, Medium | 300 clusters |
+| Large | 160 |
+| X-Large | 80 |
+| 2X-Large | 40 |
+| 3X-Large | 20 |
+| 4X-Large to 6X-Large | 10 |
+
+Older courses and practice tests say 10 for every size. That was the limit before, and Snowsight still lets you pick no more than 10. Higher values need SQL.
+
+</Section>
+
+<Section id="policy" title="Scaling policy">
+
+The policy works only in Auto-scale mode. In Maximized mode there is nothing to start or stop.
+
+| | Standard (default) | Economy |
+|---|---|---|
+| Goal | No waiting | Fewer credits |
+| Starts a cluster | When a query is queued, or the running clusters are about to be full | Only if there is enough load to keep it busy for at least 6 minutes |
+| Stops a cluster | After a sustained period of low load | When less than 6 minutes of work is left for it |
+| The price you pay | More credits | Queries may wait |
+
+</Section>
+
+<Section id="credits" title="Credits across clusters">
+
+Each running cluster bills at the full rate for its size. Add up the time of all clusters and multiply by the rate.
+
+A Medium warehouse uses 4 credits per cluster-hour. If the first cluster runs for 2 hours, the second for 1 hour and the third for 30 minutes, that is 3.5 cluster-hours, or **14 credits**. In Maximized mode the same 2 hours cost 24.
+
+Build the example yourself: switch clusters on for each quarter of an hour.
+
+<ClusterTimeline />
+
+If you resize a multi-cluster warehouse, the new size applies to every cluster, including the ones already running.
+
+</Section>
+
+<Section id="suspend" title="Auto-suspend with several clusters">
+
+Auto-suspend and auto-resume work on the whole warehouse, never on a single cluster. Stopping one idle cluster is the job of the scaling policy.
+
+The warehouse suspends only when it is down to its minimum number of clusters and has been idle for the `AUTO_SUSPEND` time.
+
+</Section>
+
+<Traps>
+- `MIN = MAX = 3` is a valid setting, not an error. It is Maximized mode.
+- "Maximized" is a mode, not a scaling policy. The policies are only Standard and Economy.
+- Economy does not make queries cheaper one by one. It avoids starting clusters that would soon be idle.
+- If the question mentions Standard Edition, multi-cluster is the wrong answer.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Raising MAX_CLUSTER_COUNT from 1 to 4 makes a single slow query run faster.">
+Extra clusters take other queries from the queue. One query needs a bigger size.
+</Check>
+
+<Check answer={true} statement="With the Economy policy a query can wait in the queue even though the warehouse could start another cluster.">
+Economy starts a cluster only if it expects at least 6 minutes of work for it.
+</Check>
+
+<Check answer={false} statement="A warehouse with MIN = MAX = 3 and SCALING_POLICY = 'ECONOMY' uses fewer credits than with 'STANDARD'.">
+This is Maximized mode. All three clusters run, and the policy has no effect.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Multi-cluster warehouses](https://docs.snowflake.com/en/user-guide/warehouses-multicluster)
+- [Warehouse considerations](https://docs.snowflake.com/en/user-guide/warehouses-considerations)
+</Docs>

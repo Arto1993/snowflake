@@ -1,0 +1,162 @@
+<Goals>
+- say what a warehouse is needed for and what runs without one
+- calculate the credits a warehouse uses, including the 60-second minimum
+- choose an auto-suspend value and explain what it costs you
+- predict what happens to running queries when a warehouse is resized
+- control running queries with suspend, timeouts and privileges
+</Goals>
+
+<Section id="role" title="What a warehouse does">
+
+A virtual warehouse is a cluster of compute resources. Storage and compute are separate in Snowflake: tables live in the storage layer, and a warehouse only supplies the power to work with them. Stop the warehouse and the data stays where it is.
+
+You need a running warehouse for queries and for DML, including loading data. Commands that only read metadata, such as `SHOW TABLES`, do not need one.
+
+A session has no warehouse until you give it one, either through a default or with a command:
+
+```sql
+USE WAREHOUSE analytics_wh;
+```
+
+</Section>
+
+<Section id="sizes" title="Sizes and credits">
+
+The size sets how much compute each cluster has. Every step up doubles the credits per hour.
+
+| Size | Credits per hour (Gen1) |
+|---|---|
+| X-Small | 1 |
+| Small | 2 |
+| Medium | 4 |
+| Large | 8 |
+| X-Large | 16 |
+| 2X-Large | 32 |
+| 3X-Large | 64 |
+| 4X-Large | 128 |
+| 5X-Large | 256 |
+| 6X-Large | 512 |
+
+`CREATE WAREHOUSE` makes an X-Small unless you say otherwise.
+
+A larger size does not have to cost more. Large, complex queries usually scale with the warehouse: if a query takes 40 minutes on Small and 20 on Medium, both runs use the same credits, and Medium gives you the answer sooner. Small, simple queries gain almost nothing from a bigger size, so there you simply pay more.
+
+Loading follows its own rule. Speed depends mostly on the number and size of the files. Unless you load hundreds or thousands of files at once, Small, Medium or Large is enough.
+
+</Section>
+
+<Section id="billing" title="What you are billed for">
+
+Billing is per second, with a 60-second minimum each time the warehouse starts or resumes.
+
+| The warehouse runs | You are billed for |
+|---|---|
+| 30 seconds | 60 seconds |
+| 61 seconds | 61 seconds |
+| 61 seconds, stops, then runs again for 20 | 121 seconds (61 + 60) |
+
+Stopping a warehouse within its first minute saves nothing: that minute is already billed.
+
+Try it yourself. Look at how much of the bill is idle time.
+
+<CreditCalculator />
+
+</Section>
+
+<Section id="auto" title="Auto-suspend and auto-resume">
+
+| Property | What it does | Default |
+|---|---|---|
+| `AUTO_SUSPEND` | Stops the warehouse after this many seconds without activity | `600` (10 minutes) |
+| `AUTO_RESUME` | Starts it when a query arrives | `TRUE` |
+| `INITIALLY_SUSPENDED` | Creates the warehouse without starting it | `FALSE` |
+
+`AUTO_SUSPEND = 0` or `NULL` means the warehouse never stops by itself.
+
+While it runs, a warehouse keeps a cache of the table data it has read. **Suspending drops that cache**, so the first queries after a resume can be slower. This is the trade-off: a short value saves credits, a long one keeps the cache warm.
+
+Match the value to the gaps in your workload. If queries arrive every 2 or 3 minutes, suspending after 1 minute makes the warehouse stop and start all day, lose its cache, and bill at least 60 seconds each time.
+
+</Section>
+
+<Section id="resize" title="Resizing">
+
+You can resize at any time, even while queries are running.
+
+- **Running queries** finish on the resources they started with. Resizing does not speed them up.
+- **Queued and new queries** use the added resources once they are ready.
+- **A suspended warehouse** adds nothing yet. The new size takes effect, and starts to cost credits, at the next resume.
+- **Going smaller** removes resources together with their part of the cache.
+
+```sql
+CREATE WAREHOUSE etl_wh
+  WAREHOUSE_SIZE = MEDIUM
+  AUTO_SUSPEND = 120
+  AUTO_RESUME = TRUE
+  INITIALLY_SUSPENDED = TRUE;
+
+ALTER WAREHOUSE etl_wh SET WAREHOUSE_SIZE = LARGE;
+ALTER WAREHOUSE etl_wh SUSPEND;
+```
+
+</Section>
+
+<Section id="control" title="Stopping, limits and privileges">
+
+Suspending does not cancel anything. Queries that are already running finish, and only then does the warehouse shut down and stop using credits. To cancel every running and queued query, use a separate command:
+
+```sql
+ALTER WAREHOUSE etl_wh ABORT ALL QUERIES;
+```
+
+Three parameters keep a warehouse from being overloaded:
+
+| Parameter | What it limits | Default |
+|---|---|---|
+| `MAX_CONCURRENCY_LEVEL` | Roughly how many statements one cluster runs at once | `8` |
+| `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` | How long a statement may wait in the queue | `0` (no limit) |
+| `STATEMENT_TIMEOUT_IN_SECONDS` | How long a statement may run | `172800` (2 days) |
+
+You can also set the two timeouts for an account, a user or a session. When a session and its warehouse have different values, the lowest one above zero applies.
+
+What a role can do depends on its privileges on the warehouse:
+
+| Privilege | Allows |
+|---|---|
+| `USAGE` | Running queries, which also wakes the warehouse if auto-resume is on |
+| `OPERATE` | Suspending, resuming and aborting queries |
+| `MODIFY` | Changing the size and other properties |
+| `MONITOR` | Viewing queries and usage statistics |
+
+</Section>
+
+<Traps>
+- `AUTO_SUSPEND` is in **seconds** in SQL. `AUTO_SUSPEND = 10` is ten seconds, not ten minutes.
+- The minimum is 60 seconds **per start**, not per query.
+- "The query is slow, so I resized the warehouse" does not help the query that is already running.
+- `INITIALLY_SUSPENDED` is `FALSE` by default, so a new warehouse starts using credits right away.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="A warehouse that ran for 45 seconds is billed for 45 seconds.">
+Every start bills at least 60 seconds. Per-second billing begins after the first minute.
+</Check>
+
+<Check answer={true} statement="After a suspend and resume, the same query may run slower than before.">
+The suspend dropped the warehouse cache, so the data has to be read from storage again.
+</Check>
+
+<Check answer={false} statement="Resizing a suspended warehouse starts using credits immediately.">
+Nothing is provisioned until the warehouse is resumed.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Overview of warehouses](https://docs.snowflake.com/en/user-guide/warehouses-overview)
+- [Warehouse considerations](https://docs.snowflake.com/en/user-guide/warehouses-considerations)
+- [CREATE WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse)
+- [ALTER WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/alter-warehouse)
+- [Warehouse privileges](https://docs.snowflake.com/en/user-guide/security-access-control-privileges)
+</Docs>

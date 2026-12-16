@@ -1,0 +1,142 @@
+{
+  "exam": { "code": "COF-C03", "questions": 100, "minutes": 115 },
+  "domains": [
+    {
+      "id": "1", "weight": 31,
+      "title": { "hy": "Հարթակի հնարավորություններ և ճարտարապետություն", "ru": "Возможности и архитектура платформы", "en": "Snowflake AI Data Cloud Features and Architecture" },
+      "modules": [
+        { "id": "1.1", "title": { "hy": "Snowflake-ի ճարտարապետությունը", "ru": "Архитектура Snowflake", "en": "Snowflake architecture" },
+          "lessons": [
+            { "id": "1.1.1", "title": { "hy": "Երեք շերտը", "ru": "Три слоя", "en": "The three layers" } },
+            { "id": "1.1.2", "title": { "hy": "Editions և տարբերությունները", "ru": "Editions и их отличия", "en": "Editions and how they differ" } }
+          ] },
+        { "id": "1.2", "title": { "hy": "Ինտերֆեյսներ և գործիքներ", "ru": "Интерфейсы и инструменты", "en": "Interfaces and tools" },
+          "lessons": [
+            { "id": "1.2.1", "title": { "hy": "Snowsight", "ru": "Snowsight", "en": "Snowsight" } },
+            { "id": "1.2.2", "title": { "hy": "Snowflake CLI, VS Code և այլ կլիենտներ", "ru": "Snowflake CLI, VS Code и другие клиенты", "en": "Snowflake CLI, VS Code and other clients" } }
+          ] },
+        { "id": "1.3", "title": { "hy": "Օբյեկտների հիերարխիա և տեսակներ", "ru": "Иерархия и типы объектов", "en": "Object hierarchy and types" },
+          "lessons": [
+            { "id": "1.3.1", "title": { "hy": "Օբյեկտների հիերարխիան", "ru": "Иерархия объектов", "en": "The object hierarchy" } },
+            { "id": "1.3.2", "title": { "hy": "UDF և stored procedure", "ru": "UDF и stored procedure", "en": "UDFs and stored procedures" } },
+            { "id": "1.3.3", "title": { "hy": "Պարամետրեր և context", "ru": "Параметры и context", "en": "Parameters and context" } }
+          ] },
+        { "id": "1.4", "title": { "hy": "Virtual warehouses", "ru": "Virtual warehouses", "en": "Virtual warehouses" },
+          "lessons": [
+            { "id": "1.4.1", "title": { "hy": "Չափեր, credit և auto-suspend", "ru": "Размеры, credits и auto-suspend", "en": "Sizes, credits and auto-suspend" } },
+            { "id": "1.4.2", "title": { "hy": "Multi-cluster և scaling policy", "ru": "Multi-cluster и scaling policy", "en": "Multi-cluster and scaling policies" } },
+            { "id": "1.4.3", "title": { "hy": "Gen2 և Snowpark-optimized", "ru": "Gen2 и Snowpark-optimized", "en": "Gen2 and Snowpark-optimized" } }
+          ] },
+        { "id": "1.5", "title": { "hy": "Տվյալների պահպանում", "ru": "Хранение данных", "en": "Storage concepts" },
+          "lessons": [
+            { "id": "1.5.1", "title": { "hy": "Micro-partitions և clustering", "ru": "Micro-partitions и clustering", "en": "Micro-partitions and clustering" } },
+            { "id": "1.5.2", "title": { "hy": "Աղյուսակների տեսակները և Iceberg", "ru": "Типы таблиц и Iceberg", "en": "Table types and Iceberg" } },
+            { "id": "1.5.3", "title": { "hy": "View-երի տեսակները", "ru": "Типы view", "en": "View types" } }
+          ] },
+        { "id": "1.6", "title": { "hy": "AI/ML և հավելվածների մշակում", "ru": "AI/ML и разработка приложений", "en": "AI/ML and application development" },
+          "lessons": [
+            { "id": "1.6.1", "title": { "hy": "Snowpark, Notebooks, Streamlit", "ru": "Snowpark, Notebooks, Streamlit", "en": "Snowpark, Notebooks, Streamlit" } },
+            { "id": "1.6.2", "title": { "hy": "Cortex AI SQL, Search, Analyst", "ru": "Cortex AI SQL, Search, Analyst", "en": "Cortex AI SQL, Search, Analyst" } },
+            { "id": "1.6.3", "title": { "hy": "Snowflake ML", "ru": "Snowflake ML", "en": "Snowflake ML" } }
+          ] }
+      ]
+    },
+    {
+      "id": "2", "weight": 20,
+      "title": { "hy": "Հաշվի կառավարում և data governance", "ru": "Управление аккаунтом и data governance", "en": "Account Management and Data Governance" },
+      "modules": [
+        { "id": "2.1", "title": { "hy": "Անվտանգության մոդելը", "ru": "Модель безопасности", "en": "Security model" },
+          "lessons": [
+            { "id": "2.1.1", "title": { "hy": "RBAC, DAC և securable objects", "ru": "RBAC, DAC и securable objects", "en": "RBAC, DAC and securable objects" } },
+            { "id": "2.1.2", "title": { "hy": "Դերերի տեսակները", "ru": "Типы ролей", "en": "Role types" } },
+            { "id": "2.1.3", "title": { "hy": "MFA, SSO, OAuth, key-pair", "ru": "MFA, SSO, OAuth, key-pair", "en": "MFA, SSO, OAuth, key-pair" } },
+            { "id": "2.1.4", "title": { "hy": "Network policy, account identifier, logging", "ru": "Network policy, account identifier, logging", "en": "Network policies, account identifiers, logging" } }
+          ] },
+        { "id": "2.2", "title": { "hy": "Data governance-ի գործիքները", "ru": "Инструменты data governance", "en": "Data governance features" },
+          "lessons": [
+            { "id": "2.2.1", "title": { "hy": "Masking և row access policy", "ru": "Masking и row access policy", "en": "Masking and row access policies" } },
+            { "id": "2.2.2", "title": { "hy": "Tagging, classification, privacy policy", "ru": "Tagging, classification, privacy policy", "en": "Tagging, classification, privacy policies" } },
+            { "id": "2.2.3", "title": { "hy": "Trust Center և encryption", "ru": "Trust Center и encryption", "en": "Trust Center and encryption" } },
+            { "id": "2.2.4", "title": { "hy": "Alerts, notifications, lineage", "ru": "Alerts, notifications, lineage", "en": "Alerts, notifications, lineage" } }
+          ] },
+        { "id": "2.3", "title": { "hy": "Մոնիտորինգ և ծախսեր", "ru": "Мониторинг и расходы", "en": "Monitoring and cost management" },
+          "lessons": [
+            { "id": "2.3.1", "title": { "hy": "Ծախսեր և resource monitor", "ru": "Расходы и resource monitor", "en": "Costs and resource monitors" } },
+            { "id": "2.3.2", "title": { "hy": "ACCOUNT_USAGE և INFORMATION_SCHEMA", "ru": "ACCOUNT_USAGE и INFORMATION_SCHEMA", "en": "ACCOUNT_USAGE and INFORMATION_SCHEMA" } }
+          ] }
+      ]
+    },
+    {
+      "id": "3", "weight": 18,
+      "title": { "hy": "Տվյալների բեռնում, արտահանում և միացումներ", "ru": "Загрузка, выгрузка и подключения", "en": "Data Loading, Unloading, and Connectivity" },
+      "modules": [
+        { "id": "3.1", "title": { "hy": "Բեռնում և արտահանում", "ru": "Загрузка и выгрузка", "en": "Loading and unloading" },
+          "lessons": [
+            { "id": "3.1.1", "title": { "hy": "File format և stage", "ru": "File format и stage", "en": "File formats and stages" } },
+            { "id": "3.1.2", "title": { "hy": "COPY INTO և սխալների մշակում", "ru": "COPY INTO и обработка ошибок", "en": "COPY INTO and error handling" } },
+            { "id": "3.1.3", "title": { "hy": "Directory tables և server-side encryption", "ru": "Directory tables и server-side encryption", "en": "Directory tables and server-side encryption" } },
+            { "id": "3.1.4", "title": { "hy": "Տվյալների արտահանում", "ru": "Выгрузка данных", "en": "Unloading data" } }
+          ] },
+        { "id": "3.2", "title": { "hy": "Ավտոմատ ingestion", "ru": "Автоматический ingestion", "en": "Automated ingestion" },
+          "lessons": [
+            { "id": "3.2.1", "title": { "hy": "Snowpipe և Snowpipe Streaming", "ru": "Snowpipe и Snowpipe Streaming", "en": "Snowpipe and Snowpipe Streaming" } },
+            { "id": "3.2.2", "title": { "hy": "Streams և tasks", "ru": "Streams и tasks", "en": "Streams and tasks" } },
+            { "id": "3.2.3", "title": { "hy": "Dynamic tables", "ru": "Dynamic tables", "en": "Dynamic tables" } }
+          ] },
+        { "id": "3.3", "title": { "hy": "Connectors և integrations", "ru": "Connectors и integrations", "en": "Connectors and integrations" },
+          "lessons": [
+            { "id": "3.3.1", "title": { "hy": "Drivers և connectors", "ru": "Drivers и connectors", "en": "Drivers and connectors" } },
+            { "id": "3.3.2", "title": { "hy": "Storage, API և Git integration", "ru": "Storage, API и Git integration", "en": "Storage, API and Git integrations" } }
+          ] }
+      ]
+    },
+    {
+      "id": "4", "weight": 21,
+      "title": { "hy": "Արտադրողականություն, հարցումներ և տրանսֆորմացիա", "ru": "Производительность, запросы и трансформация", "en": "Performance Optimization, Querying, and Transformation" },
+      "modules": [
+        { "id": "4.1", "title": { "hy": "Հարցումների գնահատում", "ru": "Оценка запросов", "en": "Evaluating query performance" },
+          "lessons": [
+            { "id": "4.1.1", "title": { "hy": "Query Profile և insights", "ru": "Query Profile и insights", "en": "Query Profile and insights" } },
+            { "id": "4.1.2", "title": { "hy": "Spilling, pruning, exploding join, queuing", "ru": "Spilling, pruning, exploding join, queuing", "en": "Spilling, pruning, exploding joins, queuing" } },
+            { "id": "4.1.3", "title": { "hy": "Attribution և workload management", "ru": "Attribution и workload management", "en": "Attribution and workload management" } }
+          ] },
+        { "id": "4.2", "title": { "hy": "Հարցումների օպտիմալացում", "ru": "Оптимизация запросов", "en": "Optimizing query performance" },
+          "lessons": [
+            { "id": "4.2.1", "title": { "hy": "Clustering keys և materialized views", "ru": "Clustering keys и materialized views", "en": "Clustering keys and materialized views" } },
+            { "id": "4.2.2", "title": { "hy": "Search Optimization և Query Acceleration", "ru": "Search Optimization и Query Acceleration", "en": "Search Optimization and Query Acceleration" } }
+          ] },
+        { "id": "4.3", "title": { "hy": "Caching", "ru": "Caching", "en": "Caching" },
+          "lessons": [
+            { "id": "4.3.1", "title": { "hy": "Result, metadata և warehouse cache", "ru": "Result, metadata и warehouse cache", "en": "Result, metadata and warehouse caches" } }
+          ] },
+        { "id": "4.4", "title": { "hy": "Տվյալների տրանսֆորմացիա", "ru": "Трансформация данных", "en": "Data transformation" },
+          "lessons": [
+            { "id": "4.4.1", "title": { "hy": "Aggregate և window ֆունկցիաներ", "ru": "Aggregate и window функции", "en": "Aggregate and window functions" } },
+            { "id": "4.4.2", "title": { "hy": "Semi-structured տվյալներ և FLATTEN", "ru": "Semi-structured данные и FLATTEN", "en": "Semi-structured data and FLATTEN" } },
+            { "id": "4.4.3", "title": { "hy": "Unstructured տվյալներ", "ru": "Unstructured данные", "en": "Unstructured data" } },
+            { "id": "4.4.4", "title": { "hy": "SQL-ի օպտիմալացում", "ru": "Оптимизация SQL", "en": "Optimizing SQL" } }
+          ] }
+      ]
+    },
+    {
+      "id": "5", "weight": 10,
+      "title": { "hy": "Տվյալների համատեղ օգտագործում", "ru": "Совместная работа с данными", "en": "Data Collaboration" },
+      "modules": [
+        { "id": "5.1", "title": { "hy": "Տվյալների պաշտպանություն", "ru": "Защита данных", "en": "Data protection" },
+          "lessons": [
+            { "id": "5.1.1", "title": { "hy": "Time Travel, Fail-safe, cloning", "ru": "Time Travel, Fail-safe, cloning", "en": "Time Travel, Fail-safe, cloning" } },
+            { "id": "5.1.2", "title": { "hy": "Replication և failover", "ru": "Replication и failover", "en": "Replication and failover" } }
+          ] },
+        { "id": "5.2", "title": { "hy": "Data sharing", "ru": "Data sharing", "en": "Data sharing" },
+          "lessons": [
+            { "id": "5.2.1", "title": { "hy": "Provider, consumer, reader account", "ru": "Provider, consumer, reader account", "en": "Provider, consumer and reader accounts" } },
+            { "id": "5.2.2", "title": { "hy": "Resharing և clean rooms", "ru": "Resharing и clean rooms", "en": "Resharing and clean rooms" } }
+          ] },
+        { "id": "5.3", "title": { "hy": "Marketplace և listings", "ru": "Marketplace и listings", "en": "Marketplace and listings" },
+          "lessons": [
+            { "id": "5.3.1", "title": { "hy": "Listings, Marketplace, Native Apps", "ru": "Listings, Marketplace, Native Apps", "en": "Listings, Marketplace, Native Apps" } }
+          ] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1336 @@
+[
+ {
+  "id": "1.4-01",
+  "ref": "1.4.1#billing",
+  "difficulty": 1,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-considerations",
+  "text": {
+   "hy": "Medium Gen1 warehouse-ը վերսկսվում է, կատարում է 20 վայրկյանանոց մեկ հարցում և անմիջապես կանգնեցվում է։ Քանի՞ վայրկյանի համար է հաշվարկվում վճարը։",
+   "ru": "Medium Gen1 warehouse возобновляет работу, выполняет один запрос за 20 секунд и сразу останавливается. За сколько секунд начисляется оплата?",
+   "en": "A Medium Gen1 warehouse is resumed, runs one query for 20 seconds, and is suspended right away. How many seconds are billed?"
+  },
+  "options": [
+   {
+    "text": "20",
+    "why": {
+     "hy": "Վայրկյաններով հաշվարկը սկսվում է միայն առաջին րոպեից հետո։",
+     "ru": "Посекундная оплата начинается только после первой минуты.",
+     "en": "Per-second billing begins only after the first minute."
+    }
+   },
+   {
+    "text": "60",
+    "correct": true,
+    "why": {
+     "hy": "Ամեն մեկնարկի համար հաշվարկվում է առնվազն 60 վայրկյան։",
+     "ru": "Каждый запуск оплачивается минимум как 60 секунд.",
+     "en": "Every start bills at least 60 seconds."
+    }
+   },
+   {
+    "text": "600",
+    "why": {
+     "hy": "600-ը AUTO_SUSPEND-ի լռելյայն արժեքն է, ոչ թե վճարի նվազագույնը։",
+     "ru": "600 — это значение AUTO_SUSPEND по умолчанию, а не минимум оплаты.",
+     "en": "600 is the default AUTO_SUSPEND value, not the billing minimum."
+    }
+   },
+   {
+    "text": "3600",
+    "why": {
+     "hy": "Ժամային դրույքը միայն գնի չափման միավոր է։ Լրիվ ժամ չի հաշվարկվում։",
+     "ru": "Ставка указана за час, но целый час не начисляется.",
+     "en": "Rates are quoted per hour, but a full hour is not charged."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-02",
+  "ref": "1.4.1#billing",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-considerations",
+  "text": {
+   "hy": "Warehouse-ն աշխատում է 61 վայրկյան և կանգնում է։ Հետո վերսկսվում է և աշխատում ևս 30 վայրկյան։ Ընդամենը քանի՞ վայրկյան է հաշվարկվում։",
+   "ru": "Warehouse работает 61 секунду и останавливается. Затем возобновляется и работает ещё 30 секунд. Сколько секунд будет начислено всего?",
+   "en": "A warehouse runs for 61 seconds and suspends. It then resumes and runs for another 30 seconds. How many seconds are billed in total?"
+  },
+  "options": [
+   {
+    "text": "91",
+    "why": {
+     "hy": "Սա իրական աշխատած ժամանակն է։ Երկրորդ մեկնարկն ունի իր 60 վայրկյան նվազագույնը։",
+     "ru": "Это фактическое время работы. У второго запуска свой минимум в 60 секунд.",
+     "en": "This is the actual running time. The second start has its own 60-second minimum."
+    }
+   },
+   {
+    "text": "120",
+    "why": {
+     "hy": "Առաջին աշխատանքը նվազագույնից երկար է, ուստի դրա 61 վայրկյանն ամբողջությամբ հաշվարկվում է։",
+     "ru": "Первый период длиннее минимума, поэтому начисляются все его 61 секунда.",
+     "en": "The first run is longer than the minimum, so all of its 61 seconds are billed."
+    }
+   },
+   {
+    "text": "121",
+    "correct": true,
+    "why": {
+     "hy": "61 վայրկյան առաջին աշխատանքի համար և 60՝ երկրորդ մեկնարկի նվազագույնը։",
+     "ru": "61 секунда за первый период и 60 — минимум за второй запуск.",
+     "en": "61 seconds for the first run plus the 60-second minimum for the second start."
+    }
+   },
+   {
+    "text": "180",
+    "why": {
+     "hy": "Րոպեներով կլորացում չկա։ Առաջին րոպեից հետո հաշվարկը վայրկյաններով է։",
+     "ru": "Округления до минут нет. После первой минуты оплата посекундная.",
+     "en": "Time is not rounded up to minutes. After the first minute billing is per second."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-03",
+  "ref": "1.4.1#sizes",
+  "difficulty": 1,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-overview",
+  "text": {
+   "hy": "Քանի՞ credit է ծախսում մեկ կլաստերով Large Gen1 warehouse-ը մեկ լրիվ ժամում։",
+   "ru": "Сколько credits расходует Large Gen1 warehouse с одним кластером за полный час?",
+   "en": "How many credits does a single-cluster Large Gen1 warehouse use in one full hour?"
+  },
+  "options": [
+   {
+    "text": "4",
+    "why": {
+     "hy": "4-ը Medium-ի դրույքն է։",
+     "ru": "4 — это ставка Medium.",
+     "en": "4 is the rate for Medium."
+    }
+   },
+   {
+    "text": "8",
+    "correct": true,
+    "why": {
+     "hy": "X-Small-ից սկսած ամեն չափ կրկնապատկում է դրույքը՝ 1, 2, 4, 8։",
+     "ru": "Начиная с X-Small каждый размер удваивает ставку: 1, 2, 4, 8.",
+     "en": "Starting from X-Small, each size doubles the rate: 1, 2, 4, 8."
+    }
+   },
+   {
+    "text": "12",
+    "why": {
+     "hy": "Դրույքը կրկնապատկվում է, ոչ թե ավելանում է 4-ով։",
+     "ru": "Ставка удваивается, а не растёт на 4.",
+     "en": "The rate doubles with each size, it does not grow by 4."
+    }
+   },
+   {
+    "text": "16",
+    "why": {
+     "hy": "16-ը X-Large-ի դրույքն է։",
+     "ru": "16 — это ставка X-Large.",
+     "en": "16 is the rate for X-Large."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-04",
+  "ref": "1.4.1#sizes",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-considerations",
+  "text": {
+   "hy": "Բարդ հարցումը Small Gen1 warehouse-ի վրա տևում է 40 րոպե, իսկ Medium Gen1-ի վրա՝ 20։ Ինչպե՞ս են հարաբերվում այս երկու կատարումների ծախսերը։",
+   "ru": "Сложный запрос выполняется 40 минут на Small Gen1 warehouse и 20 минут на Medium Gen1. Как соотносится стоимость двух запусков?",
+   "en": "A complex query takes 40 minutes on a Small Gen1 warehouse and 20 minutes on a Medium Gen1 warehouse. How do the costs of the two runs compare?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Medium-ը երկու անգամ ավելի թանկ է",
+     "ru": "Medium вдвое дороже",
+     "en": "Medium costs twice as much"
+    },
+    "why": {
+     "hy": "Ժամային դրույքը կրկնակի է, բայց ժամանակը երկու անգամ քիչ է։",
+     "ru": "Часовая ставка вдвое выше, но и время вдвое меньше.",
+     "en": "The hourly rate is double, but the time is half."
+    }
+   },
+   {
+    "text": {
+     "hy": "Ծախսերը հավասար են",
+     "ru": "Стоимость одинакова",
+     "en": "They cost the same"
+    },
+    "correct": true,
+    "why": {
+     "hy": "2 × 40/60 և 4 × 20/60 արտահայտությունները երկուսն էլ մոտ 1,33 credit են։",
+     "ru": "2 × 40/60 и 4 × 20/60 дают одинаково около 1,33 credits.",
+     "en": "2 × 40/60 and 4 × 20/60 both come to about 1.33 credits."
+    }
+   },
+   {
+    "text": {
+     "hy": "Medium-ը երկու անգամ ավելի էժան է",
+     "ru": "Medium вдвое дешевле",
+     "en": "Medium costs half as much"
+    },
+    "why": {
+     "hy": "Ժամանակը երկու անգամ քիչ է, բայց դրույքը երկու անգամ բարձր է, ուստի շահույթ չկա։",
+     "ru": "Время вдвое меньше, но ставка вдвое выше, поэтому экономии нет.",
+     "en": "The time is half, but the rate is double, so nothing is saved."
+    }
+   },
+   {
+    "text": {
+     "hy": "Համեմատել հնարավոր չէ, քանի դեռ տվյալների ծավալը հայտնի չէ",
+     "ru": "Сравнить нельзя, пока неизвестен объём данных",
+     "en": "They cannot be compared without knowing the data volume"
+    },
+    "why": {
+     "hy": "Warehouse-ի ծախսը կախված է չափից և ժամանակից, իսկ երկուսն էլ հայտնի են։",
+     "ru": "Расход warehouse зависит от размера и времени, а они известны.",
+     "en": "Warehouse cost depends on size and running time, and both are known."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-05",
+  "ref": "1.4.1#auto",
+  "difficulty": 1,
+  "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-warehouse",
+  "text": {
+   "hy": "Ի՞նչ է անում AUTO_SUSPEND = 0 կարգավորումը։",
+   "ru": "Что делает настройка AUTO_SUSPEND = 0?",
+   "en": "What does the setting AUTO_SUSPEND = 0 do?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Կանգնեցնում է warehouse-ը ամեն հարցումից անմիջապես հետո",
+     "ru": "Останавливает warehouse сразу после каждого запроса",
+     "en": "Suspends the warehouse right after every query"
+    },
+    "why": {
+     "hy": "0-ն անջատում է ավտոմատ կանգնեցումը, ոչ թե արագացնում։",
+     "ru": "0 отключает автоматическую остановку, а не ускоряет её.",
+     "en": "0 turns automatic suspension off, it does not make it instant."
+    }
+   },
+   {
+    "text": {
+     "hy": "Warehouse-ն ինքնուրույն երբեք չի կանգնում",
+     "ru": "Warehouse никогда не останавливается сам",
+     "en": "The warehouse never suspends by itself"
+    },
+    "correct": true,
+    "why": {
+     "hy": "0-ն և NULL-ն անջատում են auto-suspend-ը։",
+     "ru": "0 и NULL отключают auto-suspend.",
+     "en": "Both 0 and NULL turn auto-suspend off."
+    }
+   },
+   {
+    "text": {
+     "hy": "Վերադարձնում է լռելյայն 600 վայրկյանը",
+     "ru": "Возвращает значение по умолчанию, 600 секунд",
+     "en": "Restores the default of 600 seconds"
+    },
+    "why": {
+     "hy": "600-ը գործում է, երբ հատկությունը նշված չէ։ 0-ն առանձին արժեք է։",
+     "ru": "600 действует, когда свойство не указано. 0 — отдельное значение.",
+     "en": "600 applies when the property is left out. 0 is a value of its own."
+    }
+   },
+   {
+    "text": {
+     "hy": "Առաջացնում է սխալ, որովհետև նվազագույնը 60 է",
+     "ru": "Вызывает ошибку, потому что минимум равен 60",
+     "en": "Raises an error, because the minimum is 60"
+    },
+    "why": {
+     "hy": "60 վայրկյանը վճարի նվազագույնն է։ AUTO_SUSPEND-ն ընդունում է 0 և ավելի մեծ ամբողջ թվեր։",
+     "ru": "60 секунд — это минимум оплаты. AUTO_SUSPEND принимает целые числа от 0.",
+     "en": "60 seconds is the billing minimum. AUTO_SUSPEND accepts any integer from 0 up."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-06",
+  "ref": "1.4.1#auto",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-warehouse",
+  "text": {
+   "hy": "Warehouse-ը ստեղծվել է CREATE WAREHOUSE my_wh հրամանով՝ առանց այլ հատկությունների։ Ո՞ր երկու պնդումներն են ճիշտ։",
+   "ru": "Warehouse создан командой CREATE WAREHOUSE my_wh без других свойств. Какие два утверждения верны?",
+   "en": "A warehouse is created with CREATE WAREHOUSE my_wh and no other properties. Which two statements are true?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Այն կկանգնի 10 րոպե անգործությունից հետո",
+     "ru": "Он остановится после 10 минут без активности",
+     "en": "It suspends after 10 minutes without activity"
+    },
+    "correct": true,
+    "why": {
+     "hy": "AUTO_SUSPEND-ը լռելյայն 600 վայրկյան է։",
+     "ru": "AUTO_SUSPEND по умолчанию равен 600 секундам.",
+     "en": "AUTO_SUSPEND defaults to 600 seconds."
+    }
+   },
+   {
+    "text": {
+     "hy": "Այն ինքնուրույն կվերսկսվի, երբ հարցում գա",
+     "ru": "Он сам возобновит работу, когда придёт запрос",
+     "en": "It resumes by itself when a query arrives"
+    },
+    "correct": true,
+    "why": {
+     "hy": "AUTO_RESUME-ը լռելյայն TRUE է։",
+     "ru": "AUTO_RESUME по умолчанию TRUE.",
+     "en": "AUTO_RESUME defaults to TRUE."
+    }
+   },
+   {
+    "text": {
+     "hy": "Այն ստեղծվում է կանգնած վիճակում",
+     "ru": "Он создаётся остановленным",
+     "en": "It is created in the suspended state"
+    },
+    "why": {
+     "hy": "INITIALLY_SUSPENDED-ը լռելյայն FALSE է, ուստի warehouse-ն անմիջապես միանում է։",
+     "ru": "INITIALLY_SUSPENDED по умолчанию FALSE, поэтому warehouse сразу запускается.",
+     "en": "INITIALLY_SUSPENDED defaults to FALSE, so it starts running at once."
+    }
+   },
+   {
+    "text": {
+     "hy": "Կանգնած ժամանակ պահպանում է իր cache-ը",
+     "ru": "Он сохраняет свой кэш, пока остановлен",
+     "en": "It keeps its cache while suspended"
+    },
+    "why": {
+     "hy": "Կանգնելիս warehouse-ի cache-ը ջնջվում է։",
+     "ru": "При остановке кэш warehouse сбрасывается.",
+     "en": "The warehouse cache is dropped on suspend."
+    }
+   },
+   {
+    "text": {
+     "hy": "Դրա չափը Medium է",
+     "ru": "Его размер — Medium",
+     "en": "Its size is Medium"
+    },
+    "why": {
+     "hy": "Ստանդարտ warehouse-ի լռելյայն չափը X-Small է։",
+     "ru": "Размер стандартного warehouse по умолчанию — X-Small.",
+     "en": "A standard warehouse is X-Small by default."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-07",
+  "ref": "1.4.1#auto",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-considerations",
+  "text": {
+   "hy": "Հարցումներն ամբողջ օրը գալիս են 2–3 րոպեն մեկ։ Ադմինիստրատորը դնում է AUTO_SUSPEND = 60։ Ի՞նչ հետևանք է ամենահավանականը։",
+   "ru": "Запросы приходят каждые 2–3 минуты весь день. Администратор ставит AUTO_SUSPEND = 60. Что вероятнее всего произойдёт?",
+   "en": "Queries arrive every 2 to 3 minutes all day. An administrator sets AUTO_SUSPEND = 60. What is the most likely effect?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Warehouse-ն անընդհատ կանգնում և վերսկսվում է՝ ամեն անգամ կորցնելով cache-ը",
+     "ru": "Warehouse постоянно останавливается и возобновляется, каждый раз теряя кэш",
+     "en": "The warehouse keeps suspending and resuming, and loses its cache each time"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Դադարներն ավելի երկար են, քան 60 վայրկյանը։ Ամեն վերսկսում նաև առնվազն 60 վայրկյան է հաշվարկում։",
+     "ru": "Паузы длиннее 60 секунд. Кроме того, каждое возобновление стоит минимум 60 секунд.",
+     "en": "The gaps are longer than 60 seconds. Each resume also bills at least 60 seconds."
+    }
+   },
+   {
+    "text": {
+     "hy": "Warehouse-ը երբեք չի կանգնում, որովհետև հարցումները հաճախ են գալիս",
+     "ru": "Warehouse никогда не останавливается, потому что запросы идут часто",
+     "en": "The warehouse never suspends, because queries arrive often"
+    },
+    "why": {
+     "hy": "2–3 րոպե դադարն ավելի երկար է, քան 60 վայրկյան սահմանը։",
+     "ru": "Пауза в 2–3 минуты длиннее порога в 60 секунд.",
+     "en": "A 2 to 3 minute gap is longer than the 60-second limit."
+    }
+   },
+   {
+    "text": {
+     "hy": "Դադարից հետո եկած հարցումները մերժվում են",
+     "ru": "Запросы, пришедшие после паузы, отклоняются",
+     "en": "Queries that arrive after a gap are rejected"
+    },
+    "why": {
+     "hy": "Լռելյայն auto-resume-ը միացված է, և warehouse-ը վերսկսվում է։",
+     "ru": "Auto-resume включён по умолчанию, и warehouse возобновит работу.",
+     "en": "Auto-resume is on by default, so the warehouse starts again."
+    }
+   },
+   {
+    "text": {
+     "hy": "Վճարում են միայն հարցումների կատարման վայրկյանների համար",
+     "ru": "Оплачиваются только секунды выполнения запросов",
+     "en": "Only the seconds spent running queries are billed"
+    },
+    "why": {
+     "hy": "Վճարվում է warehouse-ի աշխատած ամբողջ ժամանակը՝ պարապուրդի հետ միասին։",
+     "ru": "Оплачивается всё время работы warehouse, включая простой.",
+     "en": "The whole running time of the warehouse is billed, including idle time."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-08",
+  "ref": "1.4.1#resize",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-tasks",
+  "text": {
+   "hy": "Երկար հարցման կատարման ընթացքում warehouse-ը Medium-ից դարձնում են X-Large։ Ի՞նչ է լինում այդ հարցման հետ։",
+   "ru": "Во время выполнения долгого запроса warehouse меняют с Medium на X-Large. Что происходит с этим запросом?",
+   "en": "While a long query is running, its warehouse is resized from Medium to X-Large. What happens to that query?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Այն չեղարկվում է և նորից սկսվում X-Large-ի վրա",
+     "ru": "Он отменяется и начинается заново на X-Large",
+     "en": "It is cancelled and restarted on X-Large"
+    },
+    "why": {
+     "hy": "Չափը փոխելը չի դիպչում կատարվող հարցումներին։",
+     "ru": "Изменение размера не затрагивает выполняющиеся запросы.",
+     "en": "Resizing does not touch statements that are already running."
+    }
+   },
+   {
+    "text": {
+     "hy": "Այն արագանում է, երբ նոր ռեսուրսները պատրաստ են",
+     "ru": "Он ускоряется, когда новые ресурсы готовы",
+     "en": "It speeds up once the new resources are ready"
+    },
+    "why": {
+     "hy": "Նոր ռեսուրսներից օգտվում են միայն հերթում սպասող և նոր հարցումները։",
+     "ru": "Новые ресурсы получают только запросы из очереди и новые.",
+     "en": "Only queued and new queries use the added resources."
+    }
+   },
+   {
+    "text": {
+     "hy": "Այն ավարտվում է այն ռեսուրսներով, որոնցով սկսել էր",
+     "ru": "Он завершается на тех ресурсах, с которыми начал",
+     "en": "It finishes on the resources it started with"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Ավելացված ռեսուրսները միայն հերթում սպասող և նոր հարցումների համար են։",
+     "ru": "Добавленные ресурсы предназначены только для очереди и новых запросов.",
+     "en": "The added resources serve only queued and new queries."
+    }
+   },
+   {
+    "text": {
+     "hy": "Այն դադար է առնում, մինչև չափի փոփոխությունն ավարտվի",
+     "ru": "Он приостанавливается до конца изменения размера",
+     "en": "It is paused until the resize completes"
+    },
+    "why": {
+     "hy": "Հարցումը շարունակվում է առանց ընդհատման։",
+     "ru": "Запрос продолжает выполняться без перерыва.",
+     "en": "The query keeps running without interruption."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-09",
+  "ref": "1.4.1#resize",
+  "difficulty": 3,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-tasks",
+  "text": {
+   "hy": "Ո՞ր երկու պնդումներն են ճիշտ warehouse-ի չափը փոխելու մասին։",
+   "ru": "Какие два утверждения об изменении размера warehouse верны?",
+   "en": "Which two statements about resizing a warehouse are true?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Չափը կարելի է փոխել հարցումների կատարման ընթացքում",
+     "ru": "Размер можно менять во время выполнения запросов",
+     "en": "A warehouse can be resized while it is running queries"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Warehouse-ի չափը փոխվում է ցանկացած պահի։",
+     "ru": "Размер warehouse меняется в любой момент.",
+     "en": "A warehouse can be resized at any time."
+    }
+   },
+   {
+    "text": {
+     "hy": "Կանգնած warehouse-ի չափը փոխելը credit չի ծախսում, մինչև այն վերսկսվի",
+     "ru": "Изменение размера остановленного warehouse не расходует credits до возобновления",
+     "en": "Resizing a suspended warehouse uses no credits until it resumes"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Նոր ռեսուրսները հատկացվում են միայն հաջորդ վերսկսման պահին։",
+     "ru": "Новые ресурсы выделяются только при следующем возобновлении.",
+     "en": "The new resources are provisioned only at the next resume."
+    }
+   },
+   {
+    "text": {
+     "hy": "Չափը փոխելուց առաջ warehouse-ը պետք է կանգնեցնել",
+     "ru": "Перед изменением размера warehouse нужно остановить",
+     "en": "The warehouse must be suspended before it is resized"
+    },
+    "why": {
+     "hy": "Կանգնեցնել պետք չէ։",
+     "ru": "Останавливать его не нужно.",
+     "en": "There is no need to suspend it."
+    }
+   },
+   {
+    "text": {
+     "hy": "Փոքրացնելիս warehouse-ի cache-ն ամբողջությամբ պահպանվում է",
+     "ru": "При уменьшении кэш warehouse сохраняется полностью",
+     "en": "Making a warehouse smaller keeps its whole cache"
+    },
+    "why": {
+     "hy": "Հեռացված ռեսուրսների հետ ջնջվում է նաև cache-ի դրանց մասը։",
+     "ru": "Вместе с удалёнными ресурсами сбрасывается и их часть кэша.",
+     "en": "The cache held by the removed resources is dropped with them."
+    }
+   },
+   {
+    "text": {
+     "hy": "Դա միաժամանակյա հարցումների հերթի դեմ նախատեսված հիմնական միջոցն է",
+     "ru": "Это основной способ борьбы с очередью параллельных запросов",
+     "en": "It is the main tool for queues of concurrent queries"
+    },
+    "why": {
+     "hy": "Չափը բարելավում է առանձին հարցումները։ Հերթի համար multi-cluster-ն է։",
+     "ru": "Размер улучшает отдельные запросы. Для очередей есть multi-cluster.",
+     "en": "Size improves individual queries. Queues are what multi-cluster is for."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-10",
+  "ref": "1.4.2#up-out",
+  "difficulty": 1,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-considerations",
+  "text": {
+   "hy": "Enterprise հաշվում հարյուրավոր վերլուծաբաններ առավոտյան բացում են dashboard-ները։ Ամեն հարցումն արագ է, բայց մեծ մասը հերթում սպասում է։ Ո՞ր փոփոխությունն է լավագույնը։",
+   "ru": "В аккаунте Enterprise сотни аналитиков утром открывают дашборды. Каждый запрос быстрый, но большинство ждёт в очереди. Какое изменение лучше всего?",
+   "en": "In an Enterprise account, hundreds of analysts open dashboards every morning. Each query is fast, but most of them wait in a queue. What is the best change?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Warehouse-ը Medium-ից դարձնել 2X-Large",
+     "ru": "Увеличить warehouse с Medium до 2X-Large",
+     "en": "Resize the warehouse from Medium to 2X-Large"
+    },
+    "why": {
+     "hy": "Մեծ չափն օգնում է դանդաղ հարցումներին, իսկ սրանք արդեն արագ են։",
+     "ru": "Размер помогает медленным запросам, а эти уже быстрые.",
+     "en": "A bigger size helps slow queries, and these are already fast."
+    }
+   },
+   {
+    "text": {
+     "hy": "Միացնել multi-cluster-ը Auto-scale ռեժիմով",
+     "ru": "Включить multi-cluster в режиме Auto-scale",
+     "en": "Use a multi-cluster warehouse in Auto-scale mode"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Լրացուցիչ կլաստերները դատարկում են հերթը և անջատվում, երբ բեռն իջնում է։",
+     "ru": "Дополнительные кластеры разбирают очередь и отключаются, когда нагрузка падает.",
+     "en": "Extra clusters empty the queue and stop when the load drops."
+    }
+   },
+   {
+    "text": {
+     "hy": "Մեծացնել AUTO_SUSPEND-ը",
+     "ru": "Увеличить AUTO_SUSPEND",
+     "en": "Increase AUTO_SUSPEND"
+    },
+    "why": {
+     "hy": "Դա պահում է cache-ը, բայց միաժամանակյա հարցումների համար տեղ չի ավելացնում։",
+     "ru": "Это сохранит кэш, но не добавит места для параллельных запросов.",
+     "en": "This keeps the cache, but adds no room for concurrent queries."
+    }
+   },
+   {
+    "text": {
+     "hy": "Անցնել Snowpark-optimized warehouse-ի",
+     "ru": "Перейти на Snowpark-optimized warehouse",
+     "en": "Switch to a Snowpark-optimized warehouse"
+    },
+    "why": {
+     "hy": "Այն նախատեսված է շատ հիշողություն պահանջող կոդի համար, ոչ թե հերթերի։",
+     "ru": "Он нужен коду с большим расходом памяти, а не для очередей.",
+     "en": "That type is for code that needs a lot of memory, not for queues."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-11",
+  "ref": "1.4.2#up-out",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-multicluster",
+  "text": {
+   "hy": "Գիշերային մեկ բարդ հարցումը չափազանց դանդաղ է։ Հերթ չկա, իսկ warehouse-ը Small է։ Ի՞նչն ամենաշատը կարագացնի այն։",
+   "ru": "Один сложный ночной запрос выполняется слишком медленно. Очереди нет, размер warehouse — Small. Что ускорит его сильнее всего?",
+   "en": "One complex nightly query is too slow. Nothing is queued, and the warehouse is Small. What is most likely to make it faster?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Մեծացնել MAX_CLUSTER_COUNT-ը",
+     "ru": "Увеличить MAX_CLUSTER_COUNT",
+     "en": "Raise MAX_CLUSTER_COUNT"
+    },
+    "why": {
+     "hy": "Լրացուցիչ կլաստերներն օգնում են միաժամանակյա բեռին, ոչ թե մեկ դանդաղ հարցման։",
+     "ru": "Дополнительные кластеры помогают при параллельной нагрузке, а не одному медленному запросу.",
+     "en": "More clusters help concurrency, not one slow query."
+    }
+   },
+   {
+    "text": {
+     "hy": "Անցնել ECONOMY քաղաքականության",
+     "ru": "Перейти на политику ECONOMY",
+     "en": "Switch to the ECONOMY scaling policy"
+    },
+    "why": {
+     "hy": "Այն credit է խնայում և կարող է միայն ավելացնել սպասելը։",
+     "ru": "Она экономит credits и может только увеличить ожидание.",
+     "en": "It saves credits and can only add waiting."
+    }
+   },
+   {
+    "text": {
+     "hy": "Մեծացնել warehouse-ի չափը",
+     "ru": "Увеличить размер warehouse",
+     "en": "Increase the warehouse size"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Մեծ ու բարդ հարցումները սովորաբար արագանում են չափի հետ։",
+     "ru": "Большие сложные запросы обычно ускоряются с размером.",
+     "en": "Large, complex queries generally scale with warehouse size."
+    }
+   },
+   {
+    "text": {
+     "hy": "Փոքրացնել AUTO_SUSPEND-ը",
+     "ru": "Уменьшить AUTO_SUSPEND",
+     "en": "Lower AUTO_SUSPEND"
+    },
+    "why": {
+     "hy": "Դա ազդում է միայն պարապուրդի ժամանակի վրա։",
+     "ru": "Это влияет только на время простоя.",
+     "en": "This only affects idle time."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-12",
+  "ref": "1.4.2#modes",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-multicluster",
+  "text": {
+   "hy": "Warehouse-ն ունի MIN_CLUSTER_COUNT = 3 և MAX_CLUSTER_COUNT = 3։ Ի՞նչ է լինում, երբ այն միանում է։",
+   "ru": "У warehouse заданы MIN_CLUSTER_COUNT = 3 и MAX_CLUSTER_COUNT = 3. Что происходит при его запуске?",
+   "en": "A warehouse has MIN_CLUSTER_COUNT = 3 and MAX_CLUSTER_COUNT = 3. What happens when it starts?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Երեք կլաստերն էլ միանում են. սա Maximized ռեժիմն է",
+     "ru": "Запускаются все три кластера: это режим Maximized",
+     "en": "All three clusters start: this is Maximized mode"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Հավասար արժեքները, որոնք 1-ից մեծ են, նշանակում են Maximized։",
+     "ru": "Равные значения больше 1 означают Maximized.",
+     "en": "Equal values above 1 mean Maximized mode."
+    }
+   },
+   {
+    "text": {
+     "hy": "Միանում է մեկ կլաստեր, մյուսները՝ ըստ բեռի",
+     "ru": "Запускается один кластер, остальные — по нагрузке",
+     "en": "One cluster starts, and the others follow the load"
+    },
+    "why": {
+     "hy": "Այդպես է Auto-scale-ում, երբ MIN-ը MAX-ից փոքր է։",
+     "ru": "Так работает Auto-scale, когда MIN меньше MAX.",
+     "en": "That is Auto-scale, where MIN is lower than MAX."
+    }
+   },
+   {
+    "text": {
+     "hy": "Հրամանը մերժվում է, որովհետև MIN-ը պետք է MAX-ից փոքր լինի",
+     "ru": "Команда отклоняется, потому что MIN должен быть меньше MAX",
+     "en": "The setting is rejected, because MIN must be lower than MAX"
+    },
+    "why": {
+     "hy": "MIN-ը կարող է հավասար լինել MAX-ին։",
+     "ru": "MIN может быть равен MAX.",
+     "en": "MIN may be equal to MAX."
+    }
+   },
+   {
+    "text": {
+     "hy": "Միանում է մեկ կլաստեր՝ երեք անգամ մեծ չափով",
+     "ru": "Запускается один кластер втрое большего размера",
+     "en": "One cluster starts with three times the size"
+    },
+    "why": {
+     "hy": "Կլաստերների քանակը չի փոխում դրանց չափը։",
+     "ru": "Число кластеров не меняет их размер.",
+     "en": "The number of clusters does not change their size."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-13",
+  "ref": "1.4.2#policy",
+  "difficulty": 1,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-multicluster",
+  "text": {
+   "hy": "Auto-scale ռեժիմում ո՞ր SCALING_POLICY-ն է խնայում credit-ները, նույնիսկ եթե որոշ հարցումներ սպասեն։",
+   "ru": "Какая SCALING_POLICY в режиме Auto-scale экономит credits, даже если часть запросов подождёт?",
+   "en": "In Auto-scale mode, which SCALING_POLICY saves credits even if some queries have to wait?"
+  },
+  "options": [
+   {
+    "text": "STANDARD",
+    "why": {
+     "hy": "Standard-ը նախընտրում է կլաստեր միացնել, որ հարցումները չսպասեն։",
+     "ru": "Standard предпочитает запустить кластер, чтобы запросы не ждали.",
+     "en": "Standard prefers to start a cluster so that queries do not wait."
+    }
+   },
+   {
+    "text": "ECONOMY",
+    "correct": true,
+    "why": {
+     "hy": "Economy-ն լրիվ բեռնում է աշխատող կլաստերները, մինչև նորը միացնելը։",
+     "ru": "Economy полностью загружает работающие кластеры, прежде чем запустить новый.",
+     "en": "Economy keeps running clusters fully loaded before it starts another."
+    }
+   },
+   {
+    "text": "MAXIMIZED",
+    "why": {
+     "hy": "Maximized-ը ռեժիմ է, ոչ թե քաղաքականություն, և աշխատեցնում է բոլոր կլաստերները։",
+     "ru": "Maximized — это режим, а не политика, и в нём работают все кластеры.",
+     "en": "Maximized is a mode, not a policy, and it runs every cluster."
+    }
+   },
+   {
+    "text": "AUTO",
+    "why": {
+     "hy": "Այսպիսի արժեք չկա։ Ընդունվում են STANDARD և ECONOMY։",
+     "ru": "Такого значения нет. Допустимы STANDARD и ECONOMY.",
+     "en": "There is no such value. Only STANDARD and ECONOMY are accepted."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-14",
+  "ref": "1.4.2#policy",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-multicluster",
+  "text": {
+   "hy": "Ե՞րբ է ECONOMY քաղաքականությունը նոր կլաստեր միացնում։",
+   "ru": "Когда политика ECONOMY запускает новый кластер?",
+   "en": "When does the ECONOMY policy start another cluster?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Հենց որ առաջին հարցումը հերթ է կանգնում",
+     "ru": "Как только первый запрос встал в очередь",
+     "en": "As soon as the first query is queued"
+    },
+    "why": {
+     "hy": "Այդպես է վարվում Standard-ը։",
+     "ru": "Так поступает Standard.",
+     "en": "That is how Standard behaves."
+    }
+   },
+   {
+    "text": {
+     "hy": "Երբ հարցումը հերթում սպասել է 60 վայրկյան",
+     "ru": "Когда запрос прождал в очереди 60 секунд",
+     "en": "When a query has waited in the queue for 60 seconds"
+    },
+    "why": {
+     "hy": "60 վայրկյանը վճարի նվազագույնն է և կապ չունի այս կանոնի հետ։",
+     "ru": "60 секунд — это минимум оплаты, с этим правилом он не связан.",
+     "en": "60 seconds is the billing minimum and has nothing to do with this rule."
+    }
+   },
+   {
+    "text": {
+     "hy": "Երբ բեռը բավական է այն առնվազն 6 րոպե զբաղեցնելու համար",
+     "ru": "Когда нагрузки хватит, чтобы занять его минимум на 6 минут",
+     "en": "When there is enough load to keep it busy for at least 6 minutes"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Այդպես Economy-ն խուսափում է շուտով պարապ մնացող կլաստերներից։",
+     "ru": "Так Economy избегает кластеров, которые скоро останутся без работы.",
+     "en": "This way Economy avoids clusters that would soon be idle."
+    }
+   },
+   {
+    "text": {
+     "hy": "Երբ աշխատող կլաստերները անգործ են 6 րոպե",
+     "ru": "Когда работающие кластеры простаивают 6 минут",
+     "en": "When the running clusters have been idle for 6 minutes"
+    },
+    "why": {
+     "hy": "Պարապուրդը կլաստեր անջատելու պատճառ է, ոչ թե միացնելու։",
+     "ru": "Простой — причина остановить кластер, а не запустить.",
+     "en": "Idle time is a reason to stop a cluster, not to start one."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-15",
+  "ref": "1.4.2#credits",
+  "difficulty": 3,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-multicluster",
+  "text": {
+   "hy": "Medium Gen1 warehouse-ն աշխատում է Auto-scale ռեժիմում։ Առաջին կլաստերն աշխատում է 2 ժամ, երկրորդը՝ 1 ժամ, երրորդը՝ 30 րոպե։ Քանի՞ credit է ծախսվում։",
+   "ru": "Medium Gen1 warehouse работает в режиме Auto-scale. Первый кластер работает 2 часа, второй 1 час, третий 30 минут. Сколько credits израсходовано?",
+   "en": "A Medium Gen1 warehouse runs in Auto-scale mode. The first cluster runs for 2 hours, the second for 1 hour and the third for 30 minutes. How many credits are used?"
+  },
+  "options": [
+   {
+    "text": "8",
+    "why": {
+     "hy": "Սա միայն առաջին կլաստերի ծախսն է։",
+     "ru": "Это расход только первого кластера.",
+     "en": "This counts only the first cluster."
+    }
+   },
+   {
+    "text": "14",
+    "correct": true,
+    "why": {
+     "hy": "3,5 կլաստեր-ժամ × 4 credit։",
+     "ru": "3,5 кластеро-часа × 4 credits.",
+     "en": "3.5 cluster-hours × 4 credits."
+    }
+   },
+   {
+    "text": "16",
+    "why": {
+     "hy": "Կլաստերի կես ժամը չի կլորացվում մինչև մեկ ժամ։",
+     "ru": "Полчаса работы кластера не округляются до часа.",
+     "en": "Half an hour of a cluster is not rounded up to an hour."
+    }
+   },
+   {
+    "text": "24",
+    "why": {
+     "hy": "Այսքան կլիներ Maximized ռեժիմում, եթե երեքն էլ աշխատեին 2 ժամ։",
+     "ru": "Столько было бы в режиме Maximized, если бы все три работали 2 часа.",
+     "en": "That would be Maximized mode, with all three running for 2 hours."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-16",
+  "ref": "1.4.2#suspend",
+  "difficulty": 3,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-multicluster",
+  "text": {
+   "hy": "Ո՞ր երկու պնդումներն են ճիշտ multi-cluster warehouse-ների մասին։",
+   "ru": "Какие два утверждения о multi-cluster warehouse верны?",
+   "en": "Which two statements about multi-cluster warehouses are true?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Դրանց համար պետք է Enterprise Edition կամ ավելի բարձր",
+     "ru": "Для них нужна Enterprise Edition или выше",
+     "en": "They require Enterprise Edition or higher"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Standard Edition-ում warehouse-ն ունի միայն մեկ կլաստեր։",
+     "ru": "В Standard Edition у warehouse только один кластер.",
+     "en": "In Standard Edition a warehouse has a single cluster."
+    }
+   },
+   {
+    "text": {
+     "hy": "Չափը փոխելն ազդում է բոլոր կլաստերների վրա, նաև աշխատողների",
+     "ru": "Изменение размера затрагивает все кластеры, включая работающие",
+     "en": "Resizing applies to all clusters, including running ones"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Նոր չափը վերաբերում է ամբողջ warehouse-ին։",
+     "ru": "Новый размер относится ко всему warehouse.",
+     "en": "The new size belongs to the whole warehouse."
+    }
+   },
+   {
+    "text": {
+     "hy": "AUTO_SUSPEND-ը հերթով անջատում է առանձին պարապ կլաստերները",
+     "ru": "AUTO_SUSPEND по очереди останавливает отдельные простаивающие кластеры",
+     "en": "AUTO_SUSPEND stops individual idle clusters one by one"
+    },
+    "why": {
+     "hy": "AUTO_SUSPEND-ը վերաբերում է ամբողջ warehouse-ին։ Առանձին կլաստերների համար scaling policy-ն է։",
+     "ru": "AUTO_SUSPEND относится ко всему warehouse. Отдельными кластерами управляет scaling policy.",
+     "en": "AUTO_SUSPEND works on the whole warehouse. The scaling policy handles single clusters."
+    }
+   },
+   {
+    "text": {
+     "hy": "SCALING_POLICY-ն գործում է նաև Maximized ռեժիմում",
+     "ru": "SCALING_POLICY действует и в режиме Maximized",
+     "en": "SCALING_POLICY also applies in Maximized mode"
+    },
+    "why": {
+     "hy": "Maximized-ում բոլոր կլաստերներն աշխատում են, և քաղաքականությունն անելիք չունի։",
+     "ru": "В Maximized работают все кластеры, и политике нечего делать.",
+     "en": "In Maximized mode every cluster runs, so the policy has nothing to do."
+    }
+   },
+   {
+    "text": {
+     "hy": "Բոլոր չափերի համար առավելագույնը 10 կլաստեր է",
+     "ru": "Для всех размеров максимум — 10 кластеров",
+     "en": "The maximum is 10 clusters for every size"
+    },
+    "why": {
+     "hy": "Սահմանը կախված է չափից. X-Small-ի համար այն 300 է։ 10-ը հին սահմանն էր։",
+     "ru": "Предел зависит от размера: для X-Small это 300. 10 — прежний предел.",
+     "en": "The limit depends on the size: it is 300 for X-Small. 10 was the old limit."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-17",
+  "ref": "1.4.3#gen2",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-gen2",
+  "text": {
+   "hy": "Ո՞ր հրամանն է գոյություն ունեցող etl_wh ստանդարտ warehouse-ը փոխադրում Gen2։",
+   "ru": "Какая команда переводит существующий стандартный warehouse etl_wh на Gen2?",
+   "en": "Which command moves the existing standard warehouse etl_wh to Gen2?"
+  },
+  "options": [
+   {
+    "text": "ALTER WAREHOUSE etl_wh SET GENERATION = '2';",
+    "correct": true,
+    "why": {
+     "hy": "GENERATION-ը չակերտներով տող է ընդունում։",
+     "ru": "GENERATION принимает строку в кавычках.",
+     "en": "GENERATION takes a quoted string."
+    }
+   },
+   {
+    "text": "ALTER WAREHOUSE etl_wh SET WAREHOUSE_TYPE = 'GEN2';",
+    "why": {
+     "hy": "Gen2-ը տեսակ չէ։ Այն ստանդարտ warehouse-ի սերունդ է։",
+     "ru": "Gen2 — не тип, а поколение стандартного warehouse.",
+     "en": "Gen2 is not a type. It is a generation of the standard warehouse."
+    }
+   },
+   {
+    "text": "ALTER WAREHOUSE etl_wh SET WAREHOUSE_SIZE = 'GEN2';",
+    "why": {
+     "hy": "Չափը և սերունդը տարբեր հատկություններ են։",
+     "ru": "Размер и поколение — разные свойства.",
+     "en": "Size and generation are separate properties."
+    }
+   },
+   {
+    "text": "ALTER WAREHOUSE etl_wh SET SCALING_POLICY = 'GEN2';",
+    "why": {
+     "hy": "Scaling policy-ն կառավարում է կլաստերների միացումն ու անջատումը։",
+     "ru": "Scaling policy управляет запуском и остановкой кластеров.",
+     "en": "The scaling policy controls when clusters start and stop."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-18",
+  "ref": "1.4.3#gen2",
+  "difficulty": 3,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-gen2",
+  "text": {
+   "hy": "Gen1 warehouse-ը փոխադրում են Gen2, երբ դրա վրա հարցումներ են կատարվում։ Ո՞ր երկու պնդումներն են ճիշտ։",
+   "ru": "Gen1 warehouse переводят на Gen2, пока на нём выполняются запросы. Какие два утверждения верны?",
+   "en": "A Gen1 warehouse is converted to Gen2 while queries are running on it. Which two statements are true?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Ընթացիկ հարցումներն ավարտվում են Gen1-ի ռեսուրսներով",
+     "ru": "Текущие запросы завершаются на ресурсах Gen1",
+     "en": "Queries in progress finish on Gen1 resources"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Gen2-ի վրա կատարվում են միայն նոր հարցումները։",
+     "ru": "На Gen2 выполняются только новые запросы.",
+     "en": "Only new queries run on Gen2."
+    }
+   },
+   {
+    "text": {
+     "hy": "Մինչև դրանց ավարտը վճարվում են երկու ռեսուրսներն էլ",
+     "ru": "До их завершения оплачиваются оба набора ресурсов",
+     "en": "Until they finish, both sets of resources are billed"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Այդ ընթացքում աշխատում են և՛ Gen1-ը, և՛ Gen2-ը։",
+     "ru": "В это время работают и Gen1, и Gen2.",
+     "en": "Gen1 and Gen2 are both running during that time."
+    }
+   },
+   {
+    "text": {
+     "hy": "Ընթացիկ հարցումները չեղարկվում են",
+     "ru": "Текущие запросы отменяются",
+     "en": "Queries in progress are cancelled"
+    },
+    "why": {
+     "hy": "Դրանք շարունակվում են մինչև վերջ։",
+     "ru": "Они выполняются до конца.",
+     "en": "They run to completion."
+    }
+   },
+   {
+    "text": {
+     "hy": "Հրամանը մերժվում է, մինչև warehouse-ը կանգնի",
+     "ru": "Команда отклоняется, пока warehouse не остановлен",
+     "en": "The command is rejected until the warehouse is suspended"
+    },
+    "why": {
+     "hy": "Փոխել կարելի է և՛ աշխատող, և՛ կանգնած warehouse-ը։",
+     "ru": "Менять можно и работающий, и остановленный warehouse.",
+     "en": "The change is allowed whether it is running or suspended."
+    }
+   },
+   {
+    "text": {
+     "hy": "Նոր հարցումները սպասում են, մինչև հինները ավարտվեն",
+     "ru": "Новые запросы ждут, пока завершатся старые",
+     "en": "New queries wait until the old ones finish"
+    },
+    "why": {
+     "hy": "Նոր հարցումներն անմիջապես օգտագործում են Gen2-ի ռեսուրսները։",
+     "ru": "Новые запросы сразу используют ресурсы Gen2.",
+     "en": "New queries use the Gen2 resources straight away."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-19",
+  "ref": "1.4.3#snowpark",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-snowpark-optimized",
+  "text": {
+   "hy": "Stored procedure-ը Snowpark-ով մոդել է մարզում մեկ հանգույցի վրա, և ստանդարտ Medium warehouse-ում հիշողությունը չի հերիքում։ Ո՞րն է լավագույն լուծումը։",
+   "ru": "Stored procedure обучает модель в Snowpark на одном узле, и стандартному Medium warehouse не хватает памяти. Какое решение лучше?",
+   "en": "A stored procedure trains a model with Snowpark on a single node and runs out of memory on a standard Medium warehouse. What is the best solution?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Ավելացնել կլաստերների քանակը",
+     "ru": "Увеличить число кластеров",
+     "en": "Add more clusters"
+    },
+    "why": {
+     "hy": "Նոր կլաստերները մեկ հանգույցի հիշողությունը չեն մեծացնում։",
+     "ru": "Новые кластеры не увеличивают память одного узла.",
+     "en": "More clusters do not give a single node more memory."
+    }
+   },
+   {
+    "text": {
+     "hy": "Անցնել Gen2-ի՝ նույն չափով",
+     "ru": "Перейти на Gen2 того же размера",
+     "en": "Move to Gen2 at the same size"
+    },
+    "why": {
+     "hy": "Gen2-ն ավելի արագ է, բայց ունի նույն հիշողությունը, ինչ MEMORY_1X-ը։",
+     "ru": "Gen2 быстрее, но памяти у него столько же, сколько у MEMORY_1X.",
+     "en": "Gen2 is faster, but has the same memory capacity as MEMORY_1X."
+    }
+   },
+   {
+    "text": {
+     "hy": "Օգտագործել Snowpark-optimized warehouse",
+     "ru": "Использовать Snowpark-optimized warehouse",
+     "en": "Use a Snowpark-optimized warehouse"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Լռելյայն այն մեկ հանգույցի վրա ունի 16 անգամ ավելի շատ հիշողություն։",
+     "ru": "По умолчанию памяти на узел у него в 16 раз больше.",
+     "en": "By default it has 16 times the memory per node."
+    }
+   },
+   {
+    "text": {
+     "hy": "Դնել ECONOMY քաղաքականությունը",
+     "ru": "Установить политику ECONOMY",
+     "en": "Set the ECONOMY scaling policy"
+    },
+    "why": {
+     "hy": "Այն կառավարում է կլաստերների քանակը, ոչ թե հիշողությունը։",
+     "ru": "Она управляет числом кластеров, а не памятью.",
+     "en": "It controls the number of clusters, not memory."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-20",
+  "ref": "1.4.3#snowpark",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-snowpark-optimized",
+  "text": {
+   "hy": "Ո՞րն է ամենափոքր չափը Snowpark-optimized warehouse-ի համար, եթե RESOURCE_CONSTRAINT-ը լռելյայն արժեքն ունի։",
+   "ru": "Какой наименьший размер возможен для Snowpark-optimized warehouse со значением RESOURCE_CONSTRAINT по умолчанию?",
+   "en": "What is the smallest size for a Snowpark-optimized warehouse with the default RESOURCE_CONSTRAINT?"
+  },
+  "options": [
+   {
+    "text": "XSMALL",
+    "why": {
+     "hy": "X-Small-ը հնարավոր է միայն MEMORY_1X-ի դեպքում։",
+     "ru": "X-Small возможен только с MEMORY_1X.",
+     "en": "X-Small is possible only with MEMORY_1X."
+    }
+   },
+   {
+    "text": "SMALL",
+    "why": {
+     "hy": "Small-ը նույնպես հնարավոր է միայն MEMORY_1X-ի դեպքում։",
+     "ru": "Small тоже возможен только с MEMORY_1X.",
+     "en": "Small is also possible only with MEMORY_1X."
+    }
+   },
+   {
+    "text": "MEDIUM",
+    "correct": true,
+    "why": {
+     "hy": "Լռելյայն արժեքը MEMORY_16X-ն է, և դրան պետք է առնվազն Medium։",
+     "ru": "По умолчанию используется MEMORY_16X, и ему нужен минимум Medium.",
+     "en": "The default is MEMORY_16X, which needs at least Medium."
+    }
+   },
+   {
+    "text": "LARGE",
+    "why": {
+     "hy": "Large-ը նվազագույնն է MEMORY_64X-ի համար։",
+     "ru": "Large — минимум для MEMORY_64X.",
+     "en": "Large is the minimum for MEMORY_64X."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-21",
+  "ref": "1.4.1#control",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-tasks",
+  "text": {
+   "hy": "Warehouse-ը կանգնեցնում են ALTER WAREHOUSE … SUSPEND հրամանով, երբ դրա վրա երկար հարցում է կատարվում։ Ի՞նչ է լինում հարցման հետ։",
+   "ru": "Warehouse останавливают командой ALTER WAREHOUSE … SUSPEND, пока на нём выполняется долгий запрос. Что происходит с запросом?",
+   "en": "A warehouse is stopped with ALTER WAREHOUSE … SUSPEND while a long query is running on it. What happens to the query?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Այն անմիջապես չեղարկվում է",
+     "ru": "Он сразу отменяется",
+     "en": "It is cancelled immediately"
+    },
+    "why": {
+     "hy": "Չեղարկելու համար առանձին հրաման կա՝ ABORT ALL QUERIES։",
+     "ru": "Для отмены есть отдельная команда — ABORT ALL QUERIES.",
+     "en": "Cancelling takes a separate command, ABORT ALL QUERIES."
+    }
+   },
+   {
+    "text": {
+     "hy": "Այն կատարվում է մինչև վերջ, հետո warehouse-ն անջատվում է",
+     "ru": "Он выполняется до конца, затем warehouse отключается",
+     "en": "It runs to completion, and then the warehouse shuts down"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Հարցում կատարող ռեսուրսներն աշխատում են մինչև դրա ավարտը, և այդ ընթացքում credit է ծախսվում։",
+     "ru": "Занятые ресурсы работают до завершения запроса и всё это время расходуют credits.",
+     "en": "Busy resources keep working until the query ends, and they use credits until then."
+    }
+   },
+   {
+    "text": {
+     "hy": "Այն դադար է առնում և շարունակվում վերսկսելուց հետո",
+     "ru": "Он приостанавливается и продолжается после возобновления",
+     "en": "It is paused and continues after the next resume"
+    },
+    "why": {
+     "hy": "Snowflake-ը հարցումը կես ճանապարհին չի պահում։",
+     "ru": "Snowflake не ставит запрос на паузу.",
+     "en": "Snowflake does not pause a query halfway."
+    }
+   },
+   {
+    "text": {
+     "hy": "Հրամանը մերժվում է, քանի դեռ հարցում է կատարվում",
+     "ru": "Команда отклоняется, пока выполняется запрос",
+     "en": "The command is rejected while a query is running"
+    },
+    "why": {
+     "hy": "Warehouse-ը կարելի է կանգնեցնել ցանկացած պահի։",
+     "ru": "Warehouse можно остановить в любой момент.",
+     "en": "A warehouse can be suspended at any time."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-22",
+  "ref": "1.4.1#control",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-privileges",
+  "text": {
+   "hy": "Դերը պետք է կարողանա կանգնեցնել և վերսկսել warehouse-ը, բայց ոչ փոխել դրա չափը։ Ո՞ր իրավունքն է պետք։",
+   "ru": "Роль должна останавливать и возобновлять warehouse, но не менять его размер. Какая привилегия нужна?",
+   "en": "A role must be able to suspend and resume a warehouse, but not change its size. Which privilege does it need?"
+  },
+  "options": [
+   {
+    "text": "USAGE",
+    "why": {
+     "hy": "Թույլ է տալիս միայն հարցումներ կատարել warehouse-ի վրա։",
+     "ru": "Позволяет только выполнять запросы на warehouse.",
+     "en": "It only allows running queries on the warehouse."
+    }
+   },
+   {
+    "text": "OPERATE",
+    "correct": true,
+    "why": {
+     "hy": "Թույլ է տալիս փոխել warehouse-ի վիճակը և ընդհատել հարցումները։",
+     "ru": "Позволяет менять состояние warehouse и прерывать запросы.",
+     "en": "It allows changing the state of the warehouse and aborting queries."
+    }
+   },
+   {
+    "text": "MODIFY",
+    "why": {
+     "hy": "Թույլ է տալիս փոխել հատկությունները, այդ թվում՝ չափը, իսկ դա պետք չէ։",
+     "ru": "Позволяет менять свойства, в том числе размер, а это не нужно.",
+     "en": "It allows changing properties, including the size, which the role must not do."
+    }
+   },
+   {
+    "text": "MONITOR",
+    "why": {
+     "hy": "Թույլ է տալիս միայն տեսնել հարցումներն ու վիճակագրությունը։",
+     "ru": "Позволяет только смотреть запросы и статистику.",
+     "en": "It only allows viewing queries and usage statistics."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-23",
+  "ref": "1.4.1#control",
+  "difficulty": 3,
+  "docs": "https://docs.snowflake.com/en/sql-reference/parameters",
+  "text": {
+   "hy": "STATEMENT_TIMEOUT_IN_SECONDS-ը սեսիայի համար 600 է, իսկ warehouse-ի համար՝ 300։ Քանի՞ վայրկյան կատարվելուց հետո հարցումը կչեղարկվի։",
+   "ru": "STATEMENT_TIMEOUT_IN_SECONDS равен 600 для сессии и 300 для warehouse. Через сколько секунд выполнения запрос будет отменён?",
+   "en": "STATEMENT_TIMEOUT_IN_SECONDS is 600 for the session and 300 for the warehouse. After how many seconds of running is a query cancelled?"
+  },
+  "options": [
+   {
+    "text": "300",
+    "correct": true,
+    "why": {
+     "hy": "Սեսիայի և warehouse-ի արժեքներից գործում է զրոյից մեծ ամենափոքրը։",
+     "ru": "Из значений сессии и warehouse действует наименьшее, которое больше нуля.",
+     "en": "Between the session and the warehouse, the lowest value above zero applies."
+    }
+   },
+   {
+    "text": "600",
+    "why": {
+     "hy": "Սեսիայի արժեքն առաջնահերթություն չունի warehouse-ի նկատմամբ։",
+     "ru": "У значения сессии нет приоритета перед warehouse.",
+     "en": "The session value does not take priority over the warehouse."
+    }
+   },
+   {
+    "text": "900",
+    "why": {
+     "hy": "Արժեքները չեն գումարվում։",
+     "ru": "Значения не складываются.",
+     "en": "The values are not added together."
+    }
+   },
+   {
+    "text": "172800",
+    "why": {
+     "hy": "Սա լռելյայն արժեքն է, երբ ոչ մի տեղ ուրիշը նշված չէ։",
+     "ru": "Это значение по умолчанию, когда другое нигде не задано.",
+     "en": "This is the default, used when no other value is set."
+    }
+   }
+  ]
+ }
+]

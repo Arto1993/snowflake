@@ -1,0 +1,150 @@
+<Goals>
+- ասել, թե որն է ամենացածր edition-ը, որտեղ կա տվյալ հնարավորությունը
+- տարբերել Business Critical-ը Virtual Private Snowflake-ից
+- բացատրել, թե ինչից է կախված credit-ի գինը
+- փոխել account-ի edition-ը
+</Goals>
+
+<Section id="four" title="Չորս edition, և ամեն մեկը ներառում է նախորդը">
+
+| Edition | Ինչ է ավելացնում | Ում համար է |
+|---|---|---|
+| Standard | Ամբողջ հիմնական մասը | Թիմեր, որոնց ներքևում գրվածը պետք չէ |
+| Enterprise | Ավելի երկար Time Travel, multi-cluster warehouse-ներ, տվյալների պաշտպանության policy-ներ | Մեծ ընկերություններ |
+| Business Critical | Failover, մասնավոր կապ, քո սեփական գաղտնագրման բանալին | Շատ զգայուն տվյալներ, օրինակ՝ բժշկական |
+| Virtual Private Snowflake (VPS) | Լրիվ առանձին միջավայր | Ամենախիստ պահանջները, օրինակ՝ բանկերում |
+
+Ամբողջ աղյուսակն անգիր անել պետք չէ։ Հիշիր սահմանը՝ որ edition-ում է հնարավորությունն առաջին անգամ հայտնվում։ Դրանից բարձր բոլոր edition-ներում այն նույնպես կա։
+
+</Section>
+
+<Section id="enterprise" title="Ինչն է սկսվում Enterprise-ից">
+
+| Ոլորտ | Հնարավորություններ |
+|---|---|
+| Վերականգնում | Time Travel մինչև 90 օր՝ 1-ի փոխարեն |
+| Հաշվարկ | Multi-cluster warehouse-ներ |
+| Արագություն | Materialized view-եր, Search Optimization, Query Acceleration |
+| Տվյալների հասանելիություն | Masking policy-ներ, row access policy-ներ, aggregation և projection policy-ներ |
+| Վերահսկում | Զգայուն տվյալների դասակարգում, `ACCESS_HISTORY` view-ն, տվյալների որակի չափումներ |
+| Գաղտնագրում | Տվյալների ամենամյա վերագաղտնագրում նոր բանալիով (rekeying) |
+| Թողարկումներ | Շաբաթական նոր տարբերակները 24 ժամ շուտ |
+
+</Section>
+
+<Section id="critical" title="Business Critical և VPS">
+
+Business Critical-ն ավելացնում է երեք բան, որոնք հարցի մեջ հեշտ է ճանաչել.
+
+- **Failover և failback։** Եթե մեկ account-ն անհասանելի է, աշխատանքը շարունակվում է մյուսում, և հաճախորդների միացումները վերահասցեավորվում են։
+- **Մասնավոր կապ։** Տվյալները փոխանցվում են AWS PrivateLink-ով, Azure Private Link-ով կամ Google Cloud Private Service Connect-ով։
+- **Tri-Secret Secure։** Գաղտնագրման բանալիներից մեկը դու ես կառավարում։
+
+Այս edition-ն աջակցում է նաև բժշկական տվյալներին (PHI՝ ըստ HIPAA-ի և HITRUST CSF-ի) և վճարային քարտերի տվյալներին (PCI DSS)։ PHI պահելուց առաջ պետք է նաև Snowflake-ի հետ պայմանագիր ստորագրել, որը կոչվում է BAA։
+
+VPS-ն ունի նույն հնարավորությունները, բայց այնպիսի միջավայրում, որը սարքերը չի կիսում Snowflake-ի ուրիշ account-ների հետ։ Այն ունի իր metadata-ի պահեստը և իր հաշվողական ռեսուրսները։ Մեկուսացման գինն այն է, որ չկան Snowflake Marketplace և հանրային listing-ներ։
+
+</Section>
+
+<Section id="everywhere" title="Ինչ կա ցանկացած edition-ում">
+
+Այս հնարավորությունները «բարդ» են հնչում, բայց կան նաև Standard-ում։
+
+- բոլոր տվյալների գաղտնագրում, MFA, SSO, OAuth և network policy-ներ
+- դերերի վրա հիմնված իրավունքներ
+- Time Travel մինչև 1 օր և Fail-safe՝ 7 օր
+- resource monitor-ներ
+- stream-եր, task-եր և dynamic table-ներ
+- Snowpipe, Snowpipe Streaming և Snowpark
+- clustering key-եր, hybrid և Iceberg table-ներ
+- database-ի և share-ի replication organization-ի ուրիշ account
+- tag-եր ստեղծել և նշանակել. tag-երի տարածման և tag-ով masking-ի համար պետք է Enterprise
+
+Նշիր, թե ինչ է պետք ընկերությանը, և տես, թե որ ամենացածր edition-ը կհամապատասխանի։
+
+<EditionPicker
+  items={[
+    { need: 'Տվյալների գաղտնագրում և մուտք MFA-ով', edition: 'standard' },
+    { need: 'Credit-ների սահմանափակում resource monitor-ով', edition: 'standard' },
+    { need: 'Database-ի պատճեն ուրիշ account-ում', edition: 'standard' },
+    { need: 'Աղյուսակի վերականգնում այնպես, ինչպես 30 օր առաջ էր', edition: 'enterprise' },
+    { need: 'Մի քանի կլաստեր մեկ warehouse-ում', edition: 'enterprise' },
+    { need: 'Սյունակի անձնական տվյալները որոշ դերերից թաքցնել', edition: 'enterprise' },
+    { need: 'Materialized view-եր', edition: 'enterprise' },
+    { need: 'Խափանման դեպքում անցում ուրիշ account', edition: 'critical' },
+    { need: 'Միացում AWS PrivateLink-ով', edition: 'critical' },
+    { need: 'Սեփական գաղտնագրման բանալու կառավարում', edition: 'critical' },
+    { need: 'Սարքեր, որոնք չեն կիսվում Snowflake-ի ուրիշ account-ների հետ', edition: 'vps' },
+  ]}
+/>
+
+</Section>
+
+<Section id="price" title="Ինչից է կախված գինը">
+
+Edition-ը փոխում է **մեկ credit-ի գինը**, ոչ թե credit-ների քանակը։ Medium Gen1 warehouse-ը ցանկացած edition-ում ժամում ծախսում է 4 credit, բայց Enterprise-ում ամեն credit-ն ավելի թանկ է, քան Standard-ում։
+
+Գինը կախված է նաև երկու ուրիշ բանից.
+
+- account-ի cloud հարթակից և region-ից
+- վճարման ձևից՝ **On Demand** (վճարում ես օգտագործածի չափով, առանց երկար պարտավորության) կամ **Capacity** (գինն ավելի ցածր է, բայց ծավալի համար վճարում ես առաջուց)
+
+Trial account-ն աշխատում է 30 օր կամ մինչև անվճար գումարի սպառվելը՝ կախված նրանից, թե որն ավելի շուտ կլինի։
+
+</Section>
+
+<Section id="change" title="Ինչպես փոխել edition-ը">
+
+Edition-ը նշվում է account-ը ստեղծելիս։ Հետո այն կարող է փոխել organization-ի ադմինիստրատորը.
+
+```sql
+ALTER ACCOUNT acct_1 SET EDITION = 'ENTERPRISE';
+```
+
+- Edition-ն իջեցնելուց առաջ պետք է հրաժարվել ավելի բարձր edition-ի հնարավորություններից։ Օրինակ՝ քանի դեռ account-ում masking policy-ներ կան, Standard-ին վերադառնալ չես կարող։
+- Փոփոխությունից հետո նույն օրն edition-ն իջեցնել չի լինի։
+- VPS անցնելը հնարավոր է միայն Snowflake Support-ի միջոցով։
+
+<Scenarios
+  title="Ո՞րն է համապատասխանող ամենացածր edition-ը"
+  options={{ standard: 'Standard', enterprise: 'Enterprise', critical: 'Business Critical', vps: 'VPS' }}
+  items={[
+    { text: 'Ստարտափը ֆայլերը բեռնում է Snowpipe-ով, մշակում stream-երով ու task-երով և ծախսը սահմանափակում resource monitor-ով։', answer: 'standard', why: 'Այս բոլոր հնարավորությունները կան ցանկացած edition-ում։' },
+    { text: 'Խանութն ուզում է վաճառքի աղյուսակը տեսնել այնպես, ինչպես երկու շաբաթ առաջ էր։', answer: 'enterprise', why: 'Standard-ում Time Travel-ը մինչև 1 օր է, Enterprise-ում՝ մինչև 90։' },
+    { text: 'Կլինիկան PHI է պահում և պետք է շարունակի աշխատել, եթե հիմնական region-ն անհասանելի դառնա։', answer: 'critical', why: 'Թե՛ PHI-ի աջակցությունը, թե՛ failover-ը սկսվում են Business Critical-ից։' },
+    { text: 'Բանկը թույլ չի տալիս, որ իր տվյալները մշակվեն այնպիսի սարքերի վրա, որոնք օգտագործում են Snowflake-ի ուրիշ account-ներ։', answer: 'vps', why: 'Լրիվ առանձին միջավայր կա միայն VPS-ում։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Replication-ը և failover-ը տարբեր բաներ են։ Database-ն ուրիշ account պատճենել կարելի է ցանկացած edition-ում, իսկ failover-ի համար պետք է Business Critical։
+- Բոլոր տվյալները գաղտնագրված են ցանկացած edition-ում։ Business Critical պետք է միայն Tri-Secret Secure-ի, այսինքն՝ քո սեփական բանալու համար։
+- PrivateLink-ը VPS չի նշանակում։ Մասնավոր կապն արդեն կա Business Critical-ում։
+- Permanent աղյուսակների Fail-safe-ը 7 օր է ցանկացած edition-ում։ Edition-ից կախված է միայն Time Travel-ի առավելագույն տևողությունը։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Standard Edition-ով account-ը չի կարող database-ը replication-ով տեղափոխել իր organization-ի ուրիշ account։">
+Database-ի և share-ի replication-ը կա ցանկացած edition-ում։ Standard-ում չկա failover։
+</Check>
+
+<Check answer={false} statement="Նույն Medium warehouse-ը Enterprise-ում ժամում ավելի շատ credit է ծախսում, քան Standard-ում։">
+Credit-ների քանակը նույնն է։ Տարբեր է ամեն credit-ի գինը։
+</Check>
+
+<Check answer={true} statement="Masking policy-ներ ունեցող Enterprise account-ը հնարավոր չէ իջեցնել Standard, քանի դեռ այդ policy-ները ջնջված չեն։">
+Իջեցնելուց առաջ պետք է հրաժարվել այն ամենից, ինչ ավելի ցածր edition-ում չկա։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowflake editions](https://docs.snowflake.com/en/user-guide/intro-editions)
+- [Working with account editions](https://docs.snowflake.com/en/user-guide/organizations-manage-accounts-editions)
+- [Replication and failover](https://docs.snowflake.com/en/user-guide/account-replication-intro)
+- [Object tagging](https://docs.snowflake.com/en/user-guide/object-tagging/introduction)
+- [Trial accounts](https://docs.snowflake.com/en/user-guide/admin-trial-account)
+</Docs>

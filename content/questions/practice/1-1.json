@@ -1,0 +1,1289 @@
+[
+  {
+    "id": "1.1-01",
+    "ref": "1.1.1#hybrid",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+    "text": {
+      "hy": "Ո՞ր նկարագրությունն է համապատասխանում Snowflake-ի ճարտարապետությանը։",
+      "ru": "Какое описание подходит к архитектуре Snowflake?",
+      "en": "Which description fits the architecture of Snowflake?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Shared-disk. բոլոր հանգույցները կարդում են մեկ պահեստից, զուգահեռ կլաստերներ չկան",
+          "ru": "Shared-disk: все узлы читают одно хранилище, параллельных кластеров нет",
+          "en": "Shared-disk: all nodes read one store, and there are no parallel clusters"
+        },
+        "why": {
+          "hy": "Կենտրոնական պահեստը սխեմայի միայն կեսն է։ Հարցումները կատարում են զուգահեռ կլաստերներ։",
+          "ru": "Центральное хранилище — только половина схемы. Запросы выполняют параллельные кластеры.",
+          "en": "One central store is only half of the picture. Queries run on parallel clusters."
+        }
+      },
+      {
+        "text": {
+          "hy": "Shared-nothing. ամեն հանգույց մշտապես տիրապետում է աղյուսակների մի մասին",
+          "ru": "Shared-nothing: каждый узел постоянно владеет частью таблиц",
+          "en": "Shared-nothing: each node permanently owns part of the tables"
+        },
+        "why": {
+          "hy": "Հանգույցները տվյալներն իրենց մոտ պահում են միայն աշխատելիս։ Աղյուսակները կենտրոնական պահեստում են։",
+          "ru": "Узлы держат данные у себя только во время работы. Таблицы лежат в центральном хранилище.",
+          "en": "Nodes keep data locally only while they work. The tables are in a central store."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հիբրիդ. մեկ կենտրոնական պահեստ և զուգահեռ հաշվողական կլաստերներ",
+          "ru": "Гибрид: одно центральное хранилище и параллельные вычислительные кластеры",
+          "en": "A hybrid: one central data store and parallel compute clusters"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պահեստը վերցված է shared-disk-ից, իսկ MPP կլաստերները՝ shared-nothing-ից։",
+          "ru": "Хранилище взято из shared-disk, а MPP-кластеры — из shared-nothing.",
+          "en": "The store comes from shared-disk, and the MPP clusters from shared-nothing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ հզոր սերվեր, որը մեծացնում են տվյալների աճի հետ",
+          "ru": "Один мощный сервер, который увеличивают по мере роста данных",
+          "en": "One powerful server whose size is increased as data grows"
+        },
+        "why": {
+          "hy": "Պահումն ու հաշվարկը բաժանված են և աճում են իրարից անկախ։",
+          "ru": "Хранение и вычисления разделены и растут независимо.",
+          "en": "Storage and compute are separate and grow independently."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-02",
+    "ref": "1.1.1#services",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+    "text": {
+      "hy": "Ո՞ր շերտում է հարցումը վերլուծվում և օպտիմալացվում։",
+      "ru": "В каком слое запрос разбирается и оптимизируется?",
+      "en": "In which layer is a query parsed and optimized?"
+    },
+    "options": [
+      {
+        "text": "Database storage",
+        "why": {
+          "hy": "Այս շերտը պահում է տվյալները և պլաններ չի կազմում։",
+          "ru": "Этот слой хранит данные и не строит планы.",
+          "en": "This layer keeps the data and does not build plans."
+        }
+      },
+      {
+        "text": "Cloud services",
+        "correct": true,
+        "why": {
+          "hy": "Պլանը կազմվում է այստեղ, հետո այն կատարում է warehouse-ը։",
+          "ru": "План строится здесь, а потом его выполняет warehouse.",
+          "en": "The plan is built here, and the warehouse then carries it out."
+        }
+      },
+      {
+        "text": "Compute",
+        "why": {
+          "hy": "Warehouse-ն ստանում է պատրաստի պլանը և միայն կատարում այն։",
+          "ru": "Warehouse получает готовый план и только выполняет его.",
+          "en": "The warehouse gets a finished plan and only carries it out."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտատիրոջ համակարգչի driver-ը",
+          "ru": "Драйвер на компьютере пользователя",
+          "en": "The driver on the user’s computer"
+        },
+        "why": {
+          "hy": "Driver-ը միայն ուղարկում է հարցման տեքստը և ստանում արդյունքը։",
+          "ru": "Драйвер только отправляет текст запроса и получает результат.",
+          "en": "The driver only sends the query text and receives the result."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-03",
+    "ref": "1.1.1#services",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-optimize-cloud-services",
+    "text": {
+      "hy": "Ո՞ր երկու հրամաններն են կատարվում առանց warehouse-ի։",
+      "ru": "Какие две команды выполняются без warehouse?",
+      "en": "Which two statements run without a warehouse?"
+    },
+    "options": [
+      {
+        "text": "INSERT INTO orders SELECT * FROM orders_stage;",
+        "why": {
+          "hy": "DML-ը կարդում և գրում է աղյուսակի տվյալներ, ուստի warehouse է պետք։",
+          "ru": "DML читает и записывает данные таблиц, поэтому нужен warehouse.",
+          "en": "DML reads and writes table data, so it needs a warehouse."
+        }
+      },
+      {
+        "text": "CREATE TABLE orders_copy CLONE orders;",
+        "correct": true,
+        "why": {
+          "hy": "Կլոնավորելիս ստեղծվում է միայն metadata։",
+          "ru": "При клонировании создаются только метаданные.",
+          "en": "Cloning creates only metadata."
+        }
+      },
+      {
+        "text": "SELECT region, SUM(amount) FROM orders GROUP BY region;",
+        "why": {
+          "hy": "Գումարները պետք է կարդալ աղյուսակից և գումարել։",
+          "ru": "Суммы нужно прочитать из таблицы и сложить.",
+          "en": "The amounts have to be read from the table and added up."
+        }
+      },
+      {
+        "text": "SHOW WAREHOUSES;",
+        "correct": true,
+        "why": {
+          "hy": "SHOW հրամանները կարդում են միայն metadata։",
+          "ru": "Команды SHOW читают только метаданные.",
+          "en": "SHOW commands read only metadata."
+        }
+      },
+      {
+        "text": "COPY INTO orders FROM @orders_stage;",
+        "why": {
+          "hy": "Ֆայլերը COPY INTO-ով բեռնում է warehouse-ը։",
+          "ru": "Загрузку файлов через COPY INTO выполняет warehouse.",
+          "en": "Loading files with COPY INTO is work for a warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-04",
+    "ref": "1.1.1#services",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-compute",
+    "text": {
+      "hy": "Մեկ օրում warehouse-ները ծախսել են 200 credit, իսկ cloud services-ը՝ 26։ Քանի՞ credit կհաշվարկվի cloud services-ի համար։",
+      "ru": "За день warehouses потратили 200 credits, а cloud services — 26. Сколько credits начислят за cloud services?",
+      "en": "In one day, warehouses used 200 credits and cloud services used 26. How many credits are billed for cloud services?"
+    },
+    "options": [
+      {
+        "text": "0",
+        "why": {
+          "hy": "Անվճար կլիներ միայն մինչև 20 credit, այսինքն՝ 200-ի 10%-ը։",
+          "ru": "Бесплатно было бы только до 20 credits, то есть до 10% от 200.",
+          "en": "It would be free only up to 20 credits, which is 10% of 200."
+        }
+      },
+      {
+        "text": "6",
+        "correct": true,
+        "why": {
+          "hy": "200-ի 10%-ը 20 է։ Վճարում ես դրանից ավելի մասի համար՝ 26 − 20։",
+          "ru": "10% от 200 — это 20. Вы платите за то, что сверх: 26 − 20.",
+          "en": "10% of 200 is 20. You pay for what is above that: 26 − 20."
+        }
+      },
+      {
+        "text": "20",
+        "why": {
+          "hy": "20-ն այն մասն է, որը չի հաշվարկվում։",
+          "ru": "20 — это та часть, которую не начисляют.",
+          "en": "20 is the part that is not billed."
+        }
+      },
+      {
+        "text": "26",
+        "why": {
+          "hy": "Սահմանն անցնելը չի չեղարկում այն։ Հաշվարկվում է միայն 10%-ից ավելի մասը։",
+          "ru": "Превышение не отменяет лимит. Начисляется только часть сверх 10%.",
+          "en": "Going over the limit does not cancel it. Only the part above 10% is billed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-05",
+    "ref": "1.1.1#services",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-compute",
+    "text": {
+      "hy": "Երկուշաբթի warehouse-ները ծախսել են 100 credit, cloud services-ը՝ 5։ Երեքշաբթի warehouse-ները՝ 10, cloud services-ը՝ 4։ Երկու օրվա համար քանի՞ credit կհաշվարկվի cloud services-ի համար։",
+      "ru": "В понедельник warehouses потратили 100 credits, а cloud services — 5. Во вторник warehouses — 10, а cloud services — 4. Сколько credits начислят за cloud services за два дня?",
+      "en": "On Monday, warehouses used 100 credits and cloud services 5. On Tuesday, warehouses used 10 and cloud services 4. How many credits are billed for cloud services over the two days?"
+    },
+    "options": [
+      {
+        "text": "0",
+        "why": {
+          "hy": "Այդպես կստացվի, եթե երկու օրը գումարես. 9-ը փոքր է 11-ից։ Բայց ամեն օրն առանձին է հաշվարկվում։",
+          "ru": "Так получится, если сложить оба дня: 9 меньше 11. Но каждый день считается отдельно.",
+          "en": "This is the result if you add both days together: 9 is less than 11. But each day is counted separately."
+        }
+      },
+      {
+        "text": "3",
+        "correct": true,
+        "why": {
+          "hy": "Երկուշաբթին իր 10 credit-ի սահմանի մեջ է։ Երեքշաբթի սահմանը 1 է, ուստի կհաշվարկվի 4 − 1 = 3։",
+          "ru": "Понедельник укладывается в свой лимит 10. Во вторник лимит равен 1, поэтому начислят 4 − 1 = 3.",
+          "en": "Monday is within its limit of 10. On Tuesday the limit is 1, so 4 − 1 = 3 are billed."
+        }
+      },
+      {
+        "text": "4",
+        "why": {
+          "hy": "Երեքշաբթին էլ ունի անվճար մաս. 10 credit-ի 10%-ը 1 է։",
+          "ru": "Во вторник тоже есть бесплатная часть: 10% от 10 credits — это 1.",
+          "en": "Tuesday also has a free part: 10% of 10 credits is 1."
+        }
+      },
+      {
+        "text": "9",
+        "why": {
+          "hy": "Սա cloud services-ի ամբողջ ծախսն է՝ առանց ամենօրյա 10%-ի հանման։",
+          "ru": "Это весь расход cloud services без ежедневной поправки в 10%.",
+          "en": "This is all cloud services usage, without the daily 10% adjustment."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-06",
+    "ref": "1.1.1#compute",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+    "text": {
+      "hy": "Գիշերային բեռնումն ու առավոտյան հաշվետվություններն օգտագործում են մեկ warehouse և նույն աղյուսակները։ Երբ բեռնումն ուշանում է, հաշվետվությունները դանդաղում են։ Ի՞նչը կվերացնի խնդիրն առանց տվյալները պատճենելու։",
+      "ru": "Ночная загрузка и утренние отчёты используют один warehouse и одни и те же таблицы. Когда загрузка затягивается, отчёты тормозят. Что уберёт конфликт без копирования данных?",
+      "en": "Nightly data loading and the morning reports use one warehouse and the same tables. When loading runs late, the reports become slow. What removes the conflict without copying data?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հաշվետվությունների համար կլոնավորել աղյուսակները և թողնել նույն warehouse-ը",
+          "ru": "Клонировать таблицы для отчётов и оставить тот же warehouse",
+          "en": "Clone the tables for the reports and keep the same warehouse"
+        },
+        "why": {
+          "hy": "Խնդիրն աղյուսակները չեն։ Երկու աշխատանքը դարձյալ կկիսեն մեկ warehouse։",
+          "ru": "Дело не в таблицах. Обе задачи всё равно будут делить один warehouse.",
+          "en": "The tables are not the problem. Both jobs would still compete for one warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Database-ի replication անել ուրիշ region",
+          "ru": "Реплицировать базу в другой регион",
+          "en": "Replicate the database to another region"
+        },
+        "why": {
+          "hy": "Դա տվյալների պատճենում է և պետք չէ. բավական է առանձնացնել հաշվարկը։",
+          "ru": "Это копирование данных, и оно не нужно: достаточно отдельных вычислений.",
+          "en": "That copies the data, and it is not needed: separate compute is enough."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակները տեղափոխել internal stage",
+          "ru": "Перенести таблицы в internal stage",
+          "en": "Move the tables to an internal stage"
+        },
+        "why": {
+          "hy": "Stage-ը պահում է բեռնման և արտահանման ֆայլեր։ Այն բեռը չի բաժանում։",
+          "ru": "Stage хранит файлы для загрузки и выгрузки. Нагрузку он не разделяет.",
+          "en": "A stage keeps files for loading and unloading. It does not separate workloads."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հաշվետվություններին տալ առանձին warehouse",
+          "ru": "Выделить отчётам отдельный warehouse",
+          "en": "Give the reports a separate warehouse"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Warehouse-ներն իրենց ռեսուրսները չեն կիսում, և բոլորը կարող են կարդալ նույն աղյուսակները։",
+          "ru": "Warehouses не делят ресурсы, и все могут читать одни и те же таблицы.",
+          "en": "Warehouses do not share resources, and all of them can read the same tables."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-07",
+    "ref": "1.1.1#compute",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/warehouses-considerations",
+    "text": {
+      "hy": "Ի՞նչ է կորչում, երբ warehouse-ը կանգնում է։",
+      "ru": "Что теряется при остановке warehouse?",
+      "en": "What is lost when a warehouse is suspended?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակների տվյալների իր լոկալ cache-ը",
+          "ru": "Его локальный кэш данных таблиц",
+          "en": "Its local cache of table data"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Վերսկսվելուց հետո cache-ը նորից է լցվում, և առաջին հարցումները կարող են ավելի դանդաղ լինել։",
+          "ru": "После возобновления кэш наполняется заново, и первые запросы могут идти медленнее.",
+          "en": "After resuming, the cache fills up again, so the first queries may be slower."
+        }
+      },
+      {
+        "text": {
+          "hy": "Իր բեռնած աղյուսակները",
+          "ru": "Таблицы, которые он загрузил",
+          "en": "The tables it loaded"
+        },
+        "why": {
+          "hy": "Աղյուսակները պահեստի շերտում են և warehouse-ից կախված չեն։",
+          "ru": "Таблицы лежат в слое хранения и от warehouse не зависят.",
+          "en": "Tables are in the storage layer and do not depend on a warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նախորդ հարցումների պահված արդյունքները",
+          "ru": "Сохранённые результаты прошлых запросов",
+          "en": "The saved results of earlier queries"
+        },
+        "why": {
+          "hy": "Պահված արդյունքները մնում են 24 ժամ՝ անկախ նրանից, warehouse-ն աշխատում է, թե ոչ։",
+          "ru": "Сохранённые результаты хранятся 24 часа, работает warehouse или нет.",
+          "en": "Saved results are kept for 24 hours whether the warehouse runs or not."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նրա վրա տրված իրավունքները",
+          "ru": "Выданные на него привилегии",
+          "en": "The privileges granted on it"
+        },
+        "why": {
+          "hy": "Իրավունքները metadata են cloud services-ում և մնում են տեղում։",
+          "ru": "Привилегии — это метаданные в cloud services, они остаются.",
+          "en": "Privileges are metadata in cloud services and stay in place."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-08",
+    "ref": "1.1.1#storage",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+    "text": {
+      "hy": "Ո՞վ է որոշում, թե սովորական աղյուսակն ինչպես բաժանվի micro-partition-ների և սեղմվի։",
+      "ru": "Кто решает, как обычная таблица делится на micro-partitions и сжимается?",
+      "en": "Who decides how a regular table is split into micro-partitions and compressed?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակի տերը՝ CREATE TABLE-ում",
+          "ru": "Владелец таблицы в CREATE TABLE",
+          "en": "The table owner, in CREATE TABLE"
+        },
+        "why": {
+          "hy": "Micro-partition-ներն ինքնաբերաբար են ստեղծվում։ DDL-ում դրանք չեն նկարագրում։",
+          "ru": "Micro-partitions создаются автоматически. В DDL их не описывают.",
+          "en": "Micro-partitions are created automatically. You don’t describe them in DDL."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բեռնման համար ընտրված warehouse-ի չափը",
+          "ru": "Размер warehouse, выбранный для загрузки",
+          "en": "The warehouse size chosen for loading"
+        },
+        "why": {
+          "hy": "Չափը տալիս է հաշվողական հզորություն և պահման ձևաչափը չի որոշում։",
+          "ru": "Размер даёт вычислительную мощность и не определяет формат хранения.",
+          "en": "The size gives compute power and does not set the storage format."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ը՝ ինքնաբերաբար",
+          "ru": "Snowflake, автоматически",
+          "en": "Snowflake, automatically"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ֆայլերի չափը, կառուցվածքը, սեղմումն ու վիճակագրությունը կառավարում է Snowflake-ը։",
+          "ru": "Snowflake управляет размером файлов, структурой, сжатием и статистикой.",
+          "en": "Snowflake manages file size, structure, compression and statistics."
+        }
+      },
+      {
+        "text": {
+          "hy": "ACCOUNTADMIN-ը՝ account-ի պարամետրով",
+          "ru": "ACCOUNTADMIN через параметр аккаунта",
+          "en": "ACCOUNTADMIN, with an account parameter"
+        },
+        "why": {
+          "hy": "Այդպիսի կարգավորում չկա. սա ծառայության մասն է։",
+          "ru": "Такой настройки нет: это часть управляемого сервиса.",
+          "en": "There is no such setting: this is part of the managed service."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-09",
+    "ref": "1.1.1#storage",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-data-storage",
+    "text": {
+      "hy": "Ինչի՞ց է հաշվարկվում պահման ամսական վճարը։",
+      "ru": "На чём основан счёт за хранение за месяц?",
+      "en": "What is the monthly storage bill based on?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Տվյալների ամենամեծ ծավալը մինչև սեղմումը",
+          "ru": "Наибольший объём данных до сжатия",
+          "en": "The largest size of the data before compression"
+        },
+        "why": {
+          "hy": "Աղյուսակների համար վճարում են ըստ սեղմված չափի։",
+          "ru": "Таблицы оплачиваются по сжатому размеру.",
+          "en": "Tables are billed by their compressed size."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն օրվա միջին ծավալը՝ սեղմված վիճակում",
+          "ru": "Средний объём за каждый день, в сжатом виде",
+          "en": "The average amount stored each day, compressed"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա մեջ են նաև Time Travel-ի և Fail-safe-ի պատմական տվյալները։",
+          "ru": "Сюда входят и исторические данные для Time Travel и Fail-safe.",
+          "en": "This also includes historical data for Time Travel and Fail-safe."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակների չափն ամսվա վերջին օրը",
+          "ru": "Размер таблиц в последний день месяца",
+          "en": "The size of the tables on the last day of the month"
+        },
+        "why": {
+          "hy": "Մեկ օրը չի որոշում գինը. վերցվում է ամբողջ ամսվա միջինը։",
+          "ru": "Один день ничего не решает: берётся среднее за весь месяц.",
+          "en": "A single day does not decide the bill: the whole month is averaged."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումների կարդացած տերաբայթերի քանակը",
+          "ru": "Число терабайт, прочитанных запросами",
+          "en": "The number of terabytes read by queries"
+        },
+        "why": {
+          "hy": "Կարդալու համար վճարում ես warehouse-ի credit-ներով, ոչ թե պահման գնով։",
+          "ru": "Чтение оплачивается через credits warehouse, а не через хранение.",
+          "en": "Reading is paid for with warehouse credits, not through storage."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-10",
+    "ref": "1.1.1#storage",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-hybrid",
+    "text": {
+      "hy": "Հավելվածն անընդհատ կարդում և թարմացնում է առանձին տողեր, իսկ վերլուծաբանները նույն տվյալների հետ աշխատում են Snowflake-ում։ Աղյուսակի ո՞ր տեսակն է ստեղծված դրա համար։",
+      "ru": "Приложение постоянно читает и обновляет отдельные строки, а аналитики работают с теми же данными в Snowflake. Какой тип таблиц для этого создан?",
+      "en": "An application constantly reads and updates single rows, and analysts query the same data in Snowflake. Which table type is designed for this?"
+    },
+    "options": [
+      {
+        "text": "Apache Iceberg table",
+        "why": {
+          "hy": "Հարմար է արտաքին պահեստի data lake-ի համար, ոչ թե առանձին տողերի հետ արագ աշխատանքի։",
+          "ru": "Подходит для существующего data lake во внешнем хранилище, а не для быстрой работы со строками.",
+          "en": "It suits an existing data lake in external storage, not fast work with single rows."
+        }
+      },
+      {
+        "text": "External table",
+        "why": {
+          "hy": "Այն միայն կարդում է stage-ի ֆայլերը։ Տողեր թարմացնել չի կարելի։",
+          "ru": "Она только читает файлы из stage. Обновлять строки в ней нельзя.",
+          "en": "It only reads files from a stage. Rows cannot be updated in it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սովորական Snowflake table",
+          "ru": "Обычная таблица Snowflake",
+          "en": "A regular Snowflake table"
+        },
+        "why": {
+          "hy": "Դրա սյունակային ձևաչափը վերլուծության համար է, ոչ թե առանձին տողերի հաճախակի փոփոխության։",
+          "ru": "Её колоночный формат создан для аналитики, а не для частых изменений отдельных строк.",
+          "en": "Its columnar format is made for analytics, not for frequent changes of single rows."
+        }
+      },
+      {
+        "text": "Hybrid table",
+        "correct": true,
+        "why": {
+          "hy": "Այն տվյալները պահում է տողերով և հարմար է թե՛ տրանզակցիաների, թե՛ վերլուծության համար։",
+          "ru": "Она хранит данные по строкам и подходит и для транзакций, и для аналитики.",
+          "en": "It keeps data by rows and works with both transactions and analytics."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-11",
+    "ref": "1.1.1#managed",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-cloud-platforms",
+    "text": {
+      "hy": "Ո՞ր երկու պնդումներն են ճիշտ այն մասին, թե որտեղ է աշխատում Snowflake-ը։",
+      "ru": "Какие два утверждения о том, где работает Snowflake, верны?",
+      "en": "Which two statements about where Snowflake runs are correct?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Account-ի երեք շերտն էլ աշխատում են մեկ cloud հարթակում",
+          "ru": "Все три слоя аккаунта работают на одной облачной платформе",
+          "en": "All three layers of an account run on one cloud platform"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պահեստը, հաշվարկը և cloud services-ը նույն հարթակում են, որն ընտրված է account-ի համար։",
+          "ru": "Хранение, вычисления и cloud services находятся на платформе, выбранной для аккаунта.",
+          "en": "Storage, compute and cloud services are all on the platform chosen for the account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ account-ը կարող է միանգամից մի քանի region-ում աշխատել",
+          "ru": "Один аккаунт может работать сразу в нескольких регионах",
+          "en": "One account can work in several regions at once"
+        },
+        "why": {
+          "hy": "Ամեն account գտնվում է ճիշտ մեկ region-ում։ Ուրիշի համար ևս մեկ account է պետք։",
+          "ru": "Каждый аккаунт находится ровно в одном регионе. Для другого нужен ещё один аккаунт.",
+          "en": "Each account is in exactly one region. Another region needs another account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Enterprise-ով Snowflake-ը կարելի է տեղադրել քո սերվերների վրա",
+          "ru": "С Enterprise можно установить Snowflake на свои серверы",
+          "en": "With Enterprise, Snowflake can be installed on your own servers"
+        },
+        "why": {
+          "hy": "Դա ոչ մի edition թույլ չի տալիս։ Snowflake-ն աշխատում է միայն հանրային cloud-ներում։",
+          "ru": "Этого не позволяет ни один edition. Snowflake работает только в публичных облаках.",
+          "en": "No edition allows this. Snowflake runs only in public clouds."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ organization-ի account-ները կարող են տարբեր cloud հարթակներում լինել",
+          "ru": "Аккаунты одной организации могут быть на разных облачных платформах",
+          "en": "Accounts of one organization can be on different cloud platforms"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարթակն ընտրվում է ամեն account-ի համար առանձին։",
+          "ru": "Платформу выбирают отдельно для каждого аккаунта.",
+          "en": "The platform is chosen separately for each account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հաճախորդն է որոշում, թե երբ տեղադրել նոր տարբերակը",
+          "ru": "Клиент сам решает, когда ставить новую версию",
+          "en": "The customer decides when to install a new version"
+        },
+        "why": {
+          "hy": "Թարմացումները տեղադրում է Snowflake-ը։ Քո կողմից տեղադրելու բան չկա։",
+          "ru": "Обновления ставит сам Snowflake. На вашей стороне ничего устанавливать не нужно.",
+          "en": "Snowflake installs updates itself. Nothing is installed on your side."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-12",
+    "ref": "1.1.1#compute",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-compute",
+    "text": {
+      "hy": "Snowpipe-ը ֆայլեր է բեռնում, իսկ account-ում ոչ մի warehouse չի աշխատում։ Որտեղի՞ց է հաշվողական հզորությունը։",
+      "ru": "Snowpipe загружает файлы, а в аккаунте не работает ни один warehouse. Откуда берутся вычисления?",
+      "en": "Snowpipe loads files, and no warehouse is running in the account. Where does the compute come from?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Cloud services շերտից՝ անվճար 10%-ի սահմաններում",
+          "ru": "Из слоя cloud services, в пределах бесплатных 10%",
+          "en": "From the cloud services layer, within the free 10%"
+        },
+        "why": {
+          "hy": "Serverless-ը հաշվի մեջ առանձին տող է և 10%-ի մեջ չի մտնում։",
+          "ru": "Serverless — отдельная строка в счёте, в эти 10% она не входит.",
+          "en": "Serverless compute is a separate line on the bill and is not part of the 10%."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հզորություն պետք չէ, ուստի բեռնումն անվճար է",
+          "ru": "Вычисления не нужны, поэтому загрузка бесплатна",
+          "en": "No compute is needed, so loading is free"
+        },
+        "why": {
+          "hy": "Ֆայլերը պետք է կարդալ և գրել աղյուսակի մեջ, և դրա համար վճարում են։",
+          "ru": "Файлы всё равно нужно прочитать и записать в таблицу, и это платно.",
+          "en": "Files still have to be read and written to a table, and that is paid for."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ի կառավարած ռեսուրսներից (serverless)",
+          "ru": "Из ресурсов, которыми управляет Snowflake (serverless)",
+          "en": "From resources that Snowflake manages (serverless)"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowflake-ն ինքն է տալիս և մեծացնում կամ փոքրացնում այդ ռեսուրսները, իսկ դու վճարում ես օգտագործածի համար։",
+          "ru": "Snowflake сам выделяет и масштабирует эти ресурсы, а вы платите за использование.",
+          "en": "Snowflake provides and resizes this compute itself, and you pay for its use."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ինքնաբերաբար միանում է օգտատիրոջ լռելյայն warehouse-ը",
+          "ru": "Автоматически запускается warehouse пользователя по умолчанию",
+          "en": "The user’s default warehouse is started automatically"
+        },
+        "why": {
+          "hy": "Snowpipe-ն ընդհանրապես չի օգտագործում քո warehouse-ները։",
+          "ru": "Snowpipe вообще не использует ваши warehouses.",
+          "en": "Snowpipe does not use your warehouses at all."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-13",
+    "ref": "1.1.1#services",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-optimize-cloud-services",
+    "text": {
+      "hy": "Գործիքն օրական տասնյակ հազարավոր անգամ դիմում է INFORMATION_SCHEMA-ին։ Ո՞ր ծախսն է դրանից աճում։",
+      "ru": "Инструмент обращается к INFORMATION_SCHEMA десятки тысяч раз в день. Какой расход из-за этого растёт?",
+      "en": "A tool queries INFORMATION_SCHEMA tens of thousands of times a day. Which usage grows because of this?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Warehouse-ի credit-ները",
+          "ru": "Credits warehouse",
+          "en": "Warehouse credits"
+        },
+        "why": {
+          "hy": "Դա ճիշտ կլիներ ACCOUNT_USAGE-ի համար, որին warehouse է պետք։",
+          "ru": "Это было бы верно для ACCOUNT_USAGE: ему нужен warehouse.",
+          "en": "That would be true for ACCOUNT_USAGE, which needs a warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պահման վճարը",
+          "ru": "Плата за хранение",
+          "en": "The storage bill"
+        },
+        "why": {
+          "hy": "Metadata կարդալը պահվող տվյալներ չի ավելացնում։",
+          "ru": "Чтение метаданных не увеличивает объём хранения.",
+          "en": "Reading metadata adds no stored data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկը. metadata-ի հարցումները միշտ անվճար են",
+          "ru": "Никакой: запросы к метаданным всегда бесплатны",
+          "en": "None: metadata queries are always free"
+        },
+        "why": {
+          "hy": "Դրանք անվճար են միայն այն ժամանակ, երբ cloud services-ը warehouse-ների ծախսի 10%-ի սահմանում է։",
+          "ru": "Они бесплатны, только пока cloud services укладывается в 10% от расхода warehouses.",
+          "en": "They are free only while cloud services stays within 10% of warehouse usage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Cloud services-ի credit-ները",
+          "ru": "Credits cloud services",
+          "en": "Cloud services credits"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այս հարցումներն օգտագործում են միայն cloud services։ Մեկն էժան է, բայց շատ մեծ քանակը կուտակվում է։",
+          "ru": "Эти запросы используют только cloud services. Один стоит мало, но огромное число складывается.",
+          "en": "These queries use only cloud services. One is cheap, but a very large number adds up."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-14",
+    "ref": "1.1.2#enterprise",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-editions",
+    "text": {
+      "hy": "Ո՞րն է ամենացածր edition-ը, որտեղ մեկ warehouse-ը կարող է մի քանի կլաստեր ունենալ։",
+      "ru": "В каком самом низком edition один warehouse может состоять из нескольких кластеров?",
+      "en": "What is the lowest edition in which one warehouse can have several clusters?"
+    },
+    "options": [
+      {
+        "text": "Standard",
+        "why": {
+          "hy": "Standard-ում warehouse-ը միշտ մեկ կլաստեր ունի։",
+          "ru": "В Standard у warehouse всегда один кластер.",
+          "en": "In Standard, a warehouse always has one cluster."
+        }
+      },
+      {
+        "text": "Enterprise",
+        "correct": true,
+        "why": {
+          "hy": "Multi-cluster warehouse-ները սկսվում են Enterprise-ից։",
+          "ru": "Multi-cluster warehouses начинаются с Enterprise.",
+          "en": "Multi-cluster warehouses start with Enterprise."
+        }
+      },
+      {
+        "text": "Business Critical",
+        "why": {
+          "hy": "Այստեղ էլ կան, բայց սա ամենացածր edition-ը չէ։",
+          "ru": "Они есть и здесь, но это не самый низкий edition.",
+          "en": "They are here too, but this is not the lowest edition."
+        }
+      },
+      {
+        "text": "Virtual Private Snowflake",
+        "why": {
+          "hy": "Այստեղ էլ կան, բայց դրանք ունեն նաև երկու ավելի ցածր edition-ներ։",
+          "ru": "Они есть и здесь, но их имеют и два более низких edition.",
+          "en": "They are here too, but two lower editions also have them."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-15",
+    "ref": "1.1.2#enterprise",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-time-travel",
+    "text": {
+      "hy": "Ընկերությանը պետք է permanent աղյուսակին դիմել այնպես, ինչպես այն 45 օր առաջ էր։ Ի՞նչն է բավական դրա համար։",
+      "ru": "Компании нужно обращаться к permanent-таблице в том виде, какой она была 45 дней назад. Чего для этого достаточно?",
+      "en": "A company needs to query a permanent table as it was 45 days ago. What is enough for this?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Standard՝ Time Travel-ը դնելով 45 օր",
+          "ru": "Standard, если задать Time Travel на 45 дней",
+          "en": "Standard, with the Time Travel period set to 45 days"
+        },
+        "why": {
+          "hy": "Standard-ում ժամկետը կարող է լինել միայն 0 կամ 1 օր։",
+          "ru": "В Standard период может быть только 0 или 1 день.",
+          "en": "In Standard the period can be only 0 or 1 day."
+        }
+      },
+      {
+        "text": {
+          "hy": "Enterprise՝ Time Travel-ը դնելով 45 օր",
+          "ru": "Enterprise, если задать Time Travel на 45 дней",
+          "en": "Enterprise, with the Time Travel period set to 45 days"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Enterprise-ից սկսած՝ permanent աղյուսակների ժամկետը կարող է մինչև 90 օր լինել։",
+          "ru": "Начиная с Enterprise, для permanent-таблиц период может быть до 90 дней.",
+          "en": "From Enterprise up, the period for permanent tables can be up to 90 days."
+        }
+      },
+      {
+        "text": {
+          "hy": "Standard, որովհետև Fail-safe-ը տվյալներն ավելի երկար է պահում",
+          "ru": "Standard, потому что Fail-safe хранит данные дольше",
+          "en": "Standard, because Fail-safe keeps the data longer"
+        },
+        "why": {
+          "hy": "Fail-safe-ն ավելացնում է միայն 7 օր, և դրա տվյալներին ինքդ դիմել չես կարող։",
+          "ru": "Fail-safe добавляет всего 7 дней, и обращаться к данным в нём самому нельзя.",
+          "en": "Fail-safe adds only 7 days, and you cannot query data in it yourself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն Business Critical կամ ավելի բարձր",
+          "ru": "Только Business Critical или выше",
+          "en": "Only Business Critical or higher"
+        },
+        "why": {
+          "hy": "Երկար Time Travel-ի համար ավելի ցածր edition-ն էլ է բավական։",
+          "ru": "Для длинного Time Travel достаточно более низкого edition.",
+          "en": "A lower edition is enough for long Time Travel."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-16",
+    "ref": "1.1.2#critical",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-editions",
+    "text": {
+      "hy": "Ո՞ր երկու հնարավորությունների համար է պետք Business Critical կամ ավելի բարձր edition։",
+      "ru": "Для каких двух функций нужен Business Critical или выше?",
+      "en": "Which two features need Business Critical or higher?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Database replication",
+          "ru": "Репликация базы данных",
+          "en": "Database replication"
+        },
+        "why": {
+          "hy": "Այն կա ցանկացած edition-ում։ Մի շփոթիր failover-ի հետ։",
+          "ru": "Она есть в любом edition. Не путайте её с failover.",
+          "en": "It is available in every edition. Do not confuse it with failover."
+        }
+      },
+      {
+        "text": {
+          "hy": "Failover account-ների միջև",
+          "ru": "Failover между аккаунтами",
+          "en": "Failover between accounts"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Failover-ը, failback-ը և հաճախորդների վերահասցեավորումը սկսվում են Business Critical-ից։",
+          "ru": "Failover, failback и перенаправление клиентов начинаются с Business Critical.",
+          "en": "Failover, failback and client redirect start with Business Critical."
+        }
+      },
+      {
+        "text": {
+          "hy": "Row access policy-ներ",
+          "ru": "Row access policies",
+          "en": "Row access policies"
+        },
+        "why": {
+          "hy": "Դրանց համար Enterprise-ը բավական է։",
+          "ru": "Для них достаточно Enterprise.",
+          "en": "Enterprise is enough for them."
+        }
+      },
+      {
+        "text": "Multi-factor authentication",
+        "why": {
+          "hy": "MFA-ն կա ցանկացած edition-ում։",
+          "ru": "MFA есть в любом edition.",
+          "en": "MFA is available in every edition."
+        }
+      },
+      {
+        "text": "Tri-Secret Secure",
+        "correct": true,
+        "why": {
+          "hy": "Գաղտնագրման սեփական բանալու կառավարումը սկսվում է Business Critical-ից։",
+          "ru": "Управление собственным ключом шифрования начинается с Business Critical.",
+          "en": "Managing your own encryption key starts with Business Critical."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-17",
+    "ref": "1.1.2#critical",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-editions",
+    "text": {
+      "hy": "Ի՞նչ կա Virtual Private Snowflake-ում, որ չկա Business Critical-ում։",
+      "ru": "Что есть в Virtual Private Snowflake, но нет в Business Critical?",
+      "en": "What does Virtual Private Snowflake have that Business Critical does not?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Միացում AWS PrivateLink-ով",
+          "ru": "Подключение через AWS PrivateLink",
+          "en": "Connection through AWS PrivateLink"
+        },
+        "why": {
+          "hy": "Մասնավոր կապն արդեն կա Business Critical-ում։",
+          "ru": "Приватное подключение есть уже в Business Critical.",
+          "en": "Private connectivity is already in Business Critical."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բժշկական տվյալների (PHI) աջակցություն",
+          "ru": "Поддержка медицинских данных (PHI)",
+          "en": "Support for medical data (PHI)"
+        },
+        "why": {
+          "hy": "PHI-ի աջակցությունը նույնպես սկսվում է Business Critical-ից։",
+          "ru": "Поддержка PHI тоже начинается с Business Critical.",
+          "en": "PHI support also starts with Business Critical."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պահվող տվյալների գաղտնագրում",
+          "ru": "Шифрование хранимых данных",
+          "en": "Encryption of stored data"
+        },
+        "why": {
+          "hy": "Տվյալները գաղտնագրվում են ցանկացած edition-ում։",
+          "ru": "Данные шифруются в любом edition.",
+          "en": "Data is encrypted in every edition."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միջավայր, որը սարքերը չի կիսում Snowflake-ի ուրիշ account-ների հետ",
+          "ru": "Среда, которая не делит оборудование с другими аккаунтами Snowflake",
+          "en": "An environment that shares no hardware with other Snowflake accounts"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լրիվ մեկուսացումը VPS-ի գլխավոր տարբերությունն է։",
+          "ru": "Полная изоляция — главное отличие VPS.",
+          "en": "Full isolation is the main difference of VPS."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-18",
+    "ref": "1.1.2#everywhere",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-editions",
+    "text": {
+      "hy": "Ընկերությունն օգտագործում է Standard Edition։ Սրանցից ո՞րն է նրան հասանելի առանց edition-ը փոխելու։",
+      "ru": "Компания использует Standard Edition. Что из этого доступно ей без смены edition?",
+      "en": "A company uses Standard Edition. Which of these can it use without changing the edition?"
+    },
+    "options": [
+      {
+        "text": "Masking policies",
+        "why": {
+          "hy": "Սյունակների մակարդակի պաշտպանությունը սկսվում է Enterprise-ից։",
+          "ru": "Защита на уровне столбцов начинается с Enterprise.",
+          "en": "Column-level security starts with Enterprise."
+        }
+      },
+      {
+        "text": "Search Optimization",
+        "why": {
+          "hy": "Սկսվում է Enterprise-ից։",
+          "ru": "Начинается с Enterprise.",
+          "en": "It starts with Enterprise."
+        }
+      },
+      {
+        "text": "Resource monitors",
+        "correct": true,
+        "why": {
+          "hy": "Credit-ների սահմանափակում կարելի է դնել ցանկացած edition-ում։",
+          "ru": "Лимиты credits можно задавать в любом edition.",
+          "en": "Credit limits can be set in every edition."
+        }
+      },
+      {
+        "text": "Materialized views",
+        "why": {
+          "hy": "Սկսվում են Enterprise-ից։",
+          "ru": "Начинаются с Enterprise.",
+          "en": "They start with Enterprise."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-19",
+    "ref": "1.1.2#price",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-editions",
+    "text": {
+      "hy": "Ընկերությունը Standard-ից անցնում է Enterprise։ Նույն Medium Gen1 warehouse-ն աշխատում է նույնքան ժամ։ Ի՞նչը կփոխվի հաշվում։",
+      "ru": "Компания переходит со Standard на Enterprise. Тот же Medium Gen1 warehouse работает столько же часов. Что изменится в счёте?",
+      "en": "A company moves from Standard to Enterprise. The same Medium Gen1 warehouse runs for the same number of hours. What changes on the bill?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ամեն credit-ի գինը",
+          "ru": "Цена каждого credit",
+          "en": "The price of each credit"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Edition-ը որոշում է credit-ի գինը։ Credit-ների քանակը նույնն է մնում։",
+          "ru": "Edition определяет цену credit. Количество credits не меняется.",
+          "en": "The edition sets the price of a credit. The number of credits stays the same."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ ժամում ծախսվող credit-ների քանակը",
+          "ru": "Число credits в час",
+          "en": "The number of credits per hour"
+        },
+        "why": {
+          "hy": "Medium Gen1-ը ցանկացած edition-ում ժամում 4 credit է ծախսում։",
+          "ru": "Medium Gen1 расходует 4 credits в час в любом edition.",
+          "en": "Medium Gen1 uses 4 credits an hour in any edition."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վայրկյանների փոխարեն վճարը ժամերով կլինի",
+          "ru": "Почасовая оплата вместо посекундной",
+          "en": "Billing by the hour instead of by the second"
+        },
+        "why": {
+          "hy": "Վճարը վայրկյաններով է ցանկացած edition-ում՝ նվազագույնը 60 վայրկյան։",
+          "ru": "Оплата посекундная в любом edition, с минимумом в 60 секунд.",
+          "en": "Billing is per second in every edition, with a 60-second minimum."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, որովհետև փոխվում են միայն հնարավորությունները",
+          "ru": "Ничего, потому что меняется только набор функций",
+          "en": "Nothing, because only the set of features changes"
+        },
+        "why": {
+          "hy": "Միավորի գինն էլ է կախված edition-ից։",
+          "ru": "Цена единицы тоже зависит от edition.",
+          "en": "Unit prices also depend on the edition."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-20",
+    "ref": "1.1.2#change",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/organizations-manage-accounts-editions",
+    "text": {
+      "hy": "Enterprise account-ում masking policy-ներ կան, և ընկերությունն ուզում է այն իջեցնել Standard։ Ի՞նչ է պետք նախ անել։",
+      "ru": "Enterprise-аккаунт использует masking policies, и компания хочет перевести его на Standard. Что нужно сделать сначала?",
+      "en": "An Enterprise account uses masking policies, and the company wants to move it to Standard. What has to be done first?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ. policy-ներն ինքնաբերաբար կանջատվեն",
+          "ru": "Ничего: политики отключатся автоматически",
+          "en": "Nothing: the policies are switched off automatically"
+        },
+        "why": {
+          "hy": "Edition-ն իջեցնել չի լինի, քանի դեռ account-ն օգտագործում է Enterprise-ի հնարավորություններ։",
+          "ru": "Понизить edition нельзя, пока аккаунт использует функции Enterprise.",
+          "en": "The downgrade is not possible while the account uses Enterprise features."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ. եղած policy-ները կաշխատեն, միայն նորերը չի լինի ստեղծել",
+          "ru": "Ничего: старые политики продолжат работать, нельзя будет только создавать новые",
+          "en": "Nothing: existing policies keep working, only new ones can’t be created"
+        },
+        "why": {
+          "hy": "Standard-ում masking policy-ներ ընդհանրապես չկան՝ ո՛չ հին, ո՛չ նոր։",
+          "ru": "В Standard нет masking policies вообще, ни старых, ни новых.",
+          "en": "Standard has no masking policies at all, neither old nor new."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ջնջել բոլոր masking policy-ները",
+          "ru": "Удалить все masking policies",
+          "en": "Remove all masking policies"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պետք է հրաժարվել բոլոր այն հնարավորություններից, որոնք ավելի ցածր edition-ում չկան։",
+          "ru": "Нужно отказаться от всех функций, которых нет в более низком edition.",
+          "en": "You must stop using every feature that the lower edition does not have."
+        }
+      },
+      {
+        "text": {
+          "hy": "Անցնել Business Critical և այնտեղից իջեցնել",
+          "ru": "Перейти на Business Critical и понизить оттуда",
+          "en": "Move to Business Critical and downgrade from there"
+        },
+        "why": {
+          "hy": "Դրանից policy-ները չեն վերանա, իսկ փոփոխության օրն իջեցնել չի կարելի։",
+          "ru": "Политики от этого не исчезнут, а понизить edition в день изменения нельзя.",
+          "en": "That does not remove the policies, and you cannot downgrade on the day of a change."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-21",
+    "ref": "1.1.2#price",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-editions",
+    "text": {
+      "hy": "Ինչո՞վ է Capacity-ն տարբերվում On Demand-ից։",
+      "ru": "Чем Capacity отличается от On Demand?",
+      "en": "How does Capacity differ from On Demand?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Capacity-ն ավելի շատ հնարավորություններ ունի",
+          "ru": "В Capacity больше функций",
+          "en": "Capacity includes more features"
+        },
+        "why": {
+          "hy": "Հնարավորությունները կախված են edition-ից, ոչ թե վճարման ձևից։",
+          "ru": "Набор функций зависит от edition, а не от модели оплаты.",
+          "en": "The set of features depends on the edition, not on the payment model."
+        }
+      },
+      {
+        "text": {
+          "hy": "Capacity-ն ավելի մեծ warehouse-ներ է տալիս",
+          "ru": "В Capacity доступны более крупные warehouses",
+          "en": "Capacity gives larger warehouses"
+        },
+        "why": {
+          "hy": "Warehouse-ի չափերը վճարման ձևից կախված չեն։",
+          "ru": "Размеры warehouse не зависят от модели оплаты.",
+          "en": "Warehouse sizes do not depend on the payment model."
+        }
+      },
+      {
+        "text": {
+          "hy": "Capacity-ի դեպքում վճարում ես միայն ամսվա վերջում",
+          "ru": "При Capacity вы платите только в конце месяца",
+          "en": "With Capacity you pay only at the end of the month"
+        },
+        "why": {
+          "hy": "Հակառակը. ծավալի համար վճարում են առաջուց։",
+          "ru": "Наоборот: объём оплачивают вперёд.",
+          "en": "It is the opposite: the commitment is made up front."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առաջուց վճարում ես որոշակի ծավալի համար և ստանում ավելի ցածր գին",
+          "ru": "Вы заранее оплачиваете объём и получаете цену ниже",
+          "en": "You commit to an amount up front and get a lower price"
+        },
+        "correct": true,
+        "why": {
+          "hy": "On Demand-ը երկար պարտավորություն չունի, բայց միավորի գինն ավելի բարձր է։",
+          "ru": "У On Demand нет долгих обязательств, но цена единицы выше.",
+          "en": "On Demand has no long commitment, but the unit price is higher."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-22",
+    "ref": "1.1.2#critical",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-editions",
+    "text": {
+      "hy": "Կլինիկան Enterprise account ունի և ուզում է դրանում բժշկական տվյալներ (PHI) պահել։ Ի՞նչ պետք է նախապես արված լինի։",
+      "ru": "У клиники аккаунт Enterprise, и она хочет хранить в нём медицинские данные (PHI). Что должно быть сделано заранее?",
+      "en": "A clinic has an Enterprise account and wants to store medical data (PHI) in it. What must be in place first?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Masking policy-ներ PHI ունեցող բոլոր սյունակների վրա",
+          "ru": "Masking policies на всех столбцах с PHI",
+          "en": "Masking policies on all columns with PHI"
+        },
+        "why": {
+          "hy": "Masking-ը սահմանափակում է հասանելիությունը, բայց PHI-ի համար ավելի բարձր edition է պետք։",
+          "ru": "Маскирование ограничивает доступ, но для поддержки PHI нужен более высокий edition.",
+          "en": "Masking helps to limit access, but PHI support needs a higher edition."
+        }
+      },
+      {
+        "text": {
+          "hy": "Business Critical, և ուրիշ ոչինչ",
+          "ru": "Business Critical, и больше ничего",
+          "en": "Business Critical, and nothing else"
+        },
+        "why": {
+          "hy": "Միայն edition-ը բավական չէ. պետք է նաև պայմանագիր ստորագրել։",
+          "ru": "Одного edition мало: нужно ещё подписать соглашение.",
+          "en": "The edition is not enough: the agreement must be signed too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Business Critical և Snowflake-ի հետ ստորագրված պայմանագիր (BAA)",
+          "ru": "Business Critical и подписанное соглашение (BAA) со Snowflake",
+          "en": "Business Critical and a signed agreement (BAA) with Snowflake"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Երկուսն էլ պետք են մինչև PHI պահելը։",
+          "ru": "И то, и другое нужно до того, как в Snowflake попадут PHI.",
+          "en": "Both are required before any PHI is stored."
+        }
+      },
+      {
+        "text": {
+          "hy": "VPS, որովհետև մյուս edition-ները PHI չեն աջակցում",
+          "ru": "VPS, потому что другие edition не поддерживают PHI",
+          "en": "VPS, because other editions do not support PHI"
+        },
+        "why": {
+          "hy": "VPS-ն էլ է հարմար, բայց աջակցությունը սկսվում է մեկ edition ավելի ցածրից։",
+          "ru": "VPS тоже подходит, но поддержка начинается на один edition ниже.",
+          "en": "VPS fits too, but support starts one edition lower."
+        }
+      }
+    ]
+  }
+]

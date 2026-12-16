@@ -1,0 +1,104 @@
+<Goals>
+- name the types of warehouse and what each one is for
+- enable Gen2 and say where it is not available
+- choose the memory option of a Snowpark-optimized warehouse
+- match a warehouse to a workload
+</Goals>
+
+<Section id="types" title="Three choices">
+
+| | Standard Gen1 | Standard Gen2 | Snowpark-optimized |
+|---|---|---|---|
+| Built for | General SQL | Faster analytics and data engineering | Code that needs a lot of memory on one node |
+| Largest size | 6X-Large | 4X-Large | 6X-Large |
+| How to choose it | `GENERATION = '1'` | `GENERATION = '2'` | `WAREHOUSE_TYPE = 'SNOWPARK-OPTIMIZED'` |
+
+Gen2 is not a separate type. It is a newer generation of the standard warehouse.
+
+</Section>
+
+<Section id="gen2" title="Generation 2">
+
+Gen2 runs on faster hardware and improves `DELETE`, `UPDATE`, `MERGE` and table scans. Most queries finish sooner, but Snowflake advises testing on your own workload. Credit rates differ from Gen1, so the table in the first lesson does not apply.
+
+```sql
+ALTER WAREHOUSE etl_wh SET GENERATION = '2';
+```
+
+You can switch while the warehouse is running or suspended. If it is running:
+
+- queries already in progress finish on Gen1
+- new queries start on Gen2
+- **until the old queries finish, you pay for both**
+
+Switch a suspended warehouse to avoid the double charge, or a running one to avoid downtime.
+
+In Enterprise Edition and higher, a **new** Gen2 or multi-cluster warehouse has the Query Acceleration Service turned on. When queries use it, its serverless credits are billed separately. Converting an existing warehouse does not turn it on. Use `ENABLE_QUERY_ACCELERATION = FALSE` to turn it off.
+
+Which generation you get without `GENERATION` depends on your region and on when your organization was created. Snowflake's own pages disagree on this, so set it explicitly. The `resource_constraint` column of `SHOW WAREHOUSES` tells you what a warehouse uses.
+
+</Section>
+
+<Section id="snowpark" title="Snowpark-optimized">
+
+Snowpark code also runs on standard warehouses. The Snowpark-optimized type is for code that needs a lot of memory on a single node or a specific CPU architecture. The classic example is training a machine learning model in a stored procedure.
+
+By default it has 16 times the memory per node of a standard warehouse.
+
+| `RESOURCE_CONSTRAINT` | Memory | Smallest size |
+|---|---|---|
+| `MEMORY_1X` | 16 GB | X-Small |
+| `MEMORY_16X` (default) | 256 GB | Medium |
+| `MEMORY_64X` | 1 TB, AWS only, in preview | Large |
+
+Creating or resuming one can take longer than a standard warehouse. Queries that do not use Snowpark may gain nothing from it.
+
+Build a warehouse and see which combinations Snowflake accepts.
+
+<WarehouseBuilder />
+
+</Section>
+
+<Section id="workloads" title="Matching the workload">
+
+| Workload | Starting point |
+|---|---|
+| Loading a few files | Small to Large, standard |
+| Dashboards with many users | Small size, multi-cluster, Auto-scale |
+| Heavy transformations with `MERGE` | Larger size, Gen2 |
+| Training a model in Snowpark | Snowpark-optimized |
+| One person exploring data | X-Small, short auto-suspend |
+
+Give different workloads different warehouses. Loading then does not slow down dashboards, each warehouse gets a fitting size, and you can see what every team spends.
+
+</Section>
+
+<Traps>
+- `GENERATION` takes a quoted string: `'2'`, not `2`.
+- Older materials enable Gen2 with `RESOURCE_CONSTRAINT = STANDARD_GEN_2`. The current way is `GENERATION`.
+- Gen2 does not exist for 5X-Large, 6X-Large or Snowpark-optimized warehouses.
+- Not enough memory on one node is not solved by adding clusters.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Snowpark code runs only on a Snowpark-optimized warehouse.">
+It runs on standard warehouses too. The optimized type helps when the code needs a lot of memory.
+</Check>
+
+<Check answer={true} statement="Switching a running warehouse from Gen1 to Gen2 can mean paying for both for a while.">
+Old queries finish on Gen1 while new ones already use Gen2.
+</Check>
+
+<Check answer={false} statement="A Small Snowpark-optimized warehouse can use MEMORY_16X.">
+MEMORY_16X needs Medium or larger.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Generation 2 standard warehouses](https://docs.snowflake.com/en/user-guide/warehouses-gen2)
+- [Snowpark-optimized warehouses](https://docs.snowflake.com/en/user-guide/warehouses-snowpark-optimized)
+- [Query Acceleration Service](https://docs.snowflake.com/en/user-guide/query-acceleration-service)
+- [CREATE WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse)
+</Docs>

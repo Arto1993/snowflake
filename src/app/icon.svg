@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>rect { fill: #0b5c6b } @media (prefers-color-scheme: dark) { rect { fill: #7cc9d6 } }</style>
+  <rect x="4" y="4" width="7" height="24" rx="2"/>
+  <rect x="12.5" y="4" width="7" height="24" rx="2" opacity=".6"/>
+  <rect x="21" y="4" width="7" height="24" rx="2" opacity=".3"/>
+</svg>

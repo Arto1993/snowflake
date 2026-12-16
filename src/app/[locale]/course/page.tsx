@@ -1,0 +1,63 @@
+import { useTranslations } from 'next-intl';
+import { setRequestLocale } from 'next-intl/server';
+import { use } from 'react';
+import { ModuleProgress } from '@/features/course/ModuleProgress';
+import { Link } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
+import { blueprint, lessonCount, modules } from '@/lib/blueprint';
+import { readyModuleIds } from '@/lib/content';
+import { moduleHref } from '@/lib/ids';
+
+export default function CoursePage({ params }: PageProps<'/[locale]/course'>) {
+  const locale = use(params).locale as Locale;
+  setRequestLocale(locale);
+  const t = useTranslations('course');
+
+  return (
+    <>
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('title')}</h1>
+      <p className="mt-4 max-w-2xl text-lg text-muted">
+        {t('lead', {
+          domains: blueprint.domains.length,
+          modules: modules.length,
+          lessons: lessonCount,
+        })}
+      </p>
+      <p className="mt-4 max-w-2xl border-l-4 border-primary bg-tint px-4 py-3">{t('status')}</p>
+
+      {blueprint.domains.map((domain) => (
+        <section key={domain.id} className="mt-12">
+          <h2 className="text-2xl font-semibold">{domain.title[locale]}</h2>
+          <p className="mt-1 text-muted">
+            {t('domain', { id: domain.id })}, {t('weight', { weight: domain.weight })}
+          </p>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {domain.modules.map((module) => (
+              <li key={module.id} className="panel p-5">
+                <h3 className="text-lg font-semibold">
+                  <span className="mr-2 font-normal text-muted tabular-nums">{module.id}</span>
+                  {readyModuleIds.includes(module.id) ? (
+                    <Link href={moduleHref(module.id)} className="link">
+                      {module.title[locale]}
+                    </Link>
+                  ) : (
+                    module.title[locale]
+                  )}
+                </h3>
+                <p className="mt-1 text-sm text-muted">
+                  {t('lessons', { count: module.lessons.length })}
+                </p>
+                <ul className="mt-3 flex flex-col gap-1.5">
+                  {module.lessons.map((lesson) => (
+                    <li key={lesson.id}>{lesson.title[locale]}</li>
+                  ))}
+                </ul>
+                <ModuleProgress moduleId={module.id} lessonIds={module.lessons.map(({ id }) => id)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}

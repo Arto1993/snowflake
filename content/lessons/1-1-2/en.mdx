@@ -1,0 +1,150 @@
+<Goals>
+- name the lowest edition that has a given feature
+- tell Business Critical from Virtual Private Snowflake
+- explain what the price of a credit depends on
+- change the edition of an account
+</Goals>
+
+<Section id="four" title="Four editions, each includes the previous one">
+
+| Edition | What it adds | Who it is for |
+|---|---|---|
+| Standard | All the core features | Teams that don't need the extras below |
+| Enterprise | Longer Time Travel, multi-cluster warehouses, data protection policies | Large companies |
+| Business Critical | Failover, private connectivity, your own encryption key | Highly sensitive data, such as medical records |
+| Virtual Private Snowflake (VPS) | A fully separate environment | The strictest requirements, such as banks |
+
+You don't need to learn the whole feature matrix. Learn the boundary: at which edition a feature first appears. Every edition above it has the feature too.
+
+</Section>
+
+<Section id="enterprise" title="What starts with Enterprise">
+
+| Area | Features |
+|---|---|
+| Recovery | Time Travel up to 90 days instead of 1 |
+| Compute | Multi-cluster warehouses |
+| Speed | Materialized views, Search Optimization, Query Acceleration |
+| Data access | Masking policies, row access policies, aggregation and projection policies |
+| Control | Sensitive data classification, the `ACCESS_HISTORY` view, data quality metrics |
+| Encryption | Yearly rekeying of encrypted data |
+| Releases | Access to new weekly releases 24 hours early |
+
+</Section>
+
+<Section id="critical" title="Business Critical and VPS">
+
+Business Critical adds three things that are easy to recognize in a question:
+
+- **Failover and failback.** If one account becomes unavailable, work continues in another one, and client connections are redirected.
+- **Private connectivity.** Traffic goes through AWS PrivateLink, Azure Private Link or Google Cloud Private Service Connect.
+- **Tri-Secret Secure.** You manage one of the encryption keys yourself.
+
+This edition also supports medical data (PHI, under HIPAA and HITRUST CSF) and payment card data (PCI DSS). Before storing PHI, you must also sign an agreement with Snowflake, called a BAA.
+
+VPS has the same features, but in an environment that shares no hardware with other Snowflake accounts. It has its own metadata store and its own pool of compute. The price of isolation is that there is no Snowflake Marketplace and no public listings.
+
+</Section>
+
+<Section id="everywhere" title="What every edition has">
+
+These features sound "advanced", but Standard has them too.
+
+- encryption of all data, MFA, SSO, OAuth and network policies
+- role-based access control
+- Time Travel up to 1 day and Fail-safe for 7 days
+- resource monitors
+- streams, tasks and dynamic tables
+- Snowpipe, Snowpipe Streaming and Snowpark
+- clustering keys, hybrid tables and Iceberg tables
+- database and share replication to another account of the organization
+- creating and setting tags; tag propagation and tag-based masking need Enterprise
+
+Mark what a company needs and see the lowest edition that fits.
+
+<EditionPicker
+  items={[
+    { need: 'Encrypted data and sign-in with MFA', edition: 'standard' },
+    { need: 'A credit limit set with a resource monitor', edition: 'standard' },
+    { need: 'A copy of a database in another account', edition: 'standard' },
+    { need: 'Restoring a table as it was 30 days ago', edition: 'enterprise' },
+    { need: 'Several clusters in one warehouse', edition: 'enterprise' },
+    { need: 'Hiding personal data in a column from some roles', edition: 'enterprise' },
+    { need: 'Materialized views', edition: 'enterprise' },
+    { need: 'Switching to another account during an outage', edition: 'critical' },
+    { need: 'Connecting through AWS PrivateLink', edition: 'critical' },
+    { need: 'Managing your own encryption key', edition: 'critical' },
+    { need: 'Hardware not shared with other Snowflake accounts', edition: 'vps' },
+  ]}
+/>
+
+</Section>
+
+<Section id="price" title="What the price depends on">
+
+The edition changes the **price of a credit**, not the number of credits. A Medium Gen1 warehouse uses 4 credits an hour in any edition, but each credit costs more in Enterprise than in Standard.
+
+The unit price also depends on:
+
+- the cloud platform and region of the account
+- the payment model: **On Demand** (pay for what you use, with no long commitment) or **Capacity** (a lower price for a commitment paid up front)
+
+A trial account works for 30 days or until its free balance runs out, whichever comes first.
+
+</Section>
+
+<Section id="change" title="Changing the edition">
+
+The edition is set when an account is created, and an organization administrator can change it later:
+
+```sql
+ALTER ACCOUNT acct_1 SET EDITION = 'ENTERPRISE';
+```
+
+- Before a downgrade, you must stop using the features of the higher edition. For example, while the account has masking policies, it can't go back to Standard.
+- After a change, you can't downgrade on the same day.
+- Moving to VPS is done only through Snowflake Support.
+
+<Scenarios
+  title="Which is the lowest edition that fits?"
+  options={{ standard: 'Standard', enterprise: 'Enterprise', critical: 'Business Critical', vps: 'VPS' }}
+  items={[
+    { text: 'A startup loads files with Snowpipe, transforms them with streams and tasks, and limits spending with a resource monitor.', answer: 'standard', why: 'All of these features are in every edition.' },
+    { text: 'A store wants to be able to see its sales table as it was two weeks ago.', answer: 'enterprise', why: 'Standard allows Time Travel for 1 day only. Enterprise allows up to 90.' },
+    { text: 'A clinic stores PHI and must keep working if its main region goes down.', answer: 'critical', why: 'Both PHI support and failover start with Business Critical.' },
+    { text: 'A bank does not allow its data to be processed on hardware that other Snowflake accounts use.', answer: 'vps', why: 'Only VPS is a fully separate environment.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Replication and failover are different things. Any edition can copy a database to another account, but failover needs Business Critical.
+- All data is encrypted in every edition. Only Tri-Secret Secure, with your own key, needs Business Critical.
+- PrivateLink does not mean VPS. Private connectivity is already in Business Critical.
+- Fail-safe for permanent tables is 7 days in every edition. Only the maximum length of Time Travel depends on the edition.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="An account on Standard Edition cannot replicate a database to another account of its organization.">
+Database and share replication is available in every edition. What Standard lacks is failover.
+</Check>
+
+<Check answer={false} statement="The same Medium warehouse uses more credits per hour in Enterprise than in Standard.">
+The number of credits is the same. The price of each credit is different.
+</Check>
+
+<Check answer={true} statement="An Enterprise account with masking policies can't be downgraded to Standard until the policies are removed.">
+Before a downgrade, you must stop using everything that the lower edition doesn't have.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowflake editions](https://docs.snowflake.com/en/user-guide/intro-editions)
+- [Working with account editions](https://docs.snowflake.com/en/user-guide/organizations-manage-accounts-editions)
+- [Replication and failover](https://docs.snowflake.com/en/user-guide/account-replication-intro)
+- [Object tagging](https://docs.snowflake.com/en/user-guide/object-tagging/introduction)
+- [Trial accounts](https://docs.snowflake.com/en/user-guide/admin-trial-account)
+</Docs>

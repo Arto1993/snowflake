@@ -1,0 +1,104 @@
+<Goals>
+- թվարկել warehouse-ի տեսակները և ասել, թե որն ինչի համար է
+- միացնել Gen2-ը և իմանալ, թե որտեղ այն հասանելի չէ
+- ընտրել Snowpark-optimized warehouse-ի հիշողության տարբերակը
+- ընտրել warehouse ըստ աշխատանքի բնույթի
+</Goals>
+
+<Section id="types" title="Երեք տարբերակ">
+
+| | Standard Gen1 | Standard Gen2 | Snowpark-optimized |
+|---|---|---|---|
+| Ինչի համար է | Սովորական SQL | Ավելի արագ վերլուծություն և data engineering | Կոդ, որին մեկ հանգույցի վրա շատ հիշողություն է պետք |
+| Ամենամեծ չափը | 6X-Large | 4X-Large | 6X-Large |
+| Ինչպես ընտրել | `GENERATION = '1'` | `GENERATION = '2'` | `WAREHOUSE_TYPE = 'SNOWPARK-OPTIMIZED'` |
+
+Gen2-ն առանձին տեսակ չէ։ Դա ստանդարտ warehouse-ի նոր սերունդն է։
+
+</Section>
+
+<Section id="gen2" title="Generation 2">
+
+Gen2-ն աշխատում է ավելի արագ սարքավորման վրա և արագացնում է `DELETE`, `UPDATE`, `MERGE` գործողություններն ու աղյուսակների ընթերցումը։ Հարցումների մեծ մասն ավելի շուտ կավարտվի, բայց Snowflake-ը խորհուրդ է տալիս ստուգել սեփական աշխատանքի վրա։ Credit-ների դրույքները Gen1-ից տարբերվում են, ուստի առաջին դասի աղյուսակն այստեղ չի գործում։
+
+```sql
+ALTER WAREHOUSE etl_wh SET GENERATION = '2';
+```
+
+Կարող ես փոխել և՛ աշխատող, և՛ կանգնած warehouse-ը։ Եթե այն աշխատում է.
+
+- արդեն կատարվող հարցումները կավարտվեն Gen1-ի վրա
+- նոր հարցումները կսկսվեն Gen2-ի վրա
+- **մինչև հին հարցումների ավարտը վճարում ես երկուսի համար էլ**
+
+Փոխիր կանգնած warehouse-ը, որ կրկնակի չվճարես, կամ աշխատողը, որ աշխատանքը չընդհատվի։
+
+Enterprise Edition-ում և ավելի բարձր տարբերակներում **նոր** Gen2 կամ multi-cluster warehouse-ը ստեղծվում է միացված Query Acceleration Service-ով։ Երբ հարցումներն օգտվում են դրանից, serverless credit-ները հաշվարկվում են առանձին։ Գոյություն ունեցող warehouse-ը փոխակերպելիս այն չի միանում։ Անջատելու համար նշիր `ENABLE_QUERY_ACCELERATION = FALSE`։
+
+Թե որ սերունդը կստանաս առանց `GENERATION` նշելու, կախված է տարածաշրջանից և քո կազմակերպության ստեղծման ժամանակից։ Այս հարցում Snowflake-ի սեփական էջերն իրար հակասում են, դրա համար այն միշտ բացահայտ նշիր։ `SHOW WAREHOUSES`-ի `resource_constraint` սյունակը ցույց կտա, թե որն է օգտագործվում։
+
+</Section>
+
+<Section id="snowpark" title="Snowpark-optimized">
+
+Snowpark-ի կոդն աշխատում է նաև ստանդարտ warehouse-ի վրա։ Snowpark-optimized տեսակն այն կոդի համար է, որին մեկ հանգույցի վրա շատ հիշողություն կամ որոշակի CPU ճարտարապետություն է պետք։ Դասական օրինակը stored procedure-ի մեջ մեքենայական ուսուցման մոդել մարզելն է։
+
+Լռելյայն մեկ հանգույցի հիշողությունը 16 անգամ ավելի մեծ է, քան ստանդարտ warehouse-ինը։
+
+| `RESOURCE_CONSTRAINT` | Հիշողություն | Ամենափոքր չափը |
+|---|---|---|
+| `MEMORY_1X` | 16 ԳԲ | X-Small |
+| `MEMORY_16X` (լռելյայն) | 256 ԳԲ | Medium |
+| `MEMORY_64X` | 1 ՏԲ, միայն AWS, preview փուլում | Large |
+
+Ստեղծելը կամ վերսկսելը կարող է ավելի երկար տևել, քան ստանդարտի դեպքում։ Snowpark չօգտագործող հարցումները կարող են ոչինչ չշահել։
+
+Հավաքիր warehouse և տես, թե որ համադրությունները Snowflake-ը կընդունի։
+
+<WarehouseBuilder />
+
+</Section>
+
+<Section id="workloads" title="Ընտրություն ըստ աշխատանքի">
+
+| Աշխատանք | Ինչից սկսել |
+|---|---|
+| Մի քանի ֆայլի բեռնում | Small-ից մինչև Large, ստանդարտ |
+| Dashboard-ներ՝ շատ օգտատերերով | Փոքր չափ, multi-cluster, Auto-scale |
+| Ծանր տրանսֆորմացիաներ `MERGE`-ով | Ավելի մեծ չափ, Gen2 |
+| Մոդելի մարզում Snowpark-ում | Snowpark-optimized |
+| Մեկ մարդ ուսումնասիրում է տվյալները | X-Small, կարճ auto-suspend |
+
+Տարբեր աշխատանքներին տուր տարբեր warehouse-ներ։ Այդ դեպքում բեռնումը չի դանդաղեցնի dashboard-ները, ամեն warehouse կունենա իրեն հարմար չափը, և կտեսնես, թե որ թիմն ինչքան է ծախսում։
+
+</Section>
+
+<Traps>
+- `GENERATION`-ը չակերտներով տող է ընդունում՝ `'2'`, ոչ թե `2`։
+- Հին նյութերում Gen2-ը միացնում են `RESOURCE_CONSTRAINT = STANDARD_GEN_2`-ով։ Հիմա դրա համար `GENERATION`-ն է։
+- Gen2 չկա 5X-Large, 6X-Large և Snowpark-optimized warehouse-ների համար։
+- Մեկ հանգույցի վրա հիշողության պակասը կլաստեր ավելացնելով չի լուծվում։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Snowpark-ի կոդն աշխատում է միայն Snowpark-optimized warehouse-ի վրա։">
+Այն աշխատում է նաև ստանդարտի վրա։ Օպտիմալացված տեսակն օգնում է, երբ կոդին շատ հիշողություն է պետք։
+</Check>
+
+<Check answer={true} statement="Աշխատող warehouse-ը Gen1-ից Gen2 փոխելիս որոշ ժամանակ կարող ես երկուսի համար էլ վճարել։">
+Հին հարցումներն ավարտվում են Gen1-ի վրա, իսկ նորերն արդեն օգտագործում են Gen2-ը։
+</Check>
+
+<Check answer={false} statement="Small չափի Snowpark-optimized warehouse-ը կարող է օգտագործել MEMORY_16X։">
+MEMORY_16X-ի համար պետք է Medium կամ ավելի մեծ չափ։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Generation 2 standard warehouses](https://docs.snowflake.com/en/user-guide/warehouses-gen2)
+- [Snowpark-optimized warehouses](https://docs.snowflake.com/en/user-guide/warehouses-snowpark-optimized)
+- [Query Acceleration Service](https://docs.snowflake.com/en/user-guide/query-acceleration-service)
+- [CREATE WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse)
+</Docs>

@@ -1,0 +1,155 @@
+<Goals>
+- explain what each of the three layers does
+- say which actions need a virtual warehouse and which don't
+- tell what you pay for in each layer
+- compare Snowflake with shared-disk and shared-nothing databases
+</Goals>
+
+<Section id="hybrid" title="A hybrid of two classic designs">
+
+Databases that run on many machines usually follow one of two designs. In shared-disk, all machines work with one common data store. In shared-nothing, each machine keeps its own part of the data. Snowflake takes one idea from each.
+
+| What Snowflake takes | From | What it gives |
+|---|---|---|
+| One central data store that every compute node can reach | Shared-disk | Simple data management |
+| Clusters that process a query in parallel (MPP), where each node holds part of the data locally | Shared-nothing | Speed and easy scaling |
+
+That is why storage and compute are separate. You can add data without buying more compute, and add compute without moving data.
+
+</Section>
+
+<Section id="layers" title="Three layers">
+
+| Layer | What it does | What you pay for |
+|---|---|---|
+| Cloud services | Signs users in, checks access, optimizes queries, keeps metadata | Credits, but only above 10% of the day's warehouse usage |
+| Compute | Runs queries and loads data in virtual warehouses | Credits for the time a warehouse runs |
+| Database storage | Keeps tables in compressed columnar form | A flat monthly rate per terabyte |
+
+Pick an action and see which layers take part in it.
+
+<LayerMap
+  items={[
+    { action: 'Join two large tables', layers: ['services', 'compute', 'storage'], warehouse: true, why: 'Cloud services checks your access and builds the plan. The warehouse reads the micro-partitions it needs from storage and does the work.' },
+    { action: 'Repeat the same query an hour later', layers: ['services'], warehouse: false, why: 'If the data and the query have not changed, Snowflake returns the saved result and does not run the query.' },
+    { action: 'SELECT COUNT(*) FROM orders', layers: ['services'], warehouse: false, why: 'The number of rows is already in the metadata, so there is no need to read the table.' },
+    { action: 'Load files with COPY INTO', layers: ['services', 'compute', 'storage'], warehouse: true, why: 'The warehouse reads the files and writes new micro-partitions to storage.' },
+    { action: 'Load files with Snowpipe', layers: ['services', 'compute', 'storage'], warehouse: false, why: 'Compute is needed here too, but Snowflake provides it. This is called serverless, and it does not use your warehouse.' },
+    { action: 'Clone a table', layers: ['services'], warehouse: false, why: 'Cloning creates only new metadata. The data itself is not copied.' },
+    { action: 'Sign in to Snowsight', layers: ['services'], warehouse: false, why: 'Cloud services handles authentication.' },
+  ]}
+/>
+
+</Section>
+
+<Section id="storage" title="Database storage">
+
+When you load data into a regular table, Snowflake rewrites it in its own compressed columnar format and splits it into micro-partitions. File size, structure, compression and statistics are Snowflake's job, not yours.
+
+Tables come in three main types.
+
+| Table | How it keeps data | Best for |
+|---|---|---|
+| Snowflake table | Columnar micro-partitions in Snowflake storage | Analytics |
+| Apache Iceberg table | Files in external cloud storage that you manage | An existing data lake |
+| Hybrid table | Rows, with a copy in object storage for large scans | Transactions with fast reads and writes of single rows |
+
+Snowflake works with structured, semi-structured (JSON, XML) and unstructured data (documents, images, audio).
+
+The bill is based on the average compressed size for each day of the month. It also counts staged files and the historical data kept for Time Travel and Fail-safe.
+
+</Section>
+
+<Section id="compute" title="Compute">
+
+A virtual warehouse is a separate cluster that shares no resources with other warehouses. So a heavy load on one does not slow down reports on another, even when both read the same table.
+
+A warehouse does not store tables. While it runs, it only keeps a local cache of the data it has read. When it is suspended, the cache is dropped and the tables stay in place.
+
+Not all compute is a warehouse:
+
+- **serverless** features, such as Snowpipe and Search Optimization, run on compute that Snowflake manages and resizes itself
+- **compute pools** run containers in Snowpark Container Services
+
+Sizes, credits and scaling are covered in module 1.4.
+
+</Section>
+
+<Section id="services" title="Cloud services">
+
+This layer ties the others together. It handles authentication and access control, query parsing and optimization, metadata, and infrastructure management.
+
+Some statements need only this layer:
+
+```sql
+SHOW TABLES;
+CREATE TABLE orders_copy CLONE orders;
+SELECT COUNT(*) FROM orders;
+SELECT table_name FROM INFORMATION_SCHEMA.TABLES;
+```
+
+The warehouse takes no part in them. But be careful with the last one: the views in `INFORMATION_SCHEMA` use only cloud services, while the similar views in `ACCOUNT_USAGE` need a warehouse.
+
+You pay for cloud services only when a day's usage is above 10% of that day's warehouse usage.
+
+| Warehouses, credits | Cloud services, credits | You pay for cloud services |
+|---|---|---|
+| 100 | 8 | 0 |
+| 100 | 14 | 4 |
+
+The calculation is done every day in UTC. Serverless features do not count towards the 10%.
+
+</Section>
+
+<Section id="managed" title="A service, not a program">
+
+There is nothing to install, configure or update: Snowflake maintains the hardware, the software and the new versions. The price of that is less choice about where it runs.
+
+- All three layers run on one cloud platform: AWS, Azure or Google Cloud.
+- One account lives in one region. To work in several regions, you need an account in each.
+- Accounts of one organization can be on different platforms.
+- Snowflake cannot be installed on your own servers or in a private cloud.
+
+<Scenarios
+  title="Is a warehouse needed?"
+  options={{ yes: 'Needed', no: 'Not needed' }}
+  items={[
+    { text: 'An analyst joins orders with customers and counts revenue by country.', answer: 'yes', why: 'The query has to read and process table data.' },
+    { text: 'A monitoring script runs SHOW WAREHOUSES every five minutes.', answer: 'no', why: 'SHOW commands read only metadata, so cloud services is enough.' },
+    { text: 'A dashboard sends exactly the same query as an hour ago. The tables have not changed.', answer: 'no', why: 'The saved result is returned. It is kept for 24 hours.' },
+    { text: 'An administrator looks up last month’s spending in ACCOUNT_USAGE.', answer: 'yes', why: 'Queries on ACCOUNT_USAGE run on a warehouse, unlike queries on INFORMATION_SCHEMA.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- The optimizer and metadata belong to cloud services, not to compute. A warehouse only carries out a finished plan.
+- Cloud services is not always free. It is free only within 10% of the day's warehouse usage.
+- "Pure shared-disk" and "pure shared-nothing" are both wrong answers. Snowflake is a hybrid.
+- Serverless does not mean "without compute". It means that Snowflake manages the compute, and you still pay for it.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="When a warehouse is suspended, the tables it loaded become unavailable to other warehouses.">
+Tables live in the storage layer, and any warehouse can read them. Suspending one drops only its local cache.
+</Check>
+
+<Check answer={true} statement="Warehouses used 50 credits in a day and cloud services used 4. You pay nothing for cloud services.">
+10% of 50 is 5 credits. Usage of 4 is within that limit.
+</Check>
+
+<Check answer={false} statement="A company with strict rules can run Snowflake in its own data center.">
+Snowflake runs only on public cloud infrastructure. For strict isolation there is the Virtual Private Snowflake edition, which is covered in the next lesson.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Key concepts and architecture](https://docs.snowflake.com/en/user-guide/intro-key-concepts)
+- [Understanding overall cost](https://docs.snowflake.com/en/user-guide/cost-understanding-overall)
+- [Understanding compute cost](https://docs.snowflake.com/en/user-guide/cost-understanding-compute)
+- [Optimizing cloud services](https://docs.snowflake.com/en/user-guide/cost-optimize-cloud-services)
+- [Supported cloud platforms](https://docs.snowflake.com/en/user-guide/intro-cloud-platforms)
+</Docs>

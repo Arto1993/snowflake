@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  --bg: #f4f7f8;
+  --surface: #ffffff;
+  --ink: #12262b;
+  --muted: #4d6268;
+  --line: #d3dee0;
+  --primary: #0b5c6b;
+  --on-primary: #ffffff;
+  --tint: #dfedef;
+  --danger: #b3362e;
+  /* Mastery levels: used for nothing else, so colour always means "how well you know this". */
+  --level-none: #c3d1d5;
+  --level-weak: #c9483f;
+  --level-mid: #dca11f;
+  --level-strong: #2f8a5b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c1719;
+    --surface: #132327;
+    --ink: #e6eef0;
+    --muted: #9fb4b9;
+    --line: #294046;
+    --primary: #7cc9d6;
+    --on-primary: #07262c;
+    --tint: #193339;
+    --danger: #f08a82;
+    --level-none: #345057;
+    --level-weak: #de675e;
+    --level-mid: #e3b043;
+    --level-strong: #4bab79;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-google-sans), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-tint: var(--tint);
+  --color-danger: var(--danger);
+  --color-level-none: var(--level-none);
+  --color-level-weak: var(--level-weak);
+  --color-level-mid: var(--level-mid);
+  --color-level-strong: var(--level-strong);
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    line-height: 1.6;
+  }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  button:not(:disabled) { cursor: pointer; }
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center rounded-md px-5 py-2 text-center font-medium transition-colors disabled:opacity-60;
+}
+
+@layer components {
+  .btn-primary { @apply btn bg-primary text-on-primary hover:bg-primary/90; }
+  .btn-quiet { @apply btn border border-line bg-surface text-ink hover:bg-tint; }
+  .btn-danger { @apply btn border border-danger text-danger hover:bg-danger/10; }
+  .link { @apply text-primary underline underline-offset-4 hover:no-underline; }
+  .field {
+    @apply min-h-11 w-full rounded-md border border-line bg-surface px-3 py-2 text-ink;
+  }
+  .panel { @apply rounded-lg border border-line bg-surface; }
+  .code {
+    @apply my-5 overflow-x-auto rounded-md border border-line bg-surface p-4 font-mono text-sm leading-relaxed;
+  }
+
+  /* Lesson text. Only plain Markdown output is styled here; components bring their own classes. */
+  .prose > *, .prose > section > * { max-width: 44rem; }
+  .prose p:not([class]) { @apply my-4; }
+  .prose ul:not([class]) { @apply my-4 flex list-disc flex-col gap-2 pl-5; }
+  .prose a:not([class]) { @apply text-primary underline underline-offset-4 hover:no-underline; }
+  .prose :not(pre) > code { @apply rounded-sm bg-tint px-1 py-0.5 font-mono text-[0.9em]; }
+  .prose table { @apply w-full border-collapse text-left; }
+  .prose th { @apply border-b-2 border-line py-2 pr-5 align-bottom text-sm font-semibold; }
+  .prose td { @apply border-b border-line py-2 pr-5 align-top; }
+  /* On phones, break long parameter names so the next column stays on screen. */
+  @media (width < 40rem) {
+    .prose :is(th, td) { @apply pr-3 text-sm; }
+    .prose td code { overflow-wrap: anywhere; }
+    .prose td:first-child:has(code) { min-width: 7.5rem; }
+  }
+}
