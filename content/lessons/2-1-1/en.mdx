@@ -1,0 +1,193 @@
+<Goals>
+- explain what RBAC, DAC and UBAC mean in Snowflake
+- name all the privileges a role needs to read one table
+- say what the owner of an object can do and how ownership is transferred
+- give access to existing and to future tables
+- explain who grants privileges in a managed access schema
+</Goals>
+
+<Section id="models" title="Three models, one system">
+
+In Snowflake everything that is not allowed is forbidden. A new role sees no tables at all until it gets privileges. Snowflake combines three models:
+
+| Model | The idea | Example |
+|---|---|---|
+| **RBAC**, role-based | Privileges go to roles, roles go to users | `analyst` can read orders, Anna has the role `analyst` |
+| **DAC**, discretionary | Each object has an owner, and the owner decides who gets access | The role `etl` created the table and lets `analyst` read it |
+| **UBAC**, user-based | Privileges go directly to a user | Anna alone can open a draft Streamlit app |
+
+RBAC is the main one. If Anna leaves and Ben comes, you give Ben one role, not fifty privileges. UBAC is for personal work and drafts. Such privileges work only when the user's session has `USE SECONDARY ROLES ALL` (lesson 2.1.2).
+
+Four words to remember:
+
+- **Securable object**: anything you can give access to, such as a table, a warehouse or a database.
+- **Privilege**: one allowed action, such as `SELECT`.
+- **Role**: a set of privileges.
+- **User**: a person or a program.
+
+</Section>
+
+<Section id="path" title="Every door on the way">
+
+Objects are nested: a table is in a schema, a schema is in a database. To reach the table, a role has to open each door:
+
+```sql
+GRANT USAGE ON WAREHOUSE etl_wh TO ROLE analyst;
+GRANT USAGE ON DATABASE shop TO ROLE analyst;
+GRANT USAGE ON SCHEMA shop.sales TO ROLE analyst;
+GRANT SELECT ON TABLE shop.sales.orders TO ROLE analyst;
+
+GRANT ROLE analyst TO USER anna;
+```
+
+- `USAGE` on a database doesn't show any data. It only lets you go inside.
+- For a database and a schema, any other privilege on them works like `USAGE` too.
+- The warehouse is separate from the data, so it needs its own `USAGE`.
+
+Choose what the role has to do and tick the privileges:
+
+<GrantChecklist />
+
+</Section>
+
+<Section id="privileges" title="Main privileges">
+
+| Privilege | On what | What it allows |
+|---|---|---|
+| `USAGE` | Database, schema, warehouse, function and others | Use the object |
+| `SELECT` | Table, view | Read rows |
+| `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE` | Table | Change rows, each one separately |
+| `OPERATE` | Warehouse, task | Start, suspend, resume |
+| `MODIFY` | Warehouse, database, schema | Change settings, such as the warehouse size |
+| `MONITOR` | Warehouse, task and others | See load and history |
+| `CREATE TABLE` | Schema | Create tables there |
+| `OWNERSHIP` | Any object | Everything, including dropping and granting |
+
+Some privileges are granted on the whole account. They are called **global**: for example `CREATE DATABASE`, `CREATE ROLE` and `MANAGE GRANTS`. `MANAGE GRANTS` lets a role grant and revoke privileges on any object as if it were the owner.
+
+`GRANT ALL` gives all the privileges except `OWNERSHIP`.
+
+</Section>
+
+<Section id="owner" title="The owner is a role">
+
+Whoever creates an object owns it. The owner is not Anna but the role that was active in her session. So everyone with this role controls the object together.
+
+An object always has exactly one owner. You can change it:
+
+```sql
+GRANT OWNERSHIP ON TABLE shop.sales.orders
+  TO ROLE data_team
+  COPY CURRENT GRANTS;
+```
+
+- `COPY CURRENT GRANTS` keeps the access that others already have. `REVOKE CURRENT GRANTS` takes it away.
+- If others have privileges on the object and you write neither of these, the command fails.
+- When a role is dropped, its objects don't disappear. They go to the role that ran `DROP ROLE`.
+
+With `WITH GRANT OPTION` the owner lets another role pass a privilege on:
+
+```sql
+GRANT SELECT ON TABLE shop.sales.orders
+  TO ROLE analyst WITH GRANT OPTION;
+```
+
+</Section>
+
+<Section id="future" title="Existing and future tables">
+
+`ON ALL TABLES` works for the tables that exist now. Tomorrow's table won't be included. For new tables there are **future grants**:
+
+```sql
+-- tables that exist now
+GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales
+  TO ROLE analyst;
+
+-- tables that will be created later
+GRANT SELECT ON FUTURE TABLES IN SCHEMA shop.sales
+  TO ROLE analyst;
+```
+
+Usually you need both commands.
+
+Future grants can be set on a database and on a schema. If both levels have them for the same type of object, the **schema** wins and the database grants are ignored. This is so even when they are for different roles. So one future grant in a schema can leave another role without access to new tables.
+
+</Section>
+
+<Section id="managed" title="Managed access schema">
+
+In a regular schema every table owner decides who gets access. With many owners it's hard to keep order. In a **managed access schema** table owners lose this right:
+
+```sql
+CREATE SCHEMA shop.finance WITH MANAGED ACCESS;
+ALTER SCHEMA shop.sales ENABLE MANAGED ACCESS;
+```
+
+| Who can grant access to a table? | Regular schema | Managed access |
+|---|---|---|
+| Table owner | Yes | No |
+| Schema owner | No | Yes |
+| Database owner | No | No |
+| Role with `MANAGE GRANTS` | Yes | Yes |
+
+Otherwise the table owner can still do everything with the table: change it, load data and drop it.
+
+</Section>
+
+<Section id="check" title="Checking who has access">
+
+```sql
+SHOW GRANTS ON TABLE shop.sales.orders;  -- who can do what
+SHOW GRANTS TO ROLE analyst;             -- what the role can do
+SHOW GRANTS OF ROLE analyst;             -- who has the role
+SHOW GRANTS TO USER anna;                -- roles of the user
+SHOW FUTURE GRANTS IN SCHEMA shop.sales;
+```
+
+For the whole account and for revoked grants, query `SNOWFLAKE.ACCOUNT_USAGE.GRANTS_TO_ROLES`. It can be up to two hours behind.
+
+<Scenarios
+  title="What will help?"
+  options={{ usage: 'USAGE', future: 'Future grant', managed: 'Managed access', copy: 'COPY CURRENT GRANTS', manage: 'MANAGE GRANTS' }}
+  items={[
+    { text: 'The role has SELECT on the table, but the query says the table doesn’t exist or isn’t authorized.', answer: 'usage', why: 'The role can’t get through the database or the schema.' },
+    { text: 'Every night a new table appears, and in the morning analysts can’t read it.', answer: 'future', why: 'ON ALL TABLES covered only the tables that existed then.' },
+    { text: 'Ten teams create tables in one schema, and only one role should give access to them.', answer: 'managed', why: 'Table owners lose the right to grant, and the schema owner decides.' },
+    { text: 'The table gets a new owner, and twenty roles must keep their access.', answer: 'copy', why: 'The current grants move to the new owner unchanged.' },
+    { text: 'The security team has to grant and revoke access to any object in the account.', answer: 'manage', why: 'With this privilege a role grants access as if it owned every object.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `SELECT` on a table is useless without `USAGE` on its database and schema.
+- The owner of an object is a role, not a user.
+- `ON ALL TABLES` doesn't cover tables created later.
+- Future grants on a schema switch off the future grants on the database for the same type of object.
+- The owner of a database doesn't automatically see the tables in it. They may belong to other roles.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="An object always has exactly one owner role.">
+Ownership can be transferred, but two roles can't own an object at the same time.
+</Check>
+
+<Check answer={false} statement="In a managed access schema the table owner can grant SELECT on the table.">
+Only the schema owner or a role with MANAGE GRANTS can do this.
+</Check>
+
+<Check answer={false} statement="GRANT ALL ON TABLE also makes the role the owner.">
+ALL covers everything except OWNERSHIP. For that there is GRANT OWNERSHIP.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Access control overview](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
+- [Access control privileges](https://docs.snowflake.com/en/user-guide/security-access-control-privileges)
+- [Configuring access control](https://docs.snowflake.com/en/user-guide/security-access-control-configure)
+- [GRANT OWNERSHIP](https://docs.snowflake.com/en/sql-reference/sql/grant-ownership)
+- [SHOW GRANTS](https://docs.snowflake.com/en/sql-reference/sql/show-grants)
+</Docs>

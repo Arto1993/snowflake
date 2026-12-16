@@ -1,0 +1,185 @@
+<Goals>
+- сказать, для чего нужна каждая системная роль
+- построить иерархию ролей и подключить её к SYSADMIN
+- определить, какие права наследует роль
+- различать основную и вторичные роли
+- выбрать между ролью аккаунта и database role
+</Goals>
+
+<Section id="system" title="Системные роли">
+
+В каждом аккаунте есть готовые роли. Их нельзя удалить, и нельзя отобрать их встроенные права.
+
+```text
+ACCOUNTADMIN
+├── SYSADMIN
+│   └── your roles
+└── SECURITYADMIN
+    └── USERADMIN
+
+PUBLIC    every user and every role has it
+```
+
+| Роль | Для чего |
+|---|---|
+| `ACCOUNTADMIN` | Настройки аккаунта, счета. Включает `SYSADMIN` и `SECURITYADMIN` |
+| `SYSADMIN` | Создаёт warehouses, базы данных и другие объекты |
+| `SECURITYADMIN` | Выдаёт и отзывает любые права, потому что у неё есть `MANAGE GRANTS` |
+| `USERADMIN` | Создаёт пользователей и роли |
+| `PUBLIC` | Что вы дадите ей, получат все |
+
+У организации свой администратор: `GLOBALORGADMIN` в аккаунте организации. Он создаёт аккаунты и видит расход по всем сразу. Более старая роль `ORGADMIN` делает это из обычного аккаунта, и от неё постепенно откажутся. В дерево выше она не входит.
+
+</Section>
+
+<Section id="hierarchy" title="Права поднимаются вверх">
+
+Роль можно выдать не только пользователю, но и другой роли. Тогда верхняя роль **наследует** всё, что есть у нижней. В обратную сторону ничего не передаётся.
+
+Удобно разделить роли на два слоя:
+
+- **Роли доступа** открывают определённые данные: `sales_r` читает схему `sales`.
+- **Функциональные роли** соответствуют работе: `analyst`, `accountant`. Они складываются из ролей доступа.
+
+```sql
+USE ROLE USERADMIN;
+CREATE ROLE sales_r;
+CREATE ROLE analyst;
+
+USE ROLE SECURITYADMIN;
+GRANT USAGE ON DATABASE shop TO ROLE sales_r;
+GRANT USAGE ON SCHEMA shop.sales TO ROLE sales_r;
+GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales
+  TO ROLE sales_r;
+
+GRANT ROLE sales_r TO ROLE analyst;
+GRANT ROLE analyst TO ROLE SYSADMIN;
+GRANT ROLE analyst TO USER anna;
+```
+
+Для Snowflake это одинаковые роли. Разница только в том, как вы ими пользуетесь.
+
+Строка `TO ROLE SYSADMIN` важна. Новая роль ни с чем не связана. Если так и оставить, администраторы не смогут управлять объектами, которые она создаст. Проверьте:
+
+<RoleTree />
+
+</Section>
+
+<Section id="admin" title="ACCOUNTADMIN — не суперпользователь">
+
+В Snowflake нет роли, для которой проверки не действуют. `ACCOUNTADMIN` видит только то, что видят роли под ней. Но она может выдать себе недостающую роль, потому что через `SECURITYADMIN` у неё есть `MANAGE GRANTS`.
+
+Snowflake советует:
+
+- выдавать `ACCOUNTADMIN` немногим, но хотя бы двоим, чтобы они выручили друг друга, если кто-то не сможет войти
+- требовать от них MFA
+- никому не делать её ролью по умолчанию
+- не создавать с ней объекты и не запускать скрипты
+
+Объект, который создала `ACCOUNTADMIN`, принадлежит `ACCOUNTADMIN`, и никто ниже не сможет им пользоваться, пока не получит права.
+
+</Section>
+
+<Section id="active" title="Основная и вторичные роли">
+
+В сессии всегда одна **основная** роль (primary). Остальные могут работать вместе с ней как **вторичные** (secondary):
+
+```sql
+USE ROLE analyst;              -- change the primary role
+USE SECONDARY ROLES ALL;       -- add all your other roles
+USE SECONDARY ROLES NONE;      -- only the primary role
+
+SELECT CURRENT_ROLE(), CURRENT_SECONDARY_ROLES();
+```
+
+- Чтобы создать объект, Snowflake смотрит только на **основную** роль и на то, что она наследует. Она же становится владельцем.
+- Для всего остального права всех активных ролей **складываются**.
+
+У Анны две роли. `analyst` читает схему `sales`. `accountant` читает схему `finance` и создаёт в ней таблицы. Друг с другом роли не связаны.
+
+<SessionRoles />
+
+При входе основной становится роль из настроек подключения. Если её нет — `DEFAULT_ROLE` пользователя, а если не задана и она — `PUBLIC`. У новых пользователей `DEFAULT_SECONDARY_ROLES` равен `ALL`.
+
+`DEFAULT_ROLE` не выдаёт роль. `GRANT ROLE` всё равно нужен.
+
+</Section>
+
+<Section id="database" title="Database roles и другие типы">
+
+До сих пор речь шла о **ролях аккаунта**. **Database role** живёт внутри одной базы и даёт доступ только к тому, что в ней есть. Владелец базы может создать её сам, не обращаясь к администратору аккаунта.
+
+```sql
+CREATE DATABASE ROLE shop.reader;
+GRANT USAGE ON SCHEMA shop.sales
+  TO DATABASE ROLE shop.reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales
+  TO DATABASE ROLE shop.reader;
+
+GRANT DATABASE ROLE shop.reader TO ROLE analyst;
+```
+
+- На database role нельзя переключиться через `USE ROLE`. Она работает только через роль аккаунта.
+- Вместе с database role роль аккаунта получает `USAGE` на базу.
+- Роль аккаунта нельзя выдать database role.
+- Database roles можно положить в share (урок 5.2.1).
+
+| Тип | Где встречается |
+|---|---|
+| Роль аккаунта | Везде. Только этот тип может быть активным в сессии |
+| Database role | Доступ внутри одной базы, sharing |
+| Application role | Доступ к Snowflake Native App |
+| Instance role | Доступ к экземпляру класса, например к бюджету |
+| Service role | Доступ к endpoints сервиса в контейнерах |
+
+</Section>
+
+<Section id="choose" title="Какая роль для какой задачи">
+
+Берите самую слабую роль, которой хватает для задачи. Это принцип **наименьших привилегий** (least privilege).
+
+<Scenarios
+  title="Какая роль подойдёт?"
+  options={{ accountadmin: 'ACCOUNTADMIN', securityadmin: 'SECURITYADMIN', useradmin: 'USERADMIN', sysadmin: 'SYSADMIN', custom: 'Своя роль' }}
+  items={[
+    { text: 'Создать базу данных и warehouse для нового проекта.', answer: 'sysadmin', why: 'У неё есть права на их создание, и объекты остаются у системного администратора.' },
+    { text: 'Создать пользователя и роль intern.', answer: 'useradmin', why: 'У неё есть CREATE USER и CREATE ROLE и ничего лишнего.' },
+    { text: 'Отозвать право на таблицу, которая принадлежит другой команде.', answer: 'securityadmin', why: 'С MANAGE GRANTS она может изменить любые права.' },
+    { text: 'Посмотреть счёт и задать параметр аккаунта.', answer: 'accountadmin', why: 'По умолчанию только эта роль видит счета и меняет параметры аккаунта.' },
+    { text: 'Скрипт каждую ночь загружает данные в схему sales.', answer: 'custom', why: 'Скрипту нужна роль только с правами для загрузки.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Верхняя роль наследует от нижней, а не наоборот.
+- Владелец роли не получает её права. Для этого роль нужно выдать.
+- `SECURITYADMIN` может дать доступ к таблице, но сама не прочитает её, пока не выдаст право себе.
+- Вторичные роли не помогают с `CREATE`. Там важна только основная роль.
+- Что вы выдали `PUBLIC`, получает каждый пользователь аккаунта.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Если свою роль не выдать никакой другой роли, SYSADMIN не сможет управлять таблицами, которые она создаст.">
+Права наследуются только по иерархии. Поэтому свои роли подключают к SYSADMIN.
+</Check>
+
+<Check answer={false} statement="Пользователь может переключиться на database role через USE ROLE.">
+Активными могут быть только роли аккаунта. Database role выдают роли аккаунта.
+</Check>
+
+<Check answer={false} statement="С USE SECONDARY ROLES ALL новая таблица принадлежит всем активным ролям.">
+Владелец — только основная роль.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Обзор управления доступом](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
+- [Рекомендации по управлению доступом](https://docs.snowflake.com/en/user-guide/security-access-control-considerations)
+- [USE SECONDARY ROLES](https://docs.snowflake.com/en/sql-reference/sql/use-secondary-roles)
+- [CREATE DATABASE ROLE](https://docs.snowflake.com/en/sql-reference/sql/create-database-role)
+- [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)
+</Docs>

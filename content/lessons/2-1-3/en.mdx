@@ -1,0 +1,187 @@
+<Goals>
+- tell apart the users PERSON and SERVICE
+- explain how MFA works and what to do if a phone is lost
+- describe what SSO and SCIM each do
+- compare Snowflake OAuth and External OAuth
+- choose a way to connect for a program without a password
+</Goals>
+
+<Section id="users" title="A person or a program?">
+
+Signing in (**authentication**) answers the question "who are you?". Roles and privileges (**authorization**) answer "what may you do?". This lesson is about the first question.
+
+People and programs sign in differently: a program has no phone to confirm a code on. So each user has a type:
+
+| `TYPE` | Who it is | Password |
+|---|---|---|
+| `PERSON` or empty | A human | Yes, with MFA |
+| `SERVICE` | A program: ETL, CI/CD, an app | No |
+| `SERVICE_AGENT` | An AI agent with its own identity | No |
+| `LEGACY_SERVICE` | An old program that still uses a password | Still yes, but it will be switched off |
+
+```sql
+CREATE USER etl_svc
+  TYPE = SERVICE
+  DEFAULT_ROLE = loader;
+GRANT ROLE loader TO USER etl_svc;
+```
+
+Snowflake is gradually switching off sign-in with only a password. In Snowsight a second factor is already mandatory for people with a password. The last phase, for all users and all tools, started in August 2026, and each account has its own date. Trial and reader accounts aren't affected.
+
+</Section>
+
+<Section id="mfa" title="Password and MFA">
+
+**MFA** means two proofs: something you know (a password) and something you have. The second factor can be:
+
+- a **passkey**: a fingerprint, a face or a hardware key. Snowflake recommends this one
+- an **authenticator app** with a code that changes
+- **Duo**
+
+If Anna loses her phone, an administrator has two ways to help:
+
+```sql
+-- she sets up a new second factor
+ALTER USER anna ENROLL MFA;
+
+-- for 30 minutes the password alone is enough
+ALTER USER anna SET MINS_TO_BYPASS_MFA = 30;
+```
+
+A service user can't use MFA at all.
+
+</Section>
+
+<Section id="sso" title="SSO: one sign-in for everything">
+
+With **SSO** the company keeps passwords in one place, the **identity provider** (IdP), such as Okta or Microsoft Entra ID. It checks the person, and Snowflake trusts its answer.
+
+1. Anna opens Snowsight and chooses to sign in with the company account.
+2. The IdP checks her password and second factor.
+3. The IdP sends Snowflake a signed proof, and the session starts.
+
+- In this scheme the IdP is the *identity provider*, and Snowflake is the *service provider*.
+- The proof comes over the **SAML 2.0** or **OIDC** protocol. For each, an administrator creates a security integration: `TYPE = SAML2` or `TYPE = OIDC`.
+- Snowflake doesn't ask for its own MFA after SSO by default. The IdP is responsible for the second factor. You can require it with an authentication policy.
+
+SSO doesn't create users. For that there is **SCIM**: the IdP itself creates, changes and disables users in Snowflake, and its groups become roles. When an employee leaves, you disable them in one place.
+
+</Section>
+
+<Section id="oauth" title="OAuth: access for an application">
+
+Anna works in Tableau, and Tableau reads Snowflake on her behalf. If she gives Tableau her password, Tableau can do everything she can. With **OAuth** the application gets a **token** instead: short-lived and limited to a role.
+
+| | Snowflake OAuth | External OAuth |
+|---|---|---|
+| Who issues the token | Snowflake | Your IdP, such as Okta or Entra ID |
+| Browser | Needed | Not needed |
+| Suits | BI tools and apps where a person signs in | Also programs without a person |
+| Integration | `TYPE = OAUTH` | `TYPE = EXTERNAL_OAUTH` |
+
+By default Snowflake OAuth doesn't let in the powerful roles: `ACCOUNTADMIN`, `SECURITYADMIN`, `ORGADMIN` and `GLOBALORGADMIN`.
+
+</Section>
+
+<Section id="services" title="Programs without a password">
+
+| Way | What the program keeps | When |
+|---|---|---|
+| **Workload identity federation** | Nothing | The program runs in AWS, Azure, Google Cloud, Kubernetes or GitHub Actions |
+| **Key pair** | A private key | Any server, most drivers |
+| **Programmatic access token** (PAT) | A token with an end date | Tools where you can only enter a password, REST API |
+
+With **key-pair authentication** you create two keys, at least 2048-bit RSA. The private one stays with the program and is never sent anywhere. Snowflake stores the public one:
+
+```sql
+ALTER USER etl_svc ADD KEY PAIR main_key
+  PUBLIC_KEY = 'MIIBIjANBgkqh...';
+
+-- change the key; the old one works for 24 more hours
+ALTER USER etl_svc ROTATE KEY PAIR main_key
+  PUBLIC_KEY = 'JERUEHtcve...';
+```
+
+In older materials you will see the properties `RSA_PUBLIC_KEY` and `RSA_PUBLIC_KEY_2`. This way still works. There are two of them so that keys can be changed without a break: you add the second key, switch the program to it and remove the first.
+
+A **PAT** goes where the password used to be. It lasts 15 days by default and 365 at most. A service user can get a token only if a network policy applies to the user (lesson 2.1.4), and the token is limited to one role.
+
+With **workload identity federation** there is no secret at all. The cloud confirms which program is calling, and Snowflake checks it. For services Snowflake recommends this way first.
+
+Who is connecting, and from where?
+
+<AuthChooser />
+
+</Section>
+
+<Section id="policy" title="Policies: who may sign in and how">
+
+An **authentication policy** sets which ways of signing in are allowed, whether MFA is required and which clients can be used. In this example people come in through SSO, and programs with a key:
+
+```sql
+CREATE AUTHENTICATION POLICY security.net.no_passwords
+  AUTHENTICATION_METHODS = ('SAML', 'KEYPAIR');
+
+ALTER ACCOUNT
+  SET AUTHENTICATION POLICY security.net.no_passwords;
+```
+
+Always leave one administrator another way in. If the IdP stops working, people won't be able to sign in with such a policy.
+
+At sign-in Snowflake checks the policies in this order:
+
+1. **Network policy**: is the address allowed? If not, nothing else is checked.
+2. **Authentication policy**: is this way of signing in allowed?
+3. **Password policy**: length, characters, age. Only for passwords kept in Snowflake.
+4. **Session policy**: when to sign in again after a break. By default after 18 hours in Snowsight and 4 hours in programs.
+
+All of them can be set on the account and on a user. The user's policy wins.
+
+<Scenarios
+  title="What is it about?"
+  options={{ mfa: 'MFA', sso: 'SSO', scim: 'SCIM', oauth: 'OAuth', keypair: 'Key pair', wif: 'Workload identity' }}
+  items={[
+    { text: 'Employees open Snowsight with the same sign-in as their email.', answer: 'sso', why: 'The company IdP checks the person, and Snowflake trusts it.' },
+    { text: 'A new employee appears in Entra ID, and an hour later Snowflake has a user with the right role.', answer: 'scim', why: 'The IdP creates users and roles by itself. SSO only signs them in.' },
+    { text: 'A BI tool works on behalf of each analyst and doesn’t know their passwords.', answer: 'oauth', why: 'The tool gets a short-lived token for one role.' },
+    { text: 'A script on the company’s own server connects through the Python connector.', answer: 'keypair', why: 'The private key stays on the server, and no password is needed.' },
+    { text: 'GitHub Actions deploys code to Snowflake, and storing secrets is forbidden.', answer: 'wif', why: 'GitHub confirms who is calling, and there is nothing to store.' },
+    { text: 'After the password Snowsight asks for a fingerprint.', answer: 'mfa', why: 'A passkey is the second factor.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- MFA is for people. A service user has neither a password nor MFA.
+- SSO signs users in, SCIM creates and disables them.
+- With SSO the second factor is the IdP’s job, not Snowflake’s.
+- In key-pair authentication Snowflake stores the public key, the program stores the private one.
+- In External OAuth your own server issues the token, not Snowflake.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="A user with TYPE = SERVICE can't sign in with a password.">
+For services there are key pairs, OAuth, tokens and workload identity federation.
+</Check>
+
+<Check answer={false} statement="After SSO Snowflake always asks for its own MFA code.">
+By default it trusts the IdP. Extra MFA has to be turned on with an authentication policy.
+</Check>
+
+<Check answer={false} statement="To change a key pair, the program has to be stopped.">
+For a while both keys work: the old one and the new one.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Authentication overview](https://docs.snowflake.com/en/user-guide/security-authentication-overview)
+- [MFA](https://docs.snowflake.com/en/user-guide/security-mfa)
+- [End of sign-in with only a password](https://docs.snowflake.com/en/user-guide/security-mfa-rollout)
+- [Federated authentication and SSO](https://docs.snowflake.com/en/user-guide/admin-security-fed-auth-overview)
+- [OAuth](https://docs.snowflake.com/en/user-guide/oauth-intro)
+- [Key-pair authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth)
+- [Authentication policies](https://docs.snowflake.com/en/user-guide/authentication-policies)
+</Docs>

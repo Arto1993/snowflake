@@ -1,0 +1,193 @@
+<Goals>
+- объяснить, что значат RBAC, DAC и UBAC в Snowflake
+- назвать все права, которые нужны роли, чтобы прочитать одну таблицу
+- сказать, что может владелец объекта и как передать владение
+- дать доступ к существующим и к будущим таблицам
+- объяснить, кто выдаёт права в managed access schema
+</Goals>
+
+<Section id="models" title="Три модели в одной системе">
+
+В Snowflake запрещено всё, что не разрешено. Новая роль не видит ни одной таблицы, пока не получит права. Snowflake сочетает три модели:
+
+| Модель | Идея | Пример |
+|---|---|---|
+| **RBAC**, на основе ролей | Права выдают ролям, а роли — пользователям | `analyst` может читать заказы, у Анны есть роль `analyst` |
+| **DAC**, на усмотрение владельца | У каждого объекта есть владелец, и он решает, кому дать доступ | Роль `etl` создала таблицу и разрешает `analyst` её читать |
+| **UBAC**, на основе пользователей | Права выдают прямо пользователю | Черновик приложения Streamlit может открыть только Анна |
+
+Главная модель — RBAC. Если Анна уйдёт и придёт Борис, вы выдадите ему одну роль, а не пятьдесят прав. UBAC нужна для личной работы и черновиков. Такие права действуют, только когда в сессии пользователя включено `USE SECONDARY ROLES ALL` (урок 2.1.2).
+
+Четыре слова, которые нужно запомнить:
+
+- **Securable object**: всё, к чему можно дать доступ, например таблица, warehouse или база данных.
+- **Право** (privilege): одно разрешённое действие, например `SELECT`.
+- **Роль**: набор прав.
+- **Пользователь**: человек или программа.
+
+</Section>
+
+<Section id="path" title="Все двери на пути">
+
+Объекты вложены друг в друга: таблица лежит в схеме, схема — в базе данных. Чтобы дойти до таблицы, роль должна открыть каждую дверь:
+
+```sql
+GRANT USAGE ON WAREHOUSE etl_wh TO ROLE analyst;
+GRANT USAGE ON DATABASE shop TO ROLE analyst;
+GRANT USAGE ON SCHEMA shop.sales TO ROLE analyst;
+GRANT SELECT ON TABLE shop.sales.orders TO ROLE analyst;
+
+GRANT ROLE analyst TO USER anna;
+```
+
+- `USAGE` на базу не показывает никаких данных. Это право только позволяет войти.
+- Для базы и схемы любое другое право на них тоже работает как `USAGE`.
+- Warehouse отделён от данных, поэтому на него нужен отдельный `USAGE`.
+
+Выберите, что должна делать роль, и отметьте права:
+
+<GrantChecklist />
+
+</Section>
+
+<Section id="privileges" title="Главные права">
+
+| Право | На что | Что разрешает |
+|---|---|---|
+| `USAGE` | База, схема, warehouse, функция и другие | Пользоваться объектом |
+| `SELECT` | Таблица, view | Читать строки |
+| `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE` | Таблица | Менять строки, каждое действие отдельно |
+| `OPERATE` | Warehouse, task | Запускать, останавливать, возобновлять |
+| `MODIFY` | Warehouse, база, схема | Менять настройки, например размер warehouse |
+| `MONITOR` | Warehouse, task и другие | Видеть нагрузку и историю |
+| `CREATE TABLE` | Схема | Создавать в ней таблицы |
+| `OWNERSHIP` | Любой объект | Всё, включая удаление и выдачу прав |
+
+Некоторые права выдают на весь аккаунт. Их называют **глобальными**: например, `CREATE DATABASE`, `CREATE ROLE` и `MANAGE GRANTS`. С `MANAGE GRANTS` роль выдаёт и отзывает права на любой объект так, будто она его владелец.
+
+`GRANT ALL` даёт все права, кроме `OWNERSHIP`.
+
+</Section>
+
+<Section id="owner" title="Владелец — это роль">
+
+Кто создал объект, тот им и владеет. Но владелец — не Анна, а роль, которая была активна в её сессии. Поэтому объектом вместе управляют все, у кого есть эта роль.
+
+У объекта всегда ровно один владелец. Его можно сменить:
+
+```sql
+GRANT OWNERSHIP ON TABLE shop.sales.orders
+  TO ROLE data_team
+  COPY CURRENT GRANTS;
+```
+
+- `COPY CURRENT GRANTS` сохраняет доступ, который уже есть у других. `REVOKE CURRENT GRANTS` отбирает его.
+- Если у других есть права на объект, а вы не написали ни того ни другого, команда завершится ошибкой.
+- Когда удаляют роль, её объекты не исчезают. Они переходят к роли, которая выполнила `DROP ROLE`.
+
+С `WITH GRANT OPTION` владелец разрешает другой роли передавать право дальше:
+
+```sql
+GRANT SELECT ON TABLE shop.sales.orders
+  TO ROLE analyst WITH GRANT OPTION;
+```
+
+</Section>
+
+<Section id="future" title="Существующие и будущие таблицы">
+
+`ON ALL TABLES` действует на таблицы, которые есть сейчас. Завтрашняя таблица сюда не попадёт. Для новых таблиц есть **future grants**:
+
+```sql
+-- tables that exist now
+GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales
+  TO ROLE analyst;
+
+-- tables that will be created later
+GRANT SELECT ON FUTURE TABLES IN SCHEMA shop.sales
+  TO ROLE analyst;
+```
+
+Обычно нужны обе команды.
+
+Future grants можно задать на базу и на схему. Если они есть на обоих уровнях для одного типа объектов, побеждает **схема**, а права с базы не учитываются. Это так, даже если они выданы разным ролям. Поэтому один future grant в схеме может оставить другую роль без доступа к новым таблицам.
+
+</Section>
+
+<Section id="managed" title="Managed access schema">
+
+В обычной схеме доступ раздаёт владелец каждой таблицы. Когда владельцев много, за порядком трудно следить. В **managed access schema** владельцы таблиц теряют это право:
+
+```sql
+CREATE SCHEMA shop.finance WITH MANAGED ACCESS;
+ALTER SCHEMA shop.sales ENABLE MANAGED ACCESS;
+```
+
+| Кто может дать доступ к таблице? | Обычная схема | Managed access |
+|---|---|---|
+| Владелец таблицы | Да | Нет |
+| Владелец схемы | Нет | Да |
+| Владелец базы | Нет | Нет |
+| Роль с `MANAGE GRANTS` | Да | Да |
+
+Всё остальное владелец таблицы по-прежнему может: менять её, загружать данные и удалить её.
+
+</Section>
+
+<Section id="check" title="Как проверить, у кого есть доступ">
+
+```sql
+SHOW GRANTS ON TABLE shop.sales.orders;  -- who can do what
+SHOW GRANTS TO ROLE analyst;             -- what the role can do
+SHOW GRANTS OF ROLE analyst;             -- who has the role
+SHOW GRANTS TO USER anna;                -- roles of the user
+SHOW FUTURE GRANTS IN SCHEMA shop.sales;
+```
+
+Чтобы увидеть весь аккаунт и отозванные права, обратитесь к `SNOWFLAKE.ACCOUNT_USAGE.GRANTS_TO_ROLES`. Данные там могут отставать до двух часов.
+
+<Scenarios
+  title="Что поможет?"
+  options={{ usage: 'USAGE', future: 'Future grant', managed: 'Managed access', copy: 'COPY CURRENT GRANTS', manage: 'MANAGE GRANTS' }}
+  items={[
+    { text: 'У роли есть SELECT на таблицу, но запрос отвечает, что таблицы нет или нет доступа.', answer: 'usage', why: 'Роль не может пройти через базу или схему.' },
+    { text: 'Каждую ночь появляется новая таблица, а утром аналитики не могут её прочитать.', answer: 'future', why: 'ON ALL TABLES охватила только таблицы, которые были в тот момент.' },
+    { text: 'Десять команд создают таблицы в одной схеме, а доступ к ним должна давать только одна роль.', answer: 'managed', why: 'Владельцы таблиц теряют право выдавать доступ, решает владелец схемы.' },
+    { text: 'У таблицы меняется владелец, а двадцать ролей должны сохранить доступ.', answer: 'copy', why: 'Текущие права переходят к новому владельцу без изменений.' },
+    { text: 'Отдел безопасности должен выдавать и отзывать доступ к любому объекту аккаунта.', answer: 'manage', why: 'С этим правом роль выдаёт доступ так, будто владеет каждым объектом.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `SELECT` на таблицу бесполезен без `USAGE` на её базу и схему.
+- Владелец объекта — роль, а не пользователь.
+- `ON ALL TABLES` не действует на таблицы, созданные позже.
+- Future grants на схему отключают future grants на базу для того же типа объектов.
+- Владелец базы не видит автоматически все таблицы в ней. Они могут принадлежать другим ролям.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="У объекта всегда ровно одна роль-владелец.">
+Владение можно передать, но двум ролям одновременно объект принадлежать не может.
+</Check>
+
+<Check answer={false} statement="В managed access schema владелец таблицы может выдать SELECT на неё.">
+Это может только владелец схемы или роль с MANAGE GRANTS.
+</Check>
+
+<Check answer={false} statement="GRANT ALL ON TABLE делает роль ещё и владельцем.">
+ALL включает всё, кроме OWNERSHIP. Для него есть GRANT OWNERSHIP.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Обзор управления доступом](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
+- [Список прав](https://docs.snowflake.com/en/user-guide/security-access-control-privileges)
+- [Настройка доступа](https://docs.snowflake.com/en/user-guide/security-access-control-configure)
+- [GRANT OWNERSHIP](https://docs.snowflake.com/en/sql-reference/sql/grant-ownership)
+- [SHOW GRANTS](https://docs.snowflake.com/en/sql-reference/sql/show-grants)
+</Docs>

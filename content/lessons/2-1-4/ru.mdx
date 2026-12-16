@@ -1,0 +1,208 @@
+<Goals>
+- записать адрес аккаунта в новом и в старом формате
+- создать network rules и объединить их в network policy
+- определить, пройдёт ли подключение с заданного адреса
+- найти, кто, когда и откуда входил
+- собирать сообщения из процедур в event table
+</Goals>
+
+<Section id="identifier" title="Адрес аккаунта">
+
+Чтобы подключиться, программе нужен **account identifier**. У него два формата:
+
+| | Имя аккаунта | Account locator |
+|---|---|---|
+| Как выглядит | `myorg-shop_prod` | `xy12345.us-east-2.aws` |
+| Из чего состоит | Организация и имя аккаунта | Код, регион, облако |
+| Можно ли изменить? | Да | Нет |
+| Статус | Рекомендуется | Старый, ещё работает |
+
+```text
+Browser    https://myorg-shop_prod.snowflakecomputing.com
+Driver     myorg-shop_prod
+SQL        myorg.shop_prod
+```
+
+- В URL и драйверах между именами стоит **дефис**, а в SQL — **точка**. Точку вы пишете, например, когда добавляете аккаунт в share.
+- Имя аккаунта уникально только внутри своей организации, поэтому нужны обе части.
+- Некоторые системы, например Okta, не принимают `_` в адресе. Для них пишите дефис: `myorg-shop-prod`. Переименовывать аккаунт не нужно.
+
+```sql
+SELECT CURRENT_ORGANIZATION_NAME() || '-' ||
+       CURRENT_ACCOUNT_NAME();
+```
+
+</Section>
+
+<Section id="rules" title="Network policy: откуда можно подключаться">
+
+По умолчанию к Snowflake можно подключиться с любого адреса. Это ограничивает **network policy**. Она состоит из **network rules**:
+
+- **Network rule** — список адресов одного типа. Это объект схемы. Она не говорит, хорошие это адреса или плохие.
+- **Network policy** — объект аккаунта. Она говорит, какие правила разрешены, а какие заблокированы.
+
+```sql
+CREATE NETWORK RULE security.net.office
+  TYPE = IPV4
+  MODE = INGRESS
+  VALUE_LIST = ('203.0.113.0/24');
+
+CREATE NETWORK RULE security.net.guest_wifi
+  TYPE = IPV4
+  MODE = INGRESS
+  VALUE_LIST = ('203.0.113.99');
+
+CREATE NETWORK POLICY office_only
+  ALLOWED_NETWORK_RULE_LIST = ('security.net.office')
+  BLOCKED_NETWORK_RULE_LIST = ('security.net.guest_wifi');
+
+ALTER ACCOUNT SET NETWORK_POLICY = office_only;
+```
+
+`203.0.113.0/24` — это 256 адресов, от `203.0.113.0` до `203.0.113.255`.
+
+- Как только есть список разрешённых, все остальные адреса закрыты. Блокировать их отдельно не нужно.
+- Если адрес есть в обоих списках, он **заблокирован**.
+- Пока политика не активирована, она ничего не делает.
+- По умолчанию политики создают и активируют `SECURITYADMIN` и роли выше.
+
+В старых материалах адреса пишут прямо в политике: `ALLOWED_IP_LIST` и `BLOCKED_IP_LIST`. Такие политики ещё работают, но для новых Snowflake советует правила.
+
+</Section>
+
+<Section id="levels" title="Чья политика действует">
+
+Политику можно активировать на трёх уровнях. Они не складываются: действует только **самая конкретная**.
+
+| Уровень | Кого перекрывает |
+|---|---|
+| Security integration, например OAuth или SCIM | Пользователя и аккаунт |
+| Пользователь | Аккаунт |
+| Аккаунт | Действует для всех, у кого нет другой политики |
+
+```sql
+ALTER USER etl_svc SET NETWORK_POLICY = etl_only;
+```
+
+В аккаунте действует политика `office_only` из прошлого раздела. Программа `etl_svc` работает с адреса `198.51.100.7`. Проверьте, кто и откуда может подключиться:
+
+<NetworkGate />
+
+- Snowflake не даст активировать политику для аккаунта, если в ней не разрешён ваш собственный текущий адрес.
+- Если кто-то уже вошёл с запрещённого адреса, его следующие запросы не выполнятся.
+
+</Section>
+
+<Section id="private" title="Частное подключение и исходящий трафик">
+
+Network policy фильтрует адреса, но трафик всё равно идёт через интернет, в зашифрованном виде. Если так нельзя, есть **частное подключение**: AWS PrivateLink, Azure Private Link или Google Cloud Private Service Connect. Для него нужна редакция Business Critical. Тогда в адресе есть `privatelink`:
+
+```text
+https://myorg-shop_prod.privatelink.snowflakecomputing.com
+```
+
+Сам по себе PrivateLink не закрывает публичный вход. Для этого разрешите в network policy частный endpoint и заблокируйте `0.0.0.0/0`.
+
+Network policy касается только **входящих** подключений. Когда функция или процедура сама обращается к внешнему адресу, нужны правило с `MODE = EGRESS` и external access integration (урок 3.3.2).
+
+</Section>
+
+<Section id="logins" title="Кто входил и что делал">
+
+| Вопрос | Где смотреть |
+|---|---|
+| Кто входил, откуда, почему кому-то отказали? | `LOGIN_HISTORY` |
+| Какие запросы выполнялись? | `QUERY_HISTORY` |
+| Кто читал какую таблицу и какой столбец? | `ACCESS_HISTORY`, редакция Enterprise |
+| Кому что выдали? | `GRANTS_TO_ROLES` |
+
+Всё это views в `SNOWFLAKE.ACCOUNT_USAGE`. Они хранят данные за год и отстают: `LOGIN_HISTORY` — до 2 часов.
+
+```sql
+SELECT event_timestamp, user_name, client_ip,
+       first_authentication_factor, error_message
+FROM SNOWFLAKE.ACCOUNT_USAGE.LOGIN_HISTORY
+WHERE is_success = 'NO'
+ORDER BY event_timestamp DESC;
+```
+
+Если нужен вход минуту назад, вызовите функцию `INFORMATION_SCHEMA.LOGIN_HISTORY()`. Она показывает только последние 7 дней. Урок 2.3.2 сравнивает эти два источника.
+
+</Section>
+
+<Section id="events" title="Event table: сообщения вашего кода">
+
+`LOGIN_HISTORY` пишет Snowflake. О том, что происходит внутри вашей процедуры, пишете вы сами. Сообщения попадают в **event table**. В каждом аккаунте одна уже есть: `SNOWFLAKE.TELEMETRY.EVENTS`.
+
+```sql
+ALTER DATABASE shop SET LOG_LEVEL = INFO;
+
+CREATE PROCEDURE shop.sales.load_orders()
+RETURNS STRING
+LANGUAGE SQL
+AS
+BEGIN
+  SYSTEM$LOG_INFO('Loading started');
+  -- ...
+  RETURN 'done';
+END;
+
+SELECT timestamp, value AS message
+FROM SNOWFLAKE.TELEMETRY.EVENTS
+WHERE record_type = 'LOG';
+```
+
+- По умолчанию `LOG_LEVEL` равен `OFF`, и ничего не сохраняется. Сначала выберите уровень.
+- `LOG_LEVEL = WARN` сохраняет `WARN`, `ERROR` и `FATAL`, то есть этот уровень и более серьёзные.
+- Уровень можно задать для аккаунта, базы, схемы, отдельной процедуры или функции.
+- Кроме **логов**, event table хранит **traces** (шаги кода и их длительность) и **метрики** (CPU и память).
+- За сбор и хранение этих данных вы платите, поэтому не оставляйте `DEBUG` включённым везде.
+
+<Scenarios
+  title="Что понадобится?"
+  options={{ policy: 'Network policy', private: 'PrivateLink', egress: 'External access', login: 'LOGIN_HISTORY', access: 'ACCESS_HISTORY', event: 'Event table' }}
+  items={[
+    { text: 'Сотрудники должны подключаться только из офиса.', answer: 'policy', why: 'Она разрешает адреса офиса и закрывает остальные.' },
+    { text: 'По правилам банка трафик к Snowflake не должен идти через публичный интернет.', answer: 'private', why: 'Частное подключение идёт внутри сети облака. Нужна редакция Business Critical.' },
+    { text: 'Узнать, с какого адреса вчера пытались подобрать пароль администратора.', answer: 'login', why: 'Там есть и неудачные попытки, с адресом и причиной.' },
+    { text: 'Аудитор спрашивает, кто за последние полгода читал столбец с зарплатами.', answer: 'access', why: 'Там записано, какие таблицы и столбцы читал каждый запрос.' },
+    { text: 'Процедура иногда останавливается на полпути, и нужно понять, до какого шага она дошла.', answer: 'event', why: 'Пишите сообщения через SYSTEM$LOG и читайте их в event table.' },
+    { text: 'Функция на Python должна обратиться к API с курсами валют.', answer: 'egress', why: 'Это исходящее подключение, network policy им не управляет.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Если адрес и разрешён, и заблокирован, он заблокирован.
+- Политика пользователя заменяет политику аккаунта, а не добавляется к ней.
+- Сама по себе network rule ничего не делает. Она должна быть в активной политике.
+- В SQL между организацией и аккаунтом стоит точка, в URL — дефис.
+- Пока не задан `LOG_LEVEL`, сообщения из процедур не сохраняются.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Если в списке разрешённых только сеть офиса, все другие адреса IPv4 закрыты и без списка заблокированных.">
+Список разрешённых закрывает всё, чего в нём нет.
+</Check>
+
+<Check answer={false} statement="Если network policy есть и у аккаунта, и у пользователя, адрес должен пройти обе.">
+Действует только политика пользователя, потому что она конкретнее.
+</Check>
+
+<Check answer={false} statement="PrivateLink доступен во всех редакциях.">
+Нужна Business Critical или выше.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Account identifiers](https://docs.snowflake.com/en/user-guide/admin-account-identifier)
+- [Network policies](https://docs.snowflake.com/en/user-guide/network-policies)
+- [Network rules](https://docs.snowflake.com/en/user-guide/network-rules)
+- [AWS PrivateLink](https://docs.snowflake.com/en/user-guide/admin-security-privatelink)
+- [LOGIN_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/login_history)
+- [Логи, traces и метрики](https://docs.snowflake.com/en/developer-guide/logging-tracing/logging-tracing-overview)
+- [Уровни telemetry](https://docs.snowflake.com/en/developer-guide/logging-tracing/telemetry-levels)
+</Docs>

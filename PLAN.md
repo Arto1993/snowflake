@@ -274,6 +274,11 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | Iceberg աղյուսակի ֆայլերը | 2026-ի հունիսից կարող են լինել նաև [Snowflake-ի պահոցում](https://docs.snowflake.com/en/release-notes/2026/other/2026-06-01-iceberg-snowflake-storage-ga), external volume պարտադիր չէ | 1.1.1, 1.5.2 |
 | Interactive table | Աղյուսակի [նոր տեսակ](https://docs.snowflake.com/en/user-guide/interactive) dashboard-ների և API-ների համար | 1.5.2 |
 | Մուտք միայն գաղտնաբառով | [Աստիճանաբար փակվում է](https://docs.snowflake.com/en/user-guide/security-mfa-rollout). մարդկանց համար MFA-ն պարտադիր է, service user-ները գաղտնաբառ չեն օգտագործում։ Վերջին փուլը նախատեսված էր 2026 օգոստոս–հոկտեմբերին, trial և reader հաշիվներին չի վերաբերում | 2.1.3 |
+| Իրավունք ուղիղ օգտատիրոջը (UBAC) | Իրավունքը հիմա կարելի է տալ [նաև օգտատիրոջը](https://docs.snowflake.com/en/user-guide/security-access-control-overview), ոչ միայն դերին։ Գործում է `USE SECONDARY ROLES ALL`-ի դեպքում | 2.1.1 |
+| ORGADMIN | Աստիճանաբար փոխարինվում է [GLOBALORGADMIN-ով](https://docs.snowflake.com/en/user-guide/security-access-control-overview) կազմակերպության account-ում | 2.1.2 |
+| Բանալիների զույգ | Հիմա խորհուրդ է տրվում [`ADD KEY PAIR` և `ROTATE KEY PAIR`](https://docs.snowflake.com/en/user-guide/key-pair-auth)։ `RSA_PUBLIC_KEY` և `RSA_PUBLIC_KEY_2` ձևը դեռ աշխատում է | 2.1.3 |
+| Ծրագրերի մուտքը | Առաջին ընտրությունը [workload identity federation](https://docs.snowflake.com/en/user-guide/workload-identity-federation)-ն է, որտեղ գաղտնիք պահել պետք չէ | 2.1.3 |
+| Network policy-ի հասցեները | `ALLOWED_IP_LIST`-ի փոխարեն նոր policy-ներում [network rule-ներ](https://docs.snowflake.com/en/user-guide/network-policies) են | 2.1.4 |
 | Snowpipe-ի գինը | Հիմա [credit ամեն GB-ի համար](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing)։ Հին մոդելը (compute-ի ժամանակ և վճար ամեն 1000 ֆայլի համար) Standard և Enterprise հաշիվներում փոխվել է 2025-12-08-ին | 3.2.1 |
 | VARIANT-ի չափը | Մեկ արժեքի սահմանը մոտ [128 MB է](https://docs.snowflake.com/en/user-guide/semistructured-intro), հին աղբյուրներում՝ 16 MB | 4.4.2 |
 | Resharing | Առաջ արգելված էր։ Հիմա [direct share-ով ստացածը](https://docs.snowflake.com/en/user-guide/data-share-consumers) կարելի է secure view-ով փոխանցել կազմակերպության ներսում, listing-ինը՝ նաև դուրս, եթե provider-ը թույլ է տվել | 5.2.2 |
@@ -316,7 +321,7 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | 3 | 2.1, 2.2, 2.3 | 10 | 4-րդ բաժնի մնացածը (77 ր) |
 | 4 | 4.1, 4.2, 4.3 | 6 | Բաժին 6 (57 ր) |
 
-**Պատրաստ մոդուլներ (13 / 19, 34 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.2 (2 դաս, 27 հարց), 1.3 (3 դաս, 32 հարց), 1.4 (3 դաս, 23 հարց), 1.5 (3 դաս, 33 հարց), 1.6 (3 դաս, 35 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց), 5.2 (2 դաս, 29 հարց), 5.3 (1 դաս, 28 հարց)։ 1-ին և 2-րդ քայլերն ավարտված են։ Հաջորդը՝ 2.1 (քայլ 3)։
+**Պատրաստ մոդուլներ (14 / 19, 38 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.2 (2 դաս, 27 հարց), 1.3 (3 դաս, 32 հարց), 1.4 (3 դաս, 23 հարց), 1.5 (3 դաս, 33 հարց), 1.6 (3 դաս, 35 հարց), 2.1 (4 դաս, 43 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց), 5.2 (2 դաս, 29 հարց), 5.3 (1 դաս, 28 հարց)։ 1-ին և 2-րդ քայլերն ավարտված են։ Հաջորդը՝ 2.2 (քայլ 3)։
 
 Նոր մոդուլ ավելացնելուց հետո `npm run dev`-ը պետք է վերագործարկել, այլապես նրա էջերը չեն բացվի։
 

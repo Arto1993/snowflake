@@ -1,0 +1,187 @@
+<Goals>
+- различать пользователей PERSON и SERVICE
+- объяснить, как работает MFA и что делать, если потерян телефон
+- сказать, что делает SSO, а что SCIM
+- сравнить Snowflake OAuth и External OAuth
+- выбрать, как программе подключаться без пароля
+</Goals>
+
+<Section id="users" title="Человек или программа?">
+
+Вход (**аутентификация**) отвечает на вопрос «кто вы?». Роли и права (**авторизация**) отвечают на вопрос «что вам можно?». Этот урок о первом вопросе.
+
+Люди и программы входят по-разному: у программы нет телефона, чтобы подтвердить код. Поэтому у каждого пользователя есть тип:
+
+| `TYPE` | Кто это | Пароль |
+|---|---|---|
+| `PERSON` или пусто | Человек | Да, вместе с MFA |
+| `SERVICE` | Программа: ETL, CI/CD, приложение | Нет |
+| `SERVICE_AGENT` | AI-агент со своей учётной записью | Нет |
+| `LEGACY_SERVICE` | Старая программа, которая ещё работает с паролем | Пока да, но его отключат |
+
+```sql
+CREATE USER etl_svc
+  TYPE = SERVICE
+  DEFAULT_ROLE = loader;
+GRANT ROLE loader TO USER etl_svc;
+```
+
+Snowflake постепенно отключает вход только по паролю. В Snowsight второй фактор уже обязателен для людей с паролем. Последний этап, для всех пользователей и всех инструментов, начался в августе 2026 года, и у каждого аккаунта своя дата. Пробных и reader-аккаунтов это не касается.
+
+</Section>
+
+<Section id="mfa" title="Пароль и MFA">
+
+**MFA** — это два доказательства: то, что вы знаете (пароль), и то, что у вас есть. Вторым фактором может быть:
+
+- **passkey**: отпечаток пальца, лицо или аппаратный ключ. Его советует Snowflake
+- **приложение-аутентификатор** с меняющимся кодом
+- **Duo**
+
+Если Анна потеряет телефон, администратор может помочь двумя способами:
+
+```sql
+-- she sets up a new second factor
+ALTER USER anna ENROLL MFA;
+
+-- for 30 minutes the password alone is enough
+ALTER USER anna SET MINS_TO_BYPASS_MFA = 30;
+```
+
+Сервисный пользователь не может пользоваться MFA вообще.
+
+</Section>
+
+<Section id="sso" title="SSO: один вход для всего">
+
+С **SSO** компания хранит пароли в одном месте, у **identity provider** (IdP), например Okta или Microsoft Entra ID. Он проверяет человека, а Snowflake доверяет его ответу.
+
+1. Анна открывает Snowsight и выбирает вход через учётную запись компании.
+2. IdP проверяет её пароль и второй фактор.
+3. IdP отправляет Snowflake подписанное подтверждение, и сессия начинается.
+
+- В этой схеме IdP — это *identity provider*, а Snowflake — *service provider*.
+- Подтверждение приходит по протоколу **SAML 2.0** или **OIDC**. Для каждого администратор создаёт security integration: `TYPE = SAML2` или `TYPE = OIDC`.
+- По умолчанию после SSO Snowflake не просит ещё и свою MFA. За второй фактор отвечает IdP. Её можно потребовать через authentication policy.
+
+SSO не создаёт пользователей. Для этого есть **SCIM**: IdP сам создаёт, меняет и отключает пользователей в Snowflake, а его группы становятся ролями. Когда сотрудник уходит, его отключают в одном месте.
+
+</Section>
+
+<Section id="oauth" title="OAuth: доступ для приложения">
+
+Анна работает в Tableau, а Tableau читает Snowflake от её имени. Если она отдаст Tableau пароль, Tableau сможет всё, что может она. С **OAuth** приложение вместо пароля получает **токен**: на короткий срок и только для одной роли.
+
+| | Snowflake OAuth | External OAuth |
+|---|---|---|
+| Кто выдаёт токен | Snowflake | Ваш IdP, например Okta или Entra ID |
+| Браузер | Нужен | Не нужен |
+| Кому подходит | BI-инструменты и приложения, где входит человек | Ещё и программы без человека |
+| Integration | `TYPE = OAUTH` | `TYPE = EXTERNAL_OAUTH` |
+
+По умолчанию Snowflake OAuth не пропускает сильные роли: `ACCOUNTADMIN`, `SECURITYADMIN`, `ORGADMIN` и `GLOBALORGADMIN`.
+
+</Section>
+
+<Section id="services" title="Программы без пароля">
+
+| Способ | Что хранит программа | Когда |
+|---|---|---|
+| **Workload identity federation** | Ничего | Программа работает в AWS, Azure, Google Cloud, Kubernetes или GitHub Actions |
+| **Key pair** | Закрытый ключ | Любой сервер, большинство драйверов |
+| **Programmatic access token** (PAT) | Токен со сроком действия | Инструменты, где можно ввести только пароль, REST API |
+
+Для **key-pair authentication** создают два ключа, RSA не короче 2048 бит. Закрытый остаётся у программы и никуда не отправляется. Открытый хранит Snowflake:
+
+```sql
+ALTER USER etl_svc ADD KEY PAIR main_key
+  PUBLIC_KEY = 'MIIBIjANBgkqh...';
+
+-- change the key; the old one works for 24 more hours
+ALTER USER etl_svc ROTATE KEY PAIR main_key
+  PUBLIC_KEY = 'JERUEHtcve...';
+```
+
+В старых материалах вы встретите свойства `RSA_PUBLIC_KEY` и `RSA_PUBLIC_KEY_2`. Этот способ ещё работает. Их два, чтобы менять ключи без перерыва: добавляете второй ключ, переводите на него программу и удаляете первый.
+
+**PAT** вводят там, где раньше был пароль. По умолчанию он действует 15 дней, максимум 365. Сервисный пользователь получит токен, только если для него действует network policy (урок 2.1.4), и токен ограничен одной ролью.
+
+С **workload identity federation** секрета нет вообще. Облако подтверждает, какая программа обращается, а Snowflake это проверяет. Для сервисов Snowflake в первую очередь советует этот способ.
+
+Кто подключается и откуда?
+
+<AuthChooser />
+
+</Section>
+
+<Section id="policy" title="Политики: кто и как может входить">
+
+**Authentication policy** задаёт, какие способы входа разрешены, обязательна ли MFA и какие клиенты можно использовать. В этом примере люди входят через SSO, а программы по ключу:
+
+```sql
+CREATE AUTHENTICATION POLICY security.net.no_passwords
+  AUTHENTICATION_METHODS = ('SAML', 'KEYPAIR');
+
+ALTER ACCOUNT
+  SET AUTHENTICATION POLICY security.net.no_passwords;
+```
+
+Всегда оставляйте одному администратору другой способ входа. Если IdP перестанет работать, люди с такой политикой войти не смогут.
+
+При входе Snowflake проверяет политики в таком порядке:
+
+1. **Network policy**: разрешён ли адрес? Если нет, дальше ничего не проверяется.
+2. **Authentication policy**: разрешён ли этот способ входа?
+3. **Password policy**: длина, символы, срок. Только для паролей, которые хранятся в Snowflake.
+4. **Session policy**: когда нужно войти заново после перерыва. По умолчанию через 18 часов в Snowsight и через 4 часа в программах.
+
+Все их можно задать для аккаунта и для пользователя. Побеждает политика пользователя.
+
+<Scenarios
+  title="О чём речь?"
+  options={{ mfa: 'MFA', sso: 'SSO', scim: 'SCIM', oauth: 'OAuth', keypair: 'Key pair', wif: 'Workload identity' }}
+  items={[
+    { text: 'Сотрудники открывают Snowsight с тем же входом, что и почту.', answer: 'sso', why: 'Человека проверяет IdP компании, а Snowflake ему доверяет.' },
+    { text: 'В Entra ID появился новый сотрудник, и через час в Snowflake есть пользователь с нужной ролью.', answer: 'scim', why: 'IdP сам создаёт пользователей и роли. SSO только впускает их.' },
+    { text: 'BI-инструмент работает от имени каждого аналитика и не знает их паролей.', answer: 'oauth', why: 'Инструмент получает короткий токен для одной роли.' },
+    { text: 'Скрипт на собственном сервере компании подключается через Python connector.', answer: 'keypair', why: 'Закрытый ключ остаётся на сервере, и пароль не нужен.' },
+    { text: 'GitHub Actions разворачивает код в Snowflake, а хранить секреты запрещено.', answer: 'wif', why: 'GitHub подтверждает, кто обращается, и хранить нечего.' },
+    { text: 'После пароля Snowsight просит отпечаток пальца.', answer: 'mfa', why: 'Passkey — это второй фактор.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- MFA — для людей. У сервисного пользователя нет ни пароля, ни MFA.
+- SSO впускает пользователей, SCIM создаёт и отключает их.
+- При SSO за второй фактор отвечает IdP, а не Snowflake.
+- В key-pair authentication Snowflake хранит открытый ключ, а программа — закрытый.
+- В External OAuth токен выдаёт ваш сервер, а не Snowflake.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Пользователь с TYPE = SERVICE не может войти по паролю.">
+Для сервисов есть пары ключей, OAuth, токены и workload identity federation.
+</Check>
+
+<Check answer={false} statement="После SSO Snowflake всегда просит свой код MFA.">
+По умолчанию он доверяет IdP. Дополнительную MFA нужно включить в authentication policy.
+</Check>
+
+<Check answer={false} statement="Чтобы сменить пару ключей, программу нужно остановить.">
+Какое-то время работают оба ключа: старый и новый.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Обзор аутентификации](https://docs.snowflake.com/en/user-guide/security-authentication-overview)
+- [MFA](https://docs.snowflake.com/en/user-guide/security-mfa)
+- [Отказ от входа только по паролю](https://docs.snowflake.com/en/user-guide/security-mfa-rollout)
+- [Federated authentication и SSO](https://docs.snowflake.com/en/user-guide/admin-security-fed-auth-overview)
+- [OAuth](https://docs.snowflake.com/en/user-guide/oauth-intro)
+- [Key-pair authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth)
+- [Authentication policies](https://docs.snowflake.com/en/user-guide/authentication-policies)
+</Docs>

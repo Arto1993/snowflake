@@ -1,0 +1,185 @@
+<Goals>
+- ասել, թե ինչի համար է ամեն համակարգային դերը
+- կառուցել դերերի ծառ և այն կապել SYSADMIN-ին
+- որոշել, թե ինչ իրավունքներ է ժառանգում դերը
+- տարբերել հիմնական և երկրորդական դերերը
+- ընտրել account-ի դերի և database role-ի միջև
+</Goals>
+
+<Section id="system" title="Համակարգային դերեր">
+
+Ամեն account-ում կան պատրաստի դերեր։ Դրանք չես կարող ջնջել, և դրանց ներկառուցված իրավունքները չես կարող հետ վերցնել։
+
+```text
+ACCOUNTADMIN
+├── SYSADMIN
+│   └── your roles
+└── SECURITYADMIN
+    └── USERADMIN
+
+PUBLIC    every user and every role has it
+```
+
+| Դեր | Ինչի համար է |
+|---|---|
+| `ACCOUNTADMIN` | Account-ի կարգավորումներ, վճարումներ։ Ներառում է `SYSADMIN`-ն ու `SECURITYADMIN`-ը |
+| `SYSADMIN` | Ստեղծում է warehouse-ներ, բազաներ և ուրիշ օբյեկտներ |
+| `SECURITYADMIN` | Տալիս և հետ է վերցնում ցանկացած իրավունք, որովհետև ունի `MANAGE GRANTS` |
+| `USERADMIN` | Ստեղծում է օգտատերեր և դերեր |
+| `PUBLIC` | Ինչ սրան տաս, կստանան բոլորը |
+
+Կազմակերպությունն իր ադմինիստրատորն ունի՝ `GLOBALORGADMIN`-ը, կազմակերպության account-ում։ Այն account-ներ է ստեղծում և տեսնում է բոլորի ծախսը։ Ավելի հին `ORGADMIN` դերը նույնն անում է սովորական account-ից, և դրանից աստիճանաբար կհրաժարվեն։ Վերևի ծառի մեջ այն չի մտնում։
+
+</Section>
+
+<Section id="hierarchy" title="Իրավունքները բարձրանում են վերև">
+
+Դերը կարող ես տալ ոչ միայն օգտատիրոջը, այլև ուրիշ դերի։ Այդ ժամանակ վերևի դերը **ժառանգում է** այն ամենը, ինչ ունի ներքևինը։ Հակառակ ուղղությամբ ոչինչ չի փոխանցվում։
+
+Հարմար է դերերը բաժանել երկու շերտի.
+
+- **Հասանելիության դերերը** բացում են որոշակի տվյալներ. `sales_r`-ը կարդում է `sales` schema-ն։
+- **Գործառույթի դերերը** համապատասխանում են մարդու գործին. `analyst`, `accountant`։ Դրանք կազմված են հասանելիության դերերից։
+
+```sql
+USE ROLE USERADMIN;
+CREATE ROLE sales_r;
+CREATE ROLE analyst;
+
+USE ROLE SECURITYADMIN;
+GRANT USAGE ON DATABASE shop TO ROLE sales_r;
+GRANT USAGE ON SCHEMA shop.sales TO ROLE sales_r;
+GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales
+  TO ROLE sales_r;
+
+GRANT ROLE sales_r TO ROLE analyst;
+GRANT ROLE analyst TO ROLE SYSADMIN;
+GRANT ROLE analyst TO USER anna;
+```
+
+Snowflake-ի համար սրանք նույն տեսակի դերեր են։ Տարբերությունը միայն այն է, թե դու ինչպես ես դրանք օգտագործում։
+
+`TO ROLE SYSADMIN` տողը կարևոր է։ Նոր դերը ոչ մեկի հետ կապված չէ։ Եթե այդպես թողնես, ադմինիստրատորները չեն կարողանա կառավարել այն օբյեկտները, որ դերը կստեղծի։ Ստուգիր.
+
+<RoleTree />
+
+</Section>
+
+<Section id="admin" title="ACCOUNTADMIN-ն ամենազոր չէ">
+
+Snowflake-ում չկա դեր, որի համար ստուգումները չեն գործում։ `ACCOUNTADMIN`-ը տեսնում է միայն այն, ինչ տեսնում են իրենից ներքև եղած դերերը։ Բայց կարող է իրեն տալ պակասող դերը, որովհետև `SECURITYADMIN`-ի միջոցով ունի `MANAGE GRANTS`։
+
+Snowflake-ը խորհուրդ է տալիս.
+
+- `ACCOUNTADMIN`-ը տալ քչերին, բայց գոնե երկու հոգու, որ օգնեն իրար, եթե մեկը չկարողանա մուտք գործել
+- նրանցից պահանջել MFA
+- ոչ մեկի համար չդարձնել լռելյայն դեր
+- դրանով օբյեկտներ չստեղծել և script-ներ չգործարկել
+
+`ACCOUNTADMIN`-ի ստեղծած օբյեկտը պատկանում է `ACCOUNTADMIN`-ին, և ներքևի դերերը չեն կարող օգտվել դրանից, քանի դեռ իրավունք չեն ստացել։
+
+</Section>
+
+<Section id="active" title="Հիմնական և երկրորդական դերեր">
+
+Session-ում միշտ կա մեկ **հիմնական** դեր (primary)։ Մյուսները կարող են աշխատել դրա հետ որպես **երկրորդական** դերեր (secondary).
+
+```sql
+USE ROLE analyst;              -- change the primary role
+USE SECONDARY ROLES ALL;       -- add all your other roles
+USE SECONDARY ROLES NONE;      -- only the primary role
+
+SELECT CURRENT_ROLE(), CURRENT_SECONDARY_ROLES();
+```
+
+- Օբյեկտ ստեղծելիս Snowflake-ը նայում է միայն **հիմնական** դերին և դրա ժառանգածին։ Տերն էլ հենց այն է դառնում։
+- Մնացած ամեն ինչի համար բոլոր ակտիվ դերերի իրավունքները **գումարվում են**։
+
+Աննան երկու դեր ունի։ `analyst`-ը կարդում է `sales` schema-ն։ `accountant`-ը կարդում է `finance` schema-ն և դրա մեջ աղյուսակներ է ստեղծում։ Դերերն իրար հետ կապված չեն։
+
+<SessionRoles />
+
+Մուտք գործելիս հիմնական է դառնում այն դերը, որը գրված է միացման կարգավորումներում։ Եթե չկա, վերցվում է օգտատիրոջ `DEFAULT_ROLE`-ը, իսկ եթե դա էլ չկա՝ `PUBLIC`-ը։ Նոր օգտատերերի `DEFAULT_SECONDARY_ROLES`-ը `ALL` է։
+
+`DEFAULT_ROLE`-ը դերը չի տալիս։ `GRANT ROLE`-ը միևնույն է պետք է։
+
+</Section>
+
+<Section id="database" title="Database role և ուրիշ տեսակներ">
+
+Մինչև հիմա խոսում էինք **account-ի դերերի** մասին։ **Database role**-ը մեկ բազայի ներսում է և բացում է միայն դրա մեջ եղածը։ Բազայի տերն ինքը կարող է այն ստեղծել՝ առանց account-ի ադմինիստրատորին դիմելու։
+
+```sql
+CREATE DATABASE ROLE shop.reader;
+GRANT USAGE ON SCHEMA shop.sales
+  TO DATABASE ROLE shop.reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales
+  TO DATABASE ROLE shop.reader;
+
+GRANT DATABASE ROLE shop.reader TO ROLE analyst;
+```
+
+- `USE ROLE`-ով չես կարող անցնել database role-ի։ Այն աշխատում է միայն account-ի դերի միջոցով։
+- Database role-ի հետ account-ի դերը ստանում է նաև բազայի `USAGE`-ը։
+- Account-ի դերը չես կարող տալ database role-ին։
+- Database role-երը կարող ես դնել share-ի մեջ (դաս 5.2.1)։
+
+| Տեսակ | Որտեղ կհանդիպես |
+|---|---|
+| Account-ի դեր | Ամենուր։ Session-ում կարող է ակտիվ լինել միայն այս տեսակը |
+| Database role | Մեկ բազայի ներսի տվյալներ, sharing |
+| Application role | Snowflake Native App |
+| Instance role | Class-ի օրինակ, ասենք՝ բյուջե |
+| Service role | Կոնտեյներում աշխատող service-ի endpoint-ներ |
+
+</Section>
+
+<Section id="choose" title="Որ դերը որ գործի համար է">
+
+Վերցրու ամենաթույլ դերը, որը բավական է գործի համար։ Սա կոչվում է **նվազագույն իրավունքների** սկզբունք (least privilege)։
+
+<Scenarios
+  title="Ո՞ր դերը կհարմարի"
+  options={{ accountadmin: 'ACCOUNTADMIN', securityadmin: 'SECURITYADMIN', useradmin: 'USERADMIN', sysadmin: 'SYSADMIN', custom: 'Քո ստեղծած դերը' }}
+  items={[
+    { text: 'Նոր նախագծի համար ստեղծել բազա և warehouse։', answer: 'sysadmin', why: 'Այն ունի դրանք ստեղծելու իրավունքները, և օբյեկտները մնում են համակարգի ադմինիստրատորի մոտ։' },
+    { text: 'Ստեղծել օգտատեր և intern դերը։', answer: 'useradmin', why: 'Ունի CREATE USER և CREATE ROLE, և ոչ մի ավելորդ բան։' },
+    { text: 'Հետ վերցնել ուրիշ թիմի աղյուսակի վրա տրված իրավունքը։', answer: 'securityadmin', why: 'MANAGE GRANTS-ով կարող է փոխել ցանկացած իրավունք։' },
+    { text: 'Նայել հաշիվը և փոխել account-ի պարամետր։', answer: 'accountadmin', why: 'Լռելյայն միայն այս դերն է տեսնում վճարումները և փոխում account-ի պարամետրերը։' },
+    { text: 'Script-ն ամեն գիշեր տվյալներ է բեռնում sales schema։', answer: 'custom', why: 'Script-ին պետք է դեր, որն ունի միայն բեռնելու իրավունքները։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Վերևի դերն է ժառանգում ներքևինից, ոչ թե հակառակը։
+- Դերի տերը չի ստանում դրա իրավունքները։ Դրա համար դերը պետք է նրան տալ։
+- `SECURITYADMIN`-ը կարող է աղյուսակը բացել ուրիշի համար, բայց ինքը չի կարդա այն, քանի դեռ իրավունքն իրեն չի տվել։
+- Երկրորդական դերերը `CREATE`-ի հարցում չեն օգնում։ Այնտեղ կարևոր է միայն հիմնական դերը։
+- Ինչ տալիս ես `PUBLIC`-ին, ստանում է account-ի ամեն օգտատեր։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Եթե քո ստեղծած դերը ոչ մի ուրիշ դերի չտաս, SYSADMIN-ը չի կարողանա կառավարել դրա ստեղծած աղյուսակները։">
+Իրավունքները ժառանգվում են միայն ծառով։ Դրա համար էլ դերերը կապում են SYSADMIN-ին։
+</Check>
+
+<Check answer={false} statement="Օգտատերը USE ROLE-ով կարող է անցնել database role-ի։">
+Ակտիվ կարող են լինել միայն account-ի դերերը։ Database role-ը տալիս ես account-ի դերին։
+</Check>
+
+<Check answer={false} statement="USE SECONDARY ROLES ALL-ով նոր աղյուսակը պատկանում է բոլոր ակտիվ դերերին։">
+Տերը միայն հիմնական դերն է։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Հասանելիության կառավարում](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
+- [Խորհուրդներ դերերի մասին](https://docs.snowflake.com/en/user-guide/security-access-control-considerations)
+- [USE SECONDARY ROLES](https://docs.snowflake.com/en/sql-reference/sql/use-secondary-roles)
+- [CREATE DATABASE ROLE](https://docs.snowflake.com/en/sql-reference/sql/create-database-role)
+- [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)
+</Docs>

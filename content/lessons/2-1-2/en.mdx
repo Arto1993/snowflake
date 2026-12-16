@@ -1,0 +1,185 @@
+<Goals>
+- say what each system-defined role is for
+- build a role hierarchy and connect it to SYSADMIN
+- work out which privileges a role inherits
+- tell apart primary and secondary roles
+- choose between an account role and a database role
+</Goals>
+
+<Section id="system" title="System-defined roles">
+
+Each account has ready-made roles. You can't drop them or take away their built-in privileges.
+
+```text
+ACCOUNTADMIN
+├── SYSADMIN
+│   └── your roles
+└── SECURITYADMIN
+    └── USERADMIN
+
+PUBLIC    every user and every role has it
+```
+
+| Role | What it is for |
+|---|---|
+| `ACCOUNTADMIN` | Account settings, billing. Includes `SYSADMIN` and `SECURITYADMIN` |
+| `SYSADMIN` | Creates warehouses, databases and other objects |
+| `SECURITYADMIN` | Grants and revokes any privileges, because it has `MANAGE GRANTS` |
+| `USERADMIN` | Creates users and roles |
+| `PUBLIC` | What you give to it, everyone gets |
+
+The organization has its own administrator: `GLOBALORGADMIN` in the organization account. It creates accounts and sees the usage of all of them. The older role `ORGADMIN` does this from an ordinary account and will be phased out. It isn't part of the tree above.
+
+</Section>
+
+<Section id="hierarchy" title="Privileges go up">
+
+You can grant a role not only to a user but also to another role. Then the upper role **inherits** everything the lower one has. In the opposite direction nothing is passed.
+
+A convenient way is to divide roles into two layers:
+
+- **Access roles** open certain data: `sales_r` reads the schema `sales`.
+- **Functional roles** match a job: `analyst`, `accountant`. They are made up of access roles.
+
+```sql
+USE ROLE USERADMIN;
+CREATE ROLE sales_r;
+CREATE ROLE analyst;
+
+USE ROLE SECURITYADMIN;
+GRANT USAGE ON DATABASE shop TO ROLE sales_r;
+GRANT USAGE ON SCHEMA shop.sales TO ROLE sales_r;
+GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales
+  TO ROLE sales_r;
+
+GRANT ROLE sales_r TO ROLE analyst;
+GRANT ROLE analyst TO ROLE SYSADMIN;
+GRANT ROLE analyst TO USER anna;
+```
+
+For Snowflake these are the same kind of role. The difference is only in how you use them.
+
+The line `TO ROLE SYSADMIN` matters. A new role is connected to nothing. If you leave it like that, administrators can't manage the objects it creates. Check it:
+
+<RoleTree />
+
+</Section>
+
+<Section id="admin" title="ACCOUNTADMIN is not a superuser">
+
+Snowflake has no role that bypasses the checks. `ACCOUNTADMIN` sees only what the roles below it can see. But it can give itself the missing role, because it has `MANAGE GRANTS` through `SECURITYADMIN`.
+
+Snowflake recommends:
+
+- give `ACCOUNTADMIN` to few people, but to at least two, so that they can help each other if one can't sign in
+- require MFA for them
+- don't make it anyone's default role
+- don't create objects with it and don't run scripts with it
+
+An object created by `ACCOUNTADMIN` belongs to `ACCOUNTADMIN`, and nobody below can use it until they get privileges.
+
+</Section>
+
+<Section id="active" title="Primary and secondary roles">
+
+A session always has one **primary** role. The others can work alongside it as **secondary** roles:
+
+```sql
+USE ROLE analyst;              -- change the primary role
+USE SECONDARY ROLES ALL;       -- add all your other roles
+USE SECONDARY ROLES NONE;      -- only the primary role
+
+SELECT CURRENT_ROLE(), CURRENT_SECONDARY_ROLES();
+```
+
+- To create an object, Snowflake looks only at the **primary** role and what it inherits. It also becomes the owner.
+- For everything else, the privileges of all active roles are **added together**.
+
+Anna has two roles. `analyst` reads the schema `sales`. `accountant` reads the schema `finance` and creates tables there. The roles aren't connected to each other.
+
+<SessionRoles />
+
+When you sign in, the primary role is the one in the connection settings. If there is none, it's the user's `DEFAULT_ROLE`, and if that isn't set either, `PUBLIC`. For new users `DEFAULT_SECONDARY_ROLES` is `ALL`.
+
+`DEFAULT_ROLE` doesn't grant the role. You still need `GRANT ROLE`.
+
+</Section>
+
+<Section id="database" title="Database roles and other types">
+
+Until now we spoke of **account roles**. A **database role** lives inside one database and gives access only to what is in it. The owner of the database can create it without asking the account administrator.
+
+```sql
+CREATE DATABASE ROLE shop.reader;
+GRANT USAGE ON SCHEMA shop.sales
+  TO DATABASE ROLE shop.reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales
+  TO DATABASE ROLE shop.reader;
+
+GRANT DATABASE ROLE shop.reader TO ROLE analyst;
+```
+
+- You can't switch to a database role with `USE ROLE`. It works only through an account role.
+- Together with the database role, the account role gets `USAGE` on the database.
+- An account role can't be granted to a database role.
+- Database roles can be put into a share (lesson 5.2.1).
+
+| Type | Where you meet it |
+|---|---|
+| Account role | Everywhere. The only type that can be active in a session |
+| Database role | Access inside one database, sharing |
+| Application role | Access to a Snowflake Native App |
+| Instance role | Access to an instance of a class, such as a budget |
+| Service role | Access to the endpoints of a service in containers |
+
+</Section>
+
+<Section id="choose" title="Which role for which task">
+
+Use the lowest role that is enough for the task. This is the principle of **least privilege**.
+
+<Scenarios
+  title="Which role is right?"
+  options={{ accountadmin: 'ACCOUNTADMIN', securityadmin: 'SECURITYADMIN', useradmin: 'USERADMIN', sysadmin: 'SYSADMIN', custom: 'Custom role' }}
+  items={[
+    { text: 'Create a database and a warehouse for a new project.', answer: 'sysadmin', why: 'It has the privileges to create them, and the objects stay under the system administrator.' },
+    { text: 'Create a user and the role intern.', answer: 'useradmin', why: 'It has CREATE USER and CREATE ROLE and nothing extra.' },
+    { text: 'Revoke a privilege on a table that belongs to another team.', answer: 'securityadmin', why: 'With MANAGE GRANTS it can change any grant.' },
+    { text: 'Look at the bill and set a parameter of the account.', answer: 'accountadmin', why: 'By default only this role sees billing and changes account parameters.' },
+    { text: 'A script loads data into the schema sales every night.', answer: 'custom', why: 'A script needs a role with only the privileges for loading.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- The upper role inherits from the lower one, not the other way round.
+- The owner of a role doesn't get its privileges. For that the role has to be granted.
+- `SECURITYADMIN` can grant access to a table, but it can't read the table itself until it gives itself the privilege.
+- Secondary roles don't help with `CREATE`. Only the primary role counts there.
+- What you grant to `PUBLIC`, every user of the account gets.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="If a custom role isn't granted to any other role, SYSADMIN can't manage the tables it creates.">
+Privileges are inherited only along the hierarchy. So custom roles are connected to SYSADMIN.
+</Check>
+
+<Check answer={false} statement="A user can switch to a database role with USE ROLE.">
+Only account roles can be active. A database role is granted to an account role.
+</Check>
+
+<Check answer={false} statement="With USE SECONDARY ROLES ALL the new table belongs to all the active roles.">
+The owner is only the primary role.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Access control overview](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
+- [Access control best practices](https://docs.snowflake.com/en/user-guide/security-access-control-considerations)
+- [USE SECONDARY ROLES](https://docs.snowflake.com/en/sql-reference/sql/use-secondary-roles)
+- [CREATE DATABASE ROLE](https://docs.snowflake.com/en/sql-reference/sql/create-database-role)
+- [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)
+</Docs>

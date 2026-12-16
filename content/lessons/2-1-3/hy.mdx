@@ -1,0 +1,187 @@
+<Goals>
+- տարբերել PERSON և SERVICE օգտատերերը
+- բացատրել, թե ինչպես է աշխատում MFA-ն և ինչ անել, եթե հեռախոսը կորել է
+- ասել, թե ինչ է անում SSO-ն, և ինչ՝ SCIM-ը
+- համեմատել Snowflake OAuth-ը և External OAuth-ը
+- ընտրել, թե ծրագիրն ինչպես միանա առանց գաղտնաբառի
+</Goals>
+
+<Section id="users" title="Մա՞րդ, թե՞ ծրագիր">
+
+Մուտքը (**authentication**) պատասխանում է «ո՞վ ես դու» հարցին։ Դերերն ու իրավունքները (**authorization**) պատասխանում են «ի՞նչ կարող ես անել» հարցին։ Այս դասն առաջին հարցի մասին է։
+
+Մարդն ու ծրագիրը տարբեր ձևով են մուտք գործում. ծրագիրը հեռախոս չունի, որ կոդ հաստատի։ Դրա համար ամեն օգտատեր տեսակ ունի.
+
+| `TYPE` | Ով է | Գաղտնաբառ |
+|---|---|---|
+| `PERSON` կամ դատարկ | Մարդ | Այո, MFA-ի հետ |
+| `SERVICE` | Ծրագիր՝ ETL, CI/CD | Ոչ |
+| `SERVICE_AGENT` | AI agent՝ իր մուտքով | Ոչ |
+| `LEGACY_SERVICE` | Հին տիպի ծրագիր | Այո, բայց կփակվի |
+
+```sql
+CREATE USER etl_svc
+  TYPE = SERVICE
+  DEFAULT_ROLE = loader;
+GRANT ROLE loader TO USER etl_svc;
+```
+
+Snowflake-ն աստիճանաբար անջատում է միայն գաղտնաբառով մուտքը։ Snowsight-ում երկրորդ գործոնն արդեն պարտադիր է գաղտնաբառ ունեցող մարդկանց համար։ Վերջին փուլը՝ բոլոր օգտատերերի և բոլոր գործիքների համար, սկսվել է 2026 թվականի օգոստոսին, և ամեն account իր օրն ունի։ Փորձնական և reader account-ներին սա չի վերաբերում։
+
+</Section>
+
+<Section id="mfa" title="Գաղտնաբառ և MFA">
+
+**MFA**-ն երկու ապացույց է. մեկն այն է, ինչ գիտես (գաղտնաբառը), մյուսը՝ այն, ինչ ունես։ Երկրորդ գործոնը կարող է լինել.
+
+- **passkey**՝ մատնահետք, դեմք կամ ֆիզիկական բանալի։ Snowflake-ը հենց սա է խորհուրդ տալիս
+- **authenticator հավելված**՝ փոփոխվող կոդով
+- **Duo**
+
+Եթե Աննան կորցնի հեռախոսը, ադմինիստրատորը կարող է օգնել երկու ձևով.
+
+```sql
+-- she sets up a new second factor
+ALTER USER anna ENROLL MFA;
+
+-- for 30 minutes the password alone is enough
+ALTER USER anna SET MINS_TO_BYPASS_MFA = 30;
+```
+
+Service օգտատերն ընդհանրապես չի կարող MFA օգտագործել։
+
+</Section>
+
+<Section id="sso" title="SSO. մեկ մուտք ամեն ինչի համար">
+
+**SSO**-ի դեպքում ընկերությունը գաղտնաբառերը պահում է մեկ տեղում՝ **identity provider**-ի (IdP) մոտ, օրինակ՝ Okta-ում կամ Microsoft Entra ID-ում։ Այն ստուգում է մարդուն, իսկ Snowflake-ը վստահում է դրա պատասխանին։
+
+1. Աննան բացում է Snowsight-ը և ընտրում, որ մուտք գործի ընկերության հաշվով։
+2. IdP-ն ստուգում է նրա գաղտնաբառն ու երկրորդ գործոնը։
+3. IdP-ն Snowflake-ին ուղարկում է ստորագրված հաստատում, և session-ը սկսվում է։
+
+- Այս կապի մեջ IdP-ն *identity provider*-ն է, իսկ Snowflake-ը՝ *service provider*-ը։
+- Հաստատումը գալիս է **SAML 2.0** կամ **OIDC** protocol-ով։ Ամեն մեկի համար ադմինիստրատորը security integration է ստեղծում՝ `TYPE = SAML2` կամ `TYPE = OIDC`։
+- Լռելյայն SSO-ից հետո Snowflake-ն իր MFA-ն չի պահանջում։ Երկրորդ գործոնի համար պատասխանում է IdP-ն։ Այն կարող ես պահանջել authentication policy-ով։
+
+SSO-ն օգտատեր չի ստեղծում։ Դրա համար կա **SCIM**-ը. IdP-ն ինքն է Snowflake-ում ստեղծում, փոխում և անջատում օգտատերերին, իսկ դրա խմբերը դառնում են դերեր։ Երբ աշխատակիցը գնում է, նրան անջատում ես մեկ տեղում։
+
+</Section>
+
+<Section id="oauth" title="OAuth. մուտք հավելվածի համար">
+
+Աննան աշխատում է Tableau-ով, իսկ Tableau-ն նրա անունից կարդում է Snowflake-ը։ Եթե նա իր գաղտնաբառը տա Tableau-ին, Tableau-ն կկարողանա անել այն ամենը, ինչ ինքը։ **OAuth**-ով հավելվածը գաղտնաբառի փոխարեն ստանում է **տոկեն**՝ կարճ ժամկետով և մեկ դերի համար։
+
+| | Snowflake OAuth | External OAuth |
+|---|---|---|
+| Ով է տալիս տոկենը | Snowflake-ը | Ձեր IdP-ն, օրինակ՝ Okta-ն կամ Entra ID-ն |
+| Բրաուզեր | Պետք է | Պետք չէ |
+| Ում է հարմար | BI գործիքներ և հավելվածներ, որտեղ մարդ է մուտք գործում | Նաև ծրագրեր, որոնք աշխատում են առանց մարդու |
+| Integration | `TYPE = OAUTH` | `TYPE = EXTERNAL_OAUTH` |
+
+Լռելյայն Snowflake OAuth-ը չի թողնում ուժեղ դերերին՝ `ACCOUNTADMIN`, `SECURITYADMIN`, `ORGADMIN` և `GLOBALORGADMIN`։
+
+</Section>
+
+<Section id="services" title="Ծրագրեր առանց գաղտնաբառի">
+
+| Ձև | Ինչ է պահում ծրագիրը | Երբ |
+|---|---|---|
+| **Workload identity federation** | Ոչինչ | Ծրագիրն աշխատում է AWS-ում, Azure-ում, Google Cloud-ում, Kubernetes-ում կամ GitHub Actions-ում |
+| **Key pair** | Փակ բանալի | Ցանկացած սերվեր, driver-ների մեծ մասը |
+| **Programmatic access token** (PAT) | Ժամկետով տոկեն | Գործիքներ, որտեղ կարող ես գրել միայն գաղտնաբառ, REST API |
+
+**Key-pair authentication**-ի համար երկու բանալի են ստեղծում՝ առնվազն 2048 բիթ RSA։ Փակ բանալին մնում է ծրագրի մոտ և ոչ մի տեղ չի ուղարկվում։ Բաց բանալին պահում է Snowflake-ը.
+
+```sql
+ALTER USER etl_svc ADD KEY PAIR main_key
+  PUBLIC_KEY = 'MIIBIjANBgkqh...';
+
+-- change the key; the old one works for 24 more hours
+ALTER USER etl_svc ROTATE KEY PAIR main_key
+  PUBLIC_KEY = 'JERUEHtcve...';
+```
+
+Հին նյութերում կտեսնես `RSA_PUBLIC_KEY` և `RSA_PUBLIC_KEY_2` հատկությունները։ Այդ ձևը դեռ աշխատում է։ Երկուսն են, որ բանալին փոխես առանց ընդհատման. ավելացնում ես երկրորդ բանալին, ծրագիրն անցկացնում դրան և հանում առաջինը։
+
+**PAT**-ը գրում ես այնտեղ, որտեղ առաջ գաղտնաբառն էր։ Լռելյայն այն գործում է 15 օր, առավելագույնը՝ 365։ Service օգտատերը տոկեն կստանա միայն այն դեպքում, երբ նրա վրա network policy է գործում (դաս 2.1.4), և տոկենը սահմանափակված է մեկ դերով։
+
+**Workload identity federation**-ի դեպքում ընդհանրապես գաղտնիք չկա։ Cloud-ը հաստատում է, թե որ ծրագիրն է դիմում, իսկ Snowflake-ը ստուգում է դա։ Service-ների համար Snowflake-ն առաջինը հենց այս ձևն է խորհուրդ տալիս։
+
+Ո՞վ է միանում և որտեղի՞ց։
+
+<AuthChooser />
+
+</Section>
+
+<Section id="policy" title="Policy-ներ. ով և ինչպես կարող է մուտք գործել">
+
+**Authentication policy**-ն որոշում է, թե մուտքի որ ձևերն են թույլատրված, պարտադիր է արդյոք MFA-ն, և որ client-ներից կարող ես օգտվել։ Այս օրինակում մարդիկ մուտք են գործում SSO-ով, իսկ ծրագրերը՝ բանալիով.
+
+```sql
+CREATE AUTHENTICATION POLICY security.net.no_passwords
+  AUTHENTICATION_METHODS = ('SAML', 'KEYPAIR');
+
+ALTER ACCOUNT
+  SET AUTHENTICATION POLICY security.net.no_passwords;
+```
+
+Միշտ մեկ ադմինիստրատորի ուրիշ մուտք թող։ Եթե IdP-ն դադարի աշխատել, այսպիսի policy-ով մարդիկ չեն կարողանա մուտք գործել։
+
+Մուտքի ժամանակ Snowflake-ը policy-ները ստուգում է այս հերթականությամբ.
+
+1. **Network policy**. հասցեն թույլատրվա՞ծ է։ Եթե ոչ, մնացածն այլևս չի ստուգվում։
+2. **Authentication policy**. մուտքի այս ձևը թույլատրվա՞ծ է։
+3. **Password policy**. երկարությունը, նիշերը, ժամկետը։ Միայն այն գաղտնաբառերի համար, որոնք պահվում են Snowflake-ում։
+4. **Session policy**. դադարից որքան հետո պետք է նորից մուտք գործել։ Լռելյայն Snowsight-ում 18 ժամ հետո, ծրագրերում՝ 4 ժամ հետո։
+
+Բոլորն էլ կարող ես դնել account-ի և օգտատիրոջ վրա։ Հաղթում է օգտատիրոջինը։
+
+<Scenarios
+  title="Ինչի՞ մասին է"
+  options={{ mfa: 'MFA', sso: 'SSO', scim: 'SCIM', oauth: 'OAuth', keypair: 'Key pair', wif: 'Workload identity' }}
+  items={[
+    { text: 'Աշխատակիցները Snowsight-ը բացում են նույն մուտքով, ինչ փոստը։', answer: 'sso', why: 'Մարդուն ստուգում է ընկերության IdP-ն, իսկ Snowflake-ը վստահում է դրան։' },
+    { text: 'Entra ID-ում նոր աշխատակից է ավելացել, և մեկ ժամ անց Snowflake-ում կա օգտատեր՝ ճիշտ դերով։', answer: 'scim', why: 'IdP-ն ինքն է ստեղծում օգտատերերն ու դերերը։ SSO-ն միայն ներս է թողնում նրանց։' },
+    { text: 'BI գործիքն աշխատում է ամեն վերլուծաբանի անունից և չգիտի նրանց գաղտնաբառերը։', answer: 'oauth', why: 'Գործիքը կարճ ժամկետով տոկեն է ստանում մեկ դերի համար։' },
+    { text: 'Ընկերության սեփական սերվերի script-ը միանում է Python connector-ով։', answer: 'keypair', why: 'Փակ բանալին մնում է սերվերի վրա, և գաղտնաբառ պետք չէ։' },
+    { text: 'GitHub Actions-ը կոդը տեղադրում է Snowflake-ում, իսկ գաղտնիքներ պահելն արգելված է։', answer: 'wif', why: 'GitHub-ը հաստատում է, թե ով է դիմում, և պահելու բան չկա։' },
+    { text: 'Գաղտնաբառից հետո Snowsight-ը մատնահետք է ուզում։', answer: 'mfa', why: 'Passkey-ը երկրորդ գործոնն է։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- MFA-ն մարդկանց համար է։ Service օգտատերը ո՛չ գաղտնաբառ ունի, ո՛չ MFA։
+- SSO-ն ներս է թողնում օգտատերերին, SCIM-ը ստեղծում և անջատում է նրանց։
+- SSO-ի դեպքում երկրորդ գործոնի համար պատասխանում է IdP-ն, ոչ թե Snowflake-ը։
+- Key-pair authentication-ում Snowflake-ը պահում է բաց բանալին, իսկ ծրագիրը՝ փակը։
+- External OAuth-ում տոկենը տալիս է ձեր սերվերը, ոչ թե Snowflake-ը։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="TYPE = SERVICE օգտատերը չի կարող մուտք գործել գաղտնաբառով։">
+Service-ների համար կան բանալիների զույգեր, OAuth, տոկեններ և workload identity federation։
+</Check>
+
+<Check answer={false} statement="SSO-ից հետո Snowflake-ը միշտ ուզում է իր MFA կոդը։">
+Լռելյայն այն վստահում է IdP-ին։ Լրացուցիչ MFA-ն պետք է միացնել authentication policy-ով։
+</Check>
+
+<Check answer={false} statement="Բանալիների զույգը փոխելու համար ծրագիրը պետք է կանգնեցնել։">
+Որոշ ժամանակ երկու բանալին էլ աշխատում են՝ հինն ու նորը։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Մուտքի ձևերը](https://docs.snowflake.com/en/user-guide/security-authentication-overview)
+- [MFA](https://docs.snowflake.com/en/user-guide/security-mfa)
+- [Միայն գաղտնաբառով մուտքի վերջը](https://docs.snowflake.com/en/user-guide/security-mfa-rollout)
+- [Federated authentication և SSO](https://docs.snowflake.com/en/user-guide/admin-security-fed-auth-overview)
+- [OAuth](https://docs.snowflake.com/en/user-guide/oauth-intro)
+- [Key-pair authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth)
+- [Authentication policy-ներ](https://docs.snowflake.com/en/user-guide/authentication-policies)
+</Docs>

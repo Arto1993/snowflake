@@ -1,0 +1,208 @@
+<Goals>
+- գրել account-ի հասցեն նոր և հին ձևով
+- ստեղծել network rule-ներ և միավորել դրանք network policy-ում
+- որոշել, թե տվյալ հասցեից միացումը կանցնի, թե ոչ
+- գտնել, թե ով, երբ և որտեղից է մուտք գործել
+- պրոցեդուրաների հաղորդագրությունները հավաքել event table-ում
+</Goals>
+
+<Section id="identifier" title="Account-ի հասցեն">
+
+Միանալու համար ծրագրին պետք է **account identifier**։ Այն երկու ձև ունի.
+
+| | Account-ի անուն | Account locator |
+|---|---|---|
+| Տեսքը | `myorg-shop_prod` | `xy12345.us-east-2.aws` |
+| Մասերը | Կազմակերպություն և account-ի անուն | Կոդ, region, cloud |
+| Կարո՞ղ ես փոխել | Այո | Ոչ |
+| Վիճակը | Խորհուրդ է տրվում | Հին է, դեռ աշխատում է |
+
+```text
+Browser    https://myorg-shop_prod.snowflakecomputing.com
+Driver     myorg-shop_prod
+SQL        myorg.shop_prod
+```
+
+- URL-ում և driver-ներում անունների միջև **գծիկ** է, իսկ SQL-ում՝ **կետ**։ Կետով գրում ես, օրինակ, երբ account-ն ավելացնում ես share-ի մեջ։
+- Account-ի անունը եզակի է միայն իր կազմակերպության մեջ, դրա համար երկու մասն էլ պետք է։
+- Որոշ համակարգեր, օրինակ՝ Okta-ն, հասցեում `_` չեն ընդունում։ Դրանց համար գծիկ գրիր՝ `myorg-shop-prod`։ Account-ը վերանվանել պետք չէ։
+
+```sql
+SELECT CURRENT_ORGANIZATION_NAME() || '-' ||
+       CURRENT_ACCOUNT_NAME();
+```
+
+</Section>
+
+<Section id="rules" title="Network policy. որտեղից կարող ես միանալ">
+
+Լռելյայն Snowflake-ին կարող ես միանալ ցանկացած հասցեից։ Դա սահմանափակում է **network policy**-ն։ Այն կազմված է **network rule**-ներից.
+
+- **Network rule**-ը մեկ տեսակի հասցեների ցուցակ է։ Այն schema-ի օբյեկտ է։ Չի ասում՝ հասցեները լավն են, թե վատը։
+- **Network policy**-ն account-ի օբյեկտ է։ Ասում է, թե որ rule-ներն են թույլատրված, որոնք՝ արգելված։
+
+```sql
+CREATE NETWORK RULE security.net.office
+  TYPE = IPV4
+  MODE = INGRESS
+  VALUE_LIST = ('203.0.113.0/24');
+
+CREATE NETWORK RULE security.net.guest_wifi
+  TYPE = IPV4
+  MODE = INGRESS
+  VALUE_LIST = ('203.0.113.99');
+
+CREATE NETWORK POLICY office_only
+  ALLOWED_NETWORK_RULE_LIST = ('security.net.office')
+  BLOCKED_NETWORK_RULE_LIST = ('security.net.guest_wifi');
+
+ALTER ACCOUNT SET NETWORK_POLICY = office_only;
+```
+
+`203.0.113.0/24`-ը 256 հասցե է՝ `203.0.113.0`-ից մինչև `203.0.113.255`։
+
+- Հենց որ թույլատրվածների ցուցակ կա, մնացած բոլոր հասցեները փակ են։ Դրանք առանձին արգելել պետք չէ։
+- Եթե հասցեն երկու ցուցակում էլ կա, այն **արգելված է**։
+- Քանի դեռ policy-ն չես ակտիվացրել, այն ոչինչ չի անում։
+- Լռելյայն policy ստեղծում և ակտիվացնում են `SECURITYADMIN`-ը և ավելի բարձր դերերը։
+
+Հին նյութերում հասցեները գրված են ուղիղ policy-ի մեջ՝ `ALLOWED_IP_LIST` և `BLOCKED_IP_LIST`։ Այդպիսի policy-ները դեռ աշխատում են, բայց նորերի համար Snowflake-ը խորհուրդ է տալիս rule-ներ։
+
+</Section>
+
+<Section id="levels" title="Ո՞ւմ policy-ն է գործում">
+
+Policy-ն կարող ես ակտիվացնել երեք մակարդակում։ Դրանք իրար չեն գումարվում. գործում է միայն **ամենակոնկրետը**։
+
+| Մակարդակ | Ումից է ուժեղ |
+|---|---|
+| Security integration, օրինակ՝ OAuth կամ SCIM | Օգտատիրոջից և account-ից |
+| Օգտատեր | Account-ից |
+| Account | Գործում է բոլոր նրանց համար, ովքեր ուրիշ policy չունեն |
+
+```sql
+ALTER USER etl_svc SET NETWORK_POLICY = etl_only;
+```
+
+Account-ում գործում է նախորդ բաժնի `office_only` policy-ն։ `etl_svc` ծրագիրն աշխատում է `198.51.100.7` հասցեից։ Փորձիր, թե ով որտեղից կարող է միանալ.
+
+<NetworkGate />
+
+- Snowflake-ը թույլ չի տա account-ի վրա ակտիվացնել policy, եթե դրա մեջ քո հիմիկվա հասցեն թույլատրված չէ։
+- Եթե մեկն արդեն մուտք է գործել արգելված հասցեից, նրա հաջորդ հարցումները չեն կատարվի։
+
+</Section>
+
+<Section id="private" title="Փակ միացում և դուրս գնացող հարցումներ">
+
+Network policy-ն ֆիլտրում է հասցեները, բայց տվյալները միևնույն է գնում են ինտերնետով՝ գաղտնագրված։ Եթե դա չի կարելի, կա **փակ միացում**՝ AWS PrivateLink, Azure Private Link կամ Google Cloud Private Service Connect։ Դրա համար պետք է Business Critical edition։ Այդ դեպքում հասցեի մեջ կա `privatelink`.
+
+```text
+https://myorg-shop_prod.privatelink.snowflakecomputing.com
+```
+
+PrivateLink-ն ինքնին չի փակում հանրային մուտքը։ Դրա համար network policy-ում թույլատրիր փակ endpoint-ը և արգելիր `0.0.0.0/0`-ը։
+
+Network policy-ն միայն **ներս եկող** միացումների մասին է։ Երբ ֆունկցիան կամ պրոցեդուրան ինքն է դիմում դրսի հասցեի, պետք են `MODE = EGRESS` rule և external access integration (դաս 3.3.2)։
+
+</Section>
+
+<Section id="logins" title="Ով է մուտք գործել և ինչ է արել">
+
+| Հարց | Որտեղ նայել |
+|---|---|
+| Ո՞վ է մուտք գործել, որտեղի՞ց, ինչո՞ւ են մերժել | `LOGIN_HISTORY` |
+| Ի՞նչ հարցումներ են կատարվել | `QUERY_HISTORY` |
+| Ո՞վ է կարդացել որ աղյուսակն ու սյունակը | `ACCESS_HISTORY`, Enterprise edition |
+| Ո՞ւմ ինչ իրավունք են տվել | `GRANTS_TO_ROLES` |
+
+Սրանք բոլորը view-եր են `SNOWFLAKE.ACCOUNT_USAGE`-ում։ Պահում են մեկ տարվա տվյալներ և ուշանում են. `LOGIN_HISTORY`-ն՝ մինչև 2 ժամ։
+
+```sql
+SELECT event_timestamp, user_name, client_ip,
+       first_authentication_factor, error_message
+FROM SNOWFLAKE.ACCOUNT_USAGE.LOGIN_HISTORY
+WHERE is_success = 'NO'
+ORDER BY event_timestamp DESC;
+```
+
+Եթե պետք է մեկ րոպե առաջվա մուտքը, կանչիր `INFORMATION_SCHEMA.LOGIN_HISTORY()` ֆունկցիան։ Այն ցույց է տալիս միայն վերջին 7 օրը։ 2.3.2 դասը համեմատում է այս երկու աղբյուրը։
+
+</Section>
+
+<Section id="events" title="Event table. քո կոդի հաղորդագրությունները">
+
+`LOGIN_HISTORY`-ն գրում է Snowflake-ը։ Իսկ թե ինչ է կատարվում քո պրոցեդուրայի ներսում, գրում ես ինքդ։ Հաղորդագրությունները գնում են **event table**։ Ամեն account-ում մեկն արդեն կա՝ `SNOWFLAKE.TELEMETRY.EVENTS`-ը։
+
+```sql
+ALTER DATABASE shop SET LOG_LEVEL = INFO;
+
+CREATE PROCEDURE shop.sales.load_orders()
+RETURNS STRING
+LANGUAGE SQL
+AS
+BEGIN
+  SYSTEM$LOG_INFO('Loading started');
+  -- ...
+  RETURN 'done';
+END;
+
+SELECT timestamp, value AS message
+FROM SNOWFLAKE.TELEMETRY.EVENTS
+WHERE record_type = 'LOG';
+```
+
+- Լռելյայն `LOG_LEVEL`-ը `OFF` է, և ոչինչ չի պահվում։ Նախ մակարդակ ընտրիր։
+- `LOG_LEVEL = WARN`-ը պահում է `WARN`, `ERROR` և `FATAL`, այսինքն՝ այդ մակարդակը և ավելի լուրջերը։
+- Մակարդակը կարող ես դնել account-ի, բազայի, schema-ի, կամ մեկ պրոցեդուրայի կամ ֆունկցիայի վրա։
+- Բացի **log**-երից, event table-ը պահում է **trace**-եր (կոդի քայլերն ու դրանց տևողությունը) և **metric**-ներ (CPU և հիշողություն)։
+- Այս տվյալները հավաքելու և պահելու համար վճարում ես, ուստի `DEBUG`-ն ամենուր միացված մի թող։
+
+<Scenarios
+  title="Ի՞նչ է պետք"
+  options={{ policy: 'Network policy', private: 'PrivateLink', egress: 'External access', login: 'LOGIN_HISTORY', access: 'ACCESS_HISTORY', event: 'Event table' }}
+  items={[
+    { text: 'Աշխատակիցները պետք է միանան միայն գրասենյակից։', answer: 'policy', why: 'Այն թույլատրում է գրասենյակի հասցեները և փակում մնացածը։' },
+    { text: 'Բանկի կանոններով Snowflake գնացող տվյալները չպետք է անցնեն հանրային ինտերնետով։', answer: 'private', why: 'Փակ միացումը գնում է cloud-ի ցանցի ներսով։ Պետք է Business Critical։' },
+    { text: 'Իմանալ, թե երեկ որ հասցեից են փորձել գուշակել ադմինիստրատորի գաղտնաբառը։', answer: 'login', why: 'Այնտեղ կան նաև անհաջող փորձերը՝ հասցեով և պատճառով։' },
+    { text: 'Աուդիտորը հարցնում է, թե վերջին կես տարում ով է կարդացել աշխատավարձերի սյունակը։', answer: 'access', why: 'Այնտեղ գրված է, թե ամեն հարցումը որ աղյուսակներն ու սյունակներն է կարդացել։' },
+    { text: 'Պրոցեդուրան երբեմն կիսատ է կանգնում, և պետք է հասկանալ, թե որ քայլին է հասել։', answer: 'event', why: 'SYSTEM$LOG-ով հաղորդագրություններ գրիր և կարդա դրանք event table-ից։' },
+    { text: 'Python ֆունկցիան պետք է դիմի փոխարժեքների API-ին։', answer: 'egress', why: 'Սա դուրս գնացող միացում է, network policy-ն այն չի կառավարում։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Եթե հասցեն և՛ թույլատրված է, և՛ արգելված, այն արգելված է։
+- Օգտատիրոջ policy-ն փոխարինում է account-ի policy-ին, ոչ թե ավելանում դրան։
+- Network rule-ն ինքնին ոչինչ չի անում։ Այն պետք է լինի ակտիվ policy-ի մեջ։
+- SQL-ում կազմակերպության և account-ի միջև կետ է, URL-ում՝ գծիկ։
+- Քանի դեռ `LOG_LEVEL` չես դրել, պրոցեդուրաների հաղորդագրությունները չեն պահվում։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Եթե թույլատրվածների ցուցակում միայն գրասենյակի ցանցն է, մնացած բոլոր IPv4 հասցեները փակ են նաև առանց արգելվածների ցուցակի։">
+Թույլատրվածների ցուցակը փակում է այն ամենը, ինչ դրա մեջ չկա։
+</Check>
+
+<Check answer={false} statement="Եթե և՛ account-ը, և՛ օգտատերը network policy ունեն, հասցեն պետք է անցնի երկուսով էլ։">
+Գործում է միայն օգտատիրոջ policy-ն, որովհետև ավելի կոնկրետ է։
+</Check>
+
+<Check answer={false} statement="PrivateLink-ը կա բոլոր edition-ներում։">
+Պետք է Business Critical կամ ավելի բարձր։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Account identifier](https://docs.snowflake.com/en/user-guide/admin-account-identifier)
+- [Network policy-ներ](https://docs.snowflake.com/en/user-guide/network-policies)
+- [Network rule-ներ](https://docs.snowflake.com/en/user-guide/network-rules)
+- [AWS PrivateLink](https://docs.snowflake.com/en/user-guide/admin-security-privatelink)
+- [LOGIN_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/login_history)
+- [Log, trace և metric](https://docs.snowflake.com/en/developer-guide/logging-tracing/logging-tracing-overview)
+- [Telemetry-ի մակարդակները](https://docs.snowflake.com/en/developer-guide/logging-tracing/telemetry-levels)
+</Docs>

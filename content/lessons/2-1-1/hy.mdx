@@ -1,0 +1,193 @@
+<Goals>
+- բացատրել, թե ինչ են նշանակում RBAC, DAC և UBAC Snowflake-ում
+- թվարկել բոլոր իրավունքները, որ պետք են դերին մեկ աղյուսակ կարդալու համար
+- ասել, թե ինչ կարող է օբյեկտի տերը և ինչպես են տիրոջը փոխում
+- բացել եղած և ապագա աղյուսակները
+- բացատրել, թե managed access schema-ում ով է իրավունք տալիս
+</Goals>
+
+<Section id="models" title="Երեք մոդել մեկ համակարգում">
+
+Snowflake-ում արգելված է այն ամենը, ինչ թույլատրված չէ։ Նոր դերը ոչ մի աղյուսակ չի տեսնում, քանի դեռ իրավունք չի ստացել։ Snowflake-ը միավորում է երեք մոդել.
+
+| Մոդել | Միտքը | Օրինակ |
+|---|---|---|
+| **RBAC**, ըստ դերի | Իրավունքը տալիս ես դերին, դերը՝ օգտատիրոջը | `analyst`-ը կարող է կարդալ պատվերները, Աննան ունի `analyst` դերը |
+| **DAC**, ըստ տիրոջ | Ամեն օբյեկտ տեր ունի, և նա է որոշում, թե ում թույլ տալ | `etl` դերը ստեղծել է աղյուսակը և թույլ է տալիս, որ `analyst`-ը կարդա այն |
+| **UBAC**, ըստ օգտատիրոջ | Իրավունքը տալիս ես ուղիղ օգտատիրոջը | Streamlit հավելվածի սևագիրը կարող է բացել միայն Աննան |
+
+Գլխավորը RBAC-ն է։ Եթե Աննան գնա, և գա Արամը, Արամին կտաս մեկ դեր, ոչ թե հիսուն իրավունք։ UBAC-ը անձնական աշխատանքի և սևագրերի համար է։ Այդպիսի իրավունքները գործում են միայն այն ժամանակ, երբ օգտատիրոջ session-ում միացված է `USE SECONDARY ROLES ALL` (դաս 2.1.2)։
+
+Չորս բառ, որ պետք է հիշել.
+
+- **Securable object**. այն ամենը, ինչին կարող ես հասանելիություն տալ, օրինակ՝ աղյուսակը, warehouse-ը կամ բազան։
+- **Իրավունք** (privilege). մեկ թույլատրված գործողություն, օրինակ՝ `SELECT`։
+- **Դեր** (role). իրավունքների հավաքածու։
+- **Օգտատեր** (user). մարդ կամ ծրագիր։
+
+</Section>
+
+<Section id="path" title="Ճանապարհի բոլոր դռները">
+
+Օբյեկտներն իրար մեջ են. աղյուսակը schema-ում է, schema-ն՝ բազայում։ Որ դերը հասնի աղյուսակին, պետք է բացի ամեն մի դուռը.
+
+```sql
+GRANT USAGE ON WAREHOUSE etl_wh TO ROLE analyst;
+GRANT USAGE ON DATABASE shop TO ROLE analyst;
+GRANT USAGE ON SCHEMA shop.sales TO ROLE analyst;
+GRANT SELECT ON TABLE shop.sales.orders TO ROLE analyst;
+
+GRANT ROLE analyst TO USER anna;
+```
+
+- Բազայի `USAGE`-ը ոչ մի տվյալ ցույց չի տալիս։ Այն միայն թույլ է տալիս ներս մտնել։
+- Բազայի և schema-ի համար դրանց վրա տրված ցանկացած ուրիշ իրավունք էլ աշխատում է որպես `USAGE`։
+- Warehouse-ն առանձին է տվյալներից, դրա համար էլ դրան առանձին `USAGE` է պետք։
+
+Ընտրիր, թե ինչ պետք է անի դերը, և նշիր իրավունքները.
+
+<GrantChecklist />
+
+</Section>
+
+<Section id="privileges" title="Հիմնական իրավունքները">
+
+| Իրավունք | Ինչի վրա | Ինչ է թույլ տալիս |
+|---|---|---|
+| `USAGE` | Բազա, schema, warehouse, ֆունկցիա և այլն | Օգտվել օբյեկտից |
+| `SELECT` | Աղյուսակ, view | Կարդալ տողերը |
+| `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE` | Աղյուսակ | Փոխել տողերը, ամեն գործողությունն առանձին |
+| `OPERATE` | Warehouse, task | Գործարկել, կանգնեցնել, շարունակել |
+| `MODIFY` | Warehouse, բազա, schema | Փոխել պարամետրերը, օրինակ՝ warehouse-ի չափը |
+| `MONITOR` | Warehouse, task և այլն | Տեսնել բեռն ու պատմությունը |
+| `CREATE TABLE` | Schema | Դրա մեջ աղյուսակ ստեղծել |
+| `OWNERSHIP` | Ցանկացած օբյեկտ | Ամեն ինչ, նաև ջնջել և իրավունք տալ |
+
+Որոշ իրավունքներ տրվում են ամբողջ account-ի վրա։ Դրանք կոչվում են **գլոբալ**. օրինակ՝ `CREATE DATABASE`, `CREATE ROLE` և `MANAGE GRANTS`։ `MANAGE GRANTS`-ով դերը ցանկացած օբյեկտի վրա իրավունք է տալիս և հետ վերցնում այնպես, կարծես ինքն է տերը։
+
+`GRANT ALL`-ը տալիս է բոլոր իրավունքները, բացի `OWNERSHIP`-ից։
+
+</Section>
+
+<Section id="owner" title="Տերը դեր է">
+
+Ով ստեղծում է օբյեկտը, նա էլ դրա տերն է։ Բայց տերն Աննան չէ, այլ այն դերը, որն ակտիվ էր նրա session-ում։ Դրա համար օբյեկտը միասին կառավարում են բոլոր նրանք, ովքեր այդ դերն ունեն։
+
+Օբյեկտը միշտ ունի ճիշտ մեկ տեր։ Նրան կարող ես փոխել.
+
+```sql
+GRANT OWNERSHIP ON TABLE shop.sales.orders
+  TO ROLE data_team
+  COPY CURRENT GRANTS;
+```
+
+- `COPY CURRENT GRANTS`-ը պահում է ուրիշներին արդեն տրված իրավունքները։ `REVOKE CURRENT GRANTS`-ը դրանք հետ է վերցնում։
+- Եթե ուրիշներն օբյեկտի վրա իրավունք ունեն, իսկ դու ո՛չ մեկն ես գրել, ո՛չ մյուսը, հրամանը սխալ կտա։
+- Երբ դերը ջնջում ես, դրա օբյեկտները չեն կորչում։ Դրանք անցնում են այն դերին, որը կատարել է `DROP ROLE`-ը։
+
+`WITH GRANT OPTION`-ով տերը թույլ է տալիս, որ ուրիշ դերն էլ իրավունքը փոխանցի.
+
+```sql
+GRANT SELECT ON TABLE shop.sales.orders
+  TO ROLE analyst WITH GRANT OPTION;
+```
+
+</Section>
+
+<Section id="future" title="Եղած և ապագա աղյուսակներ">
+
+`ON ALL TABLES`-ը գործում է այն աղյուսակների վրա, որոնք հիմա կան։ Վաղվա աղյուսակը դրա մեջ չի մտնի։ Նոր աղյուսակների համար կան **future grant**-ները.
+
+```sql
+-- tables that exist now
+GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales
+  TO ROLE analyst;
+
+-- tables that will be created later
+GRANT SELECT ON FUTURE TABLES IN SCHEMA shop.sales
+  TO ROLE analyst;
+```
+
+Սովորաբար երկու հրամանն էլ պետք է։
+
+Future grant կարող ես դնել և՛ բազայի, և՛ schema-ի վրա։ Եթե օբյեկտի նույն տեսակի համար երկուսն էլ կան, հաղթում է **schema-ն**, իսկ բազայինը հաշվի չի առնվում։ Այդպես է նույնիսկ այն դեպքում, երբ դրանք տարբեր դերերի են տրված։ Դրա համար schema-ի մեկ future grant-ը կարող է ուրիշ դերի թողնել առանց նոր աղյուսակների։
+
+</Section>
+
+<Section id="managed" title="Managed access schema">
+
+Սովորական schema-ում ամեն աղյուսակի տերն ինքն է որոշում, թե ում թույլ տալ։ Երբ տերերը շատ են, կարգը պահելը դժվար է։ **Managed access schema**-ում աղյուսակների տերերը կորցնում են այդ իրավունքը.
+
+```sql
+CREATE SCHEMA shop.finance WITH MANAGED ACCESS;
+ALTER SCHEMA shop.sales ENABLE MANAGED ACCESS;
+```
+
+| Ո՞վ կարող է բացել աղյուսակը | Սովորական schema | Managed access |
+|---|---|---|
+| Աղյուսակի տերը | Այո | Ոչ |
+| Schema-ի տերը | Ոչ | Այո |
+| Բազայի տերը | Ոչ | Ոչ |
+| `MANAGE GRANTS` ունեցող դերը | Այո | Այո |
+
+Մնացած ամեն ինչն աղյուսակի տերն առաջվա պես կարող է՝ փոխել այն, տվյալ բեռնել և ջնջել։
+
+</Section>
+
+<Section id="check" title="Ինչպես ստուգել, թե ով ինչ կարող է">
+
+```sql
+SHOW GRANTS ON TABLE shop.sales.orders;  -- who can do what
+SHOW GRANTS TO ROLE analyst;             -- what the role can do
+SHOW GRANTS OF ROLE analyst;             -- who has the role
+SHOW GRANTS TO USER anna;                -- roles of the user
+SHOW FUTURE GRANTS IN SCHEMA shop.sales;
+```
+
+Ամբողջ account-ը և արդեն հետ վերցված իրավունքները տեսնելու համար հարցում արա `SNOWFLAKE.ACCOUNT_USAGE.GRANTS_TO_ROLES`-ին։ Այն կարող է մինչև երկու ժամ ուշանալ։
+
+<Scenarios
+  title="Ի՞նչը կօգնի"
+  options={{ usage: 'USAGE', future: 'Future grant', managed: 'Managed access', copy: 'COPY CURRENT GRANTS', manage: 'MANAGE GRANTS' }}
+  items={[
+    { text: 'Դերն աղյուսակի SELECT ունի, բայց հարցումն ասում է, որ աղյուսակը չկա կամ թույլատրված չէ։', answer: 'usage', why: 'Դերը չի կարող անցնել բազայով կամ schema-ով։' },
+    { text: 'Ամեն գիշեր նոր աղյուսակ է հայտնվում, իսկ առավոտյան վերլուծաբանները չեն կարող այն կարդալ։', answer: 'future', why: 'ON ALL TABLES-ը վերաբերել է միայն այդ պահին եղած աղյուսակներին։' },
+    { text: 'Տասը թիմ մեկ schema-ում աղյուսակներ է ստեղծում, իսկ դրանք պետք է բացի միայն մեկ դեր։', answer: 'managed', why: 'Աղյուսակների տերերը կորցնում են իրավունք տալու հնարավորությունը, և որոշում է schema-ի տերը։' },
+    { text: 'Աղյուսակի տերը փոխվում է, իսկ քսան դեր պետք է պահի իր իրավունքները։', answer: 'copy', why: 'Տրված իրավունքներն անփոփոխ անցնում են նոր տիրոջը։' },
+    { text: 'Անվտանգության թիմը պետք է իրավունք տա և հետ վերցնի account-ի ցանկացած օբյեկտի վրա։', answer: 'manage', why: 'Սրանով դերն իրավունք է տալիս այնպես, կարծես ամեն օբյեկտի տերն է։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Աղյուսակի `SELECT`-ն անօգուտ է առանց դրա բազայի և schema-ի `USAGE`-ի։
+- Օբյեկտի տերը դեր է, ոչ թե օգտատեր։
+- `ON ALL TABLES`-ը չի գործում հետո ստեղծված աղյուսակների վրա։
+- Schema-ի future grant-ներն անջատում են բազայի future grant-ները օբյեկտի նույն տեսակի համար։
+- Բազայի տերն ինքնաբերաբար չի տեսնում դրա բոլոր աղյուսակները։ Դրանք կարող են ուրիշ դերերի լինել։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Օբյեկտը միշտ ունի ճիշտ մեկ տեր դեր։">
+Տիրոջը կարող ես փոխել, բայց երկու դեր միաժամանակ նույն օբյեկտի տերը չեն լինում։
+</Check>
+
+<Check answer={false} statement="Managed access schema-ում աղյուսակի տերը կարող է դրա SELECT-ը տալ ուրիշին։">
+Դա կարող է միայն schema-ի տերը կամ MANAGE GRANTS ունեցող դերը։
+</Check>
+
+<Check answer={false} statement="GRANT ALL ON TABLE-ը դերին նաև տեր է դարձնում։">
+ALL-ը տալիս է ամեն ինչ, բացի OWNERSHIP-ից։ Դրա համար կա GRANT OWNERSHIP-ը։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Հասանելիության կառավարում](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
+- [Իրավունքների ցանկը](https://docs.snowflake.com/en/user-guide/security-access-control-privileges)
+- [Հասանելիության կարգավորում](https://docs.snowflake.com/en/user-guide/security-access-control-configure)
+- [GRANT OWNERSHIP](https://docs.snowflake.com/en/sql-reference/sql/grant-ownership)
+- [SHOW GRANTS](https://docs.snowflake.com/en/sql-reference/sql/show-grants)
+</Docs>

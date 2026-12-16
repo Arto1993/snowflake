@@ -1,0 +1,2481 @@
+[
+  {
+    "id": "2.1-01",
+    "ref": "2.1.1#models",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "etl դերը աղյուսակ է ստեղծել։ Թե ուրիշ ով կարող է կարդալ այն, որոշում են այդ դերով աշխատողները։ Ո՞ր մոդելն է սա։",
+      "ru": "Роль etl создала таблицу. Кто ещё может её читать, решают те, кто работает с этой ролью. Какая это модель?",
+      "en": "The role etl created a table. Whoever works with this role decides who else may read it. Which model is this?"
+    },
+    "options": [
+      {
+        "text": "RBAC",
+        "why": {
+          "hy": "RBAC-ն ասում է, որ իրավունքը տալիս ես դերին, դերը՝ օգտատիրոջը։ Այստեղ գլխավորն այն է, որ որոշում է տերը։",
+          "ru": "RBAC говорит, что права выдают ролям, а роли — пользователям. Здесь главное, что решает владелец.",
+          "en": "RBAC says that privileges go to roles and roles to users. Here the point is that the owner decides."
+        }
+      },
+      {
+        "text": "DAC",
+        "correct": true,
+        "why": {
+          "hy": "Discretionary access control. ամեն օբյեկտ տեր ունի, և իրավունք տալիս է նա։",
+          "ru": "Discretionary access control: у каждого объекта есть владелец, он и даёт доступ.",
+          "en": "Discretionary access control: each object has an owner, and the owner grants access."
+        }
+      },
+      {
+        "text": "UBAC",
+        "why": {
+          "hy": "UBAC-ում իրավունքը տալիս ես ուղիղ օգտատիրոջը՝ առանց դերի։",
+          "ru": "В UBAC права выдают прямо пользователю, без роли.",
+          "en": "In UBAC privileges go directly to a user, without a role."
+        }
+      },
+      {
+        "text": "MFA",
+        "why": {
+          "hy": "MFA-ն մուտքի երկրորդ գործոնն է։ Այն չի որոշում, թե ով ինչ կարող է կարդալ։",
+          "ru": "MFA — это второй фактор при входе. Кому что читать, она не решает.",
+          "en": "MFA is a second factor at sign-in. It doesn’t decide who may read what."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-02",
+    "ref": "2.1.1#models",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "Աղյուսակի SELECT-ը տվել են ուղիղ Աննային, ոչ թե դերի։ Նրա դերն ունի բազայի, schema-ի և warehouse-ի USAGE։ USE SECONDARY ROLES NONE session-ում հարցումը մերժվում է։ Ինչո՞ւ։",
+      "ru": "SELECT на таблицу выдали прямо Анне, а не роли. У её роли есть USAGE на базу, схему и warehouse. В сессии с USE SECONDARY ROLES NONE запрос отклоняется. Почему?",
+      "en": "SELECT on a table was granted directly to Anna, not to a role. Her role has USAGE on the database, the schema and the warehouse. In a session with USE SECONDARY ROLES NONE the query is refused. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Օգտատիրոջն իրավունք տալ չի կարելի",
+          "ru": "Права нельзя выдать пользователю",
+          "en": "Privileges can’t be granted to a user"
+        },
+        "why": {
+          "hy": "Կարելի է։ Դա կոչվում է UBAC։",
+          "ru": "Можно. Это называется UBAC.",
+          "en": "They can. This is called UBAC."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտատիրոջը պետք է նաև աղյուսակի USAGE",
+          "ru": "Пользователю нужен ещё USAGE на таблицу",
+          "en": "The user also needs USAGE on the table"
+        },
+        "why": {
+          "hy": "Աղյուսակը USAGE իրավունք չունի։ Կարդալու համար SELECT-ը բավական է։",
+          "ru": "У таблиц нет права USAGE. Чтобы читать, хватает SELECT.",
+          "en": "Tables have no USAGE privilege. To read, SELECT is enough."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այդպիսի իրավունքը գործում է միայն երկրորդական դերերի ALL-ով",
+          "ru": "Такие права действуют только при вторичных ролях ALL",
+          "en": "Such privileges work only with secondary roles ALL"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կատարիր USE SECONDARY ROLES ALL, և օգտատիրոջը տրված իրավունքները հաշվի կառնվեն։",
+          "ru": "Выполните USE SECONDARY ROLES ALL, и права, выданные пользователю, будут учтены.",
+          "en": "Run USE SECONDARY ROLES ALL, and the privileges granted to the user will count."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նախ հարցումը պետք է կատարի աղյուսակի տերը",
+          "ru": "Сначала запрос должен выполнить владелец таблицы",
+          "en": "The owner of the table has to run the query first"
+        },
+        "why": {
+          "hy": "Այդպիսի կանոն չկա։ Կապ չունի, թե ով է հարցումն ավելի շուտ կատարել։",
+          "ru": "Такого правила нет. Доступ не зависит от того, кто выполнял запрос раньше.",
+          "en": "There is no such rule. Access doesn’t depend on who ran the query before."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-03",
+    "ref": "2.1.1#path",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-configure",
+    "text": {
+      "hy": "analyst դերն ունի warehouse-ի USAGE և shop.sales.orders աղյուսակի SELECT, ուրիշ ոչինչ։ Ո՞ր երկու իրավունքն են դեռ պակասում աղյուսակը կարդալու համար։",
+      "ru": "У роли analyst есть USAGE на warehouse и SELECT на таблицу shop.sales.orders и больше ничего. Каких двух прав ещё не хватает, чтобы прочитать таблицу?",
+      "en": "The role analyst has USAGE on the warehouse and SELECT on the table shop.sales.orders, and nothing else. Which two privileges are still missing to read the table?"
+    },
+    "options": [
+      {
+        "text": "USAGE ON DATABASE shop",
+        "correct": true,
+        "why": {
+          "hy": "Առանց դրա դերը բազա չի մտնի։",
+          "ru": "Без него роль не войдёт в базу.",
+          "en": "Without it the role can’t go inside the database."
+        }
+      },
+      {
+        "text": "OPERATE ON WAREHOUSE etl_wh",
+        "why": {
+          "hy": "OPERATE-ը գործարկում և կանգնեցնում է warehouse-ը։ Հարցումների համար USAGE-ը բավական է։",
+          "ru": "OPERATE запускает и останавливает warehouse. Для запросов хватает USAGE.",
+          "en": "OPERATE starts and stops a warehouse. For queries USAGE is enough."
+        }
+      },
+      {
+        "text": "SELECT ON DATABASE shop",
+        "why": {
+          "hy": "Բազան SELECT իրավունք չունի։ Կարդում են աղյուսակներն ու view-երը, ոչ թե բազան։",
+          "ru": "У базы нет права SELECT. Читают таблицы и views, а не базу.",
+          "en": "A database has no SELECT privilege. You read tables and views, not a database."
+        }
+      },
+      {
+        "text": "USAGE ON SCHEMA shop.sales",
+        "correct": true,
+        "why": {
+          "hy": "Schema-ն երկրորդ դուռն է աղյուսակի ճանապարհին։",
+          "ru": "Схема — вторая дверь на пути к таблице.",
+          "en": "The schema is the second door on the way to the table."
+        }
+      },
+      {
+        "text": "OWNERSHIP ON TABLE shop.sales.orders",
+        "why": {
+          "hy": "Կարդալու համար աղյուսակի տերը լինել պետք չէ։",
+          "ru": "Чтобы читать, владеть таблицей не нужно.",
+          "en": "To read, you don’t have to own the table."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-04",
+    "ref": "2.1.1#privileges",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-privileges",
+    "text": {
+      "hy": "Օպերատորը պետք է կանգնեցնի և շարունակի warehouse-ը, բայց չպետք է կարողանա փոխել դրա չափը։ Ո՞ր իրավունքը կհարմարի։",
+      "ru": "Оператор должен останавливать и возобновлять warehouse, но не должен менять его размер. Какое право подойдёт?",
+      "en": "An operator has to suspend and resume a warehouse, but mustn’t be able to change its size. Which privilege is right?"
+    },
+    "options": [
+      {
+        "text": "USAGE",
+        "why": {
+          "hy": "USAGE-ով կարող ես հարցումներ կատարել։ ALTER WAREHOUSE … SUSPEND-ի համար ուրիշ իրավունք է պետք։",
+          "ru": "С USAGE можно выполнять запросы. Для ALTER WAREHOUSE … SUSPEND нужно другое право.",
+          "en": "With USAGE you can run queries. ALTER WAREHOUSE … SUSPEND needs another privilege."
+        }
+      },
+      {
+        "text": "MODIFY",
+        "why": {
+          "hy": "Հենց MODIFY-ն է թույլ տալիս փոխել չափն ու մյուս կարգավորումները։",
+          "ru": "Именно MODIFY позволяет менять размер и другие настройки.",
+          "en": "MODIFY is exactly what allows you to change the size and other settings."
+        }
+      },
+      {
+        "text": "MONITOR",
+        "why": {
+          "hy": "MONITOR-ը միայն ցույց է տալիս ծանրաբեռնվածությունն ու հարցումները։",
+          "ru": "MONITOR только показывает нагрузку и запросы.",
+          "en": "MONITOR only shows the load and the queries."
+        }
+      },
+      {
+        "text": "OPERATE",
+        "correct": true,
+        "why": {
+          "hy": "Թույլ է տալիս գործարկել, կանգնեցնել և շարունակել, բայց ոչ փոխել կարգավորումները։",
+          "ru": "Оно позволяет запускать, останавливать и возобновлять, но не менять настройки.",
+          "en": "It allows you to start, suspend and resume but not to change settings."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-05",
+    "ref": "2.1.1#owner",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "Աննան մուտք գործեց, ընտրեց etl դերը և աղյուսակ ստեղծեց։ Ո՞վ է աղյուսակի տերը։",
+      "ru": "Анна вошла, выбрала роль etl и создала таблицу. Кто владеет таблицей?",
+      "en": "Anna signed in, chose the role etl and created a table. Who owns the table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աննա օգտատերը",
+          "ru": "Пользователь Анна",
+          "en": "The user Anna"
+        },
+        "why": {
+          "hy": "Աննան գործում է դերով։ Եթե դերը փոխի, կարող է կորցնել աղյուսակը։",
+          "ru": "Анна действует через роль. Сменив роль, она может потерять доступ к таблице.",
+          "en": "Anna acts through a role. If she changes the role, she may lose access to the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "etl դերը",
+          "ru": "Роль etl",
+          "en": "The role etl"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տերն այն հիմնական դերն է, որն ստեղծել է օբյեկտը։",
+          "ru": "Владелец — основная роль, которая создала объект.",
+          "en": "The owner is the primary role that created the object."
+        }
+      },
+      {
+        "text": {
+          "hy": "Schema-ի տեր դերը",
+          "ru": "Роль, которая владеет схемой",
+          "en": "The role that owns the schema"
+        },
+        "why": {
+          "hy": "Schema-ն իր տերն ունի, իսկ դրա աղյուսակները կարող են ուրիշ տերեր ունենալ։",
+          "ru": "У схемы свой владелец, а у таблиц в ней могут быть другие.",
+          "en": "The schema has its own owner, and the tables in it can have others."
+        }
+      },
+      {
+        "text": "ACCOUNTADMIN",
+        "why": {
+          "hy": "Դրան պատկանում է միայն այն, ինչ ինքն է ստեղծել կամ ստացել GRANT OWNERSHIP-ով։",
+          "ru": "Ей принадлежит только то, что она создала сама или получила через GRANT OWNERSHIP.",
+          "en": "It owns only what it created itself or received through GRANT OWNERSHIP."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-06",
+    "ref": "2.1.1#owner",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/grant-ownership",
+    "text": {
+      "hy": "Տասը դեր ունի աղյուսակի SELECT։ GRANT OWNERSHIP ON TABLE … TO ROLE data_team հրամանը սխալ է տալիս։ Տասը դերը պետք է պահեն իրենց իրավունքը։ Ի՞նչ անել։",
+      "ru": "У десяти ролей есть SELECT на таблицу. GRANT OWNERSHIP ON TABLE … TO ROLE data_team завершается ошибкой. Десять ролей должны сохранить доступ. Что сделать?",
+      "en": "Ten roles have SELECT on a table. GRANT OWNERSHIP ON TABLE … TO ROLE data_team fails. The ten roles must keep their access. What should you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ավելացնել REVOKE CURRENT GRANTS",
+          "ru": "Добавить REVOKE CURRENT GRANTS",
+          "en": "Add REVOKE CURRENT GRANTS"
+        },
+        "why": {
+          "hy": "Հրամանը կաշխատի, բայց տասն էլ կկորցնեն իրավունքը։",
+          "ru": "Команда сработает, но все десять ролей потеряют доступ.",
+          "en": "The command will work, but all ten roles will lose access."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելացնել WITH GRANT OPTION",
+          "ru": "Добавить WITH GRANT OPTION",
+          "en": "Add WITH GRANT OPTION"
+        },
+        "why": {
+          "hy": "Սա սովորական իրավունքների GRANT-ի համար է և թույլ է տալիս դրանք փոխանցել։",
+          "ru": "Это относится к выдаче обычных прав и позволяет передавать их дальше.",
+          "en": "This belongs to GRANT of ordinary privileges and lets a role pass them on."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելացնել COPY CURRENT GRANTS",
+          "ru": "Добавить COPY CURRENT GRANTS",
+          "en": "Add COPY CURRENT GRANTS"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տերը փոխվում է, իսկ եղած իրավունքները պատճենվում են։",
+          "ru": "Владелец меняется, а существующие права копируются.",
+          "en": "The owner changes, and the existing grants are copied."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ջնջել աղյուսակը և նորից ստեղծել data_team դերով",
+          "ru": "Удалить таблицу и создать её заново с ролью data_team",
+          "en": "Drop the table and create it again with the role data_team"
+        },
+        "why": {
+          "hy": "Նոր աղյուսակը հին իրավունքները չի ունենա, իսկ տվյալները պետք կլինի նորից բեռնել։",
+          "ru": "У новой таблицы не будет прежних прав, а данные придётся загружать заново.",
+          "en": "The new table will have none of the old grants, and the data will have to be loaded again."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-07",
+    "ref": "2.1.1#owner",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/drop-role",
+    "text": {
+      "hy": "intern դերը հինգ աղյուսակի տեր է։ Ադմինիստրատորը USERADMIN դերով կատարում է DROP ROLE intern։ Ի՞նչ կլինի աղյուսակների հետ։",
+      "ru": "Роли intern принадлежат пять таблиц. Администратор с ролью USERADMIN выполняет DROP ROLE intern. Что будет с таблицами?",
+      "en": "The role intern owns five tables. An administrator with the role USERADMIN runs DROP ROLE intern. What happens to the tables?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կանցնեն USERADMIN-ին",
+          "ru": "Они перейдут к USERADMIN",
+          "en": "They will belong to USERADMIN"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Օբյեկտներն անցնում են այն դերին, որը կատարել է DROP ROLE-ը։ Հետո կարող ես դրանք տալ ճիշտ տիրոջը։",
+          "ru": "Объекты переходят к роли, которая выполнила DROP ROLE. Затем их можно передать нужному владельцу.",
+          "en": "The objects go to the role that ran DROP ROLE. Then you can give them to the right owner."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կջնջվեն դերի հետ",
+          "ru": "Они удалятся вместе с ролью",
+          "en": "They will be deleted together with the role"
+        },
+        "why": {
+          "hy": "Դերը ջնջելն աղյուսակներ չի ջնջում։",
+          "ru": "Удаление роли не удаляет таблицы.",
+          "en": "Dropping a role doesn’t delete tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կմնան առանց տիրոջ մինչև UNDROP ROLE",
+          "ru": "Они останутся без владельца до UNDROP ROLE",
+          "en": "They will have no owner until UNDROP ROLE"
+        },
+        "why": {
+          "hy": "Օբյեկտը միշտ տեր ունի, իսկ ջնջված դերը հնարավոր չէ վերականգնել։",
+          "ru": "У объекта всегда есть владелец, а удалённую роль восстановить нельзя.",
+          "en": "An object always has an owner, and a dropped role can’t be recovered."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանցնեն այն օգտատերերին, ովքեր այդ դերն ունեին",
+          "ru": "Они перейдут пользователям, у которых была эта роль",
+          "en": "They will go to the users who had the role"
+        },
+        "why": {
+          "hy": "Նոր տերը հրամանը կատարած դերն է, ոչ թե դերի նախկին օգտատերերը։",
+          "ru": "Новый владелец — роль, выполнившая команду, а не бывшие пользователи роли.",
+          "en": "The new owner is the role that ran the command, not the former users of the role."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-08",
+    "ref": "2.1.1#future",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-configure",
+    "text": {
+      "hy": "Երեկ կատարել են GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales TO ROLE analyst։ Այսօր schema-ում նոր աղյուսակ է հայտնվել, և analyst-ը չի կարողանում կարդալ այն։ Ի՞նչ անել, որ սա չկրկնվի։",
+      "ru": "Вчера выполнили GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales TO ROLE analyst. Сегодня в схеме появилась новая таблица, и analyst не может её прочитать. Что сделать, чтобы это не повторялось?",
+      "en": "GRANT SELECT ON ALL TABLES IN SCHEMA shop.sales TO ROLE analyst was run yesterday. Today a new table appeared in the schema, and analyst can’t read it. What should be done so that this doesn’t happen again?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Նորից տալ schema-ի USAGE-ը",
+          "ru": "Ещё раз выдать USAGE на схему",
+          "en": "Grant USAGE on the schema once more"
+        },
+        "why": {
+          "hy": "Դերն արդեն մտնում է schema։ Պակասում է նոր աղյուսակի SELECT-ը։",
+          "ru": "В схему роль и так входит. Ей не хватает SELECT на новую таблицу.",
+          "en": "The role already goes into the schema. It lacks SELECT on the new table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սպասել մինչև երկու ժամ, որ իրավունքները թարմանան",
+          "ru": "Подождать до двух часов, пока права обновятся",
+          "en": "Wait up to two hours until the grants are refreshed"
+        },
+        "why": {
+          "hy": "Իրավունքները գործում են միանգամից։ Երկու ժամը ACCOUNT_USAGE-ի view-երի ուշացումն է։",
+          "ru": "Права действуют сразу. Два часа — это задержка views в ACCOUNT_USAGE.",
+          "en": "Grants take effect immediately. Two hours is the delay of the ACCOUNT_USAGE views."
+        }
+      },
+      {
+        "text": {
+          "hy": "analyst-ին դարձնել schema-ի տեր",
+          "ru": "Сделать analyst владельцем схемы",
+          "en": "Make analyst the owner of the schema"
+        },
+        "why": {
+          "hy": "Schema-ի տերն ինքնաբերաբար չի կարդում ուրիշների աղյուսակները, և իրավունքն էլ չափազանց ուժեղ է։",
+          "ru": "Владелец схемы не читает автоматически чужие таблицы, да и право это слишком сильное.",
+          "en": "The owner of a schema doesn’t automatically read other roles’ tables, and the privilege is too strong."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելացնել ON FUTURE TABLES",
+          "ru": "Добавить права ON FUTURE TABLES",
+          "en": "Add a grant ON FUTURE TABLES"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Schema-ի ամեն նոր աղյուսակ ինքնաբերաբար SELECT կունենա analyst-ի համար։",
+          "ru": "Каждая новая таблица в схеме сама получит SELECT для analyst.",
+          "en": "Each new table in the schema will get SELECT for analyst by itself."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-09",
+    "ref": "2.1.1#future",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-configure",
+    "text": {
+      "hy": "Աղյուսակների SELECT-ի երկու future grant կա՝ shop բազայի վրա reader դերի համար և shop.sales schema-ի վրա analyst դերի համար։ shop.sales-ում նոր աղյուսակ են ստեղծում։ Ո՞վ ինքնաբերաբար կստանա դրա SELECT-ը։",
+      "ru": "Есть два future grants на SELECT для таблиц: на базу shop для роли reader и на схему shop.sales для роли analyst. В shop.sales создают новую таблицу. Кто автоматически получит на неё SELECT?",
+      "en": "There are two future grants of SELECT on tables: on the database shop for the role reader and on the schema shop.sales for the role analyst. A new table is created in shop.sales. Who gets SELECT on it automatically?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երկու դերն էլ",
+          "ru": "Обе роли",
+          "en": "Both roles"
+        },
+        "why": {
+          "hy": "Երկու մակարդակն իրար չեն գումարվում։",
+          "ru": "Два уровня не складываются.",
+          "en": "The two levels aren’t added together."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն analyst-ը",
+          "ru": "Только analyst",
+          "en": "Only analyst"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Եթե աղյուսակների համար schema-ի future grant կա, բազայինը հաշվի չի առնվում, նույնիսկ ուրիշ դերի համար։",
+          "ru": "Если для таблиц есть future grants на схему, права с базы не учитываются, даже для другой роли.",
+          "en": "If there are future grants on the schema for tables, those on the database are ignored, even for another role."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն reader-ը",
+          "ru": "Только reader",
+          "en": "Only reader"
+        },
+        "why": {
+          "hy": "Հակառակն է. հաղթում է schema-ն, ոչ թե բազան։",
+          "ru": "Наоборот: побеждает схема, а не база.",
+          "en": "It’s the other way round: the schema wins, not the database."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկը, դրանք հակասում են իրար",
+          "ru": "Никто, права конфликтуют",
+          "en": "Neither, the grants conflict"
+        },
+        "why": {
+          "hy": "Այստեղ սխալ չկա։ Կանոնը պարզ է. schema-ն ավելի կարևոր է։",
+          "ru": "Ошибки здесь нет. Правило простое: схема важнее.",
+          "en": "There is no error here. There is a clear rule: the schema is more important."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-10",
+    "ref": "2.1.1#managed",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-configure",
+    "text": {
+      "hy": "shop.finance schema-ն ստեղծված է WITH MANAGED ACCESS-ով։ Ո՞ր երկու դերը կարող են տալ դրա աղյուսակի SELECT-ը։",
+      "ru": "Схема shop.finance создана с WITH MANAGED ACCESS. Какие две роли могут выдать SELECT на таблицу в ней?",
+      "en": "The schema shop.finance was created WITH MANAGED ACCESS. Which two roles can grant SELECT on a table in it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակի տեր դերը",
+          "ru": "Роль, которая владеет таблицей",
+          "en": "The role that owns the table"
+        },
+        "why": {
+          "hy": "Հենց այս իրավունքն է այն կորցնում managed access schema-ում։",
+          "ru": "Именно это право она теряет в managed access schema.",
+          "en": "This is exactly what it loses in a managed access schema."
+        }
+      },
+      {
+        "text": {
+          "hy": "Schema-ի տեր դերը",
+          "ru": "Роль, которая владеет схемой",
+          "en": "The role that owns the schema"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հիմա որոշումն ընդունվում է մեկ տեղում՝ schema-ի տիրոջ մոտ։",
+          "ru": "Теперь решения о доступе принимают в одном месте: у владельца схемы.",
+          "en": "Access decisions are now made in one place, by the schema owner."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բազայի տեր դերը",
+          "ru": "Роль, которая владеет базой",
+          "en": "The role that owns the database"
+        },
+        "why": {
+          "hy": "Բազայի տեր լինելը չի տալիս աղյուսակները բացելու իրավունք։",
+          "ru": "Владение базой не даёт права управлять доступом к таблицам.",
+          "en": "Owning the database doesn’t give the right to manage access to tables."
+        }
+      },
+      {
+        "text": "SYSADMIN",
+        "why": {
+          "hy": "Լռելյայն SYSADMIN-ը MANAGE GRANTS չունի։",
+          "ru": "По умолчанию у SYSADMIN нет MANAGE GRANTS.",
+          "en": "By default SYSADMIN doesn’t have MANAGE GRANTS."
+        }
+      },
+      {
+        "text": {
+          "hy": "Account-ի MANAGE GRANTS ունեցող դերը",
+          "ru": "Роль с MANAGE GRANTS на аккаунт",
+          "en": "A role with MANAGE GRANTS on the account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "MANAGE GRANTS-ը գործում է ցանկացած schema-ում։ Այն ունի, օրինակ, SECURITYADMIN-ը։",
+          "ru": "MANAGE GRANTS действует в любой схеме. Оно есть, например, у SECURITYADMIN.",
+          "en": "MANAGE GRANTS works in any schema. SECURITYADMIN has it, for example."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-11",
+    "ref": "2.1.1#check",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/show-grants",
+    "text": {
+      "hy": "Ո՞ր հրամանը ցույց կտա, թե որ օգտատերերին և դերերին է տրված analyst դերը։",
+      "ru": "Какая команда покажет, каким пользователям и ролям выдана роль analyst?",
+      "en": "Which command shows which users and roles have been given the role analyst?"
+    },
+    "options": [
+      {
+        "text": "SHOW GRANTS TO ROLE analyst;",
+        "why": {
+          "hy": "Սա ցույց կտա, թե ինչ կարող է ինքը՝ դերը։",
+          "ru": "Она покажет, что может сама роль.",
+          "en": "This shows what the role itself can do."
+        }
+      },
+      {
+        "text": "SHOW ROLES LIKE 'analyst';",
+        "why": {
+          "hy": "Սա կգտնի դերը, բայց ցույց չի տա, թե հատկապես ով ունի այն։",
+          "ru": "Она найдёт роль, но не покажет, у кого именно она есть.",
+          "en": "It will find the role but won’t show who exactly has it."
+        }
+      },
+      {
+        "text": "SHOW GRANTS OF ROLE analyst;",
+        "correct": true,
+        "why": {
+          "hy": "OF ROLE նշանակում է. ում է տրված այս դերը։",
+          "ru": "OF ROLE означает: кому выдана эта роль.",
+          "en": "OF ROLE means: to whom this role has been granted."
+        }
+      },
+      {
+        "text": "SHOW GRANTS ON ACCOUNT;",
+        "why": {
+          "hy": "Սա ցույց կտա account-ի իրավունքները, օրինակ՝ CREATE DATABASE։",
+          "ru": "Она покажет права на аккаунт, например CREATE DATABASE.",
+          "en": "This shows privileges on the account, such as CREATE DATABASE."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-12",
+    "ref": "2.1.2#system",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "Ո՞ր համակարգային դերն է նախատեսված օգտատերեր և դերեր ստեղծելու համար և ավելորդ ոչինչ չունի։",
+      "ru": "Какая системная роль предназначена для создания пользователей и ролей и не имеет ничего лишнего?",
+      "en": "Which system role is meant for creating users and roles and has nothing extra?"
+    },
+    "options": [
+      {
+        "text": "SECURITYADMIN",
+        "why": {
+          "hy": "Այն էլ կարող է, բայց նաև կառավարում է account-ի բոլոր իրավունքները։",
+          "ru": "Она тоже это может, но ещё и управляет всеми правами в аккаунте.",
+          "en": "It can do this too, but it also manages all the grants in the account."
+        }
+      },
+      {
+        "text": "SYSADMIN",
+        "why": {
+          "hy": "SYSADMIN-ը ստեղծում է warehouse-ներ և բազաներ։",
+          "ru": "SYSADMIN создаёт warehouses и базы данных.",
+          "en": "SYSADMIN creates warehouses and databases."
+        }
+      },
+      {
+        "text": "ACCOUNTADMIN",
+        "why": {
+          "hy": "Առօրյա գործի համար չափազանց ուժեղ է։",
+          "ru": "Для повседневной задачи она слишком сильная.",
+          "en": "It’s too strong for an everyday task."
+        }
+      },
+      {
+        "text": "USERADMIN",
+        "correct": true,
+        "why": {
+          "hy": "Դրա գլխավոր իրավունքները երկուսն են՝ CREATE USER և CREATE ROLE։",
+          "ru": "У неё ровно два главных права: CREATE USER и CREATE ROLE.",
+          "en": "It has exactly two main privileges: CREATE USER and CREATE ROLE."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-13",
+    "ref": "2.1.2#system",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "Ադմինիստրատորը կատարել է GRANT SELECT ON TABLE shop.sales.orders TO ROLE PUBLIC և տվել է նաև բազայի ու schema-ի USAGE-ը։ Հիմա ո՞վ կարող է կարդալ աղյուսակը։",
+      "ru": "Администратор выполнил GRANT SELECT ON TABLE shop.sales.orders TO ROLE PUBLIC, а также выдал USAGE на базу и схему. Кто теперь может читать таблицу?",
+      "en": "An administrator ran GRANT SELECT ON TABLE shop.sales.orders TO ROLE PUBLIC, together with USAGE on the database and the schema. Who can now read the table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այս account-ի ամեն օգտատեր",
+          "ru": "Каждый пользователь этого аккаунта",
+          "en": "Every user of this account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "PUBLIC-ն ինքնաբերաբար ունեն բոլոր օգտատերերն ու դերերը։",
+          "ru": "PUBLIC автоматически есть у каждого пользователя и каждой роли.",
+          "en": "PUBLIC is granted to every user and every role automatically."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ինտերնետի ցանկացած մարդ",
+          "ru": "Любой человек в интернете",
+          "en": "Anyone on the internet"
+        },
+        "why": {
+          "hy": "Account-ում միևնույն է պետք է մուտք գործել։ PUBLIC-ը անանուն մուտք չէ։",
+          "ru": "В аккаунт всё равно нужно войти. PUBLIC не означает анонимный доступ.",
+          "en": "You still have to sign in to the account. PUBLIC has nothing to do with anonymous access."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կազմակերպության բոլոր account-ները",
+          "ru": "Все аккаунты организации",
+          "en": "All the accounts of the organization"
+        },
+        "why": {
+          "hy": "Դերերը գործում են մեկ account-ի ներսում։ Ուրիշ account-ների համար կա sharing-ը։",
+          "ru": "Роли действуют внутри одного аккаунта. Для других аккаунтов есть sharing.",
+          "en": "Roles work inside one account. For other accounts there is sharing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն ուրիշ դեր չունեցող օգտատերերը",
+          "ru": "Только пользователи без другой роли",
+          "en": "Only users without another role"
+        },
+        "why": {
+          "hy": "Ուրիշ դեր ունեցողներն էլ ունեն PUBLIC-ը։",
+          "ru": "У тех, кто имеет другие роли, PUBLIC тоже есть.",
+          "en": "Those who have other roles have PUBLIC too."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-14",
+    "ref": "2.1.2#hierarchy",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "Կատարեցին GRANT ROLE sales_r TO ROLE analyst։ Ի՞նչ փոխվեց։",
+      "ru": "Выполнили GRANT ROLE sales_r TO ROLE analyst. Что изменилось?",
+      "en": "GRANT ROLE sales_r TO ROLE analyst was run. What changed?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "sales_r-ն ստացավ analyst-ի իրավունքները",
+          "ru": "sales_r получила права analyst",
+          "en": "sales_r got the privileges of analyst"
+        },
+        "why": {
+          "hy": "Իրավունքները բարձրանում են վերև՝ տրված դերից դեպի ստացող դերը։",
+          "ru": "Права идут вверх: от выданной роли к той, что её получила.",
+          "en": "Privileges go up, from the granted role to the one that received it."
+        }
+      },
+      {
+        "text": {
+          "hy": "analyst-ն ստացավ sales_r-ի իրավունքները",
+          "ru": "analyst получила права sales_r",
+          "en": "analyst got the privileges of sales_r"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Վերևի դերը ժառանգում է այն ամենը, ինչ ունի ներքևինը։",
+          "ru": "Верхняя роль наследует всё, что есть у нижней.",
+          "en": "The upper role inherits everything the lower one has."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու դերն էլ հիմա նույն իրավունքներն ունեն",
+          "ru": "У обеих ролей теперь одинаковые права",
+          "en": "Both roles now have the same privileges"
+        },
+        "why": {
+          "hy": "Գործում է միայն մեկ ուղղությունը։ sales_r-ը նոր բան չստացավ։",
+          "ru": "Действует только одно направление. sales_r ничего нового не получила.",
+          "en": "Only one direction works. sales_r didn’t get anything new."
+        }
+      },
+      {
+        "text": {
+          "hy": "analyst-ը դարձավ sales_r-ի տերը",
+          "ru": "analyst стала владельцем sales_r",
+          "en": "analyst became the owner of sales_r"
+        },
+        "why": {
+          "hy": "Տիրոջը փոխում են GRANT OWNERSHIP-ով։",
+          "ru": "Владение передают через GRANT OWNERSHIP.",
+          "en": "Ownership is transferred with GRANT OWNERSHIP."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-15",
+    "ref": "2.1.2#hierarchy",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-considerations",
+    "text": {
+      "hy": "ml_team դերն աղյուսակներ է ստեղծում, բայց SYSADMIN-ը չի կարողանում ո՛չ փոխել, ո՛չ ջնջել դրանք։ Ի՞նչ են մոռացել դերը ստեղծելիս։",
+      "ru": "Роль ml_team создаёт таблицы, но SYSADMIN не может ни изменить, ни удалить их. Что забыли, когда создавали роль?",
+      "en": "The role ml_team creates tables, but SYSADMIN can neither change nor drop them. What was forgotten when creating the role?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այն ստեղծել SYSADMIN դերով",
+          "ru": "Создать её с ролью SYSADMIN",
+          "en": "To create it with the role SYSADMIN"
+        },
+        "why": {
+          "hy": "Կարևոր չէ, թե ով է ստեղծել դերը։ Դրա իրավունքները ժառանգվում են միայն GRANT ROLE-ով։",
+          "ru": "Неважно, кто создал роль. Её права наследуются только через GRANT ROLE.",
+          "en": "It doesn’t matter who created the role. Its privileges are inherited only through GRANT ROLE."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրան տալ SYSADMIN դերը",
+          "ru": "Выдать ей роль SYSADMIN",
+          "en": "To grant it the role SYSADMIN"
+        },
+        "why": {
+          "hy": "Այդ դեպքում հակառակը կլիներ. ml_team-ը կստանար SYSADMIN-ի բոլոր իրավունքները։",
+          "ru": "Тогда всё было бы наоборот: ml_team получила бы все права SYSADMIN.",
+          "en": "Then it would be the other way round: ml_team would get all the privileges of SYSADMIN."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն տալ SYSADMIN դերին",
+          "ru": "Выдать её роли SYSADMIN",
+          "en": "To grant it to the role SYSADMIN"
+        },
+        "correct": true,
+        "why": {
+          "hy": "GRANT ROLE ml_team TO ROLE SYSADMIN-ը դերը կապում է ծառին։",
+          "ru": "GRANT ROLE ml_team TO ROLE SYSADMIN подключает роль к дереву.",
+          "en": "GRANT ROLE ml_team TO ROLE SYSADMIN connects the role to the tree."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրան տալ MANAGE GRANTS",
+          "ru": "Выдать ей MANAGE GRANTS",
+          "en": "To grant it MANAGE GRANTS"
+        },
+        "why": {
+          "hy": "Դրանով ml_team-ը կկառավարեր ուրիշների իրավունքները։ SYSADMIN-ը ոչինչ չէր ստանա։",
+          "ru": "С ним ml_team управляла бы чужими правами. SYSADMIN ничего бы не получила.",
+          "en": "With it ml_team would manage other people’s grants. SYSADMIN wouldn’t get anything."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-16",
+    "ref": "2.1.2#admin",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-considerations",
+    "text": {
+      "hy": "ACCOUNTADMIN-ը հարցում է անում աղյուսակին և ստանում «does not exist or not authorized» սխալը։ Աղյուսակը կա, և դրա տերը hr_team դերն է։ Ո՞րն է ամենահավանական պատճառը։",
+      "ru": "ACCOUNTADMIN обращается к таблице и получает ошибку «does not exist or not authorized». Таблица есть, она принадлежит роли hr_team. Какая причина самая вероятная?",
+      "en": "ACCOUNTADMIN queries a table and gets the error “does not exist or not authorized”. The table exists, and it is owned by the role hr_team. What is the most likely reason?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "ACCOUNTADMIN-ը երբեք չի կարող տվյալներ կարդալ",
+          "ru": "ACCOUNTADMIN никогда не может читать данные",
+          "en": "ACCOUNTADMIN can never read data"
+        },
+        "why": {
+          "hy": "Կարող է, եթե իրավունքն ունի ինքը կամ իրենից ներքև եղած դերը։",
+          "ru": "Может, если права есть у неё или у роли под ней.",
+          "en": "It can if it or a role below it has the privileges."
+        }
+      },
+      {
+        "text": {
+          "hy": "hr_team-ը կապված չէ դերերի ծառին",
+          "ru": "hr_team не подключена к дереву ролей",
+          "en": "hr_team isn’t connected to the role tree"
+        },
+        "correct": true,
+        "why": {
+          "hy": "ACCOUNTADMIN-ն ամենազոր չէ։ Տեսնում է միայն այն, ինչ ժառանգում է ներքևի դերերից։",
+          "ru": "ACCOUNTADMIN — не суперпользователь. Она видит только то, что наследует от ролей ниже.",
+          "en": "ACCOUNTADMIN isn’t a superuser. It sees only what it inherits from the roles below."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակն ստեղծվել է երկու ժամից էլ քիչ առաջ",
+          "ru": "Таблицу создали меньше двух часов назад",
+          "en": "The table was created less than two hours ago"
+        },
+        "why": {
+          "hy": "Նոր աղյուսակը միանգամից երևում է։ Ուշանում է միայն ACCOUNT_USAGE-ը։",
+          "ru": "Новая таблица видна сразу. Отстаёт только ACCOUNT_USAGE.",
+          "en": "A new table is visible at once. Only ACCOUNT_USAGE is behind."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ադմինիստրատորին նախ MFA է պետք",
+          "ru": "Администратору сначала нужна MFA",
+          "en": "An administrator first needs MFA"
+        },
+        "why": {
+          "hy": "MFA-ն ստուգվում է մուտքի ժամանակ։ Աղյուսակների իրավունքների վրա չի ազդում։",
+          "ru": "MFA проверяют при входе. На права на таблицы она не влияет.",
+          "en": "MFA is checked at sign-in. It doesn’t affect privileges on tables."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-17",
+    "ref": "2.1.2#admin",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-considerations",
+    "text": {
+      "hy": "ACCOUNTADMIN-ի մասին ո՞ր երկու խորհուրդն են ճիշտ։",
+      "ru": "Какие две рекомендации об ACCOUNTADMIN верны?",
+      "en": "Which two recommendations about ACCOUNTADMIN are correct?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դերը տալ գոնե երկու օգտատիրոջ",
+          "ru": "Выдать роль хотя бы двум пользователям",
+          "en": "Give the role to at least two users"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Եթե մեկը չկարողանա մուտք գործել, մյուսը կօգնի։",
+          "ru": "Если один не сможет войти, поможет второй.",
+          "en": "If one can’t sign in, the other will help."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դարձնել ադմինիստրատորների լռելյայն դերը",
+          "ru": "Сделать её ролью по умолчанию у администраторов",
+          "en": "Make it the default role of administrators"
+        },
+        "why": {
+          "hy": "Այդ դեպքում պատահաբար կօգտվեն դրանից, երբ ավելի թույլ դերն էլ բավական է։",
+          "ru": "Тогда ею будут пользоваться случайно, когда хватило бы роли слабее.",
+          "en": "Then they will use it by accident, when a weaker role is enough."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գիշերային բեռնումները գործարկել դրանով, որ իրավունքները միշտ հերիքեն",
+          "ru": "Запускать с ней ночные загрузки, чтобы прав всегда хватало",
+          "en": "Run the nightly loads with it so that access is always enough"
+        },
+        "why": {
+          "hy": "Script-ին պետք է իր դերը՝ ամենաքիչ իրավունքներով։",
+          "ru": "Скрипту нужна своя роль с минимальным набором прав.",
+          "en": "A script needs its own role with the smallest set of privileges."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ունեցող բոլորից պահանջել MFA",
+          "ru": "Требовать MFA от всех, у кого она есть",
+          "en": "Require MFA from everyone who has it"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սա ամենաուժեղ դերն է, դրա համար դրա մուտքը պետք է ամենալավը պաշտպանել։",
+          "ru": "Это самая сильная роль, поэтому вход с ней нужно защищать лучше всего.",
+          "en": "This is the strongest role, so its sign-in must be protected best."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բոլոր բազաներն ստեղծել դրանով",
+          "ru": "Создавать с ней все базы данных",
+          "en": "Create all the databases with it"
+        },
+        "why": {
+          "hy": "Այդ դեպքում դրանք կպատկանեն ACCOUNTADMIN-ին, և ներքևի դերերը չեն տեսնի դրանք։ Սրա համար կա SYSADMIN-ը։",
+          "ru": "Тогда они будут принадлежать ACCOUNTADMIN, и у ролей ниже не будет доступа. Для этого есть SYSADMIN.",
+          "en": "Then they will belong to ACCOUNTADMIN, and the lower roles won’t have access. There is SYSADMIN for this."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-18",
+    "ref": "2.1.2#active",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "Աննայի հիմնական դերը analyst-ն է, և միացված է USE SECONDARY ROLES ALL-ը։ Նրա երկրորդ դերը՝ accountant-ը, կարող է աղյուսակ ստեղծել finance schema-ում, իսկ analyst-ը՝ ոչ։ finance-ում CREATE TABLE-ը մերժվում է։ Ի՞նչ անել։",
+      "ru": "Основная роль Анны — analyst, включено USE SECONDARY ROLES ALL. Её вторая роль accountant может создавать таблицы в схеме finance, а analyst — нет. CREATE TABLE в finance отклоняется. Что ей сделать?",
+      "en": "Anna’s primary role is analyst, and USE SECONDARY ROLES ALL is on. Her second role accountant may create tables in the schema finance, and analyst may not. CREATE TABLE in finance is refused. What should she do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կատարել USE SECONDARY ROLES accountant",
+          "ru": "Выполнить USE SECONDARY ROLES accountant",
+          "en": "Run USE SECONDARY ROLES accountant"
+        },
+        "why": {
+          "hy": "accountant-ն արդեն ակտիվ է որպես երկրորդական։ CREATE-ի համար դա չի օգնում։",
+          "ru": "accountant и так активна как вторичная. Для CREATE это не помогает.",
+          "en": "accountant is already active as secondary. For CREATE this doesn’t help."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դուրս գալ և նորից մուտք գործել",
+          "ru": "Выйти и войти снова",
+          "en": "Sign out and sign in again"
+        },
+        "why": {
+          "hy": "Հիմնական դերը դրանից չի փոխվի։",
+          "ru": "Основная роль от этого не изменится.",
+          "en": "The primary role won’t change from that."
+        }
+      },
+      {
+        "text": {
+          "hy": "Խնդրել finance schema-ի SELECT",
+          "ru": "Попросить SELECT на схему finance",
+          "en": "Ask for SELECT on the schema finance"
+        },
+        "why": {
+          "hy": "SELECT-ն աղյուսակ կարդալու համար է։ Ստեղծելու համար CREATE TABLE է պետք։",
+          "ru": "SELECT нужен для чтения таблиц. Для создания нужен CREATE TABLE.",
+          "en": "SELECT is for reading tables. Creating needs CREATE TABLE."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կատարել USE ROLE accountant",
+          "ru": "Выполнить USE ROLE accountant",
+          "en": "Run USE ROLE accountant"
+        },
+        "correct": true,
+        "why": {
+          "hy": "CREATE-ի համար կարևոր է միայն հիմնական դերը, և հենց այն էլ կլինի աղյուսակի տերը։",
+          "ru": "Для CREATE важна только основная роль, она и станет владельцем таблицы.",
+          "en": "For CREATE only the primary role counts, and it will own the table."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-19",
+    "ref": "2.1.2#active",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/use-secondary-roles",
+    "text": {
+      "hy": "Session-ը բաց է USE SECONDARY ROLES ALL-ով։ Այդ պահին ադմինիստրատորն օգտատիրոջը ևս մեկ դեր է տալիս։ Ե՞րբ դրա իրավունքները կաշխատեն այս session-ում։",
+      "ru": "Открыта сессия с USE SECONDARY ROLES ALL. В этот момент администратор выдаёт пользователю ещё одну роль. Когда её права заработают в этой сессии?",
+      "en": "A session is open with USE SECONDARY ROLES ALL. At this moment an administrator grants the user one more role. When will its privileges work in this session?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հաջորդ հրամանից",
+          "ru": "Со следующей команды",
+          "en": "From the next statement"
+        },
+        "correct": true,
+        "why": {
+          "hy": "ALL-ի դեպքում դերերի հավաքածուն որոշվում է ամեն հրամանի համար նորից։",
+          "ru": "При ALL набор ролей определяется заново для каждой команды.",
+          "en": "With ALL the set of roles is determined again for each statement."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հաջորդ մուտքից հետո",
+          "ru": "После следующего входа",
+          "en": "After the next sign-in"
+        },
+        "why": {
+          "hy": "Նորից մուտք գործել պետք չէ։",
+          "ru": "Входить заново не нужно.",
+          "en": "There is no need to sign in again."
+        }
+      },
+      {
+        "text": {
+          "hy": "USE SECONDARY ROLES ALL-ը նորից կատարելուց հետո",
+          "ru": "После повторного USE SECONDARY ROLES ALL",
+          "en": "After USE SECONDARY ROLES ALL is run again"
+        },
+        "why": {
+          "hy": "Դա պետք կլիներ, եթե ALL-ի փոխարեն առանձին դերեր նշված լինեին։",
+          "ru": "Это понадобилось бы, если бы вместо ALL были названы отдельные роли.",
+          "en": "This would be needed if separate roles were named instead of ALL."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն երբ դերը լռելյայն դարձնեն",
+          "ru": "Только когда роль сделают ролью по умолчанию",
+          "en": "Only after the role is made the default"
+        },
+        "why": {
+          "hy": "DEFAULT_ROLE-ն ազդում է միայն մուտքի հիմնական դերի վրա։",
+          "ru": "DEFAULT_ROLE влияет только на основную роль при входе.",
+          "en": "DEFAULT_ROLE affects only the primary role at sign-in."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-20",
+    "ref": "2.1.2#database",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "Ստեղծել են shop.reader database role-ը, և այն ունի բոլոր պետք եղած աղյուսակների SELECT-ը։ USE ROLE shop.reader-ը չի աշխատում։ Ինչպե՞ս այս իրավունքները տալ վերլուծաբաններին։",
+      "ru": "Создали database role shop.reader, у неё есть SELECT на все нужные таблицы. USE ROLE shop.reader не работает. Как дать аналитикам этот доступ?",
+      "en": "The database role shop.reader was created, and it has SELECT on all the tables it needs. USE ROLE shop.reader doesn’t work. How should analysts get this access?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "analyst դերը տալ shop.reader-ին",
+          "ru": "Выдать роль analyst роли shop.reader",
+          "en": "Grant the role analyst to shop.reader"
+        },
+        "why": {
+          "hy": "Account-ի դերը չի կարելի տալ database role-ին։",
+          "ru": "Роль аккаунта нельзя выдать database role.",
+          "en": "An account role can’t be granted to a database role."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտատերերի համար դնել DEFAULT_ROLE = shop.reader",
+          "ru": "Задать пользователям DEFAULT_ROLE = shop.reader",
+          "en": "Set DEFAULT_ROLE = shop.reader for the users"
+        },
+        "why": {
+          "hy": "Database role-ը session-ում ակտիվ չի լինում, ուրեմն լռելյայն էլ չի կարող լինել։",
+          "ru": "Database role не бывает активной в сессии, поэтому и ролью по умолчанию быть не может.",
+          "en": "A database role can’t be active in a session, so it can’t be the default either."
+        }
+      },
+      {
+        "text": {
+          "hy": "shop.reader-ը տալ analyst դերին",
+          "ru": "Выдать shop.reader роли analyst",
+          "en": "Grant shop.reader to the role analyst"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Database role-ն աշխատում է account-ի դերի միջոցով։",
+          "ru": "Database role работает через роль аккаунта.",
+          "en": "A database role works through an account role."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դերը տեղափոխել account GRANT OWNERSHIP-ով",
+          "ru": "Перенести роль в аккаунт через GRANT OWNERSHIP",
+          "en": "Move the role to the account with GRANT OWNERSHIP"
+        },
+        "why": {
+          "hy": "Տերը կփոխվի, բայց դերը կմնա բազայում։",
+          "ru": "Владелец сменится, но роль останется в базе.",
+          "en": "The owner will change, but the role will remain in the database."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-21",
+    "ref": "2.1.2#choose",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "Նոր նախագծին պետք են բազա և warehouse։ Ո՞ր համակարգային դերով է ավելի լավ դրանք ստեղծել։",
+      "ru": "Новому проекту нужны база данных и warehouse. С какой системной ролью лучше их создать?",
+      "en": "A new project needs a database and a warehouse. Which system role is it best to create them with?"
+    },
+    "options": [
+      {
+        "text": "SECURITYADMIN",
+        "why": {
+          "hy": "Այն կառավարում է իրավունքները։ Լռելյայն բազա ստեղծել չի կարող։",
+          "ru": "Она управляет правами. Создавать базы по умолчанию ей нельзя.",
+          "en": "It manages grants. By default it has no privilege to create databases."
+        }
+      },
+      {
+        "text": "SYSADMIN",
+        "correct": true,
+        "why": {
+          "hy": "Դերը հենց դրա համար է, և օբյեկտները մնում են մեկ ծառի մեջ։",
+          "ru": "Для этого роль и предназначена, и объекты остаются в одном дереве.",
+          "en": "This is what the role is for, and the objects stay in one tree."
+        }
+      },
+      {
+        "text": "ACCOUNTADMIN",
+        "why": {
+          "hy": "Կարող է, բայց այդ դեպքում օբյեկտները կպատկանեն ամենաուժեղ դերին։",
+          "ru": "Она может, но тогда объекты будут принадлежать самой сильной роли.",
+          "en": "It can, but then the objects will belong to the strongest role."
+        }
+      },
+      {
+        "text": "PUBLIC",
+        "why": {
+          "hy": "Լռելյայն չի կարող դրանք ստեղծել, իսկ ինչ ինքն ունի, ունեն բոլորը։",
+          "ru": "По умолчанию она не может их создать, а всё, что есть у неё, есть у всех.",
+          "en": "By default it can’t create them, and everything it has, everyone has."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-22",
+    "ref": "2.1.3#users",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/admin-user-management",
+    "text": {
+      "hy": "Ծրագիրն ամեն գիշեր առանց մարդու տվյալներ է բեռնում Snowflake։ Ի՞նչ տեսակի օգտատեր ստեղծել դրա համար։",
+      "ru": "Программа каждую ночь загружает данные в Snowflake без участия людей. Пользователя какого типа создать для неё?",
+      "en": "A program loads data into Snowflake every night without people. Which type of user should you create for it?"
+    },
+    "options": [
+      {
+        "text": "TYPE = PERSON",
+        "why": {
+          "hy": "Սա մարդկանց համար է։ Գաղտնաբառով այդպիսի օգտատիրոջը MFA է պետք, իսկ ծրագիրը չի կարող այն հաստատել։",
+          "ru": "Это для людей. Такому пользователю с паролем нужна MFA, а программа её не подтвердит.",
+          "en": "This is for people. Such a user with a password needs MFA, and a program can’t confirm it."
+        }
+      },
+      {
+        "text": "TYPE = LEGACY_SERVICE",
+        "why": {
+          "hy": "Հին, գաղտնաբառով աշխատող ծրագրերի համար է, և աստիճանաբար անջատում են։",
+          "ru": "Он для старых программ с паролем, и его постепенно отключают.",
+          "en": "It’s for old programs with a password, and it’s being phased out."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առանց տեսակի, լռելյայնը բավական է",
+          "ru": "Без типа, хватит значения по умолчанию",
+          "en": "No type, the default one is enough"
+        },
+        "why": {
+          "hy": "Դատարկ տեսակը նույնն է, ինչ PERSON-ը։",
+          "ru": "Пустой тип означает то же, что PERSON.",
+          "en": "An empty type means the same as PERSON."
+        }
+      },
+      {
+        "text": "TYPE = SERVICE",
+        "correct": true,
+        "why": {
+          "hy": "Այդպիսի օգտատերը գաղտնաբառ չունի և մուտք է գործում բանալիով, տոկենով կամ cloud-ի միջոցով։",
+          "ru": "У такого пользователя нет пароля, он входит по ключу, токену или через облако.",
+          "en": "Such a user has no password and signs in with a key, a token or through the cloud."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-23",
+    "ref": "2.1.3#mfa",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-mfa",
+    "text": {
+      "hy": "Աննան հեռախոսը տանն է մոռացել, իսկ մեկ գործի համար պետք է մուտք գործի։ Վաղը հեռախոսը նորից իր մոտ կլինի։ Ի՞նչ պետք է անի ադմինիստրատորը։",
+      "ru": "Анна забыла телефон дома, а ей нужно войти ради одной задачи. Завтра телефон снова будет с ней. Что сделать администратору?",
+      "en": "Anna left her phone at home and needs to sign in for one task. Tomorrow the phone will be with her again. What should the administrator do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Փոխել նրա տեսակը SERVICE-ի",
+          "ru": "Сменить её тип на SERVICE",
+          "en": "Change her type to SERVICE"
+        },
+        "why": {
+          "hy": "Այդ դեպքում ընդհանրապես չի կարողանա մուտք գործել գաղտնաբառով։",
+          "ru": "Тогда она вообще не сможет войти по паролю.",
+          "en": "Then she won’t be able to sign in with a password at all."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դնել MINS_TO_BYPASS_MFA = 30",
+          "ru": "Задать MINS_TO_BYPASS_MFA = 30",
+          "en": "Set MINS_TO_BYPASS_MFA = 30"
+        },
+        "correct": true,
+        "why": {
+          "hy": "30 րոպե բավական է գաղտնաբառը, հետո MFA-ն նորից պարտադիր է։",
+          "ru": "30 минут хватит пароля, затем MFA снова обязательна.",
+          "en": "For 30 minutes the password is enough, then MFA is required again."
+        }
+      },
+      {
+        "text": {
+          "hy": "Անջատել MFA-ն ամբողջ account-ի համար",
+          "ru": "Отключить MFA для всего аккаунта",
+          "en": "Turn off MFA for the whole account"
+        },
+        "why": {
+          "hy": "Մեկ հեռախոսի պատճառով պաշտպանությունը կկորցնեին բոլոր օգտատերերը։",
+          "ru": "Из-за одного телефона защиту потеряли бы все пользователи.",
+          "en": "All the users would lose protection because of one phone."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ջնջել օգտատիրոջը և նորից ստեղծել",
+          "ru": "Удалить пользователя и создать заново",
+          "en": "Drop the user and create it again"
+        },
+        "why": {
+          "hy": "Դերերն ու կարգավորումները կկորչեն, իսկ նոր օգտատիրոջը նորից MFA պետք կլինի։",
+          "ru": "Роли и настройки пропадут, а новому пользователю снова понадобится MFA.",
+          "en": "Roles and settings would be lost, and the new user would need MFA again."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-24",
+    "ref": "2.1.3#sso",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/admin-security-fed-auth-overview",
+    "text": {
+      "hy": "Ընկերությունը Snowflake է մտնում Okta-ով։ Ի՞նչ դեր ունի ամեն համակարգը։",
+      "ru": "Компания входит в Snowflake через Okta. Какую роль играет каждая система?",
+      "en": "A company signs in to Snowflake through Okta. Which role does each system play?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Okta-ն identity provider է, Snowflake-ը՝ service provider",
+          "ru": "Okta — identity provider, Snowflake — service provider",
+          "en": "Okta is the identity provider, Snowflake is the service provider"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Okta-ն ստուգում է մարդուն, իսկ Snowflake-ը տալիս է ծառայությունը և վստահում պատասխանին։",
+          "ru": "Okta проверяет человека, а Snowflake предоставляет сервис и доверяет ответу.",
+          "en": "Okta checks the person, and Snowflake provides the service and trusts the answer."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ն identity provider է, Okta-ն՝ service provider",
+          "ru": "Snowflake — identity provider, Okta — service provider",
+          "en": "Snowflake is the identity provider, Okta is the service provider"
+        },
+        "why": {
+          "hy": "Հակառակն է. գաղտնաբառերն ստուգում է Okta-ն։",
+          "ru": "Наоборот: пароли проверяет Okta.",
+          "en": "It’s the other way round: passwords are checked by Okta."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ identity provider են",
+          "ru": "Обе — identity providers",
+          "en": "Both are identity providers"
+        },
+        "why": {
+          "hy": "SSO-ի դեպքում մարդուն ստուգում են մեկ տեղում։",
+          "ru": "При SSO человека проверяют в одном месте.",
+          "en": "With SSO the person is checked in one place."
+        }
+      },
+      {
+        "text": {
+          "hy": "Okta-ն գաղտնաբառերը պատճենում է Snowflake, և Snowflake-ն է դրանք ստուգում",
+          "ru": "Okta копирует пароли в Snowflake, а Snowflake их проверяет",
+          "en": "Okta copies passwords to Snowflake, and Snowflake checks them"
+        },
+        "why": {
+          "hy": "Snowflake-ը ստանում է ստորագրված հաստատում, ոչ թե գաղտնաբառ։",
+          "ru": "Snowflake получает подписанное подтверждение, а не пароль.",
+          "en": "Snowflake receives a signed confirmation, not a password."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-25",
+    "ref": "2.1.3#sso",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/scim-intro",
+    "text": {
+      "hy": "SSO-ն աշխատում է։ Բայց ամեն նոր աշխատակցի համար ադմինիստրատորը Snowflake-ում ձեռքով օգտատեր է ստեղծում, իսկ գնացածները մնում են։ Ի՞նչը կավտոմատացնի դա։",
+      "ru": "SSO работает. Но для каждого нового сотрудника администратор вручную создаёт пользователя в Snowflake, а ушедшие остаются. Что это автоматизирует?",
+      "en": "SSO works. But for each new employee an administrator creates a Snowflake user by hand, and users who left remain. What will automate this?"
+    },
+    "options": [
+      {
+        "text": "OAuth",
+        "why": {
+          "hy": "OAuth-ը հավելվածին տոկեն է տալիս։ Օգտատերեր չի կառավարում։",
+          "ru": "OAuth выдаёт приложению токен. Пользователями он не управляет.",
+          "en": "OAuth gives an application a token. It doesn’t manage users."
+        }
+      },
+      {
+        "text": "MFA",
+        "why": {
+          "hy": "MFA-ն երկրորդ գործոն է ավելացնում եղած օգտատերերին։",
+          "ru": "MFA добавляет второй фактор существующим пользователям.",
+          "en": "MFA adds a second factor for existing users."
+        }
+      },
+      {
+        "text": "SCIM",
+        "correct": true,
+        "why": {
+          "hy": "IdP-ն ինքն է ստեղծում, փոխում և անջատում Snowflake-ի օգտատերերին, իսկ խմբերը դառնում են դերեր։",
+          "ru": "IdP сам создаёт, меняет и отключает пользователей в Snowflake, а группы становятся ролями.",
+          "en": "The IdP itself creates, changes and disables users in Snowflake, and groups become roles."
+        }
+      },
+      {
+        "text": "SAML 2.0",
+        "why": {
+          "hy": "Սա հենց SSO-ի protocol-ն է։ Այն միայն հաստատում է մուտքը։",
+          "ru": "Это протокол, по которому работает сам SSO. Он лишь подтверждает вход.",
+          "en": "This is the protocol SSO itself works over. It only confirms the sign-in."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-26",
+    "ref": "2.1.3#oauth",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/oauth-ext-overview",
+    "text": {
+      "hy": "Ծրագիրն աշխատում է սերվերի վրա՝ առանց մարդու և բրաուզերի։ Ընկերությունը պահանջում է, որ Snowflake-ի տոկենները տա Microsoft Entra ID-ն։ Ի՞նչ կկարգավորես։",
+      "ru": "Программа работает на сервере без людей и без браузера. Компания требует, чтобы токены для Snowflake выдавал Microsoft Entra ID. Что вы настроите?",
+      "en": "A program runs on a server without people and a browser. The company requires that Microsoft Entra ID issue the tokens for Snowflake. What will you configure?"
+    },
+    "options": [
+      {
+        "text": "Snowflake OAuth",
+        "why": {
+          "hy": "Այստեղ տոկենը տալիս է ինքը՝ Snowflake-ը, և մարդը մուտք է գործում բրաուզերով։",
+          "ru": "Здесь токен выдаёт сам Snowflake, а человек входит через браузер.",
+          "en": "Here Snowflake itself issues the token, and the person signs in through a browser."
+        }
+      },
+      {
+        "text": {
+          "hy": "SSO՝ SAML-ով",
+          "ru": "SSO по SAML",
+          "en": "SSO over SAML"
+        },
+        "why": {
+          "hy": "SSO-ն մարդկանց է ներս թողնում բրաուզերով։ Ծրագիրը դրանից տոկեն չի ստանա։",
+          "ru": "SSO впускает людей через браузер. Программа токен от него не получит.",
+          "en": "SSO lets people in through a browser. A program doesn’t get a token from it."
+        }
+      },
+      {
+        "text": "SCIM",
+        "why": {
+          "hy": "SCIM-ն օգտատերեր է ստեղծում, բայց ոչ մեկին ներս չի թողնում։",
+          "ru": "SCIM создаёт пользователей, но никого не впускает.",
+          "en": "SCIM creates users but doesn’t sign anyone in."
+        }
+      },
+      {
+        "text": "External OAuth",
+        "correct": true,
+        "why": {
+          "hy": "Տոկենը տալիս է արտաքին սերվերը, իսկ Snowflake-ը ստուգում և ընդունում է այն։",
+          "ru": "Токен выдаёт внешний сервер, а Snowflake проверяет его и принимает.",
+          "en": "An external server issues the token, and Snowflake checks and accepts it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-27",
+    "ref": "2.1.3#services",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/key-pair-auth",
+    "text": {
+      "hy": "Key-pair authentication-ում որտե՞ղ է պահվում ամեն բանալին։",
+      "ru": "Где хранится каждый из ключей в key-pair authentication?",
+      "en": "In key-pair authentication, where is each key kept?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երկուսն էլ Snowflake-ում",
+          "ru": "Оба в Snowflake",
+          "en": "Both in Snowflake"
+        },
+        "why": {
+          "hy": "Այդ դեպքում Snowflake-ը կիմանար գաղտնիքը։ Փակ բանալին երբեք չի հեռանում client-ից։",
+          "ru": "Тогда Snowflake знал бы секрет. Закрытый ключ никогда не покидает клиента.",
+          "en": "Then Snowflake would know the secret. The private key never leaves the client."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բացը՝ Snowflake-ում, փակը՝ client-ի մոտ",
+          "ru": "Открытый в Snowflake, закрытый у клиента",
+          "en": "The public one in Snowflake, the private one with the client"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Client-ը ստորագրում է փակ բանալիով, իսկ Snowflake-ը ստուգում է բացով։",
+          "ru": "Клиент подписывает закрытым ключом, а Snowflake проверяет открытым.",
+          "en": "The client signs with the private key, and Snowflake checks with the public one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Փակը՝ Snowflake-ում, բացը՝ client-ի մոտ",
+          "ru": "Закрытый в Snowflake, открытый у клиента",
+          "en": "The private one in Snowflake, the public one with the client"
+        },
+        "why": {
+          "hy": "Հակառակն է։ Փակ բանալին գաղտնի է, և այն ունի միայն client-ը։",
+          "ru": "Наоборот. Закрытый ключ секретный, он есть только у клиента.",
+          "en": "It’s the other way round. The private key is secret, and only the client has it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ identity provider-ի մոտ",
+          "ru": "Оба у identity provider",
+          "en": "Both with the identity provider"
+        },
+        "why": {
+          "hy": "Key-pair authentication-ում IdP չկա։",
+          "ru": "В key-pair authentication нет IdP.",
+          "en": "In key-pair authentication there is no IdP."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-28",
+    "ref": "2.1.3#services",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/key-pair-auth",
+    "text": {
+      "hy": "Ծրագիրը միանում է բանալիների զույգով, և բանալին պետք է փոխել։ Ծրագիրը կանգնեցնել չի կարելի։ Ինչպե՞ս անել դա։",
+      "ru": "Программа подключается по паре ключей, и ключ нужно сменить. Останавливать программу нельзя. Как это сделать?",
+      "en": "A program connects with a key pair, and the key has to be replaced. The program can’t be stopped. How is this possible?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Փոխելու ընթացքում գաղտնաբառ ավելացնել",
+          "ru": "На время замены добавить пароль",
+          "en": "Add a password for the time of the change"
+        },
+        "why": {
+          "hy": "Service օգտատերը գաղտնաբառ չի կարող ունենալ, և այն պետք էլ չէ։",
+          "ru": "У сервисного пользователя не может быть пароля, да он и не нужен.",
+          "en": "A service user can’t have a password, and it isn’t needed."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake ուղարկել նույն փակ բանալին",
+          "ru": "Отправить в Snowflake тот же закрытый ключ",
+          "en": "Send the same private key to Snowflake"
+        },
+        "why": {
+          "hy": "Փակ բանալին երբեք չեն ուղարկում, և բանալին էլ նույնը կմնար։",
+          "ru": "Закрытый ключ никогда не отправляют, да и ключ остался бы прежним.",
+          "en": "The private key is never sent, and the old key would not change."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որոշ ժամանակ երկու բանալին էլ ակտիվ պահել",
+          "ru": "Какое-то время держать активными оба ключа",
+          "en": "For a while keep both keys active"
+        },
+        "correct": true,
+        "why": {
+          "hy": "ROTATE KEY PAIR-ի դեպքում հին բանալին լռելյայն աշխատում է ևս 24 ժամ։ Նույնը հնարավոր է RSA_PUBLIC_KEY_2-ով։",
+          "ru": "При ROTATE KEY PAIR старый ключ по умолчанию работает ещё 24 часа. То же можно сделать через RSA_PUBLIC_KEY_2.",
+          "en": "With ROTATE KEY PAIR the old key works for 24 more hours by default. The same is possible with RSA_PUBLIC_KEY_2."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հնարավոր չէ, օգտատերը միայն մեկ բանալի ունի",
+          "ru": "Никак, у пользователя только один ключ",
+          "en": "It isn’t possible, a user has only one key"
+        },
+        "why": {
+          "hy": "Օգտատերը կարող է միաժամանակ մեկից ավելի բանալի ունենալ, հենց սրա համար։",
+          "ru": "У пользователя может быть больше одного ключа одновременно, как раз для этого.",
+          "en": "A user can have more than one key at the same time, exactly for this purpose."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-29",
+    "ref": "2.1.3#services",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/programmatic-access-tokens",
+    "text": {
+      "hy": "Ադմինիստրատորը TYPE = SERVICE օգտատիրոջ համար programmatic access token է ստեղծում, սահմանափակում loader դերով և սխալ ստանում։ Account-ի կարգավորումները լռելյայն են։ Ի՞նչն է պակասում։",
+      "ru": "Администратор создаёт programmatic access token для пользователя с TYPE = SERVICE, ограничивает его ролью loader и получает ошибку. Настройки аккаунта стандартные. Чего не хватает?",
+      "en": "An administrator creates a programmatic access token for a user with TYPE = SERVICE, limits it to the role loader and gets an error. The settings of the account are the default ones. What is missing?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այս օգտատիրոջ վրա գործող network policy",
+          "ru": "Network policy для этого пользователя",
+          "en": "A network policy for this user"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն service օգտատերը տոկեն է ստանում միայն այն դեպքում, երբ նրա վրա network policy է գործում։",
+          "ru": "По умолчанию сервисный пользователь получает токен, только если для него действует network policy.",
+          "en": "By default a service user gets a token only if a network policy applies to it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այս օգտատիրոջ գաղտնաբառը",
+          "ru": "Пароль для этого пользователя",
+          "en": "A password for this user"
+        },
+        "why": {
+          "hy": "Service օգտատերը գաղտնաբառ չունի։ Տոկենը հենց դրա փոխարեն է։",
+          "ru": "У сервисного пользователя нет пароля. Токен как раз его заменяет.",
+          "en": "A service user has no password. The token is used instead of it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այս օգտատիրոջ MFA-ն",
+          "ru": "MFA для этого пользователя",
+          "en": "MFA for this user"
+        },
+        "why": {
+          "hy": "Service օգտատերերը չեն կարող MFA օգտագործել։",
+          "ru": "Сервисные пользователи не могут пользоваться MFA.",
+          "en": "Service users can’t use MFA."
+        }
+      },
+      {
+        "text": {
+          "hy": "ACCOUNTADMIN դերը տոկենի մեջ",
+          "ru": "Роль ACCOUNTADMIN в токене",
+          "en": "The role ACCOUNTADMIN in the token"
+        },
+        "why": {
+          "hy": "Տոկենում պետք է լինի ամենաթույլ բավարար դերը։ loader-ը հարմար է։",
+          "ru": "В токене нужна самая слабая роль, которой хватает. loader подходит.",
+          "en": "The token should have the weakest role that is enough. loader is fine."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-30",
+    "ref": "2.1.3#services",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/workload-identity-federation",
+    "text": {
+      "hy": "Հավելվածն աշխատում է AWS-ում և միանում է Snowflake-ին։ Ընկերությունն ուզում է, որ ոչ մի տեղ գաղտնաբառ, բանալի կամ տոկեն չպահվի։ Ո՞ր ձևը կհարմարի։",
+      "ru": "Приложение работает в AWS и подключается к Snowflake. Компания хочет, чтобы нигде не хранились ни пароли, ни ключи, ни токены. Какой способ подойдёт?",
+      "en": "An application runs in AWS and connects to Snowflake. The company wants no passwords, keys or tokens to be stored anywhere. Which way fits?"
+    },
+    "options": [
+      {
+        "text": "Key-pair authentication",
+        "why": {
+          "hy": "Փակ բանալին պետք է պահել հավելվածում։",
+          "ru": "Закрытый ключ придётся хранить в приложении.",
+          "en": "The private key has to be kept in the application."
+        }
+      },
+      {
+        "text": "Programmatic access token",
+        "why": {
+          "hy": "Տոկենն էլ է գաղտնիք։ Այն պետք է պահել և նորացնել։",
+          "ru": "Токен — тоже секрет. Его нужно хранить и обновлять.",
+          "en": "The token is a secret too. It has to be stored and renewed."
+        }
+      },
+      {
+        "text": "Workload identity federation",
+        "correct": true,
+        "why": {
+          "hy": "AWS-ը հաստատում է, թե որ հավելվածն է դիմում, իսկ Snowflake-ը ստուգում է այդ հաստատումը։",
+          "ru": "AWS подтверждает, какое приложение обращается, а Snowflake проверяет это подтверждение.",
+          "en": "AWS confirms which application is calling, and Snowflake checks this confirmation."
+        }
+      },
+      {
+        "text": "PrivateLink",
+        "why": {
+          "hy": "Այն պաշտպանում է տվյալների ճանապարհը, բայց չի ասում, թե ով է միանում։",
+          "ru": "Он защищает путь трафика, но не говорит, кто подключается.",
+          "en": "It protects the path of the traffic but doesn’t say who is connecting."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-31",
+    "ref": "2.1.3#services",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/admin-user-management",
+    "text": {
+      "hy": "Մուտքի ո՞ր երկու ձևը կարող է օգտագործել TYPE = SERVICE օգտատերը։",
+      "ru": "Какими двумя способами может входить пользователь с TYPE = SERVICE?",
+      "en": "Which two ways of signing in can a user with TYPE = SERVICE use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Գաղտնաբառ",
+          "ru": "Пароль",
+          "en": "Password"
+        },
+        "why": {
+          "hy": "Այս տեսակի օգտատերերը գաղտնաբառ չունեն։",
+          "ru": "У пользователей этого типа нет пароля.",
+          "en": "Users of this type have no password."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բանալիների զույգ",
+          "ru": "Пара ключей",
+          "en": "Key pair"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ծրագիրը հարցումը ստորագրում է իր փակ բանալիով։",
+          "ru": "Программа подписывает запрос своим закрытым ключом.",
+          "en": "The program signs the request with its private key."
+        }
+      },
+      {
+        "text": {
+          "hy": "SSO՝ SAML-ով",
+          "ru": "SSO по SAML",
+          "en": "SSO over SAML"
+        },
+        "why": {
+          "hy": "Մարդկանց համար է. նրանք մուտք են գործում IdP-ի էջում։",
+          "ru": "Это для людей: они входят на странице IdP.",
+          "en": "It’s for people: they sign in on the page of the IdP."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գաղտնաբառ և Duo",
+          "ru": "Пароль вместе с Duo",
+          "en": "Password with Duo"
+        },
+        "why": {
+          "hy": "Service օգտատերը ո՛չ գաղտնաբառ ունի, ո՛չ MFA։",
+          "ru": "У сервисного пользователя нет ни пароля, ни MFA.",
+          "en": "A service user has neither a password nor MFA."
+        }
+      },
+      {
+        "text": "Workload identity federation",
+        "correct": true,
+        "why": {
+          "hy": "Ծրագրերի համար խորհուրդ տրվող ձևն է. գաղտնիք պահել պետք չէ։",
+          "ru": "Это рекомендуемый способ для программ: хранить секрет не нужно.",
+          "en": "It’s the recommended way for programs: there is no secret to store."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-32",
+    "ref": "2.1.3#policy",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/authentication-policies",
+    "text": {
+      "hy": "Աննան գրում է ճիշտ գաղտնաբառն ու MFA-ի ճիշտ կոդը, և authentication policy-ն թույլատրում է գաղտնաբառը։ Բայց մուտքը մերժվում է։ Երեկ գրասենյակից աշխատում էր, իսկ այսօր նա սրճարանում է։ Ո՞ր policy-ն կանգնեցրեց նրան։",
+      "ru": "Анна вводит верный пароль и верный код MFA, а authentication policy разрешает пароли. Но во входе отказано. Вчера из офиса всё работало, а сегодня она в кафе. Какая политика её остановила?",
+      "en": "Anna enters the right password and the right MFA code, and the authentication policy allows passwords. But the sign-in is refused. Yesterday the same worked from the office, and today she is in a café. Which policy stopped her?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Session policy",
+          "ru": "Session policy",
+          "en": "Session policy"
+        },
+        "why": {
+          "hy": "Այն session-ն ավարտում է դադարից հետո։ Այստեղ session-ը դեռ չի սկսվել։",
+          "ru": "Она завершает сессию после перерыва. Здесь сессия ещё не началась.",
+          "en": "It ends a session after a break. Here the session hasn’t started yet."
+        }
+      },
+      {
+        "text": {
+          "hy": "Password policy",
+          "ru": "Password policy",
+          "en": "Password policy"
+        },
+        "why": {
+          "hy": "Այն որոշում է գաղտնաբառի երկարությունն ու ժամկետը։ Երեկվանից գաղտնաբառը չի փոխվել։",
+          "ru": "Она задаёт длину и срок паролей. Со вчерашнего дня пароль не изменился.",
+          "en": "It sets the length and the age of passwords. The password hasn’t changed since yesterday."
+        }
+      },
+      {
+        "text": {
+          "hy": "Network policy",
+          "ru": "Network policy",
+          "en": "Network policy"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն ստուգվում է առաջինը՝ ըստ հասցեի։ Երեկվանից միայն հասցեն է փոխվել։",
+          "ru": "Её проверяют первой, по адресу. Со вчерашнего дня изменился только адрес.",
+          "en": "It’s checked first, by address. Only the address has changed since yesterday."
+        }
+      },
+      {
+        "text": {
+          "hy": "Masking policy",
+          "ru": "Masking policy",
+          "en": "Masking policy"
+        },
+        "why": {
+          "hy": "Այն թաքցնում է սյունակների արժեքները և մուտքի վրա չի ազդում։",
+          "ru": "Она скрывает значения в столбцах и на вход не влияет.",
+          "en": "It hides values in columns and doesn’t affect sign-in."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-33",
+    "ref": "2.1.4#identifier",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/admin-account-identifier",
+    "text": {
+      "hy": "Կազմակերպությունը myorg-ն է, account-ը՝ shop_prod-ը։ Ո՞ր URL-ն է գրված խորհուրդ տրվող ձևով։",
+      "ru": "Организация — myorg, аккаунт — shop_prod. Какой URL записан в рекомендуемом формате?",
+      "en": "The organization is myorg, the account is shop_prod. Which URL is in the recommended format?"
+    },
+    "options": [
+      {
+        "text": "https://shop_prod.snowflakecomputing.com",
+        "why": {
+          "hy": "Account-ի անունը եզակի է միայն կազմակերպության մեջ, դրա համար կազմակերպությունն էլ է պետք։",
+          "ru": "Имя аккаунта уникально только внутри организации, поэтому нужна и организация.",
+          "en": "An account name is unique only within the organization, so the organization is needed too."
+        }
+      },
+      {
+        "text": "https://myorg-shop_prod.snowflakecomputing.com",
+        "correct": true,
+        "why": {
+          "hy": "Կազմակերպություն, գծիկ, account-ի անուն։",
+          "ru": "Организация, дефис, имя аккаунта.",
+          "en": "Organization, hyphen, account name."
+        }
+      },
+      {
+        "text": "https://myorg.shop_prod.snowflakecomputing.com",
+        "why": {
+          "hy": "Կետը SQL-ի համար է։ URL-ում գծիկ է։",
+          "ru": "Точку ставят в SQL. В URL стоит дефис.",
+          "en": "A period is used in SQL. In a URL there is a hyphen."
+        }
+      },
+      {
+        "text": "https://xy12345.us-east-2.aws.snowflakecomputing.com",
+        "why": {
+          "hy": "Սա account locator-ով հին ձևն է։ Աշխատում է, բայց խորհուրդ չի տրվում։",
+          "ru": "Это старый формат с account locator. Он работает, но не рекомендуется.",
+          "en": "This is the old format with an account locator. It works but isn’t recommended."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-34",
+    "ref": "2.1.4#identifier",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/admin-account-identifier",
+    "text": {
+      "hy": "SQL-ով share-ի մեջ ավելացնում ես acme կազմակերպության partner1 account-ը։ Ինչպե՞ս գրել այն։",
+      "ru": "Вы добавляете в share через SQL аккаунт partner1 организации acme. Как его записать?",
+      "en": "You are adding the account partner1 of the organization acme to a share with SQL. How do you write it?"
+    },
+    "options": [
+      {
+        "text": "ALTER SHARE s ADD ACCOUNTS = acme-partner1;",
+        "why": {
+          "hy": "Գծիկը URL-ների և driver-ների համար է։ SQL-ում դա մինուս նշան կլիներ։",
+          "ru": "Дефис ставят в URL и драйверах. В SQL это был бы знак минус.",
+          "en": "A hyphen is used in URLs and drivers. In SQL it would be a minus sign."
+        }
+      },
+      {
+        "text": "ALTER SHARE s ADD ACCOUNTS = partner1;",
+        "why": {
+          "hy": "Առանց կազմակերպության պարզ չէ, թե որ partner1-ը։",
+          "ru": "Без организации непонятно, какой именно partner1.",
+          "en": "Without the organization it isn’t clear which partner1 you mean."
+        }
+      },
+      {
+        "text": "ALTER SHARE s ADD ACCOUNTS = partner1.acme;",
+        "why": {
+          "hy": "Հերթականությունը սխալ է. նախ կազմակերպությունը, հետո account-ը։",
+          "ru": "Порядок неверный: сначала организация, затем аккаунт.",
+          "en": "The order is wrong: first the organization, then the account."
+        }
+      },
+      {
+        "text": "ALTER SHARE s ADD ACCOUNTS = acme.partner1;",
+        "correct": true,
+        "why": {
+          "hy": "SQL-ում կազմակերպության և account-ի միջև կետ է։",
+          "ru": "В SQL между организацией и аккаунтом стоит точка.",
+          "en": "In SQL there is a period between the organization and the account."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-35",
+    "ref": "2.1.4#rules",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/network-policies",
+    "text": {
+      "hy": "Ակտիվ network policy-ն թույլատրում է 203.0.113.0/24-ը և արգելում 203.0.113.99-ը։ Ո՞ր հասցեից կարող ես միանալ։",
+      "ru": "Активная network policy разрешает 203.0.113.0/24 и блокирует 203.0.113.99. С какого адреса можно подключиться?",
+      "en": "An active network policy allows 203.0.113.0/24 and blocks 203.0.113.99. From which address can you connect?"
+    },
+    "options": [
+      {
+        "text": "203.0.113.15",
+        "correct": true,
+        "why": {
+          "hy": "Թույլատրված միջակայքում է և արգելված չէ։",
+          "ru": "Он входит в разрешённый диапазон и не заблокирован.",
+          "en": "It’s in the allowed range and isn’t blocked."
+        }
+      },
+      {
+        "text": "203.0.113.99",
+        "why": {
+          "hy": "Երկու ցուցակում էլ կա, իսկ արգելքն ավելի ուժեղ է։",
+          "ru": "Он есть в обоих списках, а блокировка сильнее.",
+          "en": "It’s in both lists, and the blocked one wins."
+        }
+      },
+      {
+        "text": "198.51.100.7",
+        "why": {
+          "hy": "Թույլատրվածների մեջ չկա, դրա համար փակ է նաև առանց արգելքի։",
+          "ru": "Его нет среди разрешённых, поэтому он закрыт и без блокировки.",
+          "en": "It isn’t in the allowed list, so it’s closed even without a block."
+        }
+      },
+      {
+        "text": "203.0.114.15",
+        "why": {
+          "hy": "/24-ը ներառում է միայն 203.0.113.0-ից 203.0.113.255-ը։ Այստեղ երրորդ թիվն ուրիշ է։",
+          "ru": "/24 охватывает только адреса от 203.0.113.0 до 203.0.113.255. Здесь другое третье число.",
+          "en": "/24 covers only 203.0.113.0 to 203.0.113.255. Here the third number is different."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-36",
+    "ref": "2.1.4#rules",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/network-policies",
+    "text": {
+      "hy": "Գրասենյակի համար ստեղծել ես network rule և network policy, բայց մարդիկ դեռ միանում են ամեն տեղից։ Ի՞նչն է պակասում։",
+      "ru": "Вы создали network rule и network policy для офиса, но люди по-прежнему подключаются отовсюду. Чего не хватает?",
+      "en": "You created a network rule and a network policy for the office, but people still connect from everywhere. What is missing?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մնացած բոլոր երկրների հասցեներն արգելվածների ցուցակում",
+          "ru": "Адресов всех остальных стран в списке заблокированных",
+          "en": "The addresses of all the other countries in the blocked list"
+        },
+        "why": {
+          "hy": "Թույլատրվածների ցուցակն ինքն է փակում մնացած ամեն ինչը։",
+          "ru": "Список разрешённых сам закрывает всё остальное.",
+          "en": "An allowed list closes everything else by itself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ները վերագործարկելը",
+          "ru": "Перезапуска warehouses",
+          "en": "Restarting the warehouses"
+        },
+        "why": {
+          "hy": "Warehouse-ները մուտքի հետ կապ չունեն։",
+          "ru": "Warehouses во входе не участвуют.",
+          "en": "Warehouses aren’t involved in sign-in."
+        }
+      },
+      {
+        "text": {
+          "hy": "Policy-ն account-ի վրա ակտիվացնելը",
+          "ru": "Активации политики для аккаунта",
+          "en": "Activating the policy on the account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Քանի դեռ չի կատարվել ALTER ACCOUNT SET NETWORK_POLICY, policy-ն ոչինչ չի անում։",
+          "ru": "Пока не выполнена ALTER ACCOUNT SET NETWORK_POLICY, политика ничего не делает.",
+          "en": "Until ALTER ACCOUNT SET NETWORK_POLICY is run, the policy does nothing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Business Critical edition-ը",
+          "ru": "Редакции Business Critical",
+          "en": "Business Critical Edition"
+        },
+        "why": {
+          "hy": "Այն փակ միացման համար է պետք։ Network policy-ները կան բոլոր edition-ներում։",
+          "ru": "Она нужна для частного подключения. Network policies есть во всех редакциях.",
+          "en": "It’s needed for a private connection. Network policies are available in all editions."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-37",
+    "ref": "2.1.4#levels",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/network-policies",
+    "text": {
+      "hy": "Account-ի policy-ն թույլատրում է միայն գրասենյակը։ etl_svc օգտատիրոջ վրա ակտիվ է առանձին policy, որը թույլատրում է միայն 198.51.100.7 սերվերը։ Ի՞նչ կլինի, եթե etl_svc-ն միանա գրասենյակից։",
+      "ru": "Политика аккаунта разрешает только офис. Для пользователя etl_svc активна отдельная политика, которая разрешает только сервер 198.51.100.7. Что будет, если etl_svc подключится из офиса?",
+      "en": "The account policy allows only the office. For the user etl_svc a separate policy is active, which allows only the server 198.51.100.7. What happens if etl_svc connects from the office?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կմիանա, որովհետև account-ը թույլատրում է գրասենյակը",
+          "ru": "Подключится, потому что аккаунт разрешает офис",
+          "en": "It will connect, because the account allows the office"
+        },
+        "why": {
+          "hy": "Այս օգտատիրոջ համար account-ի policy-ն չի ստուգվում։",
+          "ru": "Для этого пользователя политика аккаунта не проверяется.",
+          "en": "For this user the account policy isn’t checked."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կմիանա, որովհետև երկու ցուցակը գումարվում են",
+          "ru": "Подключится, потому что два списка складываются",
+          "en": "It will connect, because the two lists are added together"
+        },
+        "why": {
+          "hy": "Policy-ները չեն գումարվում։ Գործում է միայն մեկը։",
+          "ru": "Политики не складываются. Действует только одна.",
+          "en": "The policies aren’t added together. Only one works."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կմիանա, բայց առանց աղյուսակ կարդալու իրավունքի",
+          "ru": "Подключится, но без прав на чтение таблиц",
+          "en": "It will connect, but without the privileges to read tables"
+        },
+        "why": {
+          "hy": "Network policy-ն կա՛մ ներս է թողնում, կա՛մ ոչ։ Աղյուսակների իրավունքների հետ կապ չունի։",
+          "ru": "Network policy либо впускает, либо нет. С правами на таблицы она не связана.",
+          "en": "A network policy either lets you in or doesn’t. It has nothing to do with table privileges."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կմերժվի. գործում է միայն օգտատիրոջ policy-ն",
+          "ru": "Получит отказ: действует только политика пользователя",
+          "en": "It will be refused: only the user’s policy applies"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Օգտատիրոջ մակարդակն account-ից կոնկրետ է, իսկ գրասենյակը դրա մեջ չկա։",
+          "ru": "Уровень пользователя конкретнее аккаунта, а офиса в нём нет.",
+          "en": "The user level is more specific than the account, and it doesn’t contain the office."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-38",
+    "ref": "2.1.4#levels",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/network-policies",
+    "text": {
+      "hy": "Ադմինիստրատորն աշխատում է տնից և կատարում է ALTER ACCOUNT SET NETWORK_POLICY = office_only։ Policy-ն թույլատրում է միայն գրասենյակի հասցեները։ Ի՞նչ կլինի։",
+      "ru": "Администратор работает из дома и выполняет ALTER ACCOUNT SET NETWORK_POLICY = office_only. Политика разрешает только адреса офиса. Что произойдёт?",
+      "en": "An administrator works from home and runs ALTER ACCOUNT SET NETWORK_POLICY = office_only. The policy allows only the addresses of the office. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Policy-ն կակտիվանա, և ադմինիստրատորը դուրս կմնա",
+          "ru": "Политика активируется, и администратор потеряет доступ",
+          "en": "The policy will be activated, and the administrator will be locked out"
+        },
+        "why": {
+          "hy": "Հենց դրանից էլ Snowflake-ը պաշտպանում է։",
+          "ru": "Как раз от этого Snowflake и защищает.",
+          "en": "Snowflake protects against exactly this."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հրամանը սխալ կտա",
+          "ru": "Команда вернёт ошибку",
+          "en": "The command will return an error"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ընթացիկ հասցեն պետք է լինի թույլատրվածների մեջ։ Այլապես policy-ն չի ակտիվանա։",
+          "ru": "Текущий адрес должен быть среди разрешённых. Иначе политику не активировать.",
+          "en": "The current address must be in the allowed list. Otherwise the policy can’t be activated."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տան հասցեն ինքնաբերաբար կավելանա policy-ի մեջ",
+          "ru": "Домашний адрес сам добавится в политику",
+          "en": "The home address will be added to the policy automatically"
+        },
+        "why": {
+          "hy": "Snowflake-ը քո rule-ները չի փոխում։",
+          "ru": "Snowflake не меняет ваши правила.",
+          "en": "Snowflake doesn’t change your rules."
+        }
+      },
+      {
+        "text": {
+          "hy": "Policy-ն կգործի միայն նոր օգտատերերի համար",
+          "ru": "Политика начнёт действовать только для новых пользователей",
+          "en": "The policy will start working only for new users"
+        },
+        "why": {
+          "hy": "Account-ի policy-ն գործում է բոլորի վրա, նաև արդեն մուտք գործածների։",
+          "ru": "Политика аккаунта действует для всех, включая уже вошедших.",
+          "en": "An account policy applies to everyone, including those already signed in."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-39",
+    "ref": "2.1.4#private",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/admin-security-privatelink",
+    "text": {
+      "hy": "Բանկը պահանջում է, որ AWS-ի իր ցանցի և Snowflake-ի միջև տվյալները չանցնեն հանրային ինտերնետով։ Ի՞նչ է պետք։",
+      "ru": "Банк требует, чтобы трафик между его сетью в AWS и Snowflake не шёл через публичный интернет. Что нужно?",
+      "en": "A bank requires that traffic between its AWS network and Snowflake not go over the public internet. What is needed?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "AWS PrivateLink և Business Critical edition",
+          "ru": "AWS PrivateLink и редакция Business Critical",
+          "en": "AWS PrivateLink and Business Critical Edition"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տվյալները գնում են AWS-ի ցանցի ներսով։ Ավելի ցածր edition-ներում սա չկա։",
+          "ru": "Трафик идёт внутри сети AWS. В редакциях ниже этого нет.",
+          "en": "The traffic goes inside the AWS network. This isn’t available in lower editions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Network policy՝ բանկի հասցեներով",
+          "ru": "Network policy с адресами банка",
+          "en": "A network policy with the addresses of the bank"
+        },
+        "why": {
+          "hy": "Այն ֆիլտրում է հասցեները, բայց տվյալները միևնույն է գնում են ինտերնետով։",
+          "ru": "Она фильтрует адреса, но трафик всё равно идёт через интернет.",
+          "en": "It filters addresses, but the traffic still goes over the internet."
+        }
+      },
+      {
+        "text": {
+          "hy": "TLS գաղտնագրում, որը պետք է միացնել",
+          "ru": "Шифрование TLS, которое нужно включить",
+          "en": "TLS encryption, which has to be turned on"
+        },
+        "why": {
+          "hy": "Տվյալներն առանց այն էլ միշտ գաղտնագրված են, բայց ճանապարհը դրանից չի փոխվում։",
+          "ru": "Трафик и так всегда зашифрован, но его путь от этого не меняется.",
+          "en": "Traffic is always encrypted anyway, but this doesn’t change its path."
+        }
+      },
+      {
+        "text": {
+          "hy": "External access integration և Enterprise edition",
+          "ru": "External access integration и редакция Enterprise",
+          "en": "An external access integration and Enterprise Edition"
+        },
+        "why": {
+          "hy": "Այն Snowflake-ի կոդի համար է, որը դիմում է դրսի հասցեների։",
+          "ru": "Она для кода в Snowflake, который обращается к внешним адресам.",
+          "en": "It’s for code in Snowflake that calls external addresses."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-40",
+    "ref": "2.1.4#private",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/external-network-access/external-network-access-overview",
+    "text": {
+      "hy": "Python պրոցեդուրան կանչում է առաքման ծառայության API-ը և ցանցի սխալ է ստանում։ Ադմինիստրատորն API-ի հասցեն ավելացրել է network policy-ի թույլատրվածների ցուցակում, բայց ոչինչ չի փոխվել։ Ինչո՞ւ։",
+      "ru": "Процедура на Python вызывает API службы доставки и получает сетевую ошибку. Администратор добавил адрес API в список разрешённых в network policy, но ничего не изменилось. Почему?",
+      "en": "A Python procedure calls the API of a delivery service and gets a network error. The administrator added the address of the API to the allowed list of the network policy, but nothing changed. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Policy-ն սկսում է գործել մինչև երկու ժամ հետո",
+          "ru": "Политика начинает действовать в течение двух часов",
+          "en": "The policy takes effect after up to two hours"
+        },
+        "why": {
+          "hy": "Policy-ն գործում է միանգամից։ Պատճառը միացման ուղղությունն է։",
+          "ru": "Политика действует сразу. Дело в направлении подключения.",
+          "en": "A policy takes effect at once. The reason is in the direction of the connection."
+        }
+      },
+      {
+        "text": {
+          "hy": "API-ը պետք է լինի արգելվածների ցուցակում",
+          "ru": "API должен быть в списке заблокированных",
+          "en": "The API has to be in the blocked list"
+        },
+        "why": {
+          "hy": "Այդ դեպքում էլ ոչինչ չէր փոխվի. policy-ն այս միացումը չի կառավարում։",
+          "ru": "Тогда тоже ничего бы не изменилось: этим подключением политика не управляет.",
+          "en": "Then nothing would change either: the policy doesn’t control this connection."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պրոցեդուրան երբեք չի կարող դիմել դրսի հասցեի",
+          "ru": "Процедуры никогда не могут обращаться к внешним адресам",
+          "en": "Procedures can never call external addresses"
+        },
+        "why": {
+          "hy": "Կարող է, եթե external access-ը կարգավորված է։",
+          "ru": "Могут, если настроен external access.",
+          "en": "They can, if external access is configured."
+        }
+      },
+      {
+        "text": {
+          "hy": "Network policy-ն կառավարում է միայն ներս եկող միացումները",
+          "ru": "Network policy управляет только входящими подключениями",
+          "en": "A network policy controls only incoming connections"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դուրս գնացողների համար պետք են MODE = EGRESS rule և external access integration։",
+          "ru": "Для исходящих нужны правило с MODE = EGRESS и external access integration.",
+          "en": "For outgoing ones you need a rule with MODE = EGRESS and an external access integration."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-41",
+    "ref": "2.1.4#logins",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/login_history",
+    "text": {
+      "hy": "Աուդիտորին պետք են վերջին երեք ամսվա բոլոր անհաջող մուտքերը՝ հասցեներով։ Որտե՞ղ նայել։",
+      "ru": "Аудитору нужны все неудачные входы за последние три месяца, с адресами. Где их искать?",
+      "en": "An auditor needs all the failed sign-ins for the last three months, with addresses. Where should you look?"
+    },
+    "options": [
+      {
+        "text": "INFORMATION_SCHEMA.LOGIN_HISTORY()",
+        "why": {
+          "hy": "Ֆունկցիան ցույց է տալիս միայն վերջին 7 օրը։",
+          "ru": "Функция показывает только последние 7 дней.",
+          "en": "The function shows only the last 7 days."
+        }
+      },
+      {
+        "text": "ACCOUNT_USAGE.ACCESS_HISTORY",
+        "why": {
+          "hy": "Այնտեղ երևում է, թե ով որ աղյուսակն ու սյունակն է կարդացել, ոչ թե մուտքերը։",
+          "ru": "Там видно, кто читал таблицы и столбцы, а не входы.",
+          "en": "It shows who read which tables and columns, not sign-ins."
+        }
+      },
+      {
+        "text": "ACCOUNT_USAGE.LOGIN_HISTORY",
+        "correct": true,
+        "why": {
+          "hy": "Պահում է մեկ տարվա մուտքերը, նաև անհաջողները՝ հասցեով և պատճառով։",
+          "ru": "Там хранятся входы за год, включая неудачные, с адресом и причиной.",
+          "en": "It keeps a year of sign-ins, including failed ones, with the address and the reason."
+        }
+      },
+      {
+        "text": "SNOWFLAKE.TELEMETRY.EVENTS",
+        "why": {
+          "hy": "Սա event table է՝ պրոցեդուրաների և ֆունկցիաների հաղորդագրություններով։",
+          "ru": "Это event table с сообщениями процедур и функций.",
+          "en": "This is an event table with messages from procedures and functions."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-42",
+    "ref": "2.1.4#events",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/logging-tracing/telemetry-levels",
+    "text": {
+      "hy": "Պրոցեդուրան կանչում է SYSTEM$LOG_INFO և աշխատում է առանց սխալի, բայց SNOWFLAKE.TELEMETRY.EVENTS-ում հաղորդագրություններ չկան։ Account-ի կարգավորումները ոչ ոք չի փոխել։ Ի՞նչ անել։",
+      "ru": "Процедура вызывает SYSTEM$LOG_INFO, работает без ошибок, но сообщений в SNOWFLAKE.TELEMETRY.EVENTS нет. Настройки аккаунта никто не менял. Что сделать?",
+      "en": "A procedure calls SYSTEM$LOG_INFO, runs without errors, but there are no messages in SNOWFLAKE.TELEMETRY.EVENTS. Nobody has changed the settings of the account. What should you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դնել LOG_LEVEL = INFO",
+          "ru": "Задать LOG_LEVEL = INFO",
+          "en": "Set LOG_LEVEL = INFO"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն OFF է, և հաղորդագրությունները չեն պահվում։",
+          "ru": "По умолчанию OFF, и сообщения не сохраняются.",
+          "en": "The default is OFF, and messages aren’t saved."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դնել LOG_LEVEL = ERROR",
+          "ru": "Задать LOG_LEVEL = ERROR",
+          "en": "Set LOG_LEVEL = ERROR"
+        },
+        "why": {
+          "hy": "Այդ դեպքում կպահվեն միայն ERROR-ն ու FATAL-ը, INFO-ն՝ ոչ։",
+          "ru": "Тогда сохранятся только ERROR и FATAL, но не INFO.",
+          "en": "Then only ERROR and FATAL are saved, and INFO messages aren’t."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստեղծել SNOWFLAKE.TELEMETRY.EVENTS աղյուսակը",
+          "ru": "Создать таблицу SNOWFLAKE.TELEMETRY.EVENTS",
+          "en": "Create the table SNOWFLAKE.TELEMETRY.EVENTS"
+        },
+        "why": {
+          "hy": "Այն արդեն կա ամեն account-ում։",
+          "ru": "Она уже есть в каждом аккаунте.",
+          "en": "It already exists in each account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պրոցեդուրան կանչել ACCOUNTADMIN դերով",
+          "ru": "Вызвать процедуру с ролью ACCOUNTADMIN",
+          "en": "Call the procedure with the role ACCOUNTADMIN"
+        },
+        "why": {
+          "hy": "Պահելը միացնում է ոչ թե դերը, այլ մակարդակը։",
+          "ru": "Сохранение включает не роль, а уровень.",
+          "en": "The role doesn’t turn on saving messages. The level does."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-43",
+    "ref": "2.1.4#events",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/logging-tracing/telemetry-levels",
+    "text": {
+      "hy": "Պրոցեդուրայի համար դրված է LOG_LEVEL = ERROR։ Ո՞ր երկու հաղորդագրությունը կպահվեն event table-ում։",
+      "ru": "Для процедуры задан LOG_LEVEL = ERROR. Какие два сообщения сохранятся в event table?",
+      "en": "LOG_LEVEL = ERROR is set for a procedure. Which two messages will be saved in the event table?"
+    },
+    "options": [
+      {
+        "text": "SYSTEM$LOG_DEBUG('step 1')",
+        "why": {
+          "hy": "DEBUG-ն ERROR-ից թեթև է։",
+          "ru": "DEBUG менее серьёзный, чем ERROR.",
+          "en": "DEBUG is less severe than ERROR."
+        }
+      },
+      {
+        "text": "SYSTEM$LOG_ERROR('no file')",
+        "correct": true,
+        "why": {
+          "hy": "Սա հենց ընտրված մակարդակն է։",
+          "ru": "Это как раз выбранный уровень.",
+          "en": "This is exactly the chosen level."
+        }
+      },
+      {
+        "text": "SYSTEM$LOG_INFO('started')",
+        "why": {
+          "hy": "INFO-ն ERROR-ից թեթև է և բաց է թողնվում։",
+          "ru": "INFO менее серьёзный, чем ERROR, и пропускается.",
+          "en": "INFO is less severe than ERROR and is skipped."
+        }
+      },
+      {
+        "text": "SYSTEM$LOG_FATAL('stopped')",
+        "correct": true,
+        "why": {
+          "hy": "Ավելի լուրջ մակարդակներն էլ են պահվում։",
+          "ru": "Более серьёзные уровни тоже сохраняются.",
+          "en": "More severe levels are saved too."
+        }
+      },
+      {
+        "text": "SYSTEM$LOG_WARN('slow')",
+        "why": {
+          "hy": "WARN-ը մեկ աստիճան ցածր է ERROR-ից։",
+          "ru": "WARN на ступень ниже ERROR.",
+          "en": "WARN is one step below ERROR."
+        }
+      }
+    ]
+  }
+]
