@@ -1,0 +1,164 @@
+<Goals>
+- բացատրել, թե ինչ է պահում view-ն և ում իրավունքներով է աշխատում
+- ասել, թե ինչ կարող է մատնել սովորական view-ն և ինչպես է դա կանխում secure view-ն
+- որոշել, թե երբ է արդարացված materialized view-ն
+- հարցումից հասկանալ՝ կարո՞ղ է այն դառնալ materialized view
+- ընտրել view-ի, secure view-ի, materialized view-ի և dynamic table-ի միջև
+</Goals>
+
+<Section id="view" title="View-ն պահված հարցում է">
+
+**View**-ն ունի անուն, և կարդում են այն աղյուսակի պես, բայց ներսում տվյալներ չկան, կա միայն հարցում։ Ամեն անգամ, երբ կարդում ես view-ն, Snowflake-ը կատարում է այդ հարցումը։
+
+```sql
+CREATE VIEW shop.sales.big_orders AS
+SELECT id, customer, price
+FROM shop.sales.orders
+WHERE price > 1000;
+
+GRANT SELECT ON VIEW shop.sales.big_orders TO ROLE analyst;
+```
+
+Սա օգտակար է երկու դեպքում.
+
+- **Պարզություն։** Երկար join-ը գրում են մեկ անգամ, իսկ օգտվում են բոլորը։
+- **Հասանելիություն։** Դերին կարելի է ցույց տալ տողերի և սյունակների միայն մի մասը։ Նրան պետք է view-ի `SELECT`-ը, աղյուսակինը՝ ոչ։ Աղյուսակը պետք է հասանելի լինի view-ի owner դերին։
+
+Ինչ հիշել.
+
+- View-ի միջոցով տող ավելացնել կամ փոխել չի կարելի։
+- `ALTER VIEW`-ն հարցումը չի փոխում։ View-ն նորից ստեղծիր `CREATE OR REPLACE VIEW … COPY GRANTS`-ով, որ իրավունքները մնան։
+- View-ն աղյուսակին չի հետևում։ Եթե ստեղծվել է `SELECT *`-ով, իսկ աղյուսակում սյունակ են ավելացրել կամ ջնջել, view-ն սխալ կտա։
+- View կարելի է կառուցել ուրիշ view-երի վրա, մինչև 20 մակարդակ։ Սովորական view-ն կարող է հղվել նաև ինքն իրեն, դա օգնում է հիերարխիաների հարցում։
+
+</Section>
+
+<Section id="secure" title="Secure view. ավելորդ ոչինչ չի երևում">
+
+Սովորական view-ն տողեր է թաքցնում, բայց կարող է ինչ-որ բան մատնել երկու ճանապարհով։
+
+**Հարցման տեքստը։** Այն տեսնում են նաև ուրիշները, օրինակ՝ `GET_DDL`-ով։ Այնտեղ կան աղյուսակների անունները և պայմանները։
+
+**Թաքցված տողերը։** Optimizer-ը կարող է կարդացողի filter-ն ավելի շուտ կատարել, քան view-ինը։ Ասենք՝ view-ն ցույց է տալիս միայն Հայաստանի պատվերները, իսկ վերլուծաբանը գրում է.
+
+```sql
+SELECT * FROM my_orders
+WHERE 1 / IFF(
+  customer = 'Pierre', 0, 1
+) = 1;
+```
+
+Եթե աղյուսակում կա Pierre-ի պատվեր, կարող է առաջանալ զրոյի վրա բաժանելու սխալ, թեև այդ տողը view-ում չկա։ Վերլուծաբանն իմացավ, որ Pierre-ը հաճախորդ է։
+
+**Secure view**-ն փակում է երկու ճանապարհն էլ. տեքստը տեսնում է միայն owner դերը, իսկ view-ի filter-ը միշտ առաջինն է աշխատում։ Համեմատիր.
+
+<ViewExposure />
+
+```sql
+CREATE SECURE VIEW shop.sales.my_orders AS
+SELECT id, customer, price
+FROM shop.sales.orders
+WHERE country = 'AM';
+
+ALTER VIEW shop.sales.big_orders SET SECURE;
+ALTER VIEW shop.sales.big_orders UNSET SECURE;
+```
+
+- Օպտիմալացումների մի մասն անջատված է, ուստի secure view-ն կարող է ավելի դանդաղ լինել։ Եթե view-ն միայն հարմարության համար է, թող սովորական մնա։
+- Թե որ view-երն են secure, ցույց է տալիս `SHOW VIEWS`-ի `is_secure` սյունակը։
+- Ադմինիստրատորները տեքստն այնուամենայնիվ կարող են գտնել `SNOWFLAKE.ACCOUNT_USAGE.VIEWS`-ում։
+- Տարբեր դերեր կարող են տարբեր տողեր տեսնել, եթե պայմանում կա `CURRENT_ROLE()`։ Share-ում դրա փոխարեն պետք է `CURRENT_ACCOUNT()`, դաս 5.2.1։
+
+</Section>
+
+<Section id="materialized" title="Materialized view. պահված արդյունք">
+
+**Materialized view**-ն հարցումը կատարում է նախապես և պահում արդյունքը։ Այն կարդալն ավելի արագ է, քան ամեն ինչ նորից հաշվելը։ Պետք է Enterprise Edition կամ բարձր։
+
+```sql
+CREATE MATERIALIZED VIEW shop.sales.daily_sales AS
+SELECT order_date, SUM(price) AS total
+FROM shop.sales.orders
+GROUP BY order_date;
+```
+
+- **Միշտ թարմ է։** Snowflake-ը թարմացնում է այն հետին պլանում։ Եթե հետ է մնացել, պակասը կարդացվում է աղյուսակից։
+- **Անունը գրելը պարտադիր չէ։** Optimizer-ը կարող է ինքը վերցնել այն, երբ հարցում ես անում հիմնական աղյուսակին։
+- **Վճարում ես երկու բանի համար՝** պահելու և թարմացնող serverless հաշվարկի։ Որքան հաճախ է փոխվում աղյուսակը, այնքան թանկ է։
+
+Արդարացված է, երբ հարցումը ծանր է, արդյունքը փոքր է և հաճախ են կարդում, իսկ աղյուսակը հազվադեպ է փոխվում։ Արագացնում է նաև external table-ների հարցումները։
+
+Ամեն հարցում չէ, որ հարմար է.
+
+| Կարելի է | Չի կարելի |
+|---|---|
+| Մեկ աղյուսակ | Join-եր, ուրիշ view-եր, dynamic և hybrid table-ներ |
+| `WHERE`, `GROUP BY` | `HAVING`, `ORDER BY`, `LIMIT` |
+| `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | Window ֆունկցիաներ, UDF-ներ |
+
+- Դրա մեջ տող ավելացնել, միայն այն clone անել կամ անցյալը Time Travel-ով կարդալ չի կարելի։
+- Աղյուսակի նոր սյունակը դրանում չի հայտնվում։
+- Եթե աղյուսակի սյունակը փոխել կամ ջնջել են, view-ն կանգնում է։ Այն պետք է նորից ստեղծել։
+- Կարող է ունենալ clustering key և կարող է նույնպես secure լինել՝ `CREATE SECURE MATERIALIZED VIEW`։
+
+</Section>
+
+<Section id="choose" title="Որն ընտրել">
+
+| | View | Secure view | Materialized view |
+|---|---|---|---|
+| Պահված արդյունք | Չկա | Չկա | Կա |
+| Տեքստը փակ է | Ոչ | Այո | Միայն եթե secure է |
+| Որքան արագ է | Ինչպես հարցումը | Կարող է դանդաղ լինել | Ավելի արագ |
+| Edition | Բոլորը | Բոլորը | Enterprise |
+| Ինչի համար ես վճարում | Ամեն հարցման | Ամեն հարցման | Նաև պահելու և թարմացման |
+
+Եթե պետք են join-եր կամ մի քանի քայլ, իսկ փոքր ուշացումը խնդիր չէ, վերցրու dynamic table, դաս 3.2.3։
+
+<Scenarios
+  title="Ի՞նչ կստեղծեիր"
+  options={{ view: 'View', secure: 'Secure view', mat: 'Materialized view', dynamic: 'Dynamic table' }}
+  items={[
+    { text: 'Քո թիմին կարճ անուն տալ հինգ աղյուսակի երկար join-ի համար։ Հարցումն արագ է։', answer: 'view', why: 'Սա միայն հարմարության համար է. թաքցնելու կամ արագացնելու բան չկա։' },
+    { text: 'Ամեն գործընկերոջ ցույց տալ միայն իր տողերը՝ առանց պայմանը բացահայտելու։', answer: 'secure', why: 'Թաքցնում է և՛ հարցման տեքստը, և՛ ուրիշների տողերի հետքերը։' },
+    { text: 'Dashboard-ը րոպեն մեկ կարդում է օրական գումարները 5 TB մեկ աղյուսակից։ Աղյուսակը փոխվում է օրը մեկ։', answer: 'mat', why: 'Մեկ աղյուսակ, ծանր հարցում, փոքր արդյունք և հազվադեպ փոփոխություններ։' },
+    { text: 'Պահել երեք աղյուսակի join-ի արդյունքը։ 10 րոպե ուշացումը խնդիր չէ։', answer: 'dynamic', why: 'Materialized view-ում join լինել չի կարող։' },
+    { text: 'Արագացնել Parquet ֆայլերով external table-ի հարցումները։', answer: 'mat', why: 'Արդյունքը պահվում է Snowflake-ում, և ամեն անգամ ֆայլերը կարդալ պետք չէ։' },
+    { text: 'Գումարներ աղյուսակից, որը փոխվում է ամեն վայրկյան։ Կարդում են շաբաթը մեկ։', answer: 'view', why: 'Անընդհատ թարմացումն ավելի թանկ կլիներ, քան շաբաթական մեկ հարցումը։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Սովորական view-ն ոչինչ չի արագացնում. հարցումը կատարվում է ամեն անգամ։
+- Materialized view-ն երբեք հին տվյալ չի տալիս, իսկ dynamic table-ը կարող է հետ մնալ իր target lag-ի չափով։
+- Materialized view-ն կարդում է միայն մեկ աղյուսակից։ Չի կարելի նույնիսկ աղյուսակն ինքն իր հետ join անել։
+- Secure view-ի ներսը Query Profile-ում չի տեսնում նույնիսկ owner-ը։
+- Secure view կա բոլոր edition-ներում, materialized view՝ Enterprise-ից սկսած։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="View կարդալու համար դերին պետք է SELECT այն աղյուսակների վրա, որոնցից այն կազմված է։">
+Բավական է view-ի SELECT-ը։ Աղյուսակները պետք է հասանելի լինեն view-ի owner դերին։
+</Check>
+
+<Check answer={true} statement="Հիմնական աղյուսակին արված հարցումը կարող է տվյալները կարդալ materialized view-ից։">
+Optimizer-ն ինքն է որոշում՝ ձեռնտո՞ւ է materialized view-ն, և օգտագործում է այն։
+</Check>
+
+<Check answer={false} statement="Ամենալավը բոլոր view-երը secure դարձնելն է։">
+Դրանք կարող են ավելի դանդաղ լինել։ View-ն secure դարձրու, երբ այն տվյալ է պաշտպանում, ոչ թե պարզապես կարճացնում հարցումները։
+</Check>
+
+</Checks>
+
+<Docs>
+- [View-երի ակնարկ](https://docs.snowflake.com/en/user-guide/views-introduction)
+- [CREATE VIEW](https://docs.snowflake.com/en/sql-reference/sql/create-view)
+- [Secure view-եր](https://docs.snowflake.com/en/user-guide/views-secure)
+- [Materialized view-եր](https://docs.snowflake.com/en/user-guide/views-materialized)
+- [ALTER VIEW](https://docs.snowflake.com/en/sql-reference/sql/alter-view)
+- [Երբ ընտրել dynamic table](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
+</Docs>

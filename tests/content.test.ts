@@ -20,7 +20,7 @@ const all = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((
 /** Everything that must be identical in every translation of a lesson. */
 const skeleton = (mdx: string) => ({
   sections: readSections(mdx).map((section) => section.id),
-  code: all(mdx, /```sql\n([\s\S]*?)```/g),
+  code: all(mdx, /```\w+\n([\s\S]*?)```/g),
   components: all(mdx, /<([A-Z]\w+)/g),
   checks: all(mdx, /<Check answer=\{(\w+)\}/g),
   scenarioAnswers: all(mdx, /answer: '(\w+)'/g),

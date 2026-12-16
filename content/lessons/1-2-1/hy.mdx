@@ -1,0 +1,177 @@
+<Goals>
+- ասել, թե ինչ է Snowsight-ը, և ինչի համար է նրանում warehouse պետք
+- խնդրի համար գտնել մենյուի ճիշտ բաժինը
+- SQL գրել Workspaces-ում և ընտրել անձնական, Git և ընդհանուր workspace-ների միջև
+- բացատրել, թե ինչու է ուրիշ դերն ուրիշ էջեր և աղյուսակներ տեսնում
+- գտնել հին հարցումը և ասել, թե ով կարող է տեսնել դրա արդյունքը
+</Goals>
+
+<Section id="what" title="Snowflake-ը browser-ում">
+
+**Snowsight**-ը Snowflake-ի վեբ ինտերֆեյսն է։ Բացում ես `app.snowflake.com`-ը, գրում ես account-ի identifier-ը և մուտք գործում։ Ոչինչ տեղադրել պետք չէ։ Հարմար է Chrome-ի, Edge-ի, Firefox-ի կամ Safari-ի թարմ տարբերակը։
+
+Snowsight-ում գրում ես SQL և Python, բեռնում ես ֆայլեր, ստեղծում Streamlit հավելվածներ և հետևում հարցումներին։ Այնտեղ են կառավարում նաև օգտատերերին, warehouse-ները և ծախսերը։
+
+- Մուտք գործելու և մենյուով շարժվելու համար warehouse պետք չէ։ Հարցում կատարելու համար պետք է։
+- Որոշ էջեր նույնպես հարցումներ են կատարում, օրինակ՝ աղյուսակի տվյալների դիտումը կամ task-երի կատարման պատմությունը։ Դրանց warehouse է պետք, և այն credit է ծախսում։ Սովորաբար X-Small-ը բավական է։
+- Գլխավոր էջի որոնումը նայում է անունները, մեկնաբանությունները և tag-երը։ Այն ընդգրկում է նաև Marketplace-ը և documentation-ը։ Քո աղյուսակների ներսի տվյալները չի նայում։
+
+</Section>
+
+<Section id="menu" title="Ինչը որտեղ է">
+
+| Բաժին | Ինչ կա այնտեղ |
+|---|---|
+| Projects | Workspaces, notebook-ներ, Streamlit հավելվածներ |
+| Ingestion | Ֆայլերի բեռնում, copy history, Openflow |
+| Transformation | Task-եր, dynamic table-ներ, dbt նախագծեր |
+| AI & ML | Cortex AI և Snowflake ML |
+| Monitoring | Query history, trace-եր և log-եր |
+| Marketplace | Ուրիշ ընկերությունների տվյալներ և հավելվածներ |
+| Catalog | Բազաները և դրանց օբյեկտները, Internal Marketplace |
+| Data sharing | Share-եր և listing-ներ |
+| Governance & security | Օգտատերեր և դերեր, network policy-ներ, tag-եր, Trust Center |
+| Compute | Warehouse-ներ և compute pool-եր |
+| Admin | Account-ներ, վճարումներ, կոնտակտներ |
+
+Առաջ մենյուն ուրիշ կերպ էր խմբավորված։ Հին կուրսերում կտեսնես `Data » Databases`, `Admin » Warehouses` և `Admin » Users & Roles`։ Հիմա դրանք `Catalog » Explorer`, `Compute » Warehouses` և `Governance & security » Users & roles` են։
+
+<Scenarios
+  title="Որ բաժինը բացել"
+  options={{ projects: 'Projects', ingestion: 'Ingestion', monitoring: 'Monitoring', governance: 'Governance & security', compute: 'Compute' }}
+  items={[
+    { text: 'Գրել հարցում և պահել այն ֆայլում։', answer: 'projects', why: 'Workspaces-ն այստեղ է։' },
+    { text: 'Փոխել warehouse-ի չափը։', answer: 'compute', why: 'Warehouse-ներն Admin-ից տեղափոխվել են այստեղ։' },
+    { text: 'Իմանալ, թե ինչու է առավոտյան հարցումը սխալով ավարտվել։', answer: 'monitoring', why: 'Query History-ն ցույց է տալիս վիճակը, սխալի տեքստը և պրոֆիլը։' },
+    { text: 'Ստեղծել դեր և տալ այն օգտատիրոջը։', answer: 'governance', why: 'Users & roles էջն այստեղ է։' },
+    { text: 'Տեսնել, թե երեկ որ ֆայլերն են բեռնվել աղյուսակ։', answer: 'ingestion', why: 'Copy history-ն Monitoring-ից տեղափոխվել է այստեղ։' },
+  ]}
+/>
+
+</Section>
+
+<Section id="workspaces" title="Workspaces՝ որտեղ գրում ես SQL">
+
+**Workspace**-ում թղթապանակներ և ֆայլեր են, հիմնականում՝ SQL և Python։ Բացիր ֆայլը, դրա համար ընտրիր դեր և warehouse, և կատարիր հարցումը։ `Ctrl+Enter`-ը կատարում է ընտրված հրամանը, `Ctrl+Shift+Enter`-ը՝ ամբողջ ֆայլը։ Mac-ի վրա `Ctrl`-ի փոխարեն `Command` է։
+
+Արդյունքը հայտնվում է խմբագրիչի տակ։ Այն կարող ես գրաֆիկ դարձնել, տեսնել յուրաքանչյուր սյունակի վիճակագրությունը կամ ամրացնել և համեմատել հաջորդի հետ։
+
+Workspace-ը երեք տեսակի է լինում.
+
+| | Անձնական | Git | Ընդհանուր |
+|---|---|---|---|
+| Ինչի համար է | Քո գործի | Git-ի ֆայլերի | Թիմի գործի |
+| Ով է տեսնում | Միայն դու | Միայն դու | Դերերը, որոնց մուտք ես տվել |
+| Որտեղ է պահվում | Քո անձնական բազայում | Այնտեղ և Git-ում | Որևէ schema-ում |
+
+Ամեն մեկն ի սկզբանե ունի **My Workspace** անունով անձնական workspace։ Այն վերանվանել կամ ջնջել չես կարող։
+
+Ընդհանուր workspace-ը ստեղծում են schema-ում, ուստի դրա մուտքն աշխատում է այնպես, ինչպես մյուս օբյեկտներինը.
+
+```sql
+-- analyst may create workspaces in this schema
+GRANT USAGE ON DATABASE shop TO ROLE analyst;
+GRANT USAGE, CREATE WORKSPACE ON SCHEMA shop.team TO ROLE analyst;
+
+-- the owner opens the workspace to another role
+GRANT USAGE ON DATABASE shop TO ROLE manager;
+GRANT READ ON WORKSPACE shop.team.reports TO ROLE manager;
+```
+
+- `READ`-ը թույլ է տալիս նայել ֆայլերը, `WRITE`-ը՝ նաև փոխել։
+- Քանի դեռ ընդհանուր workspace-ում ֆայլ ես խմբագրում, փոփոխությունները միայն դու ես տեսնում։ Մյուսները կտեսնեն, երբ սեղմես **Publish**։
+- Ֆայլի մուտքը տվյալների մուտք չէ։ Գործընկերդ քո հարցումը կատարում է իր դերով, և աղյուսակների իրավունքները հենց այդ դերին են պետք։
+- Git workspace-ն ընդհանուր դարձնել չի կարելի։ Ամեն մեկն իրենն ունի, իսկ փոփոխությունները փոխանակում են repository-ի միջոցով։
+
+</Section>
+
+<Section id="roles" title="Ինչ ես տեսնում, որոշում է դերը">
+
+Snowsight-ում գործում են նույն իրավունքները, ինչ SQL-ում։ Քո **հիմնական դերը** (primary role) և ակտիվ secondary role-երը որոշում են, թե որ էջերն են բացվում և որ օբյեկտներն են երևում ցանկում։ Ուստի եթե աղյուսակը կամ էջը չի երևում, նախ ստուգիր դերը։
+
+- Նոր օբյեկտը պատկանում է հիմնական դերին, նույնիսկ եթե ակտիվ secondary role-եր կան։
+- Օգտատիրոջ մենյուի դերը գործում է ամբողջ Snowsight-ի համար։
+- Բացված ֆայլի ներսի դերը գործում է միայն այդ ֆայլի հարցումների համար։
+
+</Section>
+
+<Section id="history" title="Query History՝ ինչ և երբ է կատարվել">
+
+`Monitoring » Query History`-ն ցույց է տալիս վերջին 14 օրվա հարցումները։ Ամեն մեկի համար տեսնում ես վիճակը, տևողությունը, warehouse-ը, հարցման ID-ն և ծրագիրը, որն այն ուղարկել է։ Այստեղից է բացվում նաև **Query Profile**-ը՝ հարցման կատարման պլանը։
+
+Քո հարցումները միշտ տեսնում ես։ Ուրիշներինը կախված է դերից.
+
+<QueryAccess />
+
+- `ACCOUNTADMIN`-ը տեսնում է ամբողջ account-ի հարցումները։
+- Warehouse-ի `MONITOR` կամ `OPERATE` իրավունքը բացում է դրա վրա կատարված հարցումները։
+- Հարցման արդյունքը կարող է տեսնել միայն այն կատարողը։ Էջը ցույց է տալիս առաջին 10 000 տողը, իսկ CSV կարող ես արտահանել բոլորը։
+
+Ավելի հին հարցումները կան view-ում, որը դրանք մեկ տարի է պահում.
+
+```sql
+SELECT query_id, user_name, warehouse_name, total_elapsed_time
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time >= DATEADD(month, -3, CURRENT_TIMESTAMP())
+ORDER BY total_elapsed_time DESC
+LIMIT 10;
+```
+
+Նոր հարցումներն այնտեղ հայտնվում են մինչև 45 րոպե ուշացումով։
+
+</Section>
+
+<Section id="old" title="Ինչը փոխարինեց Worksheets-ին և Dashboards-ին">
+
+Հին կուրսերն ու փորձնական թեստերը խոսում են Worksheets-ի և Dashboards-ի մասին։ Դրանք Snowsight-ից սկսել են հանել 2026 թվականի հունիսի 22-ից.
+
+| Առաջ | Հիմա |
+|---|---|
+| Worksheet | SQL ֆայլ workspace-ում |
+| Ընդհանուր worksheet | Ընդհանուր workspace |
+| Python worksheet | Python ֆայլ workspace-ում |
+| Dashboard | Streamlit հավելված կամ BI գործիք |
+
+- Worksheets-ին վերադառնալ չի կարելի։ Հին worksheet-ներն ավտոմատ տեղափոխվել են Workspaces։
+- Ընդհանուր worksheet-ը տեղափոխելիս յուրաքանչյուրը, ով մուտք ուներ, ստացել է իր պատճենը։
+- Հին dashboard-ը դեռ կարող ես ներբեռնել JSON-ով կամ դարձնել Streamlit հավելված։
+
+</Section>
+
+<Traps>
+- Query History էջը ցույց է տալիս 14 օր, `ACCOUNT_USAGE.QUERY_HISTORY` view-ը՝ մեկ տարի։
+- `ACCOUNTADMIN`-ը տեսնում է ուրիշի հարցման տեքստը, բայց ոչ արդյունքը։
+- Ընդհանուր workspace-ը ֆայլերն է բացում։ Աղյուսակների վրա իրավունք չի տալիս։
+- Օգտատիրոջ մենյուի դերը և բացված ֆայլի դերն առանձին են ընտրվում։
+- Գլխավոր էջի որոնումը օբյեկտներ է գտնում, ոչ թե արժեքներ աղյուսակներում։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="ACCOUNTADMIN-ը Query History-ում կարող է բացել ուրիշի հարցումը, բայց չի կարող տեսնել դրա արդյունքը։">
+Արդյունքը կարող է տեսնել միայն հարցումը կատարողը։
+</Check>
+
+<Check answer={false} statement="Գործընկերդ, որն ունի քո ընդհանուր workspace-ի մուտքը, կարող է դրա հարցումները կատարել ցանկացած աղյուսակի վրա, որը կարդում ես դու։">
+Հարցումը կատարվում է գործընկերոջդ դերով։ Եթե այդ դերն աղյուսակի իրավունք չունի, հարցումը սխալ կտա։
+</Check>
+
+<Check answer={false} statement="Երկու ամիս առաջվա հարցումը կարող ես գտնել Query History էջում։">
+Էջը ցույց է տալիս վերջին 14 օրը։ Ավելի հին հարցումների համար կա ACCOUNT_USAGE.QUERY_HISTORY view-ը։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowsight](https://docs.snowflake.com/en/user-guide/ui-snowsight)
+- [Snowsight-ի առաջին քայլերը](https://docs.snowflake.com/en/user-guide/ui-snowsight-gs)
+- [Նավիգացիայի մենյուն](https://docs.snowflake.com/en/user-guide/ui-snowsight-navigation)
+- [Universal Search](https://docs.snowflake.com/en/user-guide/ui-snowsight-universal-search)
+- [Workspaces](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces)
+- [Աշխատանք workspace-ների հետ](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-working)
+- [Ընդհանուր workspace-ներ](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-shared)
+- [Git-ը Workspaces-ում](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-git)
+- [Query History](https://docs.snowflake.com/en/user-guide/ui-snowsight-activity)
+- [QUERY_HISTORY view](https://docs.snowflake.com/en/sql-reference/account-usage/query_history)
+- [Worksheets-ի և Dashboards-ի հանումը](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-2260)
+</Docs>

@@ -1,0 +1,1622 @@
+[
+  {
+    "id": "1.2-01",
+    "ref": "1.2.1#what",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-gs",
+    "text": {
+      "hy": "Ի՞նչ պետք է տեղադրես համակարգչում, որ աշխատես Snowsight-ում։",
+      "ru": "Что нужно установить на компьютер, чтобы работать в Snowsight?",
+      "en": "What do you have to install on your computer to work in Snowsight?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowflake CLI",
+          "ru": "Snowflake CLI",
+          "en": "Snowflake CLI"
+        },
+        "why": {
+          "hy": "Դա տերմինալի առանձին գործիք է։",
+          "ru": "Это отдельный инструмент для терминала.",
+          "en": "It is a separate tool for the terminal."
+        }
+      },
+      {
+        "text": {
+          "hy": "ODBC driver",
+          "ru": "ODBC driver",
+          "en": "The ODBC driver"
+        },
+        "why": {
+          "hy": "Դրանով ծրագրերն են միանում։ Snowsight-ին այն պետք չէ։",
+          "ru": "Через него подключаются программы. Snowsight он не нужен.",
+          "en": "Programs use it to connect. Snowsight doesn’t need it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, բավական է աջակցվող browser-ը",
+          "ru": "Ничего, достаточно поддерживаемого браузера",
+          "en": "Nothing, a supported browser is enough"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բացում ես app.snowflake.com-ը և մուտք գործում account։",
+          "ru": "Вы открываете app.snowflake.com и входите в аккаунт.",
+          "en": "You open app.snowflake.com and sign in to your account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowsight-ի համակարգչային տարբերակը",
+          "ru": "Настольную версию Snowsight",
+          "en": "A desktop version of Snowsight"
+        },
+        "why": {
+          "hy": "Snowsight-ը վեբ ինտերֆեյս է։",
+          "ru": "Snowsight — это веб-интерфейс.",
+          "en": "Snowsight is a web interface."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-02",
+    "ref": "1.2.1#what",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-gs",
+    "text": {
+      "hy": "Քո դերը ոչ մի warehouse-ի իրավունք չունի։ Ի՞նչ կարող ես այնուամենայնիվ անել Snowsight-ում։",
+      "ru": "У вашей роли нет прав ни на один warehouse. Что вы всё равно можете сделать в Snowsight?",
+      "en": "Your role has no rights on any warehouse. What can you still do in Snowsight?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Նայել բազաների և աղյուսակների ցանկը",
+          "ru": "Просмотреть список баз и таблиц",
+          "en": "Look through the list of databases and tables"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ցանկը վերցվում է մետատվյալներից, և warehouse պետք չէ։",
+          "ru": "Список берётся из метаданных, warehouse для него не нужен.",
+          "en": "The list comes from metadata and needs no warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեծ աղյուսակից հաշվել տարվա վաճառքը",
+          "ru": "Посчитать продажи за год по большой таблице",
+          "en": "Calculate sales for the year from a large table"
+        },
+        "why": {
+          "hy": "Աղյուսակ կարդացող հարցմանը warehouse է պետք։",
+          "ru": "Запросу, который читает таблицу, нужен warehouse.",
+          "en": "A query that reads a table needs a warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նախադիտել աղյուսակի տողերը",
+          "ru": "Посмотреть строки таблицы в предпросмотре",
+          "en": "Preview the rows of a table"
+        },
+        "why": {
+          "hy": "Նախադիտումը հարցում է կատարում, ուստի դրան էլ է warehouse պետք։",
+          "ru": "Предпросмотр выполняет запрос, поэтому ему тоже нужен warehouse.",
+          "en": "The data preview runs a query, so it needs a warehouse too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցման արդյունքը պահել նոր աղյուսակում",
+          "ru": "Сохранить результат запроса в новую таблицу",
+          "en": "Turn a query result into a new table"
+        },
+        "why": {
+          "hy": "Տվյալները կարդում և գրում է warehouse-ը։",
+          "ru": "Данные читает и записывает warehouse.",
+          "en": "Reading and writing the data is done by a warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-03",
+    "ref": "1.2.1#what",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-universal-search",
+    "text": {
+      "hy": "Snowsight-ի գլխավոր էջի որոնման մեջ գրում ես հաճախորդի email-ը։ Աղյուսակներից մեկում այն կա, բայց ոչինչ չի գտնվում։ Ինչո՞ւ։",
+      "ru": "Вы вводите email клиента в поиск на главной странице Snowsight. В одной из таблиц он есть, но ничего не находится. Почему?",
+      "en": "You type a customer’s email into the search on the Snowsight home page. The email is in a table, but nothing is found. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Որոնման ինդեքսը թարմացվում է շաբաթը մեկ",
+          "ru": "Индекс поиска обновляется раз в неделю",
+          "en": "The search index is updated once a week"
+        },
+        "why": {
+          "hy": "Թարմ ինդեքսն էլ չէր օգնի. արժեքները չեն նայվում։",
+          "ru": "Даже свежий индекс не помог бы: значения не просматриваются.",
+          "en": "Even a fresh index wouldn’t help: values aren’t searched."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն որոնում է անուններով, մեկնաբանություններով և tag-երով, ոչ թե տվյալներում",
+          "ru": "Он ищет по именам, комментариям и тегам, а не по данным",
+          "en": "It searches names, comments and tags, not the data"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Արժեք գտնելու համար հարցում գրիր աղյուսակին։",
+          "ru": "Чтобы найти значение, напишите запрос к таблице.",
+          "en": "To find a value, write a query on the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նախ պետք է ավելի մեծ warehouse ընտրել",
+          "ru": "Сначала нужно выбрать warehouse побольше",
+          "en": "You have to choose a larger warehouse first"
+        },
+        "why": {
+          "hy": "Warehouse-ի չափը չի փոխում այն, թե որտեղ է որոնում։",
+          "ru": "Размер warehouse не меняет того, где идёт поиск.",
+          "en": "The size of a warehouse doesn’t change what is searched."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որոնել կարող է միայն ACCOUNTADMIN-ը",
+          "ru": "Искать может только ACCOUNTADMIN",
+          "en": "Only ACCOUNTADMIN can search"
+        },
+        "why": {
+          "hy": "Որոնել կարող է յուրաքանչյուրը։ Դերը միայն սահմանափակում է, թե որ օբյեկտները կգտնվեն։",
+          "ru": "Искать может любой. Роль лишь ограничивает, какие объекты найдутся.",
+          "en": "Anyone can search. The role only limits which objects are found."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-04",
+    "ref": "1.2.1#menu",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-navigation",
+    "text": {
+      "hy": "Snowsight-ի մենյուի ո՞ր բաժնում են փոխում warehouse-ի չափը։",
+      "ru": "В каком разделе меню Snowsight меняют размер warehouse?",
+      "en": "In which section of the Snowsight menu do you change the size of a warehouse?"
+    },
+    "options": [
+      {
+        "text": "Monitoring",
+        "why": {
+          "hy": "Այստեղ նայում են, թե ինչ է արդեն կատարվել։",
+          "ru": "Здесь смотрят на то, что уже выполнялось.",
+          "en": "Here you watch what has already run."
+        }
+      },
+      {
+        "text": "Admin",
+        "why": {
+          "hy": "Առաջ warehouse-ներն այստեղ էին, բայց տեղափոխվել են։",
+          "ru": "Раньше warehouses были здесь, но их перенесли.",
+          "en": "Warehouses used to be here, but they have moved."
+        }
+      },
+      {
+        "text": "Projects",
+        "why": {
+          "hy": "Այստեղ ֆայլերն են, notebook-ները և Streamlit հավելվածները։",
+          "ru": "Здесь файлы, notebooks и приложения Streamlit.",
+          "en": "Here are files, notebooks and Streamlit apps."
+        }
+      },
+      {
+        "text": "Compute",
+        "correct": true,
+        "why": {
+          "hy": "Այս բաժնում warehouse-ներն ու compute pool-երն են։",
+          "ru": "В этом разделе warehouses и compute pools.",
+          "en": "Warehouses and compute pools are in this section."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-05",
+    "ref": "1.2.1#workspaces",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces",
+    "text": {
+      "hy": "Ի՞նչ է My Workspace-ը։",
+      "ru": "Что такое My Workspace?",
+      "en": "What is My Workspace?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Schema, որտեղ աղյուսակներ են պահում account-ի բոլոր օգտատերերը",
+          "ru": "Схема, где таблицы хранят все пользователи аккаунта",
+          "en": "A schema where all users of the account keep tables"
+        },
+        "why": {
+          "hy": "Այնտեղ կոդի ֆայլեր են, ոչ թե աղյուսակներ։",
+          "ru": "В нём файлы с кодом, а не таблицы.",
+          "en": "It holds files with code, not tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "Անձնական տեղ քո SQL և Python ֆայլերի համար",
+          "ru": "Личное место для ваших файлов SQL и Python",
+          "en": "A private place for your SQL and Python files"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն օգտատեր ունի այն, և տեսնում է միայն ինքը։",
+          "ru": "Он есть у каждого пользователя и виден только ему.",
+          "en": "Every user has one, and only the user sees it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ օգտատիրոջն ամրացված warehouse",
+          "ru": "Warehouse, закреплённый за одним пользователем",
+          "en": "A warehouse reserved for one user"
+        },
+        "why": {
+          "hy": "Workspace-ն իր հաշվողական ռեսուրսը չունի։ Դրա համար warehouse ես ընտրում։",
+          "ru": "Своих вычислений у workspace нет. Для него выбирают warehouse.",
+          "en": "A workspace has no compute of its own. You choose a warehouse for it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Թղթապանակ, որն ադմինիստրատորը բացում է բոլորի համար",
+          "ru": "Папка, которую администратор открывает всем",
+          "en": "A folder that the administrator shares with everyone"
+        },
+        "why": {
+          "hy": "Թիմի համար ընդհանուր workspace-ներ կան։ Սա անձնական է։",
+          "ru": "Для команды есть общие workspaces. А этот личный.",
+          "en": "For teamwork there are shared workspaces. This one is private."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-06",
+    "ref": "1.2.1#workspaces",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-shared",
+    "text": {
+      "hy": "Հինգ վերլուծաբան ուզում է SQL ֆայլերը Snowsight-ում մեկ տեղում պահել և միասին խմբագրել։ Git չեն օգտագործում։ Ի՞նչ ես կարգավորում։",
+      "ru": "Пять аналитиков хотят хранить SQL-файлы в одном месте в Snowsight и править их вместе. Git они не используют. Что вы настроите?",
+      "en": "Five analysts want to keep SQL files in one place in Snowsight and edit them together. They don’t use Git. What do you set up?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ընդհանուր workspace՝ նրանց դերին տրված WRITE-ով",
+          "ru": "Общий workspace с WRITE для их роли",
+          "en": "A shared workspace with WRITE for their role"
+        },
+        "correct": true,
+        "why": {
+          "hy": "WRITE-ը դերին թույլ է տալիս այնտեղ ֆայլեր ստեղծել և փոխել։",
+          "ru": "WRITE позволяет роли создавать и менять там файлы.",
+          "en": "WRITE lets the role create and edit files there."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ընդհանուր workspace՝ նրանց դերին տրված READ-ով",
+          "ru": "Общий workspace с READ для их роли",
+          "en": "A shared workspace with READ for their role"
+        },
+        "why": {
+          "hy": "READ-ով նրանք միայն կնայեն ֆայլերը։",
+          "ru": "С READ они смогут только смотреть файлы.",
+          "en": "With READ they can only view the files."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մուտք նրանցից մեկի անձնական workspace",
+          "ru": "Доступ к личному workspace одного из них",
+          "en": "Access to the private workspace of one of them"
+        },
+        "why": {
+          "hy": "Անձնական workspace-ը բացում է միայն տերը։",
+          "ru": "Личный workspace открывает только владелец.",
+          "en": "Only its owner can open a private workspace."
+        }
+      },
+      {
+        "text": {
+          "hy": "Direct share՝ այդ ֆայլերով",
+          "ru": "Direct share с этими файлами",
+          "en": "A direct share with the files"
+        },
+        "why": {
+          "hy": "Share-ը տվյալներ է բացում ուրիշ account-ների համար, ոչ թե ֆայլերը միասին խմբագրելու։",
+          "ru": "Share открывает данные другим аккаунтам, а не служит для общей правки файлов.",
+          "en": "A share gives data to other accounts. It isn’t for editing files together."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-07",
+    "ref": "1.2.1#workspaces",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-shared",
+    "text": {
+      "hy": "Գործընկերոջդ դերին տվել ես ընդհանուր workspace-ի READ։ Նա բացում է քո հարցումը, կատարում և սխալ է ստանում՝ աղյուսակը չկա կամ մուտքն արգելված է։ Քեզ մոտ այն աշխատում է։ Ո՞րն է պատճառը։",
+      "ru": "Вы дали роли коллеги READ на общий workspace. Коллега открывает ваш запрос, выполняет его и получает ошибку: таблицы нет или доступ запрещён. У вас он работает. В чём причина?",
+      "en": "You gave a colleague’s role READ on a shared workspace. The colleague opens your query, runs it and gets an error: the table doesn’t exist or access is denied. For you it works. What is the reason?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "READ-ով դերը հարցում կատարել չի կարող, պետք է WRITE",
+          "ru": "С READ роль не может выполнять запросы, нужен WRITE",
+          "en": "With READ a role can’t run queries, WRITE is needed"
+        },
+        "why": {
+          "hy": "WRITE-ը ֆայլերը փոխելու համար է։ Աղյուսակի իրավունք այն էլ չի տալիս։",
+          "ru": "WRITE нужен, чтобы менять файлы. Прав на таблицы он тоже не даёт.",
+          "en": "WRITE is about changing files. It gives no rights on tables either."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլը չես հրապարակել",
+          "ru": "Вы не опубликовали файл",
+          "en": "You haven’t published the file"
+        },
+        "why": {
+          "hy": "Այդ դեպքում նա ֆայլի հին տարբերակը կտեսներ, ոչ թե աղյուսակի սխալ։",
+          "ru": "Тогда коллега увидел бы старую версию файла, а не ошибку про таблицу.",
+          "en": "Then the colleague would see an older version of the file, not an error about the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումը կատարվում է գործընկերոջ դերով, իսկ այն աղյուսակի իրավունք չունի",
+          "ru": "Запрос выполняется с ролью коллеги, а у неё нет прав на таблицу",
+          "en": "The query runs with the colleague’s role, and it has no rights on the table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Workspace-ը ֆայլերն է բացում։ Տվյալների իրավունքները տրվում են առանձին։",
+          "ru": "Workspace открывает файлы. Права на данные выдают отдельно.",
+          "en": "A workspace shares files. Rights on the data are granted separately."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործընկերոջ warehouse-ը շատ փոքր է",
+          "ru": "У коллеги слишком маленький warehouse",
+          "en": "The colleague’s warehouse is too small"
+        },
+        "why": {
+          "hy": "Փոքր warehouse-ի վրա հարցումն ավելի դանդաղ է, բայց մուտքի սխալ չի տա։",
+          "ru": "На маленьком warehouse запрос медленнее, но ошибки доступа не будет.",
+          "en": "A small warehouse makes the query slower. It doesn’t give an access error."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-08",
+    "ref": "1.2.1#workspaces",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-shared",
+    "text": {
+      "hy": "Մեկ ժամ առաջ ընդհանուր workspace-ում ֆայլ ես փոխել։ Գործընկերներդ բացում են այն և հին տեքստն են տեսնում։ Ի՞նչ ես մոռացել։",
+      "ru": "Час назад вы изменили файл в общем workspace. Коллеги открывают его и видят старый текст. Что вы забыли?",
+      "en": "You changed a file in a shared workspace an hour ago. Colleagues open it and still see the old text. What did you forget?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կատարել հարցումը",
+          "ru": "Выполнить запрос",
+          "en": "To run the query"
+        },
+        "why": {
+          "hy": "Հարցում կատարելը չի փոխում այն, ինչ մյուսները տեսնում են ֆայլում։",
+          "ru": "Запуск запроса не меняет того, что другие видят в файле.",
+          "en": "Running a query doesn’t change what others see in the file."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործընկերներին տալ WRITE",
+          "ru": "Выдать коллегам WRITE",
+          "en": "To grant the colleagues WRITE"
+        },
+        "why": {
+          "hy": "Հրապարակված տեքստը տեսնելու համար READ-ը բավական է։",
+          "ru": "Чтобы видеть опубликованный текст, хватает READ.",
+          "en": "READ is enough to see the published text."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործարկել warehouse-ը",
+          "ru": "Запустить warehouse",
+          "en": "To start the warehouse"
+        },
+        "why": {
+          "hy": "Ֆայլերը կարդալու համար warehouse պետք չէ։",
+          "ru": "Для чтения файлов warehouse не нужен.",
+          "en": "Files can be read without a warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հրապարակել ֆայլը",
+          "ru": "Опубликовать файл",
+          "en": "To publish the file"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Քանի դեռ Publish չես սեղմել, փոփոխությունները սևագիր են, որը միայն դու ես տեսնում։",
+          "ru": "Пока вы не нажали Publish, изменения остаются черновиком, который видите только вы.",
+          "en": "Until you click Publish, the changes are a draft that only you see."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-09",
+    "ref": "1.2.1#workspaces",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-git",
+    "text": {
+      "hy": "Git workspace-ի մասին ո՞ր երկու պնդումն է ճիշտ։",
+      "ru": "Какие два утверждения о Git workspace верны?",
+      "en": "Which two statements about a Git workspace are true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այնտեղից կարելի է commit և push անել",
+          "ru": "Из него можно делать commit и push",
+          "en": "You can commit and push from it"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Branch-երի և փոփոխությունների հետ աշխատում ես հենց Snowsight-ում։",
+          "ru": "С ветками и изменениями вы работаете прямо в Snowsight.",
+          "en": "You work with branches and changes right in Snowsight."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն կարելի է բացել դերի համար",
+          "ru": "Его можно открыть роли",
+          "en": "You can share it with a role"
+        },
+        "why": {
+          "hy": "Git workspace-ը պատկանում է օգտատիրոջը, և ուրիշների համար բացել չի կարելի։",
+          "ru": "Git workspace принадлежит пользователю, открыть его другим нельзя.",
+          "en": "A Git workspace belongs to a user and can’t be shared."
+        }
+      },
+      {
+        "text": {
+          "hy": "Թիմի ամեն անդամ ստեղծում է իրենը",
+          "ru": "Каждый участник команды создаёт свой",
+          "en": "Each member of the team creates their own"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Փոփոխությունները փոխանակվում են repository-ի միջոցով։",
+          "ru": "Изменениями обмениваются через репозиторий.",
+          "en": "Changes are exchanged through the repository."
+        }
+      },
+      {
+        "text": {
+          "hy": "Task-ը կարող է դրա ֆայլերը կարդալ ըստ ժամանակացույցի",
+          "ru": "Task может читать его файлы по расписанию",
+          "en": "A task can read its files by schedule"
+        },
+        "why": {
+          "hy": "Դրա համար պետք է Git repository clone. դրա տերը դերն է։",
+          "ru": "Для этого нужен Git repository clone: им владеет роль.",
+          "en": "For that you need a Git repository clone: it is owned by a role."
+        }
+      },
+      {
+        "text": {
+          "hy": "My Workspace-ը կարելի է միացնել repository-ի",
+          "ru": "My Workspace можно подключить к репозиторию",
+          "en": "You can connect your My Workspace to a repository"
+        },
+        "why": {
+          "hy": "Գոյություն ունեցող workspace-ը միացնել չի կարելի։ Repository-ից նորն են ստեղծում։",
+          "ru": "Существующий workspace подключить нельзя. Создают новый — из репозитория.",
+          "en": "You can’t connect an existing workspace. You create a new one from the repository."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-10",
+    "ref": "1.2.1#roles",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces",
+    "text": {
+      "hy": "Բացված SQL ֆայլում դերը փոխել ես SYSADMIN-ի։ Ֆայլի հարցումները դրանով աշխատում են, բայց workspace-ների ցանկը չի փոխվել։ Ինչո՞ւ։",
+      "ru": "В открытом SQL-файле вы переключили роль на SYSADMIN. Запросы в файле с ней работают, но список workspaces не изменился. Почему?",
+      "en": "In an open SQL file you switched the role to SYSADMIN. Queries in the file work with it, but the list of workspaces hasn’t changed. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ցանկը թարմացվում է օրը մեկ անգամ",
+          "ru": "Список обновляется раз в день",
+          "en": "The list is updated once a day"
+        },
+        "why": {
+          "hy": "Ցանկը կախված է դերից, ոչ թե ժամանակից։",
+          "ru": "Список зависит от роли, а не от времени.",
+          "en": "The list depends on the role, not on the time."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլի դերը գործում է միայն այդ ֆայլի հարցումների համար",
+          "ru": "Роль в файле действует только на запросы этого файла",
+          "en": "The role in a file works only for the queries of that file"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ցանկը կախված է օգտատիրոջ մենյուի դերից։",
+          "ru": "Список зависит от роли в меню пользователя.",
+          "en": "The list follows the role in the user menu."
+        }
+      },
+      {
+        "text": {
+          "hy": "SYSADMIN-ը workspace-ներ չի տեսնում",
+          "ru": "SYSADMIN не видит workspaces",
+          "en": "SYSADMIN never sees workspaces"
+        },
+        "why": {
+          "hy": "Այն տեսնում է իրեն բացված ընդհանուր workspace-ները, ինչպես ցանկացած դեր։",
+          "ru": "Он видит общие workspaces, к которым у него есть доступ, как любая роль.",
+          "en": "It sees the shared workspaces it has access to, like any role."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նախ ֆայլում պետք է կատարել USE ROLE",
+          "ru": "Сначала нужно выполнить в файле USE ROLE",
+          "en": "You have to run USE ROLE in the file first"
+        },
+        "why": {
+          "hy": "Դա էլ է դերը փոխում միայն ֆայլի հարցումների համար։",
+          "ru": "Это тоже меняет роль только для запросов файла.",
+          "en": "That also changes the role only for the file’s queries."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-11",
+    "ref": "1.2.1#roles",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-gs",
+    "text": {
+      "hy": "Քո հիմնական դերը ANALYST-ն է, ակտիվ է ENGINEER secondary role-ը։ Աղյուսակ ես ստեղծում։ Ո՞վ է դրա տերը։",
+      "ru": "Ваша основная роль — ANALYST, активна secondary role ENGINEER. Вы создаёте таблицу. Кто её владелец?",
+      "en": "Your primary role is ANALYST, and the secondary role ENGINEER is active. You create a table. Who owns it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Քո օգտատերը",
+          "ru": "Ваш пользователь",
+          "en": "Your user"
+        },
+        "why": {
+          "hy": "Սովորական schema-ում աղյուսակի տերը դերն է, ոչ թե մարդը։",
+          "ru": "В обычной схеме таблицей владеет роль, а не человек.",
+          "en": "In a regular schema a table is owned by a role, not by a person."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու դերը միասին",
+          "ru": "Обе роли вместе",
+          "en": "Both roles together"
+        },
+        "why": {
+          "hy": "Օբյեկտը միայն մեկ տեր ունի։",
+          "ru": "У объекта только один владелец.",
+          "en": "An object has only one owner."
+        }
+      },
+      {
+        "text": {
+          "hy": "ANALYST",
+          "ru": "ANALYST",
+          "en": "ANALYST"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Օբյեկտ ստեղծելը միշտ հիմնական դերով է։",
+          "ru": "Создание объектов всегда идёт от основной роли.",
+          "en": "Creating objects always goes by the primary role."
+        }
+      },
+      {
+        "text": {
+          "hy": "ENGINEER",
+          "ru": "ENGINEER",
+          "en": "ENGINEER"
+        },
+        "why": {
+          "hy": "Secondary role-երը իրավունքներ են ավելացնում եղած օբյեկտների վրա, բայց նորերը դրանց անունից չեն ստեղծվում։",
+          "ru": "Secondary roles добавляют права на существующие объекты, но новые от их имени не создаются.",
+          "en": "Secondary roles add rights on existing objects, but don’t create new ones."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-12",
+    "ref": "1.2.1#history",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Ի՞նչ ժամանակահատվածի հարցումներ է ցույց տալիս Snowsight-ի Query History էջը։",
+      "ru": "За какой период страница Query History в Snowsight показывает запросы?",
+      "en": "For what period does the Query History page in Snowsight show queries?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "24 ժամ",
+          "ru": "24 часа",
+          "en": "24 hours"
+        },
+        "why": {
+          "hy": "Այդքան պահվում է հարցման պահպանված արդյունքը։",
+          "ru": "Столько хранится сохранённый результат запроса.",
+          "en": "This is how long a saved query result is kept."
+        }
+      },
+      {
+        "text": {
+          "hy": "7 օր",
+          "ru": "7 дней",
+          "en": "7 days"
+        },
+        "why": {
+          "hy": "Դա INFORMATION_SCHEMA-ի QUERY_HISTORY ֆունկցիայի սահմանն է։",
+          "ru": "Это предел функции QUERY_HISTORY в INFORMATION_SCHEMA.",
+          "en": "This is the limit of the QUERY_HISTORY function in INFORMATION_SCHEMA."
+        }
+      },
+      {
+        "text": {
+          "hy": "365 օր",
+          "ru": "365 дней",
+          "en": "365 days"
+        },
+        "why": {
+          "hy": "Այդքան պահում է ACCOUNT_USAGE.QUERY_HISTORY view-ը։",
+          "ru": "Столько хранит представление ACCOUNT_USAGE.QUERY_HISTORY.",
+          "en": "The ACCOUNT_USAGE.QUERY_HISTORY view goes back that far."
+        }
+      },
+      {
+        "text": {
+          "hy": "14 օր",
+          "ru": "14 дней",
+          "en": "14 days"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ավելի հին հարցումները ACCOUNT_USAGE schema-ում են։",
+          "ru": "Более старые запросы есть в схеме ACCOUNT_USAGE.",
+          "en": "Older queries are in the ACCOUNT_USAGE schema."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-13",
+    "ref": "1.2.1#history",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "ACCOUNTADMIN դերով օգտատերը Query History-ում բացում է գործընկերոջ հարցումը։ Ի՞նչ նա չի տեսնի։",
+      "ru": "Пользователь с ролью ACCOUNTADMIN открывает запрос коллеги в Query History. Чего он не увидит?",
+      "en": "A user with the ACCOUNTADMIN role opens a colleague’s query in Query History. What will not be visible?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցման արդյունքը",
+          "ru": "Результат запроса",
+          "en": "The result of the query"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն կարող է տեսնել միայն հարցումը կատարողը։",
+          "ru": "Его может посмотреть только тот, кто выполнил запрос.",
+          "en": "Only the person who ran the query can view it."
+        }
+      },
+      {
+        "text": {
+          "hy": "SQL-ի տեքստը",
+          "ru": "Текст SQL",
+          "en": "The SQL text"
+        },
+        "why": {
+          "hy": "ACCOUNTADMIN-ը տեսնում է account-ի հարցումների տեքստը։",
+          "ru": "ACCOUNTADMIN видит текст запросов аккаунта.",
+          "en": "ACCOUNTADMIN sees the text of the account’s queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տևողությունը և warehouse-ը",
+          "ru": "Длительность и warehouse",
+          "en": "The duration and the warehouse"
+        },
+        "why": {
+          "hy": "Այս տվյալները տեսնում է յուրաքանչյուրը, ով հարցումը տեսնելու իրավունք ունի։",
+          "ru": "Эти сведения видны всем, у кого есть право видеть запрос.",
+          "en": "These details are open to anyone who has the right to see the query."
+        }
+      },
+      {
+        "text": {
+          "hy": "Query Profile-ը",
+          "ru": "Query Profile",
+          "en": "The Query Profile"
+        },
+        "why": {
+          "hy": "Պրոֆիլն օգնում է ադմինիստրատորին գտնել դանդաղ քայլերը, և այն հասանելի է։",
+          "ru": "Профиль помогает администратору найти медленные шаги, и он доступен.",
+          "en": "The profile helps the administrator find slow steps, and it is available."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-14",
+    "ref": "1.2.1#history",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Թիմի ղեկավարը պետք է տեսնի BI_WH warehouse-ի վրա կատարվող բոլոր հարցումները, և ոչ մի ավելորդ բան։ Ի՞նչ ես տալիս նրա դերին։",
+      "ru": "Руководитель команды должен видеть все запросы, которые выполняются на warehouse BI_WH, и ничего лишнего. Что выдать его роли?",
+      "en": "A team lead has to see all queries that run on the warehouse BI_WH, and nothing extra. What do you grant to the lead’s role?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "BI_WH-ի USAGE",
+          "ru": "USAGE на BI_WH",
+          "en": "USAGE on BI_WH"
+        },
+        "why": {
+          "hy": "Դա թույլ է տալիս այնտեղ հարցում կատարել, բայց ոչ տեսնել ուրիշներինը։",
+          "ru": "Он позволяет выполнять там запросы, но не видеть чужие.",
+          "en": "It lets the role run queries there, but not see other people’s."
+        }
+      },
+      {
+        "text": {
+          "hy": "BI_WH-ի MONITOR",
+          "ru": "MONITOR на BI_WH",
+          "en": "MONITOR on BI_WH"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն բացում է այդ warehouse-ի վրա բոլոր օգտատերերի հարցումները։",
+          "ru": "Он открывает запросы всех пользователей на этом warehouse.",
+          "en": "It opens the queries of all users on this warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "SELECT բոլոր աղյուսակների վրա",
+          "ru": "SELECT на все таблицы",
+          "en": "SELECT on all tables"
+        },
+        "why": {
+          "hy": "Դա տվյալներն է բացում, ոչ թե հարցումների պատմությունը։",
+          "ru": "Он открывает данные, а не историю запросов.",
+          "en": "It opens the data, not the history of queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "ACCOUNTADMIN դերը",
+          "ru": "Роль ACCOUNTADMIN",
+          "en": "The ACCOUNTADMIN role"
+        },
+        "why": {
+          "hy": "Կաշխատի, բայց այդ դերն account-ում գրեթե ամեն ինչ կարող է։",
+          "ru": "Это сработает, но эта роль может почти всё в аккаунте.",
+          "en": "It would work, but this role can do almost anything in the account."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-15",
+    "ref": "1.2.1#history",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/query_history",
+    "text": {
+      "hy": "Քեզ պետք են վերջին վեց ամսվա տասը ամենադանդաղ հարցումները։ Որտե՞ղ ես փնտրում։",
+      "ru": "Вам нужны десять самых медленных запросов за последние полгода. Где их искать?",
+      "en": "You need the ten slowest queries of the last six months. Where do you look?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Query History էջում՝ ըստ ժամանակի ֆիլտրով",
+          "ru": "На странице Query History с фильтром по времени",
+          "en": "On the Query History page, with a filter by time"
+        },
+        "why": {
+          "hy": "Ֆիլտրը միայն 14 օր է ընդգրկում։",
+          "ru": "Фильтр охватывает только 14 дней.",
+          "en": "The filter goes back only 14 days."
+        }
+      },
+      {
+        "text": {
+          "hy": "INFORMATION_SCHEMA.QUERY_HISTORY ֆունկցիայում",
+          "ru": "В функции INFORMATION_SCHEMA.QUERY_HISTORY",
+          "en": "In the function INFORMATION_SCHEMA.QUERY_HISTORY"
+        },
+        "why": {
+          "hy": "Այն վերադարձնում է միայն վերջին 7 օրվա հարցումները։",
+          "ru": "Она возвращает запросы только за последние 7 дней.",
+          "en": "It returns queries only for the last 7 days."
+        }
+      },
+      {
+        "text": {
+          "hy": "SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY view-ում",
+          "ru": "В представлении SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY",
+          "en": "In the view SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն պահում է վերջին մեկ տարվա հարցումները։",
+          "ru": "Оно хранит запросы за последний год.",
+          "en": "It keeps the queries of the last year."
+        }
+      },
+      {
+        "text": {
+          "hy": "Copy history-ում",
+          "ru": "В Copy history",
+          "en": "In Copy history"
+        },
+        "why": {
+          "hy": "Այնտեղ բեռնված ֆայլերն են, ոչ թե բոլոր հարցումները։",
+          "ru": "Там загруженные файлы, а не все запросы.",
+          "en": "It shows loaded files, not all queries."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-16",
+    "ref": "1.2.1#old",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-2260",
+    "text": {
+      "hy": "Հին կուրսն առաջարկում է գրաֆիկների էջ հավաքել Snowsight-ի Dashboards-ով։ Այսօր ինչո՞վ են դա անում։",
+      "ru": "Старый курс предлагает собрать страницу с графиками через Dashboards в Snowsight. Чем это делают сейчас?",
+      "en": "An old course tells you to build a chart page with Dashboards in Snowsight. What do you use for this today?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Streamlit հավելվածով կամ BI գործիքով",
+          "ru": "Приложением Streamlit или BI-инструментом",
+          "en": "A Streamlit app or a BI tool"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հենց այդ փոխարինումն է առաջարկում Snowflake-ը։",
+          "ru": "Эту замену предлагает сам Snowflake.",
+          "en": "These are the replacements Snowflake suggests."
+        }
+      },
+      {
+        "text": {
+          "hy": "Worksheet՝ մի քանի գրաֆիկով",
+          "ru": "Worksheet с несколькими графиками",
+          "en": "A worksheet with several charts"
+        },
+        "why": {
+          "hy": "Worksheets-ն էլ են հանել։ Դրանց տեղը Workspaces-ն է։",
+          "ru": "Worksheets тоже убрали. Их место заняли Workspaces.",
+          "en": "Worksheets have been removed too. Workspaces took their place."
+        }
+      },
+      {
+        "text": {
+          "hy": "Query Profile",
+          "ru": "Query Profile",
+          "en": "Query Profile"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս, թե ինչպես է կատարվել մեկ հարցումը, ոչ թե բիզնեսի գրաֆիկներ։",
+          "ru": "Он показывает, как выполнялся один запрос, а не графики для бизнеса.",
+          "en": "It shows how one query ran, not business charts."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչնչով, Snowflake-ում գրաֆիկ այլևս չեն կառուցում",
+          "ru": "Ничем, графики в Snowflake больше не строят",
+          "en": "Nothing, charts can no longer be built in Snowflake"
+        },
+        "why": {
+          "hy": "Workspaces-ը հարցման արդյունքից գրաֆիկ դեռ կառուցում է։",
+          "ru": "Workspaces по-прежнему строит график по результату запроса.",
+          "en": "Workspaces still builds a chart from a query result."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-17",
+    "ref": "1.2.2#ways",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/admin-account-identifier",
+    "text": {
+      "hy": "Account-ի identifier-ի ո՞ր ձևն է Snowflake-ը նախընտրում միացման կարգավորումներում։",
+      "ru": "Какой вид идентификатора аккаунта Snowflake предпочитает в настройках подключения?",
+      "en": "Which form of the account identifier does Snowflake prefer in connection settings?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ադմինիստրատորի email-ը",
+          "ru": "Email администратора",
+          "en": "The email of the administrator"
+        },
+        "why": {
+          "hy": "Email-ը մարդուն է ցույց տալիս, ոչ թե account-ը։",
+          "ru": "Email указывает на человека, а не на аккаунт.",
+          "en": "An email identifies a person, not an account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Լռելյայն warehouse-ի անունը",
+          "ru": "Имя warehouse по умолчанию",
+          "en": "The name of the default warehouse"
+        },
+        "why": {
+          "hy": "Warehouse-ն account-ի ներսի օբյեկտ է։",
+          "ru": "Warehouse — это объект внутри аккаунта.",
+          "en": "A warehouse is an object inside the account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Account locator-ը՝ region-ով",
+          "ru": "Account locator с регионом",
+          "en": "The account locator with the region"
+        },
+        "why": {
+          "hy": "Դեռ աշխատում է, բայց Snowflake-ն այս ձևը հնացած է համարում։",
+          "ru": "Он ещё работает, но Snowflake называет этот вид устаревшим.",
+          "en": "It still works, but Snowflake calls this format legacy."
+        }
+      },
+      {
+        "text": {
+          "hy": "organization-account",
+          "ru": "organization-account",
+          "en": "organization-account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Օրինակ՝ myorg-shop։",
+          "ru": "Например, myorg-shop.",
+          "en": "For example, myorg-shop."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-18",
+    "ref": "1.2.2#ways",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/guides-overview-connecting",
+    "text": {
+      "hy": "Վերլուծաբանը Snowsight-ից անցնում է VS Code-ի extension-ին և մուտք է գործում նույն դերով և նույն warehouse-ով։ Ի՞նչ կփոխվի։",
+      "ru": "Аналитик переходит из Snowsight в расширение VS Code и входит с той же ролью и тем же warehouse. Что изменится?",
+      "en": "An analyst moves from Snowsight to the VS Code extension and signs in with the same role and warehouse. What changes?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցումներն անվճար կդառնան, որովհետև կատարվում են համակարգչում",
+          "ru": "Запросы станут бесплатными, ведь они выполняются на компьютере",
+          "en": "Queries become free, because they run on the computer"
+        },
+        "why": {
+          "hy": "Դրանք առաջվա պես կատարվում են Snowflake-ի warehouse-ի վրա։",
+          "ru": "Они по-прежнему выполняются на warehouse в Snowflake.",
+          "en": "They still run on a warehouse in Snowflake."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն հարցումները գրելու տեղը",
+          "ru": "Только место, где пишут запросы",
+          "en": "Only the place where the queries are written"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Իրավունքներն ու հարցումների արժեքը նույնը կմնան։",
+          "ru": "Права и стоимость запросов останутся прежними.",
+          "en": "The rights and the cost of queries stay the same."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերլուծաբանը կտեսնի բոլոր դերերի աղյուսակները",
+          "ru": "Аналитик увидит таблицы всех ролей",
+          "en": "The analyst sees the tables of all roles"
+        },
+        "why": {
+          "hy": "Գործիքն իրավունք չի ավելացնում։ Ինչ է երևում, որոշում է դերը։",
+          "ru": "Инструмент не добавляет прав. Что видно, решает роль.",
+          "en": "Tools don’t add rights. The role decides what is visible."
+        }
+      },
+      {
+        "text": {
+          "hy": "Masking policy-ները կդադարեն գործել",
+          "ru": "Masking policies перестанут работать",
+          "en": "Masking policies stop working"
+        },
+        "why": {
+          "hy": "Policy-ները կիրառվում են Snowflake-ի ներսում, ուստի գործում են բոլոր գործիքների համար։",
+          "ru": "Политики применяются внутри Snowflake, поэтому действуют для всех инструментов.",
+          "en": "Policies are applied inside Snowflake, so every tool is affected."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-19",
+    "ref": "1.2.2#cli",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-cli/sql/execute-sql",
+    "text": {
+      "hy": "Ո՞ր հրամանն է Snowflake CLI-ով կատարում report.sql ֆայլը։",
+      "ru": "Какая команда выполняет файл report.sql через Snowflake CLI?",
+      "en": "Which command runs the file report.sql with Snowflake CLI?"
+    },
+    "options": [
+      {
+        "text": "snow sql -f report.sql",
+        "correct": true,
+        "why": {
+          "hy": "-f-ը SQL ֆայլ է ստանում։",
+          "ru": "-f принимает файл с SQL.",
+          "en": "-f takes a file with SQL."
+        }
+      },
+      {
+        "text": "snow sql -q report.sql",
+        "why": {
+          "hy": "-q-ն հարցման տեքստ է ստանում, և ֆայլի անունը կուղարկվեր որպես SQL։",
+          "ru": "-q принимает текст запроса, и имя файла ушло бы как SQL.",
+          "en": "-q takes the text of a query, so the file name would be sent as SQL."
+        }
+      },
+      {
+        "text": "snowsql -f report.sql",
+        "why": {
+          "hy": "Սա SnowSQL-ն է՝ ավելի հին կլիենտը։",
+          "ru": "Это SnowSQL, более старый клиент.",
+          "en": "This is SnowSQL, the older client."
+        }
+      },
+      {
+        "text": "snow stage copy report.sql",
+        "why": {
+          "hy": "Այս հրամանը ֆայլերը պատճենում է stage, բայց չի կատարում։",
+          "ru": "Эта команда копирует файлы в stage, а не выполняет их.",
+          "en": "This command copies files to a stage and doesn’t run them."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-20",
+    "ref": "1.2.2#cli",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-cli/sql/execute-sql",
+    "text": {
+      "hy": "report.sql ֆայլում գրված է SELECT COUNT(*) FROM <% db %>.sales.orders։ Ինչպե՞ս այն կատարես PROD բազայի համար։",
+      "ru": "В файле report.sql написано SELECT COUNT(*) FROM <% db %>.sales.orders. Как выполнить его для базы PROD?",
+      "en": "The file report.sql contains SELECT COUNT(*) FROM <% db %>.sales.orders. How do you run it for the database PROD?"
+    },
+    "options": [
+      {
+        "text": "snow sql -f report.sql -c prod",
+        "why": {
+          "hy": "-c-ն կարգավորման ֆայլից միացում է ընտրում։ Փոփոխականը չի լրացնում։",
+          "ru": "-c выбирает подключение из файла настроек. Переменную он не заполняет.",
+          "en": "-c chooses a connection from the settings file. It doesn’t fill in the variable."
+        }
+      },
+      {
+        "text": "snow sql -f report.sql -o db=prod",
+        "why": {
+          "hy": "-o-ն Snowflake CLI-ն չի ընդունում։ Այն SnowSQL-ից է։",
+          "ru": "Параметр -o Snowflake CLI не принимает. Он из SnowSQL.",
+          "en": "Snowflake CLI doesn’t accept -o. It belongs to SnowSQL."
+        }
+      },
+      {
+        "text": "snow sql -f report.sql -q \"db=prod\"",
+        "why": {
+          "hy": "-q-ն հարցման տեքստի համար է, ոչ թե փոփոխականի։",
+          "ru": "-q — для текста запроса, а не для переменной.",
+          "en": "-q is for the text of a query, not for a variable."
+        }
+      },
+      {
+        "text": "snow sql -f report.sql -D \"db=prod\"",
+        "correct": true,
+        "why": {
+          "hy": "-D-ն փոփոխականին արժեք է տալիս, մինչև SQL-ը կուղարկվի։",
+          "ru": "-D задаёт значение переменной до отправки SQL.",
+          "en": "-D gives the variable a value before the SQL is sent."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-21",
+    "ref": "1.2.2#files",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/put",
+    "text": {
+      "hy": "Քո համակարգչից internal stage պետք է ուղարկես 30 ֆայլ՝ ամեն մեկը 2 GB։ Ո՞ր երկու ձևը կաշխատի։",
+      "ru": "Нужно отправить 30 файлов по 2 GB с вашего компьютера в internal stage. Какие два способа подойдут?",
+      "en": "You have to send 30 files of 2 GB each from your computer to an internal stage. Which two ways work?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "PUT՝ Snowsight-ի SQL խմբագրիչում",
+          "ru": "PUT в редакторе SQL в Snowsight",
+          "en": "PUT in the Snowsight SQL editor"
+        },
+        "why": {
+          "hy": "PUT-ին սկավառակի մուտք է պետք, իսկ browser-ն այն չի տալիս։",
+          "ru": "PUT нужен доступ к диску, а браузер его не даёт.",
+          "en": "PUT needs access to your disk, and the browser doesn’t give it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մկնիկով բեռնել Snowsight-ում",
+          "ru": "Загрузка мышью в Snowsight",
+          "en": "Uploading with the mouse in Snowsight"
+        },
+        "why": {
+          "hy": "Այնտեղ ֆայլը կարող է լինել մինչև 250 MB։",
+          "ru": "Там файл может быть до 250 MB.",
+          "en": "There a file can be up to 250 MB."
+        }
+      },
+      {
+        "text": {
+          "hy": "PUT՝ snow sql-ով",
+          "ru": "PUT через snow sql",
+          "en": "PUT through snow sql"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowflake CLI-ն աշխատում է քո համակարգչում և կարդում է դրա ֆայլերը։",
+          "ru": "Snowflake CLI работает на вашем компьютере и читает его файлы.",
+          "en": "Snowflake CLI runs on your computer and can read its files."
+        }
+      },
+      {
+        "text": {
+          "hy": "PUT՝ SQL API-ով",
+          "ru": "PUT через SQL API",
+          "en": "PUT through the SQL API"
+        },
+        "why": {
+          "hy": "SQL API-ն ո՛չ PUT է աջակցում, ո՛չ GET։",
+          "ru": "SQL API не поддерживает ни PUT, ни GET.",
+          "en": "The SQL API supports neither PUT nor GET."
+        }
+      },
+      {
+        "text": {
+          "hy": "snow stage copy հրամանը",
+          "ru": "Команда snow stage copy",
+          "en": "The command snow stage copy"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն ֆայլեր է պատճենում համակարգչի և stage-ի միջև։",
+          "ru": "Она копирует файлы между компьютером и stage.",
+          "en": "It copies files between your computer and a stage."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-22",
+    "ref": "1.2.2#deploy",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-cli/streamlit-apps/manage-apps/deploy-app",
+    "text": {
+      "hy": "Ծրագրավորողն իր համակարգչում Streamlit հավելված է գրել։ Ի՞նչը մեկ հրամանով այն կստեղծի Snowflake-ում։",
+      "ru": "Разработчик написал приложение Streamlit на своём компьютере. Что одной командой создаст его в Snowflake?",
+      "en": "A developer wrote a Streamlit app on their computer. What creates it in Snowflake with one command?"
+    },
+    "options": [
+      {
+        "text": "snowsql -f streamlit_app.py",
+        "why": {
+          "hy": "SnowSQL-ը SQL ֆայլեր է կատարում։ Հավելված չի տեղադրում։",
+          "ru": "SnowSQL выполняет SQL-файлы. Приложения он не развёртывает.",
+          "en": "SnowSQL runs SQL files. It doesn’t deploy apps."
+        }
+      },
+      {
+        "text": "snow streamlit deploy",
+        "correct": true,
+        "why": {
+          "hy": "Այն վերբեռնում է ֆայլերը և ստեղծում Streamlit օբյեկտը։",
+          "ru": "Она загружает файлы и создаёт объект Streamlit.",
+          "en": "It uploads the files and creates the Streamlit object."
+        }
+      },
+      {
+        "text": "snow connection test",
+        "why": {
+          "hy": "Այն միայն ստուգում է միացումը։",
+          "ru": "Она только проверяет подключение.",
+          "en": "It only checks that the connection works."
+        }
+      },
+      {
+        "text": "snow object list streamlit",
+        "why": {
+          "hy": "Այն ցույց է տալիս արդեն եղած հավելվածները։",
+          "ru": "Она показывает уже созданные приложения.",
+          "en": "It lists the apps that already exist."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-23",
+    "ref": "1.2.2#deploy",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/cicd",
+    "text": {
+      "hy": "GitHub-ի pipeline-ը պետք է ամեն merge-ից հետո փոփոխությունները տեղադրի Snowflake-ում։ Մուտքի ո՞ր ձևն է դրա համար խորհուրդ տրվում։",
+      "ru": "Pipeline в GitHub должен развёртывать изменения в Snowflake после каждого merge. Какой способ входа для него рекомендован?",
+      "en": "A pipeline in GitHub has to deploy to Snowflake after every merge. What is the recommended way for it to sign in?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Merge արած ծրագրավորողի մուտքը browser-ով",
+          "ru": "Вход через браузер разработчика, который сделал merge",
+          "en": "Browser sign-in of the developer who did the merge"
+        },
+        "why": {
+          "hy": "Pipeline-ի մոտ մարդ չկա, որ browser-ով մուտք գործի։",
+          "ru": "Рядом с pipeline нет человека, который войдёт через браузер.",
+          "en": "There is no person at the pipeline to sign in through a browser."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ադմինիստրատորի գաղտնաբառը՝ պահված repository-ում",
+          "ru": "Пароль администратора, сохранённый в репозитории",
+          "en": "An administrator’s password saved in the repository"
+        },
+        "why": {
+          "hy": "Լրիվ մուտք կստանան բոլորը, ովքեր կարդում են repository-ն։",
+          "ru": "Полный доступ получат все, кто читает репозиторий.",
+          "en": "Everyone who can read the repository would get full access."
+        }
+      },
+      {
+        "text": {
+          "hy": "Service user՝ workload identity federation-ով",
+          "ru": "Service user с workload identity federation",
+          "en": "A service user with workload identity federation"
+        },
+        "correct": true,
+        "why": {
+          "hy": "GitHub-ը կարճատև token է ստանում, և երկարատև գաղտնիք չի պահվում։",
+          "ru": "GitHub получает короткоживущий токен, а долгоживущий секрет нигде не хранится.",
+          "en": "GitHub gets a short-lived token, and no long-lived secret is stored."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առանց մուտքի. Snowflake CLI-ին այն պետք չէ",
+          "ru": "Без входа: Snowflake CLI обходится без него",
+          "en": "No sign-in: Snowflake CLI works without it"
+        },
+        "why": {
+          "hy": "Ցանկացած կլիենտ պետք է մուտք գործի և աշխատում է դերի իրավունքներով։",
+          "ru": "Входить должен любой клиент, и работает он с правами роли.",
+          "en": "Every client has to sign in and works with the rights of a role."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-24",
+    "ref": "1.2.2#snowsql",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowsql-migrate",
+    "text": {
+      "hy": "Ի՞նչն է այսօր ճիշտ SnowSQL-ի մասին։",
+      "ru": "Что сейчас верно о SnowSQL?",
+      "en": "What is true about SnowSQL today?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այն հանել են, և այլևս չի միանում",
+          "ru": "Его убрали, и он больше не подключается",
+          "en": "It has been removed and no longer connects"
+        },
+        "why": {
+          "hy": "1.5 տարբերակն աջակցվում է մինչև 2028-ի ապրիլը։",
+          "ru": "Версия 1.5 поддерживается до апреля 2028 года.",
+          "en": "Version 1.5 is supported until April 2028."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն վերանվանել են Snowflake CLI",
+          "ru": "Его переименовали в Snowflake CLI",
+          "en": "It was renamed to Snowflake CLI"
+        },
+        "why": {
+          "hy": "Դրանք երկու ծրագիր են՝ տարբեր հրամաններով և կարգավորումներով։",
+          "ru": "Это две программы с разными командами и настройками.",
+          "en": "These are two programs with different commands and settings."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն այն կարող է PUT կատարել",
+          "ru": "Только он умеет выполнять PUT",
+          "en": "It is the only client that can run PUT"
+        },
+        "why": {
+          "hy": "PUT կատարում են նաև Snowflake CLI-ն և driver-ները։",
+          "ru": "PUT выполняют и Snowflake CLI, и drivers.",
+          "en": "Snowflake CLI and drivers can run PUT too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն աջակցվում է, բայց նոր հնարավորություններ չի ստանում",
+          "ru": "Его поддерживают, но новых возможностей он не получает",
+          "en": "It is supported, but gets no new features"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Նորն ավելանում է միայն Snowflake CLI-ում։",
+          "ru": "Новое появляется только в Snowflake CLI.",
+          "en": "New features appear only in Snowflake CLI."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-25",
+    "ref": "1.2.2#snowsql",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowsql-migrate",
+    "text": {
+      "hy": "Թիմը տվել է alias snowsql='snow sql', որ հին script-երն աշխատեն Snowflake CLI-ով։ Ո՞ր կանչը կդադարի աշխատել։",
+      "ru": "Команда задала alias snowsql='snow sql', чтобы старые скрипты работали через Snowflake CLI. Какой вызов перестанет работать?",
+      "en": "A team set alias snowsql='snow sql' so that old scripts use Snowflake CLI. Which call will stop working?"
+    },
+    "options": [
+      {
+        "text": "snowsql -c dev -f load.sql",
+        "why": {
+          "hy": "Երկու կլիենտն էլ հասկանում է -c-ն և -f-ը։",
+          "ru": "Оба клиента понимают -c и -f.",
+          "en": "Both clients understand -c and -f."
+        }
+      },
+      {
+        "text": "snowsql -f load.sql -o output_format=csv",
+        "correct": true,
+        "why": {
+          "hy": "Snowflake CLI-ն -o չի ընդունում։ Դրա փոխարեն կա --format CSV։",
+          "ru": "Snowflake CLI не принимает -o. Вместо него есть --format CSV.",
+          "en": "Snowflake CLI doesn’t accept -o. It has --format CSV instead."
+        }
+      },
+      {
+        "text": "snowsql -q \"SELECT CURRENT_USER()\"",
+        "why": {
+          "hy": "-q-ն երկուսում էլ նույն կերպ է աշխատում։",
+          "ru": "-q в обоих работает одинаково.",
+          "en": "-q works the same way in both."
+        }
+      },
+      {
+        "text": "snowsql -f load.sql -D db=prod",
+        "why": {
+          "hy": "-D-ն աշխատում է երկուսում էլ, և ֆայլի &db-ն Snowflake CLI-ն էլ է հասկանում։",
+          "ru": "-D работает в обоих, и &db в файле Snowflake CLI тоже понимает.",
+          "en": "-D works in both, and Snowflake CLI also understands &db in the file."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-26",
+    "ref": "1.2.2#vscode",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/vscode-ext",
+    "text": {
+      "hy": "VS Code-ի extension-ում հարցում ես կատարում, հետո՝ SELECT LAST_QUERY_ID()։ Վերադառնում է ոչ քո հարցման ID-ն։ Ինչո՞ւ։",
+      "ru": "В расширении VS Code вы выполняете запрос, а затем SELECT LAST_QUERY_ID(). Возвращается ID не вашего запроса. Почему?",
+      "en": "In the VS Code extension you run a query and then SELECT LAST_QUERY_ID(). It returns an ID that isn’t your query’s. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Քո հարցումից հետո extension-ը DESC RESULT է կատարել",
+          "ru": "После вашего запроса расширение выполнило DESC RESULT",
+          "en": "The extension ran DESC RESULT after your query"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն դա անում է ամեն հարցումից հետո, որ ցույց տա արդյունքը։",
+          "ru": "Оно делает это после каждого запроса, чтобы показать результат.",
+          "en": "It does this after each query to show the result."
+        }
+      },
+      {
+        "text": {
+          "hy": "VS Code-ում ամեն հարցում նոր account է բացում",
+          "ru": "Каждый запрос в VS Code открывает новый аккаунт",
+          "en": "Each query in VS Code opens a new account"
+        },
+        "why": {
+          "hy": "Բոլոր հարցումները գնում են այն account, որտեղ մուտք ես գործել։",
+          "ru": "Все запросы идут в аккаунт, в который вы вошли.",
+          "en": "All queries go to the account you signed in to."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆունկցիան աշխատում է միայն Snowsight-ում",
+          "ru": "Функция работает только в Snowsight",
+          "en": "The function works only in Snowsight"
+        },
+        "why": {
+          "hy": "Սա սովորական SQL ֆունկցիա է և աշխատում է ցանկացած կլիենտում։",
+          "ru": "Это обычная функция SQL, она работает в любом клиенте.",
+          "en": "It is an ordinary SQL function and works in any client."
+        }
+      },
+      {
+        "text": {
+          "hy": "Քո հարցումը warehouse չի օգտագործել",
+          "ru": "Ваш запрос не использовал warehouse",
+          "en": "Your query didn’t use a warehouse"
+        },
+        "why": {
+          "hy": "Հարցումը ID է ստանում և՛ warehouse-ով, և՛ առանց դրա։",
+          "ru": "ID есть у запроса и с warehouse, и без него.",
+          "en": "A query gets an ID with or without a warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.2-27",
+    "ref": "1.2.2#choose",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/terraform",
+    "text": {
+      "hy": "Ընկերությունն ուզում է իր warehouse-ները, բազաներն ու դերերը նկարագրել ֆայլերում, ամեն փոփոխություն ստուգել Git-ում և հետո կիրառել։ Ո՞ր գործիքն է դրա համար։",
+      "ru": "Компания хочет описать свои warehouses, базы и роли в файлах, проверять каждое изменение в Git и затем применять его. Какой инструмент для этого создан?",
+      "en": "A company wants to describe its warehouses, databases and roles in files, review every change in Git and then apply it. Which tool is made for this?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "SQL API",
+          "ru": "SQL API",
+          "en": "The SQL API"
+        },
+        "why": {
+          "hy": "Այն SQL է ուղարկում HTTP-ով և ֆայլերը չի համեմատում account-ի հետ։",
+          "ru": "Он отправляет SQL по HTTP и не сравнивает файлы с аккаунтом.",
+          "en": "It sends SQL over HTTP and doesn’t compare files with the account."
+        }
+      },
+      {
+        "text": {
+          "hy": "JDBC driver",
+          "ru": "JDBC driver",
+          "en": "The JDBC driver"
+        },
+        "why": {
+          "hy": "Այն Java ծրագրերն է միացնում Snowflake-ին։",
+          "ru": "Он подключает к Snowflake программы на Java.",
+          "en": "It connects Java programs to Snowflake."
+        }
+      },
+      {
+        "text": {
+          "hy": "Terraform provider",
+          "ru": "Terraform provider",
+          "en": "The Terraform provider"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Terraform-ը նկարագրությունը համեմատում է account-ի հետ և կազմում փոփոխությունների պլան։",
+          "ru": "Terraform сравнивает описание с аккаунтом и составляет план изменений.",
+          "en": "Terraform compares the description with the account and makes a plan of changes."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ընդհանուր workspace",
+          "ru": "Общий workspace",
+          "en": "A shared workspace"
+        },
+        "why": {
+          "hy": "Այն պահում է թիմի ֆայլերը, բայց account-ի վրա չի կիրառում։",
+          "ru": "Он хранит файлы команды, но не применяет их к аккаунту.",
+          "en": "It keeps files for a team, but doesn’t apply them to the account."
+        }
+      }
+    ]
+  }
+]

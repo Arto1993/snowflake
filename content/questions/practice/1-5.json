@@ -1,0 +1,2023 @@
+[
+  {
+    "id": "1.5-01",
+    "ref": "1.5.1#partitions",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions",
+    "text": {
+      "hy": "Ի՞նչ է պետք անել, որ նոր սովորական աղյուսակը պահվի micro-partition-ներով։",
+      "ru": "Что нужно сделать, чтобы новая обычная таблица хранилась в micro-partitions?",
+      "en": "What do you need to do so that a new regular table is stored in micro-partitions?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "CREATE TABLE-ում գրել PARTITION BY",
+          "ru": "Написать PARTITION BY в CREATE TABLE",
+          "en": "Write PARTITION BY in CREATE TABLE"
+        },
+        "why": {
+          "hy": "Սովորական աղյուսակները դա չունեն։ Այն կա external և Iceberg աղյուսակների համար։",
+          "ru": "У обычных таблиц такого выражения нет. Оно есть у external tables и Iceberg-таблиц.",
+          "en": "Regular tables have no such clause. It exists for external and Iceberg tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տալ clustering key",
+          "ru": "Задать clustering key",
+          "en": "Set a clustering key"
+        },
+        "why": {
+          "hy": "Key-ը փոխում է տողերի խմբավորումը, բայց micro-partition-ներ կան նաև առանց դրա։",
+          "ru": "Ключ меняет группировку строк, но micro-partitions есть и без него.",
+          "en": "A key changes how rows are grouped, but the micro-partitions exist without it too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, Snowflake-ն ինքն է անում",
+          "ru": "Ничего, Snowflake делает это сам",
+          "en": "Nothing, Snowflake does it itself"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն աղյուսակ բաժանվում է ինքնաշխատ՝ տողերի գալու հերթականությամբ։",
+          "ru": "Каждая таблица делится автоматически, в порядке поступления строк.",
+          "en": "Every table is split automatically, in the order in which rows arrive."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պարամետրով ընտրել partition-ի չափը",
+          "ru": "Выбрать размер партиции параметром",
+          "en": "Choose the partition size with a parameter"
+        },
+        "why": {
+          "hy": "Չափն ընտրում է Snowflake-ը, և այն տալ չի կարելի։",
+          "ru": "Размер выбирает Snowflake, задать его нельзя.",
+          "en": "Snowflake chooses the size, and you can’t set it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-02",
+    "ref": "1.5.1#partitions",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions",
+    "text": {
+      "hy": "Որքա՞ն տվյալ կա մեկ micro-partition-ում։",
+      "ru": "Сколько данных в одной micro-partition?",
+      "en": "How much data is in one micro-partition?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "50-ից 500 MB սկավառակի վրա՝ սեղմելուց հետո",
+          "ru": "От 50 до 500 MB на диске, после сжатия",
+          "en": "50 to 500 MB on disk, after compression"
+        },
+        "why": {
+          "hy": "Թվերը ճիշտ են, բայց վերաբերում են սեղմելուց առաջ եղած տվյալներին։ Սկավառակի վրա չափը փոքր է։",
+          "ru": "Числа верные, но они относятся к данным до сжатия. На диске размер меньше.",
+          "en": "The numbers are right, but they are for data before compression. On disk it is smaller."
+        }
+      },
+      {
+        "text": {
+          "hy": "50-ից 500 MB մինչև սեղմելը",
+          "ru": "От 50 до 500 MB до сжатия",
+          "en": "50 to 500 MB before compression"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տվյալները միշտ սեղմված են պահվում, ուստի սկավառակի վրա ավելի քիչ տեղ են զբաղեցնում։",
+          "ru": "Данные всегда хранятся сжатыми, поэтому на диске места уходит меньше.",
+          "en": "Since data is always stored compressed, it takes less space on disk."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ուղիղ 16 MB",
+          "ru": "Ровно 16 MB",
+          "en": "Exactly 16 MB"
+        },
+        "why": {
+          "hy": "Չափը ֆիքսված չէ, կախված է տվյալներից։",
+          "ru": "Размер не фиксирован, он зависит от данных.",
+          "en": "The size isn’t fixed: it depends on the data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որքան գալիս է մեկ օրում",
+          "ru": "Столько, сколько приходит за день",
+          "en": "As much as there is in one day"
+        },
+        "why": {
+          "hy": "Բաժանումն ըստ չափի և տողերի հերթականության է, ոչ թե օրացույցի։",
+          "ru": "Деление идёт по размеру и порядку строк, а не по календарю.",
+          "en": "Splitting goes by size and the order of rows, not by calendar."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-03",
+    "ref": "1.5.1#pruning",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions",
+    "text": {
+      "hy": "Աղյուսակը բեռնվում է ըստ ամսաթվի։ WHERE order_date = (SELECT MAX(order_date) FROM orders) պայմանով հարցումը կարդում է բոլոր micro-partition-ները։ Ինչո՞ւ։",
+      "ru": "Таблица загружается по датам. Запрос с WHERE order_date = (SELECT MAX(order_date) FROM orders) читает все micro-partitions. Почему?",
+      "en": "A table is loaded by date. A query with WHERE order_date = (SELECT MAX(order_date) FROM orders) reads all micro-partitions. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակը clustering key չունի",
+          "ru": "У таблицы нет clustering key",
+          "en": "The table has no clustering key"
+        },
+        "why": {
+          "hy": "Այն բեռնվում է ըստ ամսաթվի, ուրեմն առանց key-ի էլ դասավորված է ըստ ամսաթվի։",
+          "ru": "Она загружается по датам, значит, и без ключа упорядочена по дате.",
+          "en": "It is loaded by date, so it is already ordered by date without a key."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ը միջակայքերը պահում է թվերի, բայց ոչ ամսաթվերի համար",
+          "ru": "Snowflake хранит диапазоны значений для чисел, но не для дат",
+          "en": "Snowflake keeps value ranges for numbers but not for dates"
+        },
+        "why": {
+          "hy": "Ամսաթվերի համար էլ է պահում։ Հաստատուն ամսաթվով ընդամենը մի քանի կտոր կկարդացվեր։",
+          "ru": "Для дат он их тоже хранит. С датой-константой прочиталось бы всего несколько кусков.",
+          "en": "It keeps them for dates too. With a constant date only a few pieces would be read."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը շատ փոքր է",
+          "ru": "Warehouse слишком маленький",
+          "en": "The warehouse is too small"
+        },
+        "why": {
+          "hy": "Չափն ազդում է կարդալու արագության վրա, ոչ թե բաց թողնվող micro-partition-ների քանակի։",
+          "ru": "Размер влияет на скорость чтения, а не на то, сколько micro-partitions пропускается.",
+          "en": "The size affects the speed of reading, not how many micro-partitions are skipped."
+        }
+      },
+      {
+        "text": {
+          "hy": "Subquery-ով պայմանը pruning-ի համար չի օգտագործվում",
+          "ru": "Условие с подзапросом не используется для pruning",
+          "en": "A condition with a subquery isn’t used for pruning"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Նույնիսկ եթե subquery-ն մեկ հաստատուն է տալիս։ Եթե ամսաթիվը գիտես, ուղիղ գրիր այն։",
+          "ru": "Даже если подзапрос возвращает одну константу. Если дата известна, напишите её прямо.",
+          "en": "This is so even if the subquery returns one constant. If you know the date, write it directly."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-04",
+    "ref": "1.5.1#pruning",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions",
+    "text": {
+      "hy": "Ո՞ր երկու բանն են Snowflake-ին թույլ տալիս կարդալ մեծ սովորական աղյուսակի միայն փոքր մասը։",
+      "ru": "Какие две вещи позволяют Snowflake читать лишь малую часть большой обычной таблицы?",
+      "en": "Which two things let Snowflake read only a small part of a large regular table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ամեն micro-partition-ում հայտնի է յուրաքանչյուր սյունակի արժեքների միջակայքը",
+          "ru": "В каждой micro-partition известен диапазон значений каждого столбца",
+          "en": "It keeps the range of values of each column in every micro-partition"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Միջակայքից երևում է, թե որ կտորներում հարմար տող լինել չի կարող, և դրանք բաց են թողնվում։",
+          "ru": "По диапазону видно, в каких кусках подходящих строк быть не может, и они пропускаются.",
+          "en": "By the range it sees which pieces can’t have suitable rows, and skips them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Primary key-ով index է կառուցվում",
+          "ru": "По primary key строится индекс",
+          "en": "It builds an index on the primary key"
+        },
+        "why": {
+          "hy": "Սովորական աղյուսակներն այդպիսի index չունեն։ Index-ներ կան hybrid table-ներում։",
+          "ru": "У обычных таблиц такого индекса нет. Индексы есть в hybrid tables.",
+          "en": "Regular tables have no such index. Indexes exist in hybrid tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն հարցումից առաջ աղյուսակը դասավորվում է",
+          "ru": "Перед каждым запросом таблица сортируется",
+          "en": "It sorts the table before each query"
+        },
+        "why": {
+          "hy": "Դրա համար այն ամբողջը պետք կլիներ կարդալ։ Կարգը տալիս է բեռնումը կամ clustering key-ը։",
+          "ru": "Для этого её пришлось бы прочитать целиком. Порядок даёт загрузка или clustering key.",
+          "en": "That would mean reading it all. The order comes from loading or from a clustering key."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սյունակները պահվում են առանձին",
+          "ru": "Столбцы хранятся отдельно",
+          "en": "Columns are stored separately"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կարդացվում են միայն հարցման մեջ նշված սյունակները։",
+          "ru": "Читаются только столбцы, названные в запросе.",
+          "en": "Only the columns named in the query are read."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամբողջ աղյուսակը warehouse է պատճենվում դեռ առաջին հարցումից առաջ",
+          "ru": "Вся таблица копируется в warehouse ещё до первого запроса",
+          "en": "It copies the whole table to the warehouse before the first query runs"
+        },
+        "why": {
+          "hy": "Warehouse-ը cache-ում պահում է միայն այն, ինչ հարցումներն արդեն կարդացել են։",
+          "ru": "Warehouse лишь кеширует то, что запросы уже прочитали.",
+          "en": "A warehouse only caches what queries have already read."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-05",
+    "ref": "1.5.1#depth",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/system_clustering_depth",
+    "text": {
+      "hy": "SYSTEM$CLUSTERING_DEPTH('orders', '(order_date)')-ը վերադարձրեց 1։ Ի՞նչ է դա նշանակում։",
+      "ru": "SYSTEM$CLUSTERING_DEPTH('orders', '(order_date)') вернула 1. Что это значит?",
+      "en": "SYSTEM$CLUSTERING_DEPTH('orders', '(order_date)') returned 1. What does it mean?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Micro-partition-ների ամսաթվերի միջակայքերը չեն համընկնում",
+          "ru": "Диапазоны дат в micro-partitions не пересекаются",
+          "en": "The date ranges of micro-partitions don’t overlap"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այս սյունակի համար սա հնարավոր լավագույն կարգն է։",
+          "ru": "Для этого столбца это наилучший возможный порядок.",
+          "en": "This is the best possible order for this column."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը շատ վատ է դասավորված, key է պետք",
+          "ru": "Таблица упорядочена очень плохо, ей нужен ключ",
+          "en": "The table is ordered very badly and needs a key"
+        },
+        "why": {
+          "hy": "Հակառակն է. որքան մեծ է թիվը, այնքան վատ է կարգը։",
+          "ru": "Наоборот: чем больше число, тем хуже порядок.",
+          "en": "It’s the other way round: the larger the number, the worse the order."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակում միայն մեկ micro-partition կա",
+          "ru": "В таблице только одна micro-partition",
+          "en": "The table has only one micro-partition"
+        },
+        "why": {
+          "hy": "Թիվը ցույց է տալիս համընկնումը, ոչ թե քանակը։ 1 խորություն կարող է ունենալ նաև հսկայական աղյուսակը։",
+          "ru": "Число показывает пересечение, а не количество. Глубина 1 бывает и у огромной таблицы.",
+          "en": "The number shows overlap, not the count. A huge table can have a depth of 1 too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը դատարկ է",
+          "ru": "Таблица пуста",
+          "en": "The table is empty"
+        },
+        "why": {
+          "hy": "Դատարկ աղյուսակի խորությունը 0 է։",
+          "ru": "У пустой таблицы глубина равна 0.",
+          "en": "For an empty table the depth is 0."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-06",
+    "ref": "1.5.1#depth",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions",
+    "text": {
+      "hy": "10 TB աղյուսակում clustering depth-ը order_date-ով 1,3 է, իսկ customer_id-ով՝ 4000։ Ո՞ր եզրակացությունն է ճիշտ։",
+      "ru": "В таблице на 10 TB глубина кластеризации по order_date равна 1,3, а по customer_id — 4000. Какой вывод верен?",
+      "en": "In a 10 TB table the clustering depth by order_date is 1.3, and by customer_id it is 4,000. Which conclusion is right?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակը փչացած է, պետք է նորից բեռնել",
+          "ru": "Таблица испорчена, её нужно загрузить заново",
+          "en": "The table is broken and has to be loaded again"
+        },
+        "why": {
+          "hy": "Սա նորմալ է. ըստ ամսաթվի բեռնված տվյալները հաճախորդներով խառն են։",
+          "ru": "Это нормально: данные, загруженные по датам, по клиентам перемешаны.",
+          "en": "This is normal: data loaded by date is ordered by date and mixed by customer."
+        }
+      },
+      {
+        "text": {
+          "hy": "customer_id-ով filter-ը քիչ է բաց թողնում, ամսաթվով filter-ը՝ շատ",
+          "ru": "Фильтр по customer_id пропускает мало, а фильтр по дате много",
+          "en": "A filter by customer_id skips little, a filter by date skips a lot"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մեկ հաճախորդը կարող է լինել հազարավոր կտորներում, իսկ մեկ ամսաթիվը՝ միայն մեկ-երկուսում։",
+          "ru": "Один клиент может быть в тысячах кусков, а одна дата — лишь в одном-двух.",
+          "en": "One customer can be in thousands of pieces, while one date is only in one or two."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամսաթվով filter-ը քիչ է բաց թողնում, customer_id-ով filter-ը՝ շատ",
+          "ru": "Фильтр по дате пропускает мало, а фильтр по customer_id много",
+          "en": "A filter by date skips little, a filter by customer_id skips a lot"
+        },
+        "why": {
+          "hy": "Հակառակն է. փոքր խորությունը լավ է։",
+          "ru": "Наоборот: маленькая глубина — это хорошо.",
+          "en": "It’s the other way round: a small depth is good."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պարտադիր պետք է clustering key customer_id-ով",
+          "ru": "Обязательно нужен clustering key по customer_id",
+          "en": "You must set a clustering key on customer_id"
+        },
+        "why": {
+          "hy": "Միայն եթե հարցումների մեծ մասը filter է անում հաճախորդներով և շատ դանդաղ է։ Խորությունն ինքնին պատճառ չէ։",
+          "ru": "Только если большинство запросов фильтрует по клиентам и они слишком медленны. Сама глубина — не причина.",
+          "en": "Only if most queries filter by customers and are too slow. The depth alone isn’t a reason."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-07",
+    "ref": "1.5.1#key",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-keys",
+    "text": {
+      "hy": "Ո՞ր աղյուսակի համար clustering key-ը, ամենայն հավանականությամբ, արդարացված կլինի։",
+      "ru": "Для какой таблицы clustering key скорее всего окупится?",
+      "en": "For which table is a clustering key most likely to pay off?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "500 MB, dashboard-ները կարդում են րոպեն մեկ",
+          "ru": "500 MB, её каждую минуту читают dashboards",
+          "en": "500 MB, read by dashboards every minute"
+        },
+        "why": {
+          "hy": "Ընդամենը մի քանի micro-partition կա, բաց թողնելու բան գրեթե չկա։",
+          "ru": "В ней всего несколько micro-partitions, пропускать почти нечего.",
+          "en": "There are just a few micro-partitions, so there is almost nothing to skip."
+        }
+      },
+      {
+        "text": {
+          "hy": "12 TB, տողերն ամբողջ օրը փոխվում են, կարդում են ամիսը մեկ",
+          "ru": "12 TB, строки меняются весь день, читают раз в месяц",
+          "en": "12 TB, rows change all day, read once a month"
+        },
+        "why": {
+          "hy": "Կարգը պահելը թանկ կլինի, իսկ օգուտ գրեթե ոչ ոք չի ստանա։",
+          "ru": "Поддержка обойдётся дорого, а пользы почти никому не будет.",
+          "en": "Maintenance would cost much, and almost nobody would benefit from it."
+        }
+      },
+      {
+        "text": {
+          "hy": "12 TB, բեռնում են օրը մեկ, հարցումների մեծ մասը filter է անում ըստ մարզի",
+          "ru": "12 TB, загружают раз в день, большинство запросов фильтрует по региону",
+          "en": "12 TB, loaded once a day, most queries filter by region"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մեծ է, հազվադեպ է փոխվում, և մեկ key-ը օգնում է հարցումների մեծ մասին։",
+          "ru": "Она большая, меняется редко, и один ключ помогает большинству запросов.",
+          "en": "It is large, changes rarely, and one key helps most queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "12 TB, ամեն հարցում կարդում է բոլոր տողերը",
+          "ru": "12 TB, каждый запрос читает все строки",
+          "en": "12 TB, every query reads all rows"
+        },
+        "why": {
+          "hy": "Եթե բոլոր տողերն են պետք, ոչ մի կարգի դեպքում բաց թողնելու բան չկա։",
+          "ru": "Если нужны все строки, ничего не пропустить при любом порядке.",
+          "en": "If all rows are needed, nothing can be skipped in any order."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-08",
+    "ref": "1.5.1#key",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-keys",
+    "text": {
+      "hy": "Հարցումները filter են անում country-ով (մոտ 200 արժեք) և created_at-ով, որը նանովայրկյաններով timestamp է։ Ո՞ր clustering key-ն է ամենահարմարը։",
+      "ru": "Запросы фильтруют по country (около 200 значений) и по created_at, это timestamp с наносекундами. Какой clustering key подойдёт лучше всего?",
+      "en": "Queries filter by country (about 200 values) and by created_at, a timestamp with nanoseconds. Which clustering key fits best?"
+    },
+    "options": [
+      {
+        "text": "CLUSTER BY (created_at)",
+        "why": {
+          "hy": "Գրեթե բոլոր արժեքները տարբեր են, իսկ երկիրը key-ում չկա։",
+          "ru": "Почти все значения разные, а страны в ключе нет.",
+          "en": "Almost every value is different, and the country isn’t in the key."
+        }
+      },
+      {
+        "text": "CLUSTER BY (created_at, country)",
+        "why": {
+          "hy": "Այդքան ճշգրիտ ժամանակից հետո երկիրն այլևս կարգի վրա չի ազդում։",
+          "ru": "После столь точного времени страна на порядок уже не влияет.",
+          "en": "After such a precise time, the country no longer affects the order."
+        }
+      },
+      {
+        "text": "CLUSTER BY (TO_DATE(created_at), country, id)",
+        "why": {
+          "hy": "Եզակի id-ն ծախս է ավելացնում, իսկ առաջինը պետք է լինի քիչ արժեքներով սյունակը։",
+          "ru": "Уникальный id добавляет расходов, а первым должен идти столбец с меньшим числом значений.",
+          "en": "A unique id adds cost, and the column with fewer values should be first."
+        }
+      },
+      {
+        "text": "CLUSTER BY (country, TO_DATE(created_at))",
+        "correct": true,
+        "why": {
+          "hy": "Նախ քիչ արժեքներով սյունակը, հետո ամսաթիվը, որը պահպանում է timestamp-ի հերթականությունը։",
+          "ru": "Сначала столбец с меньшим числом значений, затем дата, которая сохраняет порядок timestamp.",
+          "en": "First the column with fewer values, then the date, which keeps the order of the timestamp."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-09",
+    "ref": "1.5.1#auto",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-auto-reclustering",
+    "text": {
+      "hy": "Ի՞նչ է պետք, որ Automatic Clustering-ը պահպանի key ունեցող աղյուսակի կարգը։",
+      "ru": "Что нужно, чтобы Automatic Clustering поддерживал порядок в таблице с ключом?",
+      "en": "What do you need so that Automatic Clustering maintains a table with a key?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Առանձին warehouse՝ Large կամ ավելի մեծ",
+          "ru": "Отдельный warehouse размера Large или больше",
+          "en": "A separate warehouse of size Large or bigger"
+        },
+        "why": {
+          "hy": "Ծառայությունը serverless է. հաշվարկը տրամադրում է Snowflake-ը։",
+          "ru": "Сервис работает serverless: вычисления предоставляет Snowflake.",
+          "en": "The service is serverless: Snowflake provides the compute."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, ինքն է աշխատում և credit է ծախսում",
+          "ru": "Ничего, он работает сам и расходует credits",
+          "en": "Nothing, it works by itself and uses credits"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Աշխատում է հետին պլանում, երբ դա օգուտ է տալիս աղյուսակին։ Կանգնեցնել կարելի է SUSPEND RECLUSTER-ով։",
+          "ru": "Он работает в фоне, когда таблице это полезно. Остановить его можно через SUSPEND RECLUSTER.",
+          "en": "It runs in the background when the table will benefit. You can stop it with SUSPEND RECLUSTER."
+        }
+      },
+      {
+        "text": {
+          "hy": "Task, որն ամեն գիշեր կատարում է ALTER TABLE … RECLUSTER",
+          "ru": "Task, который каждую ночь запускает ALTER TABLE … RECLUSTER",
+          "en": "A task that runs ALTER TABLE … RECLUSTER every night"
+        },
+        "why": {
+          "hy": "Ձեռքով reclustering-ը հնացած է։",
+          "ru": "Ручная перекластеризация устарела.",
+          "en": "Manual reclustering is deprecated."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանգնեցնել բեռնումը, մինչև աղյուսակը վերադասավորվի",
+          "ru": "Останавливать загрузку на время перестройки",
+          "en": "Stop loading while the table is being reordered"
+        },
+        "why": {
+          "hy": "Automatic Clustering-ը մյուս հրամանները չի արգելափակում։",
+          "ru": "Automatic Clustering не блокирует другие команды.",
+          "en": "Automatic Clustering doesn’t block other commands."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-10",
+    "ref": "1.5.1#auto",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-keys",
+    "text": {
+      "hy": "Permanent աղյուսակին clustering key տալուց հետո դրա պահվող ծավալը շատ մեծացավ, թեև տողերի քանակը նույնն է։ Ո՞րն է ամենահավանական պատճառը։",
+      "ru": "После того как permanent таблице задали clustering key, хранилище заметно выросло, хотя строк столько же. Какая причина самая вероятная?",
+      "en": "After a clustering key was set on a permanent table, its storage grew a lot, though the number of rows is the same. What is the most likely cause?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հին micro-partition-ները պահվում են Time Travel-ի և Fail-safe-ի համար",
+          "ru": "Старые micro-partitions хранятся для Time Travel и Fail-safe",
+          "en": "Old micro-partitions are kept for Time Travel and Fail-safe"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Reclustering-ը նոր կտորներ է գրում, իսկ հները մնում են, մինչև երկու ժամկետն էլ ավարտվեն։",
+          "ru": "Перекластеризация пишет новые куски, а старые остаются, пока не закончатся оба срока.",
+          "en": "Reclustering writes new pieces, and the old ones stay until both periods end."
+        }
+      },
+      {
+        "text": {
+          "hy": "Key-ը պահվում է որպես առանձին index",
+          "ru": "Ключ хранится как отдельный индекс",
+          "en": "The key is stored as a separate index"
+        },
+        "why": {
+          "hy": "Clustering key-ը միայն որոշում է տողերի խմբավորումը։ Index չկա։",
+          "ru": "Clustering key лишь задаёт группировку строк. Индекса нет.",
+          "en": "A clustering key only sets how rows are grouped. There is no index."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դասավորված տվյալներն ավելի վատ են սեղմվում",
+          "ru": "Упорядоченные данные сжимаются хуже",
+          "en": "Ordered data compresses worse"
+        },
+        "why": {
+          "hy": "Սովորաբար հակառակն է. կողք կողքի նման արժեքներն ավելի լավ են սեղմվում։",
+          "ru": "Обычно наоборот: похожие значения рядом сжимаются лучше.",
+          "en": "Usually it’s the other way round: similar values next to each other compress better."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ը պահում է աղյուսակի երկրորդ պատճենը հին կարգով",
+          "ru": "Snowflake хранит вторую копию таблицы в старом порядке",
+          "en": "Snowflake keeps a second copy of the table in the old order"
+        },
+        "why": {
+          "hy": "Մշտական երկրորդ պատճեն չկա։ Հին կտորները ժամանակի ընթացքում կջնջվեն։",
+          "ru": "Постоянной второй копии нет. Старые куски со временем удалятся.",
+          "en": "There is no permanent second copy. The old pieces will be deleted in time."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-11",
+    "ref": "1.5.1#auto",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-auto-reclustering",
+    "text": {
+      "hy": "Clone ես արել clustering key ունեցող աղյուսակը։ Ի՞նչ կլինի Automatic Clustering-ի հետ clone-ում։",
+      "ru": "Вы клонировали таблицу с clustering key. Что будет с Automatic Clustering в клоне?",
+      "en": "You cloned a table with a clustering key. What happens with Automatic Clustering in the clone?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Անմիջապես աշխատում է, ինչպես աղբյուրում",
+          "ru": "Сразу работает, как в источнике",
+          "en": "It works at once, as in the source"
+        },
+        "why": {
+          "hy": "Clone-ում այն սկզբում միշտ կանգնեցված է, նույնիսկ եթե աղբյուրում աշխատում է։",
+          "ru": "В клоне он сначала всегда приостановлен, даже если в источнике работает.",
+          "en": "In a clone it is always suspended at first, even if it works in the source."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clone-ը clustering key չունի",
+          "ru": "У клона нет clustering key",
+          "en": "The clone has no clustering key"
+        },
+        "why": {
+          "hy": "Key-ը պատճենվում է։ Կանգնեցված է միայն ծառայությունը։",
+          "ru": "Ключ копируется. Приостановлен только сервис.",
+          "en": "The key is copied. Only the service is suspended."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանգնեցված է, մինչև կատարես RESUME RECLUSTER",
+          "ru": "Он приостановлен, пока вы не выполните RESUME RECLUSTER",
+          "en": "It is suspended until you run RESUME RECLUSTER"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդպես թեստի համար արված clone-ը credit չի ծախսում վերադասավորման վրա։",
+          "ru": "Поэтому клон для теста не тратит credits на перестройку.",
+          "en": "So a clone for a test doesn’t use credits for reordering."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clustering key ունեցող աղյուսակը clone անել չի կարելի",
+          "ru": "Таблицу с clustering key клонировать нельзя",
+          "en": "A table with a clustering key can’t be cloned"
+        },
+        "why": {
+          "hy": "Այն կարելի է clone անել ցանկացած սովորական աղյուսակի պես։",
+          "ru": "Её можно клонировать, как любую обычную таблицу.",
+          "en": "It can be cloned like any other regular table."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-12",
+    "ref": "1.5.2#lifetime",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-temp-transient",
+    "text": {
+      "hy": "Ամեն գիշեր աղյուսակ են բեռնում հում ֆայլեր, և այն կարդում են մի քանի job-եր։ Անհրաժեշտության դեպքում ֆայլերը կարելի է նորից բեռնել։ Ինչպե՞ս քիչ ծախսել պահելու վրա։",
+      "ru": "Каждую ночь в таблицу загружают сырые файлы, её читают несколько jobs. При необходимости файлы можно загрузить снова. Как тратить на хранение меньше?",
+      "en": "Every night raw files are loaded into a table, and several jobs read it. If needed, the files can be loaded again. How do you spend less on storage?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակը դարձնել temporary",
+          "ru": "Сделать таблицу temporary",
+          "en": "Make the table temporary"
+        },
+        "why": {
+          "hy": "Մյուս session-ներն այն չեն տեսնի, և job-երը չեն կարողանա կարդալ։",
+          "ru": "Другие сессии её не увидят, и jobs не смогут её читать.",
+          "en": "Other sessions wouldn’t see it, so the jobs couldn’t read it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը դարձնել transient",
+          "ru": "Сделать таблицу transient",
+          "en": "Make the table transient"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն տեսնում են բոլոր session-ները, իսկ 7 օրվա Fail-safe-ի համար վճարել պետք չէ։",
+          "ru": "Её видят все сессии, а за 7 дней Fail-safe платить не нужно.",
+          "en": "All sessions see it, and there is no 7-day Fail-safe to pay for."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը դարձնել permanent և անջատել Fail-safe-ը",
+          "ru": "Сделать таблицу permanent и выключить Fail-safe",
+          "en": "Make the table permanent and turn off Fail-safe"
+        },
+        "why": {
+          "hy": "Permanent աղյուսակի Fail-safe-ը միշտ 7 օր է, և անջատել չի կարելի։",
+          "ru": "У permanent таблицы Fail-safe всегда 7 дней, выключить его нельзя.",
+          "en": "In a permanent table Fail-safe is always 7 days, and you can’t turn it off."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը դարձնել hybrid",
+          "ru": "Сделать таблицу hybrid",
+          "en": "Make the table hybrid"
+        },
+        "why": {
+          "hy": "Այն առանձին տողերի հետ արագ աշխատանքի համար է և սովորաբար ավելի շատ տեղ է զբաղեցնում։",
+          "ru": "Она для быстрой работы с отдельными строками и обычно занимает больше места.",
+          "en": "It is for fast work with single rows and usually takes more space."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-13",
+    "ref": "1.5.2#lifetime",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-temp-transient",
+    "text": {
+      "hy": "Կա permanent orders աղյուսակ։ Նույն schema-ում ստեղծում ես temporary orders աղյուսակ, հետո կատարում DROP TABLE orders։ Ի՞նչ կլինի։",
+      "ru": "Есть permanent таблица orders. В той же схеме вы создаёте temporary таблицу orders, а затем выполняете DROP TABLE orders. Что произойдёт?",
+      "en": "There is a permanent table orders. In the same schema you create a temporary table orders and then run DROP TABLE orders. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Temporary աղյուսակ ստեղծել չի կարելի, անունը զբաղված է",
+          "ru": "Temporary таблицу создать нельзя: имя занято",
+          "en": "You can’t create the temporary table: the name is taken"
+        },
+        "why": {
+          "hy": "Temporary աղյուսակը կարող է ունենալ schema-ի մեկ այլ աղյուսակի անունը։",
+          "ru": "Имя temporary таблицы может совпадать с именем другой таблицы в схеме.",
+          "en": "A temporary table may have the same name as another table in the schema."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կջնջվեն երկու աղյուսակն էլ",
+          "ru": "Удалятся обе таблицы",
+          "en": "Both tables are dropped"
+        },
+        "why": {
+          "hy": "Մեկ հրամանը ջնջում է միայն մեկ աղյուսակ։",
+          "ru": "Одна команда удаляет только одну таблицу.",
+          "en": "One command drops only one table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կջնջվի permanent աղյուսակը",
+          "ru": "Удалится permanent таблица",
+          "en": "The permanent table is dropped"
+        },
+        "why": {
+          "hy": "Քանի դեռ temporary-ն կա, session-ը permanent-ը չի տեսնում։",
+          "ru": "Пока есть temporary, сессия не видит permanent.",
+          "en": "While the temporary one exists, the session doesn’t see the permanent one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կջնջվի temporary-ն, իսկ permanent-ը կմնա",
+          "ru": "Удалится temporary, а permanent останется",
+          "en": "The temporary table is dropped, the permanent one stays"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այս session-ում orders անունը նշանակում է temporary աղյուսակը։ Դա ջնջելուց հետո նորից երևում է permanent-ը։",
+          "ru": "В этой сессии имя orders означает temporary таблицу. После её удаления снова видна permanent.",
+          "en": "In this session the name orders means the temporary table. After it is dropped, the permanent one is visible again."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-14",
+    "ref": "1.5.2#constraints",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/constraints-overview",
+    "text": {
+      "hy": "Ստանդարտ աղյուսակում id-ն հայտարարված է PRIMARY KEY, և id = 1 տողն արդեն կա։ Ավելացնում ես ևս մեկ տող id = 1-ով։ Ի՞նչ կլինի։",
+      "ru": "В стандартной таблице id объявлен как PRIMARY KEY, и строка с id = 1 уже есть. Вы вставляете ещё одну строку с id = 1. Что произойдёт?",
+      "en": "In a standard table id is declared as PRIMARY KEY, and there is already a row with id = 1. You insert one more row with id = 1. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կլինի id = 1-ով երկու տող",
+          "ru": "Будет две строки с id = 1",
+          "en": "There will be two rows with id = 1"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ստանդարտ աղյուսակը primary key-ը միայն հիշում է, բայց չի ստուգում։",
+          "ru": "Стандартная таблица лишь запоминает primary key, но не проверяет его.",
+          "en": "A standard table only remembers the primary key and doesn’t check it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ կլինի",
+          "ru": "Будет ошибка",
+          "en": "There will be an error"
+        },
+        "why": {
+          "hy": "Այդպես է վարվում hybrid table-ը։",
+          "ru": "Так ведёт себя hybrid table.",
+          "en": "That is how a hybrid table behaves."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր տողը կփոխարինի հնին",
+          "ru": "Новая строка заменит старую",
+          "en": "The new row replaces the old one"
+        },
+        "why": {
+          "hy": "INSERT-ը միայն տող է ավելացնում։ Փոխարինելու համար պետք է MERGE կամ UPDATE։",
+          "ru": "INSERT только добавляет строки. Для замены нужен MERGE или UPDATE.",
+          "en": "INSERT only adds rows. MERGE or UPDATE is needed for replacing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր տողը լուռ բաց կթողնվի",
+          "ru": "Новая строка будет молча пропущена",
+          "en": "The new row is silently skipped"
+        },
+        "why": {
+          "hy": "INSERT-ը կրկնվող տողեր չի փնտրում։",
+          "ru": "INSERT не ищет дубликаты.",
+          "en": "INSERT doesn’t look for duplicates."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-15",
+    "ref": "1.5.2#constraints",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/constraints-overview",
+    "text": {
+      "hy": "Ո՞ր երկու constraint-ն է Snowflake-ը ստուգում ստանդարտ աղյուսակներում։",
+      "ru": "Какие два ограничения Snowflake проверяет в стандартных таблицах?",
+      "en": "Which two constraints does Snowflake check in standard tables?"
+    },
+    "options": [
+      {
+        "text": "UNIQUE",
+        "why": {
+          "hy": "Ստուգվում է միայն hybrid table-ներում։",
+          "ru": "Проверяется только в hybrid tables.",
+          "en": "It is checked only in hybrid tables."
+        }
+      },
+      {
+        "text": "NOT NULL",
+        "correct": true,
+        "why": {
+          "hy": "NULL ավելացնելու փորձը սխալ կտա։",
+          "ru": "Попытка вставить NULL вернёт ошибку.",
+          "en": "An attempt to insert NULL returns an error."
+        }
+      },
+      {
+        "text": "FOREIGN KEY",
+        "why": {
+          "hy": "Ստանդարտ աղյուսակում այն միայն նկարագրում է աղյուսակների կապը։",
+          "ru": "В стандартной таблице он лишь описывает связь таблиц.",
+          "en": "In a standard table it only describes how tables are connected."
+        }
+      },
+      {
+        "text": "PRIMARY KEY",
+        "why": {
+          "hy": "Ստանդարտ աղյուսակում այն չի պաշտպանում կրկնվող տողերից։",
+          "ru": "В стандартной таблице он не защищает от дубликатов.",
+          "en": "In a standard table it doesn’t protect from duplicates."
+        }
+      },
+      {
+        "text": "CHECK",
+        "correct": true,
+        "why": {
+          "hy": "Տողը, որի համար պայմանը սխալ է, չի ընդունվում։",
+          "ru": "Строка, для которой условие ложно, не принимается.",
+          "en": "A row for which the condition is false isn’t accepted."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-16",
+    "ref": "1.5.2#external",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-external-intro",
+    "text": {
+      "hy": "Ի՞նչ կարելի է անել external table-ի հետ։",
+      "ru": "Что можно делать с external table?",
+      "en": "What can you do with an external table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "UPDATE-ով ուղղել տողը",
+          "ru": "Исправить строку через UPDATE",
+          "en": "Correct a row with UPDATE"
+        },
+        "why": {
+          "hy": "Այն միայն կարդալու համար է։ Ֆայլերը փոխում են Snowflake-ից դուրս։",
+          "ru": "Она только для чтения. Файлы меняют вне Snowflake.",
+          "en": "It is read-only. Files are changed outside Snowflake."
+        }
+      },
+      {
+        "text": {
+          "hy": "Time Travel-ով կարդալ երեկվա վիճակը",
+          "ru": "Прочитать вчерашнее состояние через Time Travel",
+          "en": "Read yesterday’s state with Time Travel"
+        },
+        "why": {
+          "hy": "Time Travel չկա. տվյալները Snowflake-ը չի պահում։",
+          "ru": "Time Travel недоступен: данные хранит не Snowflake.",
+          "en": "Time Travel isn’t available: Snowflake doesn’t store the data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցման մեջ join անել սովորական աղյուսակի հետ",
+          "ru": "Соединить её в запросе с обычной таблицей",
+          "en": "Join it with a regular table in a query"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումներում այն աղյուսակի պես է, դրա վրա կարելի է նաև view կառուցել։",
+          "ru": "В запросах она ведёт себя как таблица, на ней можно строить и views.",
+          "en": "In queries it behaves like a table, and you can also build views on it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տալ clustering key",
+          "ru": "Задать clustering key",
+          "en": "Set a clustering key"
+        },
+        "why": {
+          "hy": "Չի աջակցվում։ Փոխարենը կան ըստ թղթապանակների partition-ներ։",
+          "ru": "Не поддерживается. Вместо него есть партиции по папкам.",
+          "en": "It isn’t supported. Partitions by folder are used instead."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-17",
+    "ref": "1.5.2#external",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-external-intro",
+    "text": {
+      "hy": "S3-ում նոր ֆայլեր կան, բայց external table-ի հարցումը դրանց տողերը ցույց չի տալիս։ Ո՞րն է ամենահավանական պատճառը։",
+      "ru": "В S3 пришли новые файлы, но запрос к external table не показывает их строк. Какая причина самая вероятная?",
+      "en": "New files arrived in S3, but a query on the external table doesn’t show their rows. What is the most likely cause?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆայլերը պետք է բեռնել COPY INTO-ով",
+          "ru": "Файлы нужно загрузить через COPY INTO",
+          "en": "The files have to be loaded with COPY INTO"
+        },
+        "why": {
+          "hy": "External table-ը ֆայլերը կարդում է տեղում՝ առանց բեռնելու։",
+          "ru": "External table читает файлы на месте, без загрузки.",
+          "en": "An external table reads files where they are, without loading."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պետք է վերագործարկել warehouse-ը",
+          "ru": "Нужно перезапустить warehouse",
+          "en": "The warehouse has to be restarted"
+        },
+        "why": {
+          "hy": "Ֆայլերի ցանկը աղյուսակի metadata-ում է, ոչ թե warehouse-ում։",
+          "ru": "Список файлов хранится в метаданных таблицы, а не в warehouse.",
+          "en": "The list of files is in the metadata of the table, not in the warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն ֆայլի համար աղյուսակը պետք է նորից ստեղծել",
+          "ru": "Для каждого файла таблицу создают заново",
+          "en": "The table has to be created again for each file"
+        },
+        "why": {
+          "hy": "Բավական է refresh-ը։",
+          "ru": "Достаточно обновления.",
+          "en": "A refresh is enough."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակի metadata-ն թարմացված չէ",
+          "ru": "Метаданные таблицы не обновлены",
+          "en": "The metadata of the table hasn’t been refreshed"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կատարիր ALTER EXTERNAL TABLE … REFRESH կամ կարգավորիր ինքնաշխատ refresh cloud-ի իրադարձություններով։",
+          "ru": "Выполните ALTER EXTERNAL TABLE … REFRESH или настройте автоматическое обновление по событиям облака.",
+          "en": "Run ALTER EXTERNAL TABLE … REFRESH or set up automatic refresh by cloud events."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-18",
+    "ref": "1.5.2#iceberg",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-iceberg",
+    "text": {
+      "hy": "Iceberg աղյուսակի ֆայլերը քո S3-ում են, իսկ catalog-ը վարում է AWS Glue-ն։ Ի՞նչ օբյեկտներ են պետք Snowflake-ին։",
+      "ru": "Файлы Iceberg-таблицы лежат в вашем S3, а каталог ведёт AWS Glue. Какие объекты нужны Snowflake?",
+      "en": "The files of an Iceberg table are in your S3, and AWS Glue runs its catalog. Which objects does Snowflake need?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "External volume ֆայլերի համար և catalog integration Glue-ի համար",
+          "ru": "External volume для файлов и catalog integration для Glue",
+          "en": "An external volume for the files and a catalog integration for Glue"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Առաջինը տալիս է պահոցի հասանելիությունը, երկրորդն ասում է, թե որ metadata-ն է ընթացիկը։",
+          "ru": "Первый даёт доступ к хранилищу, вторая сообщает, какие метаданные текущие.",
+          "en": "The first gives access to storage, the second tells which metadata is current."
+        }
+      },
+      {
+        "text": {
+          "hy": "External stage՝ ֆայլերով, և file format՝ Parquet կարդալու համար",
+          "ru": "External stage с файлами и file format для чтения Parquet",
+          "en": "An external stage with the files and a file format for reading Parquet"
+        },
+        "why": {
+          "hy": "Դրանք external table-ների և COPY INTO-ի համար են։",
+          "ru": "Они нужны для external tables и COPY INTO.",
+          "en": "These are for external tables and COPY INTO."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն external volume",
+          "ru": "Только external volume",
+          "en": "Only an external volume"
+        },
+        "why": {
+          "hy": "Դա կբավականացներ, եթե catalog-ը Snowflake-ը լիներ։",
+          "ru": "Этого хватило бы, если бы каталог вёл Snowflake.",
+          "en": "That would be enough if Snowflake were the catalog."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED'",
+          "ru": "Только EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED'",
+          "en": "Only EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED'"
+        },
+        "why": {
+          "hy": "Այդ դեպքում ֆայլերը պահում է Snowflake-ը, իսկ արտաքին catalog-ի հետ դա չի աշխատում։",
+          "ru": "Тогда файлы хранит Snowflake, а с внешним каталогом это не работает.",
+          "en": "Then Snowflake stores the files, and this doesn’t work with an external catalog."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-19",
+    "ref": "1.5.2#iceberg",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-iceberg",
+    "text": {
+      "hy": "Iceberg աղյուսակի catalog-ը Snowflake-ն է, բայց ֆայլերը քո bucket-ում են։ Ո՞ւմ ես վճարում։",
+      "ru": "Каталог Iceberg-таблицы ведёт Snowflake, но файлы лежат в вашем бакете. Кому вы платите?",
+      "en": "An Iceberg table uses Snowflake as the catalog, but its files are in your own bucket. Who do you pay?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowflake-ին՝ ամեն ինչի՝ պահելու, հաշվարկի և catalog-ի համար",
+          "ru": "Snowflake за всё: хранение, вычисления и каталог",
+          "en": "Snowflake for everything: storage, compute and the catalog"
+        },
+        "why": {
+          "hy": "Քո կառավարած bucket-ում պահելու համար Snowflake-ը գումար չի վերցնում։",
+          "ru": "За хранение в вашем бакете Snowflake плату не берёт.",
+          "en": "Snowflake doesn’t charge for storage in a bucket that you manage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Cloud-ին՝ պահելու, Snowflake-ին՝ հաշվարկի համար",
+          "ru": "Облачному провайдеру за хранение, Snowflake за вычисления",
+          "en": "The cloud provider for storage, Snowflake for compute"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Warehouse-ի համար միշտ վճարում ես Snowflake-ին, որտեղ էլ լինեն ֆայլերը։",
+          "ru": "За warehouse вы всегда платите Snowflake, где бы ни лежали файлы.",
+          "en": "The warehouse is always paid for at Snowflake, wherever the files are."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն cloud-ին",
+          "ru": "Только облачному провайдеру",
+          "en": "Only the cloud provider"
+        },
+        "why": {
+          "hy": "Հարցումները կատարում է Snowflake-ի warehouse-ը, որը credit է ծախսում։",
+          "ru": "Запросы выполняет warehouse Snowflake, а он расходует credits.",
+          "en": "Queries run on a Snowflake warehouse, and it uses credits."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ ոքի, քանի որ ձևաչափը բաց է",
+          "ru": "Никому, ведь формат открытый",
+          "en": "Nobody, because the format is open"
+        },
+        "why": {
+          "hy": "Բաց ձևաչափը պահելն ու հաշվարկն անվճար չի դարձնում։",
+          "ru": "Открытый формат не делает хранение и вычисления бесплатными.",
+          "en": "An open format doesn’t make storage and compute free."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-20",
+    "ref": "1.5.2#hybrid",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-hybrid",
+    "text": {
+      "hy": "Ո՞ր constraint-ը պետք է պարտադիր լինի ամեն hybrid table-ում։",
+      "ru": "Какое ограничение обязательно должно быть в каждой hybrid table?",
+      "en": "Which constraint must be in every hybrid table?"
+    },
+    "options": [
+      {
+        "text": "FOREIGN KEY",
+        "why": {
+          "hy": "Պարտադիր չէ, բայց եթե տված է, ստուգվում է։",
+          "ru": "Оно не обязательно, но, если задано, проверяется.",
+          "en": "It is optional, but if you set it, it is checked."
+        }
+      },
+      {
+        "text": "UNIQUE",
+        "why": {
+          "hy": "Սա էլ պարտադիր չէ։",
+          "ru": "Оно тоже не обязательно.",
+          "en": "It is optional too."
+        }
+      },
+      {
+        "text": "PRIMARY KEY",
+        "correct": true,
+        "why": {
+          "hy": "Դրանով են պահվում և գտնվում տողերը, և Snowflake-ը ստուգում է, որ չկրկնվի։",
+          "ru": "По нему хранятся и находятся строки, и Snowflake проверяет его уникальность.",
+          "en": "Rows are stored and found by it, and Snowflake checks that it is unique."
+        }
+      },
+      {
+        "text": "CHECK",
+        "why": {
+          "hy": "Կարելի է ավելացնել ստեղծելիս, բայց պարտադիր չէ։",
+          "ru": "Его можно добавить при создании, но это не обязательно.",
+          "en": "You can add it at creation, but it isn’t required."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-21",
+    "ref": "1.5.2#special",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/logging-tracing/event-table-setting-up",
+    "text": {
+      "hy": "Procedure-ը հաղորդագրություններ է գրում log-ում։ Որտե՞ղ է դրանք պահում Snowflake-ը։",
+      "ru": "Процедура пишет сообщения в лог. Куда Snowflake их складывает?",
+      "en": "A procedure writes messages to the log. Where does Snowflake put them?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Event table-ում",
+          "ru": "В event table",
+          "en": "In an event table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սյունակները հաստատուն են, և կարդում են սովորական հարցումով։ Մեկը կա ամեն account-ում։",
+          "ru": "Набор столбцов у неё постоянный, а читают её обычным запросом. Одна есть в каждом аккаунте.",
+          "en": "It has a fixed set of columns, and you read it with an ordinary query. One exists in each account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Dynamic table-ում",
+          "ru": "В dynamic table",
+          "en": "In a dynamic table"
+        },
+        "why": {
+          "hy": "Այն պահում է հարցման արդյունքը, ոչ թե կոդի հաղորդագրությունները։",
+          "ru": "Она хранит результат запроса, а не сообщения из кода.",
+          "en": "It keeps the result of a query, not messages from code."
+        }
+      },
+      {
+        "text": {
+          "hy": "Session-ի temporary աղյուսակում",
+          "ru": "Во temporary таблице сессии",
+          "en": "In a temporary table of the session"
+        },
+        "why": {
+          "hy": "Այդ դեպքում log-ը կանհետանար session-ի հետ։",
+          "ru": "Тогда лог исчезал бы вместе с сессией.",
+          "en": "Then the log would disappear together with the session."
+        }
+      },
+      {
+        "text": {
+          "hy": "User stage-ի ֆայլերում",
+          "ru": "В файлах в user stage",
+          "en": "In files in the user stage"
+        },
+        "why": {
+          "hy": "Stage-ը այն ֆայլերի համար է, որոնք ինքդ ես դնում։",
+          "ru": "Stage нужен для файлов, которые вы кладёте туда сами.",
+          "en": "A stage is for files that you put there yourself."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-22",
+    "ref": "1.5.2#hybrid",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-hybrid-limitations",
+    "text": {
+      "hy": "CREATE HYBRID TABLE-ը dev բազայում սխալ է տալիս, թեև դերն ունի բոլոր իրավունքները։ Ո՞րը կարող է լինել պատճառը։",
+      "ru": "CREATE HYBRID TABLE выдаёт ошибку в базе dev, хотя у роли есть все права. В чём может быть причина?",
+      "en": "CREATE HYBRID TABLE returns an error in the database dev, though the role has all privileges. What can be the cause?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բազայում արդեն կան ստանդարտ աղյուսակներ",
+          "ru": "В базе уже есть стандартные таблицы",
+          "en": "There are already standard tables in the database"
+        },
+        "why": {
+          "hy": "Երկու տեսակն էլ կարող են լինել մեկ բազայում, և դրանք կարելի է join անել։",
+          "ru": "Оба типа могут быть в одной базе, и их можно соединять.",
+          "en": "Both types can be in one database, and you can join them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը clustering key չունի",
+          "ru": "У таблицы нет clustering key",
+          "en": "The table has no clustering key"
+        },
+        "why": {
+          "hy": "Hybrid table-ները clustering key ընդհանրապես չեն ընդունում։",
+          "ru": "Hybrid tables вообще не поддерживают clustering key.",
+          "en": "Hybrid tables don’t support clustering keys at all."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը index ունի",
+          "ru": "У таблицы есть индекс",
+          "en": "The table has an index"
+        },
+        "why": {
+          "hy": "Index-ները hybrid table-ների առավելություններից են։",
+          "ru": "Индексы — одно из преимуществ hybrid tables.",
+          "en": "Indexes are one of the advantages of hybrid tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "dev բազան transient է",
+          "ru": "База dev — transient",
+          "en": "The database dev is transient"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա մեջ ամեն ինչ transient է դառնում, իսկ hybrid table-ը այդպիսին լինել չի կարող։",
+          "ru": "Всё в ней становится transient, а hybrid table такой быть не может.",
+          "en": "Everything in it becomes transient, and a hybrid table can’t be transient."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-23",
+    "ref": "1.5.3#view",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-introduction",
+    "text": {
+      "hy": "Ի՞նչ է պահում Snowflake-ը, երբ ստեղծում ես սովորական view։",
+      "ru": "Что хранит Snowflake, когда вы создаёте обычную view?",
+      "en": "What does Snowflake store when you create an ordinary view?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակի տողերի պատճենը",
+          "ru": "Копию строк таблицы",
+          "en": "A copy of the rows of the table"
+        },
+        "why": {
+          "hy": "Պատճեն չկա։ View-ն միշտ աղյուսակն է կարդում։",
+          "ru": "Копии нет. View всегда читает таблицу.",
+          "en": "There is no copy. The view always reads the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցման արդյունքը, որը թարմանում է հետին պլանում",
+          "ru": "Результат запроса, который обновляется в фоне",
+          "en": "The result of the query, updated in the background"
+        },
+        "why": {
+          "hy": "Դա materialized view-ն է։",
+          "ru": "Это materialized view.",
+          "en": "That is a materialized view."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցման արդյունքը մինչև օրվա վերջը",
+          "ru": "Результат запроса до конца дня",
+          "en": "The result of the query until the end of the day"
+        },
+        "why": {
+          "hy": "View-ն իր արդյունքը չունի։",
+          "ru": "Собственного результата у view нет.",
+          "en": "A view has no result of its own."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն հարցման տեքստը",
+          "ru": "Только текст запроса",
+          "en": "Only the text of the query"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումը կատարվում է ամեն անգամ, երբ մեկը կարդում է view-ն։",
+          "ru": "Запрос выполняется каждый раз, когда кто-то читает view.",
+          "en": "The query runs each time someone reads the view."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-24",
+    "ref": "1.5.3#view",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-introduction",
+    "text": {
+      "hy": "analyst դերն ունի view-ի SELECT, բայց դրա աղյուսակի ոչ մի իրավունք չունի։ View-ի owner դերը կարող է կարդալ աղյուսակը։ Ի՞նչ կլինի, երբ analyst-ը կարդա view-ն։",
+      "ru": "У роли analyst есть SELECT на view, но нет прав на её таблицу. Роль, которой принадлежит view, таблицу читать может. Что будет, когда analyst прочитает view?",
+      "en": "The role analyst has SELECT on a view but no privileges on its table. The role that owns the view can read the table. What happens when analyst reads the view?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կստանա view-ի տողերը",
+          "ru": "Она получит строки view",
+          "en": "It gets the rows of the view"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Աղյուսակը կարդացվում է view-ի owner դերի հասանելիությամբ։",
+          "ru": "Таблица читается с доступом роли, которой принадлежит view.",
+          "en": "The table is read with the access of the role that owns the view."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ, որովհետև պետք է նաև աղյուսակի SELECT-ը",
+          "ru": "Ошибка: нужен ещё SELECT на таблицу",
+          "en": "An error, because SELECT on the table is needed too"
+        },
+        "why": {
+          "hy": "Հենց դա է view-ի իմաստը՝ տալ մի մասը՝ առանց ամբողջ աղյուսակը բացելու։",
+          "ru": "В этом и смысл view: дать часть, не открывая всю таблицу.",
+          "en": "That is the purpose of a view: to give a part without giving the whole table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կստանա դատարկ արդյունք",
+          "ru": "Она получит пустой результат",
+          "en": "It gets an empty result"
+        },
+        "why": {
+          "hy": "Իրավունքի պակասը սխալ է տալիս, ոչ թե դատարկ արդյունք։ Իսկ այստեղ իրավունքները բավարար են։",
+          "ru": "Нехватка прав даёт ошибку, а не пустой результат. А здесь прав хватает.",
+          "en": "Missing privileges give an error, not an empty result. And here they are not missing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կաշխատի միայն եթե view-ն secure է",
+          "ru": "Сработает, только если view защищённая",
+          "en": "It works only if the view is secure"
+        },
+        "why": {
+          "hy": "Իրավունքները նույն կերպ են աշխատում սովորական և secure view-երի համար։",
+          "ru": "Права работают одинаково и для обычных, и для защищённых view.",
+          "en": "Privileges work in the same way for ordinary and secure views."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-25",
+    "ref": "1.5.3#view",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-view",
+    "text": {
+      "hy": "View-ն ստեղծվել է որպես SELECT * FROM orders։ Հետո աղյուսակում սյունակ ավելացրին։ Ի՞նչ կլինի view-ին հարցում անելիս։",
+      "ru": "View создана как SELECT * FROM orders. Потом в таблицу добавили столбец. Что будет при запросе к view?",
+      "en": "A view was created as SELECT * FROM orders. Then a column was added to the table. What happens when you query the view?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Նոր սյունակն ինքն իրեն կհայտնվի",
+          "ru": "Новый столбец появится сам",
+          "en": "The new column appears by itself"
+        },
+        "why": {
+          "hy": "View-ի սյունակները ֆիքսվում են ստեղծելիս։",
+          "ru": "Набор столбцов view фиксируется при создании.",
+          "en": "The columns of a view are fixed when it is created."
+        }
+      },
+      {
+        "text": {
+          "hy": "View-ն ինքն իրեն կջնջվի",
+          "ru": "View удалится сама",
+          "en": "The view is dropped by itself"
+        },
+        "why": {
+          "hy": "View-ն մնում է, բայց այլևս չի համապատասխանում աղյուսակին։",
+          "ru": "View остаётся, но больше не соответствует таблице.",
+          "en": "The view stays, but it no longer matches the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ, մինչև view-ն նորից ստեղծեն",
+          "ru": "Ошибка, пока view не создадут заново",
+          "en": "An error, until the view is created again"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Օգտագործիր CREATE OR REPLACE VIEW … COPY GRANTS, որ իրավունքները մնան։",
+          "ru": "Используйте CREATE OR REPLACE VIEW … COPY GRANTS, чтобы права сохранились.",
+          "en": "Use CREATE OR REPLACE VIEW … COPY GRANTS, so that the privileges stay."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր սյունակը կավելացնի ALTER VIEW … REFRESH-ը",
+          "ru": "Новый столбец добавит ALTER VIEW … REFRESH",
+          "en": "The new column is added after ALTER VIEW … REFRESH"
+        },
+        "why": {
+          "hy": "Այդպիսի հրաման չկա։ ALTER VIEW-ն հարցումն էլ չի փոխում։",
+          "ru": "Такой команды нет. Запрос ALTER VIEW тоже не меняет.",
+          "en": "There is no such command. ALTER VIEW doesn’t change the query either."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-26",
+    "ref": "1.5.3#secure",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-secure",
+    "text": {
+      "hy": "Ո՞ր դեպքում է պետք view-ն դարձնել secure։",
+      "ru": "В каком случае view стоит сделать защищённой?",
+      "en": "In which case should a view be secure?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Քո թիմի համար կարճացնում է հինգ աղյուսակի երկար join-ը",
+          "ru": "Она сокращает для своей команды длинный join пяти таблиц",
+          "en": "It shortens a long join of five tables for your own team"
+        },
+        "why": {
+          "hy": "Սա միայն հարմարության համար է։ Secure view-ն կարող է դանդաղեցնել հարցումները։",
+          "ru": "Это только для удобства. Secure view может замедлить запросы.",
+          "en": "This is only for convenience. A secure view could make the queries slower."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործընկերներին ցույց է տալիս իրենց տողերը և թաքցնում մյուսներինը",
+          "ru": "Она показывает партнёрам их строки и скрывает чужие",
+          "en": "It shows partners their rows and hides everyone else’s"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այստեղ չպետք է երևա ո՛չ պայմանը, ո՛չ էլ թաքցված տողերի հետքը։",
+          "ru": "Здесь не должны быть видны ни условие, ни следы скрытых строк.",
+          "en": "Neither the condition nor traces of hidden rows may be visible here."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումը պետք է ավելի արագ աշխատի",
+          "ru": "Запрос должен работать быстрее",
+          "en": "The query must run faster"
+        },
+        "why": {
+          "hy": "Secure view-ն կարող է ավելի դանդաղ լինել։ Արագության համար materialized view-ն է։",
+          "ru": "Secure view может быть медленнее. Для скорости есть materialized view.",
+          "en": "A secure view can be slower. A materialized view is for speed."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տվյալները պետք է գաղտնագրված լինեն",
+          "ru": "Данные должны быть зашифрованы",
+          "en": "The data must be encrypted"
+        },
+        "why": {
+          "hy": "Snowflake-ն առանց այդ էլ գաղտնագրում է աղյուսակների բոլոր տվյալները։",
+          "ru": "Snowflake и так шифрует все данные в таблицах.",
+          "en": "Snowflake encrypts all data in tables anyway."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-27",
+    "ref": "1.5.3#secure",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-secure",
+    "text": {
+      "hy": "Սովորական view-ն ցույց է տալիս միայն Հայաստանի պատվերները։ 1 / IFF(customer = 'Pierre', 0, 1) = 1 պայմանով հարցումը տվեց «Division by zero», թեև view-ում Pierre-ով տող չկա։ Ինչո՞ւ։",
+      "ru": "Обычная view показывает только заказы из Армении. Запрос к ней с условием 1 / IFF(customer = 'Pierre', 0, 1) = 1 вернул «Division by zero», хотя строки с Pierre во view нет. Почему?",
+      "en": "An ordinary view shows only orders from Armenia. A query on it with the condition 1 / IFF(customer = 'Pierre', 0, 1) = 1 returned “Division by zero”, though the view has no row with Pierre. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սխալը միշտ է լինում՝ ցանկացած անունով",
+          "ru": "Ошибка возникает всегда, при любом имени",
+          "en": "The error always occurs, for any name"
+        },
+        "why": {
+          "hy": "Եթե աղյուսակում այդպիսի հաճախորդ չլիներ, IFF-ը միշտ 1 կտար։",
+          "ru": "Если бы такого клиента в таблице не было, IFF всегда возвращала бы 1.",
+          "en": "If there were no such customer in the table, IFF would always return 1."
+        }
+      },
+      {
+        "text": {
+          "hy": "View-ն հնացել է, պետք է թարմացնել",
+          "ru": "View устарела, её нужно обновить",
+          "en": "The view is out of date and has to be refreshed"
+        },
+        "why": {
+          "hy": "Սովորական view-ն տվյալ չի պահում և հնանալ չի կարող։",
+          "ru": "Обычная view не хранит данных и устареть не может.",
+          "en": "An ordinary view stores no data, so it can’t be out of date."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերլուծաբանի դերն ունի նաև աղյուսակի SELECT-ը, ոչ միայն view-ինը",
+          "ru": "У роли аналитика есть SELECT на таблицу, а не только на view",
+          "en": "The analyst’s role has SELECT on the table, not only on the view"
+        },
+        "why": {
+          "hy": "Սա հնարավոր է նաև առանց աղյուսակի իրավունքի։",
+          "ru": "Такое возможно и без прав на таблицу.",
+          "en": "This is possible without any privilege on the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Optimizer-ն այս filter-ը կատարեց view-ի filter-ից առաջ",
+          "ru": "Оптимизатор выполнил этот фильтр раньше фильтра view",
+          "en": "The optimizer ran this filter before the filter of the view"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդպես թաքցված տողը հասավ բաժանմանը։ Secure view-ում նրա սեփական filter-ը միշտ առաջինն է։",
+          "ru": "Поэтому скрытая строка дошла до деления. В secure view её собственный фильтр всегда первый.",
+          "en": "So the hidden row reached the division. In a secure view its own filter always runs first."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-28",
+    "ref": "1.5.3#secure",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/alter-view",
+    "text": {
+      "hy": "Ինչպե՞ս գոյություն ունեցող view-ն դարձնել secure։",
+      "ru": "Как сделать существующую view защищённой?",
+      "en": "How do you make an existing view secure?"
+    },
+    "options": [
+      {
+        "text": "ALTER VIEW v SET SECURE",
+        "correct": true,
+        "why": {
+          "hy": "Հետ կարելի է բերել UNSET SECURE-ով։",
+          "ru": "Вернуть обратно можно через UNSET SECURE.",
+          "en": "You can turn it back with UNSET SECURE."
+        }
+      },
+      {
+        "text": "GRANT SECURE ON VIEW v TO ROLE analyst",
+        "why": {
+          "hy": "SECURE-ը view-ի հատկություն է, ոչ թե իրավունք։",
+          "ru": "SECURE — свойство view, а не право.",
+          "en": "SECURE is a property of the view, not a privilege."
+        }
+      },
+      {
+        "text": "ALTER ACCOUNT SET SECURE_VIEWS = TRUE",
+        "why": {
+          "hy": "Այդպիսի պարամետր չկա։ Ամեն view կարգավորում են առանձին։",
+          "ru": "Такого параметра нет. Каждую view настраивают отдельно.",
+          "en": "There is no such parameter. Each view is set separately."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պետք է ջնջել և նորից ստեղծել",
+          "ru": "Только удалить и создать заново",
+          "en": "You have to drop it and create it again"
+        },
+        "why": {
+          "hy": "Դրա համար բավական է ALTER VIEW-ն։",
+          "ru": "Для этого достаточно ALTER VIEW.",
+          "en": "ALTER VIEW is enough for this."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-29",
+    "ref": "1.5.3#materialized",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-materialized",
+    "text": {
+      "hy": "Ո՞ր հարցումը կարող է դառնալ materialized view։",
+      "ru": "Какой запрос может стать materialized view?",
+      "en": "Which query can become a materialized view?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "orders և customers աղյուսակների join",
+          "ru": "Join таблиц orders и customers",
+          "en": "A join of orders and customers"
+        },
+        "why": {
+          "hy": "Join չի կարելի, միայն մեկ աղյուսակ։",
+          "ru": "Joins не допускаются, только одна таблица.",
+          "en": "Joins aren’t allowed, only one table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն հաճախորդի վերջին պատվերը՝ ROW_NUMBER() OVER (…)-ով",
+          "ru": "Последний заказ каждого клиента через ROW_NUMBER() OVER (…)",
+          "en": "The last order of each customer with ROW_NUMBER() OVER (…)"
+        },
+        "why": {
+          "hy": "Window ֆունկցիաներ չի կարելի։",
+          "ru": "Оконные функции не допускаются.",
+          "en": "Window functions aren’t allowed."
+        }
+      },
+      {
+        "text": {
+          "hy": "SUM(price) ըստ order_date-ի՝ մեկ աղյուսակից",
+          "ru": "SUM(price) по order_date из одной таблицы",
+          "en": "SUM(price) by order_date from one table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մեկ աղյուսակ, GROUP BY և SUM. այս ամենը կարելի է։",
+          "ru": "Одна таблица, GROUP BY и SUM — всё это разрешено.",
+          "en": "One table, GROUP BY and SUM are all allowed."
+        }
+      },
+      {
+        "text": {
+          "hy": "10 ամենամեծ պատվերը՝ ORDER BY-ով և LIMIT-ով",
+          "ru": "10 самых крупных заказов с ORDER BY и LIMIT",
+          "en": "The 10 largest orders with ORDER BY and LIMIT"
+        },
+        "why": {
+          "hy": "ORDER BY և LIMIT սահմանման մեջ չի կարելի։",
+          "ru": "ORDER BY и LIMIT в определении не допускаются.",
+          "en": "ORDER BY and LIMIT aren’t allowed in the definition."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-30",
+    "ref": "1.5.3#materialized",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-materialized",
+    "text": {
+      "hy": "Աղյուսակում հենց նոր տողեր են բեռնվել, իսկ դրա materialized view-ի հետին թարմացումը դեռ չի ավարտվել։ Ի՞նչ կտա view-ի հարցումը։",
+      "ru": "В таблицу только что загрузили строки, а фоновое обновление её materialized view ещё не закончилось. Что вернёт запрос к view?",
+      "en": "Rows were just loaded into the table, and the background update of its materialized view hasn’t finished. What does a query on the view return?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հին տվյալներ, մինչև թարմացումն ավարտվի",
+          "ru": "Старые данные, пока обновление не закончится",
+          "en": "Old data, until the update finishes"
+        },
+        "why": {
+          "hy": "Այսպես կարող է հետ մնալ dynamic table-ը, materialized view-ն՝ ոչ։",
+          "ru": "Так может отставать dynamic table, но не materialized view.",
+          "en": "A dynamic table can be behind like this, a materialized view can’t."
+        }
+      },
+      {
+        "text": {
+          "hy": "Թարմ տվյալներ, պակասը կկարդացվի աղյուսակից",
+          "ru": "Актуальные данные: недостающее прочитается из таблицы",
+          "en": "Current data, the missing part is read from the table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումն այդ պահին կարող է դանդաղ լինել, բայց արդյունքը միշտ ճիշտ է։",
+          "ru": "Запрос в это время может быть медленнее, но результат всегда верен.",
+          "en": "The query can be slower at this time, but the result is always right."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ, պետք է սպասել",
+          "ru": "Ошибку, нужно подождать",
+          "en": "An error, you have to wait"
+        },
+        "why": {
+          "hy": "View-ն հասանելի է նաև թարմացման ժամանակ։",
+          "ru": "View доступна и во время обновления.",
+          "en": "The view is available during the update too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հին տվյալներ, մինչև կատարես ALTER MATERIALIZED VIEW … REFRESH",
+          "ru": "Старые данные, пока вы не выполните ALTER MATERIALIZED VIEW … REFRESH",
+          "en": "Old data, until you run ALTER MATERIALIZED VIEW … REFRESH"
+        },
+        "why": {
+          "hy": "Այդպիսի հրաման չկա։ Snowflake-ն ինքն է թարմացնում view-ն։",
+          "ru": "Такой команды нет. Snowflake обновляет view сам.",
+          "en": "There is no such command. Snowflake updates the view itself."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-31",
+    "ref": "1.5.3#materialized",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-materialized",
+    "text": {
+      "hy": "Հարցման մեջ նշված է միայն orders աղյուսակը, բայց EXPLAIN-ը դրա փոխարեն ցույց է տալիս daily_sales materialized view-ն։ Ինչո՞ւ։",
+      "ru": "В запросе названа только таблица orders, но EXPLAIN показывает вместо неё materialized view daily_sales. Почему?",
+      "en": "A query names only the table orders, but EXPLAIN shows the materialized view daily_sales instead. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Optimizer-ը գտել է, որ պատասխանը կարելի է կարդալ view-ից",
+          "ru": "Оптимизатор увидел, что ответ можно прочитать из view",
+          "en": "The optimizer found that the answer can be read from the view"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն կարող է ինքը փոխարինել աղյուսակը, եթե այդպես ձեռնտու է, և պետք եղած տվյալները view-ում կան։",
+          "ru": "Он может сам заменить таблицу, если так выгоднее и нужные данные во view есть.",
+          "en": "It can replace the table by itself if this is better and the view has the needed data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը ջնջել են, և view-ն փոխարինել է այն",
+          "ru": "Таблицу удалили, и её заменила view",
+          "en": "The table has been dropped, and the view has replaced it"
+        },
+        "why": {
+          "hy": "Եթե հիմնական աղյուսակը ջնջեն, materialized view-ն կկանգնի։",
+          "ru": "Если базовую таблицу удалить, materialized view приостанавливается.",
+          "en": "If the base table is dropped, the materialized view is suspended."
+        }
+      },
+      {
+        "text": {
+          "hy": "View-ն ունի նույն անունը, ինչ աղյուսակը",
+          "ru": "У view такое же имя, как у таблицы",
+          "en": "The view has the same name as the table"
+        },
+        "why": {
+          "hy": "Մեկ schema-ում աղյուսակն ու view-ն չեն կարող նույն անունն ունենալ։",
+          "ru": "В одной схеме у таблицы и view не может быть одного имени.",
+          "en": "A table and a view can’t have the same name in one schema."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXPLAIN-ը սխալվում է, հարցումը կարդում է աղյուսակը",
+          "ru": "EXPLAIN ошибается, запрос читает таблицу",
+          "en": "EXPLAIN is wrong, the query reads the table"
+        },
+        "why": {
+          "hy": "EXPLAIN-ը ցույց է տալիս այն պլանը, որով էլ կկատարվի հարցումը։",
+          "ru": "EXPLAIN показывает план, по которому запрос и выполнится.",
+          "en": "EXPLAIN shows the plan by which the query will run."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-32",
+    "ref": "1.5.3#choose",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-materialized",
+    "text": {
+      "hy": "Ո՞ր երկու ծախսն է ավելացնում materialized view-ն սովորական view-ի համեմատ։",
+      "ru": "Какие два вида расходов добавляет materialized view по сравнению с обычной?",
+      "en": "Which two costs does a materialized view add, compared with an ordinary view?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Warehouse, որը միշտ պետք է աշխատի",
+          "ru": "Warehouse, который должен работать всегда",
+          "en": "A warehouse that must always run"
+        },
+        "why": {
+          "hy": "Թարմացումները քո warehouse-ը չեն օգտագործում։",
+          "ru": "Обновления ваш warehouse не используют.",
+          "en": "Updates don’t use your warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդյունքը պահելը",
+          "ru": "Хранение результата",
+          "en": "Storage of the result"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Արդյունքը պահվում է աղյուսակի տվյալների պես։",
+          "ru": "Результат хранится, как данные в таблице.",
+          "en": "The result is stored like data in a table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առանձին լիցենզիա ամեն view-ի համար",
+          "ru": "Отдельная лицензия на каждую view",
+          "en": "A separate license for each view"
+        },
+        "why": {
+          "hy": "Այդպիսի լիցենզիա չկա։ Enterprise Edition-ը ներառում է բոլորը։",
+          "ru": "Такой лицензии нет. Enterprise Edition покрывает их все.",
+          "en": "There is no such license. Enterprise Edition covers all of them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Serverless հաշվարկ հետին թարմացումների համար",
+          "ru": "Serverless-вычисления для фоновых обновлений",
+          "en": "Serverless compute for background updates"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Որքան հաճախ է փոխվում աղյուսակը, այնքան շատ credit է ծախսվում։",
+          "ru": "Чем чаще меняется таблица, тем больше расход credits.",
+          "en": "The more often the table changes, the more credits are used."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վճար ամեն կարդացված տողի համար",
+          "ru": "Плата за каждую прочитанную строку",
+          "en": "A fee for each row read"
+        },
+        "why": {
+          "hy": "Կարդալու համար, ինչպես ամենուր, վճարում ես warehouse-ի ժամանակով։",
+          "ru": "Чтение, как и везде, оплачивается временем warehouse.",
+          "en": "Reading is paid for by the time of the warehouse, as everywhere."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-33",
+    "ref": "1.5.3#choose",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide",
+    "text": {
+      "hy": "Ծանր հաշվետվությունը join է անում երեք աղյուսակ, և այն ամբողջ օրը կարդում են տասնյակ մարդիկ։ Մինչև 15 րոպե ուշացումը խնդիր չէ։ Ի՞նչն է ամենահարմարը։",
+      "ru": "Тяжёлый отчёт соединяет три таблицы, и его весь день читают десятки людей. Данные могут отставать до 15 минут. Что подойдёт лучше всего?",
+      "en": "A heavy report joins three tables, and dozens of people read it all day. Data up to 15 minutes old is fine. What fits best?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սովորական view",
+          "ru": "Обычная view",
+          "en": "An ordinary view"
+        },
+        "why": {
+          "hy": "Արդյունքը չի պահում, և ծանր join-ը կկատարվեր ամեն կարդացողի համար։",
+          "ru": "Результат она не хранит, и тяжёлый join выполнялся бы для каждого читателя.",
+          "en": "It stores no result, so the heavy join would run for each reader."
+        }
+      },
+      {
+        "text": {
+          "hy": "Materialized view երեք աղյուսակի join-ի վրա",
+          "ru": "Materialized view поверх join трёх таблиц",
+          "en": "A materialized view over the join of the three tables"
+        },
+        "why": {
+          "hy": "Այն կարող է կարդալ միայն մեկ աղյուսակ։",
+          "ru": "Она может читать только одну таблицу.",
+          "en": "It can read only one table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Dynamic table՝ TARGET_LAG = '15 minutes'-ով",
+          "ru": "Dynamic table с TARGET_LAG = '15 minutes'",
+          "en": "A dynamic table with TARGET_LAG = '15 minutes'"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն պահում է join-ի արդյունքը, իսկ Snowflake-ը թարմացնում է այն ուշացման սահմանում։",
+          "ru": "Она хранит результат join, а Snowflake обновляет его в пределах задержки.",
+          "en": "It stores the result of the join, and Snowflake refreshes it within the lag."
+        }
+      },
+      {
+        "text": {
+          "hy": "Secure view",
+          "ru": "Secure view",
+          "en": "A secure view"
+        },
+        "why": {
+          "hy": "Այն պաշտպանում է տվյալները, բայց արդյունք չի պահում և կարող է նույնիսկ դանդաղ լինել։",
+          "ru": "Она защищает данные, но результат не хранит и может быть даже медленнее.",
+          "en": "It protects data but doesn’t store a result, and it can even be slower."
+        }
+      }
+    ]
+  }
+]

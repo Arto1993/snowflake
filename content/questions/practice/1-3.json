@@ -1,0 +1,1812 @@
+[
+  {
+    "id": "1.3-01",
+    "ref": "1.3.1#levels",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "Ո՞րն է ճիշտ հերթականությունը՝ ամենամեծ container-ից մինչև ամենափոքրը։",
+      "ru": "Какой порядок верный, от самого большого контейнера к самому маленькому?",
+      "en": "Which order is right, from the largest container to the smallest?"
+    },
+    "options": [
+      {
+        "text": "Account → organization → schema → database",
+        "why": {
+          "hy": "Կազմակերպությունը պարունակում է account-ներ, իսկ բազան՝ schema-ներ։",
+          "ru": "Организация содержит аккаунты, а база — схемы.",
+          "en": "An organization contains accounts, and a database contains schemas."
+        }
+      },
+      {
+        "text": "Organization → database → account → schema",
+        "why": {
+          "hy": "Բազաները account-ի ներսում են, ոչ թե դրանից վեր։",
+          "ru": "Базы лежат внутри аккаунта, а не над ним.",
+          "en": "Databases are inside an account, not above it."
+        }
+      },
+      {
+        "text": "Organization → account → database → schema",
+        "correct": true,
+        "why": {
+          "hy": "Աղյուսակները, view-երը և մյուս օբյեկտներն արդեն schema-ի ներսում են։",
+          "ru": "Таблицы, views и другие объекты лежат уже внутри схемы.",
+          "en": "Tables, views and other objects are then inside the schema."
+        }
+      },
+      {
+        "text": "Organization → account → schema → database",
+        "why": {
+          "hy": "Schema-ն է բազայի ներսում, ոչ թե հակառակը։",
+          "ru": "Схема лежит внутри базы, а не наоборот.",
+          "en": "A schema is inside a database, not the other way round."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-02",
+    "ref": "1.3.1#place",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-privileges",
+    "text": {
+      "hy": "Այս օբյեկտներից ո՞րը ոչ մի բազայի չի պատկանում։",
+      "ru": "Какой из этих объектов не принадлежит никакой базе?",
+      "en": "Which of these objects does not belong to any database?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Sequence",
+          "ru": "Sequence",
+          "en": "A sequence"
+        },
+        "why": {
+          "hy": "Այն ստեղծվում է schema-ում, ուրեմն պատկանում է նաև բազայի։",
+          "ru": "Её создают в схеме, значит, она принадлежит и базе.",
+          "en": "It is created in a schema, so it belongs to a database too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse",
+          "ru": "Warehouse",
+          "en": "A warehouse"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն account-ի օբյեկտ է և կարող է սպասարկել ցանկացած բազա։",
+          "ru": "Это объект аккаунта, и он может обслуживать любую базу.",
+          "en": "It is an account object, and it can serve any database."
+        }
+      },
+      {
+        "text": {
+          "hy": "Stored procedure",
+          "ru": "Stored procedure",
+          "en": "A stored procedure"
+        },
+        "why": {
+          "hy": "Այն schema-ում է, ինչպես աղյուսակը։",
+          "ru": "Она лежит в схеме, как и таблица.",
+          "en": "Like a table, it is in a schema."
+        }
+      },
+      {
+        "text": {
+          "hy": "Named stage",
+          "ru": "Named stage",
+          "en": "A named stage"
+        },
+        "why": {
+          "hy": "Named stage-ի լրիվ անունը երեք մաս ունի՝ բազան, schema-ն և իր անունը։",
+          "ru": "У named stage полное имя из трёх частей: база, схема и её собственное имя.",
+          "en": "A named stage has a full name of three parts: database, schema and its own name."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-03",
+    "ref": "1.3.1#place",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-privileges",
+    "text": {
+      "hy": "Ո՞ր երկու օբյեկտն են ստեղծվում account-ի մակարդակում։",
+      "ru": "Какие два объекта создают на уровне аккаунта?",
+      "en": "Which two objects are created at the account level?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Masking policy",
+          "ru": "Masking policy",
+          "en": "A masking policy"
+        },
+        "why": {
+          "hy": "Այն ստեղծվում է schema-ում, հետո կցվում սյունակներին։",
+          "ru": "Её создают в схеме, а потом назначают столбцам.",
+          "en": "It is created in a schema and then attached to columns."
+        }
+      },
+      {
+        "text": {
+          "hy": "Storage integration",
+          "ru": "Storage integration",
+          "en": "A storage integration"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բոլոր integration-ները account-ի օբյեկտներ են։ Մեկը կարող են օգտագործել ցանկացած schema-ի stage-երը։",
+          "ru": "Все integrations — объекты аккаунта. Одну могут использовать stages из любой схемы.",
+          "en": "All integrations are account objects. Stages in any schema can use one."
+        }
+      },
+      {
+        "text": {
+          "hy": "File format",
+          "ru": "File format",
+          "en": "A file format"
+        },
+        "why": {
+          "hy": "Այն schema-ում է՝ stage-երի կողքին։",
+          "ru": "Он лежит в схеме, рядом со stages.",
+          "en": "It is in a schema, next to the stages."
+        }
+      },
+      {
+        "text": {
+          "hy": "Task",
+          "ru": "Task",
+          "en": "A task"
+        },
+        "why": {
+          "hy": "Task-ը schema-ում է։ Account-ում միայն դրա warehouse-ն է։",
+          "ru": "Task лежит в схеме. В аккаунте только его warehouse.",
+          "en": "A task is in a schema. Only its warehouse is in the account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Network policy",
+          "ru": "Network policy",
+          "en": "A network policy"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն տալիս են ամբողջ account-ին կամ օգտատիրոջը։ Իսկ network rule-երը schema-ում են։",
+          "ru": "Её задают для всего аккаунта или пользователя. А вот network rules лежат в схеме.",
+          "en": "It is set for the whole account or for a user. Network rules, however, are in a schema."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-04",
+    "ref": "1.3.1#names",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/name-resolution",
+    "text": {
+      "hy": "Նոր session-ում կատարում ես CREATE DATABASE test;, հետո՝ CREATE TABLE t (id INT);։ Ո՞րն է աղյուսակի լրիվ անունը։",
+      "ru": "В новой сессии вы выполняете CREATE DATABASE test;, а затем CREATE TABLE t (id INT);. Какое полное имя у таблицы?",
+      "en": "In a new session you run CREATE DATABASE test; and then CREATE TABLE t (id INT);. What is the full name of the table?"
+    },
+    "options": [
+      {
+        "text": "TEST.PUBLIC.T",
+        "correct": true,
+        "why": {
+          "hy": "CREATE DATABASE-ը նոր բազան դարձնում է ընթացիկ, դրա հետ՝ նաև PUBLIC schema-ն։",
+          "ru": "CREATE DATABASE делает новую базу текущей, а вместе с ней и схему PUBLIC.",
+          "en": "CREATE DATABASE makes the new database current, and its schema PUBLIC too."
+        }
+      },
+      {
+        "text": "TEST.INFORMATION_SCHEMA.T",
+        "why": {
+          "hy": "Այս schema-ն միայն կարդալու համար է։ Այնտեղ աղյուսակ ստեղծել չի կարելի։",
+          "ru": "Эта схема только для чтения. Таблицы в ней создать нельзя.",
+          "en": "This schema is read-only. You can’t create tables in it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակ չկա, որովհետև նախ պետք է USE DATABASE",
+          "ru": "Таблицы нет, сначала нужен USE DATABASE",
+          "en": "There is no table, because you must run USE DATABASE first"
+        },
+        "why": {
+          "hy": "CREATE DATABASE-ն արդեն փոխել է context-ը։",
+          "ru": "CREATE DATABASE уже переключил контекст.",
+          "en": "CREATE DATABASE has already changed the context."
+        }
+      },
+      {
+        "text": "TEST.T",
+        "why": {
+          "hy": "Աղյուսակը չի կարող ուղիղ բազայում լինել։ Այն միշտ schema-ում է։",
+          "ru": "Таблица не может лежать прямо в базе. Она всегда в схеме.",
+          "en": "A table can’t be directly in a database. It is always in a schema."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-05",
+    "ref": "1.3.1#names",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/name-resolution",
+    "text": {
+      "hy": "Ընթացիկ schema-ն shop.sales-ն է։ customers աղյուսակը կա միայն shop.public-ում։ Ի՞նչ կլինի SELECT * FROM customers և INSERT INTO customers … հրամանների հետ։",
+      "ru": "Текущая схема — shop.sales. Таблица customers есть только в shop.public. Что будет с SELECT * FROM customers и с INSERT INTO customers …?",
+      "en": "The current schema is shop.sales. The table customers exists only in shop.public. What happens with SELECT * FROM customers and with INSERT INTO customers …?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երկուսն էլ կաշխատեն",
+          "ru": "Сработают оба",
+          "en": "Both work"
+        },
+        "why": {
+          "hy": "INSERT-ը փնտրում է միայն ընթացիկ schema-ում, իսկ այնտեղ այդպիսի աղյուսակ չկա։",
+          "ru": "INSERT ищет только в текущей схеме, а там такой таблицы нет.",
+          "en": "INSERT looks only in the current schema, and there is no such table there."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ սխալ կտան",
+          "ru": "Оба выдадут ошибку",
+          "en": "Both fail"
+        },
+        "why": {
+          "hy": "Հարցումը փնտրում է նաև PUBLIC-ում, որովհետև այն լռելյայն search path-ում է։",
+          "ru": "Запрос ищет ещё и в PUBLIC: эта схема есть в search path по умолчанию.",
+          "en": "A query also looks in PUBLIC, because it is in the default search path."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կաշխատի միայն INSERT-ը",
+          "ru": "Сработает только INSERT",
+          "en": "Only INSERT works"
+        },
+        "why": {
+          "hy": "Հակառակն է. search path-ն օգտագործվում է հարցումներում։",
+          "ru": "Наоборот: search path используется в запросах.",
+          "en": "It is the other way round: the search path is used in queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կաշխատի միայն SELECT-ը",
+          "ru": "Сработает только SELECT",
+          "en": "Only SELECT works"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումը գնում է search path-ով՝ ընթացիկ schema, հետո PUBLIC։ DML-ը վերցնում է միայն ընթացիկ schema-ն։",
+          "ru": "Запрос идёт по search path: текущая схема, затем PUBLIC. DML берёт только текущую схему.",
+          "en": "A query follows the search path: the current schema, then PUBLIC. DML takes only the current schema."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-06",
+    "ref": "1.3.1#case",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/identifiers-syntax",
+    "text": {
+      "hy": "Աղյուսակը ստեղծել են CREATE TABLE \"Customers\" (id INT) հրամանով։ Ո՞ր հարցումը կկարդա այն։",
+      "ru": "Таблицу создали командой CREATE TABLE \"Customers\" (id INT). Какой запрос её прочитает?",
+      "en": "The table was created with CREATE TABLE \"Customers\" (id INT). Which query reads it?"
+    },
+    "options": [
+      {
+        "text": "SELECT * FROM Customers",
+        "why": {
+          "hy": "Առանց չակերտների անունը դառնում է CUSTOMERS, իսկ այդպիսի աղյուսակ չկա։",
+          "ru": "Без кавычек имя превращается в CUSTOMERS, а такой таблицы нет.",
+          "en": "Without quotes the name becomes CUSTOMERS, and there is no such table."
+        }
+      },
+      {
+        "text": "SELECT * FROM \"customers\"",
+        "why": {
+          "hy": "Չակերտների մեջ պետք է համընկնի ամեն տառ, նաև մեծատառ-փոքրատառը։",
+          "ru": "В кавычках должна совпасть каждая буква, включая регистр.",
+          "en": "In quotes every letter must match, also in case."
+        }
+      },
+      {
+        "text": "SELECT * FROM \"Customers\"",
+        "correct": true,
+        "why": {
+          "hy": "Չակերտներով անունը պահվում է ինչպես գրված է, ուստի պետք է գրես ճիշտ նույն ձևով։",
+          "ru": "Имя в кавычках хранится как написано, поэтому писать его нужно точно так же.",
+          "en": "The name in quotes is stored exactly as written, so you must write it the same way."
+        }
+      },
+      {
+        "text": "SELECT * FROM CUSTOMERS",
+        "why": {
+          "hy": "Սա փնտրում է մեծատառ CUSTOMERS։ Դա այլ անուն է։",
+          "ru": "Так ищется CUSTOMERS большими буквами. Это другое имя.",
+          "en": "This looks for CUSTOMERS in capital letters. It is a different name."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-07",
+    "ref": "1.3.1#builtin",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/info-schema",
+    "text": {
+      "hy": "Ո՞ր schema-ն կա ամեն բազայում, միայն կարդալու համար է և նկարագրում է այդ բազայի օբյեկտները։",
+      "ru": "Какая схема есть в каждой базе, доступна только для чтения и описывает объекты этой базы?",
+      "en": "Which schema is in every database, is read-only and describes the objects of that database?"
+    },
+    "options": [
+      {
+        "text": "INFORMATION_SCHEMA",
+        "correct": true,
+        "why": {
+          "hy": "Snowflake-ն այն ինքնաբերաբար ստեղծում է ամեն բազայում։",
+          "ru": "Snowflake создаёт её автоматически в каждой базе.",
+          "en": "Snowflake creates it automatically in every database."
+        }
+      },
+      {
+        "text": "PUBLIC",
+        "why": {
+          "hy": "Այն էլ է ստեղծվում ամեն նոր բազայում, բայց սովորական schema է քո օբյեկտների համար։",
+          "ru": "Её тоже создают в каждой новой базе, но это обычная схема для ваших объектов.",
+          "en": "It is also created in each new database, but it is an ordinary schema for your own objects."
+        }
+      },
+      {
+        "text": "ACCOUNT_USAGE",
+        "why": {
+          "hy": "Այս schema-ն SNOWFLAKE բազայում է և ընդգրկում է ամբողջ account-ը։",
+          "ru": "Эта схема лежит в базе SNOWFLAKE и охватывает весь аккаунт.",
+          "en": "This schema is in the SNOWFLAKE database and covers the whole account."
+        }
+      },
+      {
+        "text": "SNOWFLAKE",
+        "why": {
+          "hy": "Սա բազա է, ոչ թե schema։",
+          "ru": "Это база, а не схема.",
+          "en": "It is a database, not a schema."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-08",
+    "ref": "1.3.1#contents",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "analyst դերն ունի shop բազայի USAGE և shop.sales.orders աղյուսակի SELECT։ Աղյուսակին ուղղված հարցումն այնուամենայնիվ սխալ է տալիս։ Ի՞նչն է պակասում։",
+      "ru": "У роли analyst есть USAGE на базу shop и SELECT на таблицу shop.sales.orders. Запрос к таблице всё равно выдаёт ошибку. Чего не хватает?",
+      "en": "The role analyst has USAGE on the database shop and SELECT on the table shop.sales.orders. A query on the table still gives an error. What is missing?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակի OWNERSHIP",
+          "ru": "OWNERSHIP на таблицу",
+          "en": "OWNERSHIP of the table"
+        },
+        "why": {
+          "hy": "Աղյուսակի տերը մեկ դեր է։ Կարդալու համար բավական է SELECT-ը։",
+          "ru": "Владеет таблицей одна роль. Для чтения достаточно SELECT.",
+          "en": "Only one role owns a table. SELECT is enough to read it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բազայի SELECT",
+          "ru": "SELECT на базу",
+          "en": "SELECT on the database"
+        },
+        "why": {
+          "hy": "Այդպիսի իրավունք չկա։ Բազան ունի USAGE։",
+          "ru": "Такой привилегии нет. У базы есть USAGE.",
+          "en": "There is no such privilege. A database has USAGE."
+        }
+      },
+      {
+        "text": {
+          "hy": "PUBLIC դերը",
+          "ru": "Роль PUBLIC",
+          "en": "The role PUBLIC"
+        },
+        "why": {
+          "hy": "Այն արդեն ունի ամեն օգտատեր, և այս աղյուսակի մուտք չի տալիս։",
+          "ru": "Она уже есть у каждого, и доступа к этой таблице не даёт.",
+          "en": "Every user already has it, and it gives no access to this table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Schema-ի USAGE",
+          "ru": "USAGE на схему",
+          "en": "USAGE on the schema"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Իրավունք է պետք ամեն մակարդակում՝ բազա, schema և աղյուսակ։",
+          "ru": "Право нужно на каждом уровне: база, схема и таблица.",
+          "en": "You need a right at each level: the database, the schema and the table."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-09",
+    "ref": "1.3.1#sequences",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-sequences",
+    "text": {
+      "hy": "Օրենքով հաշիվների համարները պետք է իրար հաջորդեն՝ առանց բացթողումների։ Sequence-ը հարմա՞ր է դրա համար։",
+      "ru": "По закону номера счетов должны идти подряд, без пропусков. Подойдёт ли для этого sequence?",
+      "en": "By law, invoice numbers must be consecutive, with no gaps. Will a sequence do for this?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այո, եթե INCREMENT-ը 1 է",
+          "ru": "Да, если INCREMENT равен 1",
+          "en": "Yes, if INCREMENT is 1"
+        },
+        "why": {
+          "hy": "INCREMENT-ը տալիս է քայլը, բայց բացթողումներ կարող են լինել ցանկացած քայլով։",
+          "ru": "INCREMENT задаёт шаг, но пропуски возможны при любом шаге.",
+          "en": "INCREMENT sets the step, but gaps are possible with any step."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այո, եթե այն ստեղծվի ORDER-ով",
+          "ru": "Да, если создать её с ORDER",
+          "en": "Yes, if it is created with ORDER"
+        },
+        "why": {
+          "hy": "ORDER-ը նշանակում է, որ համարներն աճում են։ Բացթողումների բացակայություն չի խոստանում։",
+          "ru": "ORDER означает, что номера растут. Отсутствие пропусков он не обещает.",
+          "en": "ORDER means the numbers grow. It doesn’t promise that there are no gaps."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ, այն խոստանում է միայն եզակի համարներ",
+          "ru": "Нет, она обещает только уникальность",
+          "en": "No, it promises only unique numbers"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowflake-ը չի երաշխավորում համարներ առանց բացթողումների։ Դրանք պետք է այլ կերպ տալ։",
+          "ru": "Snowflake не гарантирует номера без пропусков. Такие номера нужно назначать другим способом.",
+          "en": "Snowflake doesn’t guarantee a sequence without gaps. Such numbers have to be assigned in another way."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ, sequence-ը կարող է նույն համարը երկու անգամ տալ",
+          "ru": "Нет, sequence может выдать один номер дважды",
+          "en": "No, a sequence can give the same number twice"
+        },
+        "why": {
+          "hy": "Համարները եզակի են, քանի դեռ քայլի նշանը չեն փոխել։",
+          "ru": "Номера уникальны, пока не меняют знак шага.",
+          "en": "The numbers are unique as long as the sign of the step isn’t changed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-10",
+    "ref": "1.3.1#sequences",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-sequences",
+    "text": {
+      "hy": "s sequence-ը նոր է ստեղծվել START = 1 INCREMENT = 1-ով։ Ի՞նչ կվերադարձնի SELECT s.NEXTVAL AS a, s.NEXTVAL AS b հարցումը։",
+      "ru": "Sequence s только что создана со START = 1 INCREMENT = 1. Что вернёт SELECT s.NEXTVAL AS a, s.NEXTVAL AS b?",
+      "en": "The sequence s was just created with START = 1 INCREMENT = 1. What does SELECT s.NEXTVAL AS a, s.NEXTVAL AS b return?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Նույն համարը երկու սյունակում",
+          "ru": "Одинаковый номер в обоих столбцах",
+          "en": "The same number in both columns"
+        },
+        "why": {
+          "hy": "Այդպես են աշխատում որոշ այլ բազաներ։ Snowflake-ում ամեն NEXTVAL իր համարն է տալիս։",
+          "ru": "Так работают некоторые другие базы. В Snowflake каждый NEXTVAL даёт свой номер.",
+          "en": "That is how some other databases work. In Snowflake each NEXTVAL gives its own number."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու տարբեր համար",
+          "ru": "Два разных номера",
+          "en": "Two different numbers"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցման մեջ NEXTVAL-ի ամեն հիշատակում առանձին արժեքներ է ստեղծում։",
+          "ru": "Каждое упоминание NEXTVAL в запросе создаёт отдельные значения.",
+          "en": "Each mention of NEXTVAL in a query generates separate values."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ. NEXTVAL-ը թույլատրված է միայն INSERT-ում",
+          "ru": "Ошибку: NEXTVAL разрешён только в INSERT",
+          "en": "An error: NEXTVAL is allowed only in INSERT"
+        },
+        "why": {
+          "hy": "NEXTVAL-ն արտահայտություն է և աշխատում է նաև հարցման մեջ։",
+          "ru": "NEXTVAL — это выражение, оно работает и в запросе.",
+          "en": "NEXTVAL is an expression and works in a query too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ. b-ի համար պետք է CURRVAL",
+          "ru": "Ошибку: для b нужен CURRVAL",
+          "en": "An error: CURRVAL must be used for b"
+        },
+        "why": {
+          "hy": "Snowflake-ում CURRVAL չկա։",
+          "ru": "В Snowflake нет CURRVAL.",
+          "en": "Snowflake has no CURRVAL."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-11",
+    "ref": "1.3.2#difference",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/stored-procedures-vs-udfs",
+    "text": {
+      "hy": "Ինչպե՞ս ես գործարկում clean_up() stored procedure-ն։",
+      "ru": "Как запустить stored procedure clean_up()?",
+      "en": "How do you start the stored procedure clean_up()?"
+    },
+    "options": [
+      {
+        "text": "CALL clean_up()",
+        "correct": true,
+        "why": {
+          "hy": "CALL-ը գործարկում է մեկ պրոցեդուրա։",
+          "ru": "CALL запускает одну процедуру.",
+          "en": "CALL starts one procedure."
+        }
+      },
+      {
+        "text": "SELECT clean_up()",
+        "why": {
+          "hy": "Այսպես կանչում են սկալյար UDF-ը։",
+          "ru": "Так вызывают скалярную UDF.",
+          "en": "This is how a scalar UDF is called."
+        }
+      },
+      {
+        "text": "EXECUTE TASK clean_up",
+        "why": {
+          "hy": "Այսպես գործարկում են task, ոչ թե պրոցեդուրա։",
+          "ru": "Так запускают task, а не процедуру.",
+          "en": "This starts a task, not a procedure."
+        }
+      },
+      {
+        "text": "USE PROCEDURE clean_up",
+        "why": {
+          "hy": "Այդպիսի հրաման չկա։ USE-ը փոխում է session-ի context-ը։",
+          "ru": "Такой команды нет. USE меняет контекст сессии.",
+          "en": "There is no such command. USE changes the context of the session."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-12",
+    "ref": "1.3.2#difference",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/stored-procedures-vs-udfs",
+    "text": {
+      "hy": "Ի՞նչ կարող է անել stored procedure-ն, որ UDF-ը չի կարող։",
+      "ru": "Что умеет stored procedure, но не умеет UDF?",
+      "en": "What can a stored procedure do that a UDF can’t?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ընդունել արգումենտներ",
+          "ru": "Принимать аргументы",
+          "en": "Take arguments"
+        },
+        "why": {
+          "hy": "Արգումենտներ ընդունում են երկուսն էլ։",
+          "ru": "Аргументы принимают обе.",
+          "en": "Both take arguments."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գրված լինել Python-ով",
+          "ru": "Быть написанной на Python",
+          "en": "Be written in Python"
+        },
+        "why": {
+          "hy": "Python-ը հարմար է երկուսի համար էլ։",
+          "ru": "Python подходит для обеих.",
+          "en": "Python works for both."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտագործվել WHERE-ում",
+          "ru": "Использоваться в WHERE",
+          "en": "Be used in a WHERE clause"
+        },
+        "why": {
+          "hy": "Հակառակն է. դա UDF-ն է կարողանում։",
+          "ru": "Наоборот: это умеет UDF.",
+          "en": "It is the other way round: this is what a UDF can do."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստեղծել աղյուսակ և լցնել այն",
+          "ru": "Создать таблицу и заполнить её",
+          "en": "Create a table and fill it"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա համար պետք են DDL և DML։ UDF-ը միայն հարցումներ է կատարում։",
+          "ru": "Для этого нужны DDL и DML. UDF выполняет только запросы.",
+          "en": "This takes DDL and DML. A UDF can run only queries."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-13",
+    "ref": "1.3.2#difference",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-selecting-from",
+    "text": {
+      "hy": "top_orders() պրոցեդուրան միայն կարդում է տվյալներ և վերադարձնում TABLE (id INT, price NUMBER)։ Ինչպե՞ս մեկ հարցման մեջ դրա արդյունքը միացնել այլ աղյուսակի։",
+      "ru": "Процедура top_orders() только читает данные и возвращает TABLE (id INT, price NUMBER). Как соединить её результат с другой таблицей в одном запросе?",
+      "en": "The procedure top_orders() only reads data and returns TABLE (id INT, price NUMBER). How do you join its result with another table in one query?"
+    },
+    "options": [
+      {
+        "text": "… JOIN CALL top_orders() AS t …",
+        "why": {
+          "hy": "CALL-ն առանձին հրաման է, հարցման մեջ այդպես չի գրվում։",
+          "ru": "CALL — отдельная команда, внутри запроса её так не напишешь.",
+          "en": "CALL is a separate statement and can’t be part of a query like this."
+        }
+      },
+      {
+        "text": "… JOIN TABLE(top_orders()) AS t …",
+        "correct": true,
+        "why": {
+          "hy": "Պրոցեդուրան, որը վերադարձնում է անվանված սյունակներով աղյուսակ և ոչինչ չի փոխում, կարող է լինել FROM-ում։",
+          "ru": "Процедура, которая возвращает таблицу с названными столбцами и ничего не меняет, может стоять во FROM.",
+          "en": "A procedure that returns a table with named columns and changes nothing can stand in FROM."
+        }
+      },
+      {
+        "text": "… JOIN top_orders AS t …",
+        "why": {
+          "hy": "Snowflake-ը կփնտրի այդ անունով աղյուսակ կամ view։",
+          "ru": "Snowflake станет искать таблицу или view с таким именем.",
+          "en": "Snowflake would look for a table or view with this name."
+        }
+      },
+      {
+        "text": {
+          "hy": "Չի կարելի. պրոցեդուրայի արդյունքը միայն նայելու համար է",
+          "ru": "Никак: результат процедуры можно только посмотреть",
+          "en": "It can’t be done: the result of a procedure is only for the screen"
+        },
+        "why": {
+          "hy": "Այդպես է միայն CALL-ի դեպքում, իսկ TABLE(…)-ն արդյունքը դարձնում է հարցման մաս։",
+          "ru": "Так с одним CALL, но TABLE(…) делает результат частью запроса.",
+          "en": "That is true of CALL by itself, but TABLE(…) makes it part of a query."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-14",
+    "ref": "1.3.2#kinds",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/udf/udf-overview",
+    "text": {
+      "hy": "Ամեն տողում տեքստ կա՝ ստորակետով բաժանված մի քանի tag-ով։ Պետք է քո ֆունկցիան, որն ամեն tag-ը կվերադարձնի առանձին տողով։ Ի՞նչ կստեղծես։",
+      "ru": "В каждой строке есть текст с несколькими тегами через запятую. Нужна своя функция, которая вернёт каждый тег отдельной строкой. Что вы создадите?",
+      "en": "Each row has a text with several comma-separated tags. You need your own function that returns each tag as a separate row. What do you create?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սկալյար UDF",
+          "ru": "Скалярную UDF",
+          "en": "A scalar UDF"
+        },
+        "why": {
+          "hy": "Այն ամեն տողի համար ճիշտ մեկ արժեք է վերադարձնում։",
+          "ru": "Она возвращает ровно одно значение на строку.",
+          "en": "It returns exactly one value for each row."
+        }
+      },
+      {
+        "text": {
+          "hy": "UDAF",
+          "ru": "UDAF",
+          "en": "A UDAF"
+        },
+        "why": {
+          "hy": "Այն հակառակն է անում՝ շատ տողերից մեկ արժեք։",
+          "ru": "Она делает обратное: одно значение из многих строк.",
+          "en": "It does the opposite: makes one value out of many rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "UDTF",
+          "ru": "UDTF",
+          "en": "A UDTF"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Աղյուսակային ֆունկցիան ամեն մուտքային տողի համար կարող է վերադարձնել զրո, մեկ կամ մի քանի տող։",
+          "ru": "Табличная функция может вернуть ноль, одну или несколько строк на каждую входную.",
+          "en": "A table function can return zero, one or more rows for each input row."
+        }
+      },
+      {
+        "text": {
+          "hy": "External function",
+          "ru": "External function",
+          "en": "An external function"
+        },
+        "why": {
+          "hy": "Այն էլ է ամեն տողի համար մեկ արժեք վերադարձնում և արտաքին ծառայություն է պահանջում։",
+          "ru": "Она тоже возвращает одно значение на строку, и ей нужен внешний сервис.",
+          "en": "It also returns one value for each row and needs an outside service."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-15",
+    "ref": "1.3.2#kinds",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/udf/udf-overview",
+    "text": {
+      "hy": "Պետք է AVG-ի քո տարբերակը՝ մեկ թիվ տողերի խմբի համար՝ հաշված քո բանաձևով։ UDF-ի ո՞ր տեսակն է դա։",
+      "ru": "Нужен свой вариант AVG: одно число на группу строк, посчитанное по вашей формуле. Какой это вид UDF?",
+      "en": "You need your own version of AVG: one number for a group of rows, calculated with your formula. Which kind of UDF is it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Վեկտորացված UDF",
+          "ru": "Векторизованная UDF",
+          "en": "A vectorized UDF"
+        },
+        "why": {
+          "hy": "Այն տողերը ստանում է խմբերով, բայց վերադարձնում է արժեք ամեն տողի համար։",
+          "ru": "Она получает строки пачками, но возвращает значение на каждую строку.",
+          "en": "It takes rows in batches, but still returns one value for each row."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ագրեգատային ֆունկցիա՝ UDAF",
+          "ru": "Агрегатная функция, UDAF",
+          "en": "An aggregate function, UDAF"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն գրում են Python-ով, և այն ամբողջ խմբի համար մեկ արժեք է վերադարձնում։",
+          "ru": "Её пишут на Python, и она возвращает одно значение на всю группу.",
+          "en": "It is written in Python and returns one value for the whole group."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակային ֆունկցիա՝ UDTF",
+          "ru": "Табличная функция, UDTF",
+          "en": "A table function, UDTF"
+        },
+        "why": {
+          "hy": "Դրա արդյունքն աղյուսակ է, ոչ թե մեկ թիվ խմբի համար։",
+          "ru": "Её результат — таблица, а не одно число на группу.",
+          "en": "Its result is a table, not one number for a group."
+        }
+      },
+      {
+        "text": {
+          "hy": "Secure UDF",
+          "ru": "Secure UDF",
+          "en": "A secure UDF"
+        },
+        "why": {
+          "hy": "SECURE-ը միայն թաքցնում է կոդը։ Արդյունքի մասին դա ոչինչ չի ասում։",
+          "ru": "SECURE лишь скрывает код. О результате это ничего не говорит.",
+          "en": "SECURE only hides the code. It says nothing about the result."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-16",
+    "ref": "1.3.2#rights",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights",
+    "text": {
+      "hy": "Պրոցեդուրան ստեղծել են առանց EXECUTE AS-ի։ Ո՞ւմ իրավունքներով է այն աշխատում։",
+      "ru": "Процедуру создали без EXECUTE AS. С чьими привилегиями она работает?",
+      "en": "A procedure was created without EXECUTE AS. Whose privileges does it use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Պրոցեդուրայի տեր դերի",
+          "ru": "Роли, которой принадлежит процедура",
+          "en": "The role that owns the procedure"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն գործում է EXECUTE AS OWNER-ը։",
+          "ru": "EXECUTE AS OWNER действует по умолчанию.",
+          "en": "EXECUTE AS OWNER is the default."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանչող դերի",
+          "ru": "Роли, которая её вызывает",
+          "en": "The role that calls it"
+        },
+        "why": {
+          "hy": "Դրա համար պետք է գրել EXECUTE AS CALLER։",
+          "ru": "Для этого нужно указать EXECUTE AS CALLER.",
+          "en": "For that you have to write EXECUTE AS CALLER."
+        }
+      },
+      {
+        "text": "ACCOUNTADMIN",
+        "why": {
+          "hy": "Պրոցեդուրան երբեք ավելի շատ իրավունք չի ստանում, քան տերն ունի կամ կանչողը։",
+          "ru": "Процедура никогда не получает больше прав, чем у владельца или вызывающего.",
+          "en": "A procedure never gets more than the rights of its owner or caller."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու դերի միասին",
+          "ru": "Обеих ролей сразу",
+          "en": "Both roles together"
+        },
+        "why": {
+          "hy": "Պրոցեդուրան մեկ ռեժիմ ունի՝ տիրոջ կամ կանչողի իրավունքներ։",
+          "ru": "У процедуры один режим: права владельца или права вызывающего.",
+          "en": "A procedure has one mode: the owner’s rights or the caller’s rights."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-17",
+    "ref": "1.3.2#rights",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights",
+    "text": {
+      "hy": "Պրոցեդուրան ջնջում է orders-ի տողերը և ստեղծված է EXECUTE AS CALLER-ով։ support դերն ունի պրոցեդուրայի USAGE, բայց orders-ի DELETE չունի։ Ի՞նչ կլինի, երբ support-ը կանչի այն։",
+      "ru": "Процедура удаляет строки из orders и создана с EXECUTE AS CALLER. У роли support есть USAGE на процедуру, но нет DELETE на orders. Что будет, когда support её вызовет?",
+      "en": "The procedure deletes rows from orders and was created with EXECUTE AS CALLER. The role support has USAGE on the procedure, but no DELETE on orders. What happens when support calls it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Տողերը կջնջվեն, որովհետև USAGE-ը բավական է",
+          "ru": "Строки удалятся, потому что USAGE достаточно",
+          "en": "The rows are deleted, because USAGE is enough"
+        },
+        "why": {
+          "hy": "USAGE-ը թույլ է տալիս գործարկել պրոցեդուրան։ Իսկ ջնջելու համար այստեղ պետք է DELETE։",
+          "ru": "USAGE позволяет запустить процедуру. Для самого удаления здесь нужен DELETE.",
+          "en": "USAGE lets the role start the procedure. The deletion itself needs DELETE here."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տողերը կջնջվեն տիրոջ իրավունքներով",
+          "ru": "Строки удалятся с правами владельца",
+          "en": "The rows are deleted with the owner’s rights"
+        },
+        "why": {
+          "hy": "Այդպես կլիներ EXECUTE AS OWNER-ի դեպքում։",
+          "ru": "Так было бы с EXECUTE AS OWNER.",
+          "en": "That would be so with EXECUTE AS OWNER."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանչը տիրոջից հաստատում կխնդրի",
+          "ru": "Вызов запросит подтверждение у владельца",
+          "en": "The call asks the owner to confirm"
+        },
+        "why": {
+          "hy": "Snowflake-ում այդպիսի հաստատում չկա։",
+          "ru": "Такого подтверждения в Snowflake нет.",
+          "en": "Snowflake has no such confirmation."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պրոցեդուրան կսկսվի, բայց DELETE-ը սխալ կտա",
+          "ru": "Процедура запустится, но DELETE выдаст ошибку",
+          "en": "The procedure starts, but DELETE fails"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ինչ կանչողը չի կարող պրոցեդուրայից դուրս, չի կարող նաև դրա ներսում։",
+          "ru": "Чего вызывающий не может вне процедуры, того он не может и внутри неё.",
+          "en": "What the caller can’t do outside the procedure it can’t do inside it either."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-18",
+    "ref": "1.3.2#rights",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights",
+    "text": {
+      "hy": "shop.sales-ի պրոցեդուրան աշխատում է տիրոջ իրավունքներով, և դրա մեջ կա SELECT COUNT(*) FROM orders։ Կանչողի ընթացիկ schema-ն shop.archive-ն է, որտեղ էլ կա orders աղյուսակ։ Ո՞ր աղյուսակը կկարդացվի։",
+      "ru": "Процедура в shop.sales работает с правами владельца и содержит SELECT COUNT(*) FROM orders. Текущая схема вызывающего — shop.archive, и в ней тоже есть таблица orders. Какая таблица будет прочитана?",
+      "en": "A procedure in shop.sales runs with the owner’s rights and contains SELECT COUNT(*) FROM orders. The caller’s current schema is shop.archive, which also has a table orders. Which table is read?"
+    },
+    "options": [
+      {
+        "text": "shop.archive.orders",
+        "why": {
+          "hy": "Այդպես կլիներ կանչողի իրավունքներով։",
+          "ru": "Так было бы с правами вызывающего.",
+          "en": "That would be so with the caller’s rights."
+        }
+      },
+      {
+        "text": "shop.public.orders",
+        "why": {
+          "hy": "PUBLIC-ը չի վերցվում միայն այն պատճառով, որ անունը կարճ է։",
+          "ru": "PUBLIC не берётся только из-за того, что имя короткое.",
+          "en": "PUBLIC isn’t taken just because the name is short."
+        }
+      },
+      {
+        "text": "shop.sales.orders",
+        "correct": true,
+        "why": {
+          "hy": "Տիրոջ իրավունքներով կարճ անունները փնտրվում են այն schema-ում, որտեղ պրոցեդուրան է։",
+          "ru": "С правами владельца короткие имена ищутся в схеме, где лежит процедура.",
+          "en": "With the owner’s rights short names are looked up in the schema where the procedure is."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկը, պետք է լրիվ անուն",
+          "ru": "Никакая, нужно полное имя",
+          "en": "None, a full name is required"
+        },
+        "why": {
+          "hy": "Կարճ անունն աշխատում է։ Պետք է միայն իմանալ, թե որտեղ է փնտրվում։",
+          "ru": "Короткое имя работает. Важно лишь понимать, где оно ищется.",
+          "en": "A short name works. It just has to be clear where it is looked up."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-19",
+    "ref": "1.3.2#rights",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights",
+    "text": {
+      "hy": "Ո՞ր երկու բանը կարող է անել կանչողի իրավունքներով պրոցեդուրան, բայց չի կարող տիրոջ իրավունքներով պրոցեդուրան։",
+      "ru": "Какие две вещи может процедура с правами вызывающего, но не может процедура с правами владельца?",
+      "en": "Which two things can a procedure with the caller’s rights do, but a procedure with the owner’s rights can’t?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կարդալ կանչողի session-ի փոփոխականները",
+          "ru": "Читать переменные сессии вызывающего",
+          "en": "Read the caller’s session variables"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տիրոջ իրավունքներով դրանք չեն երևում։",
+          "ru": "С правами владельца они не видны.",
+          "en": "With the owner’s rights they aren’t visible."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտագործել կանչողի ընթացիկ warehouse-ը",
+          "ru": "Использовать текущий warehouse вызывающего",
+          "en": "Use the caller’s current warehouse"
+        },
+        "why": {
+          "hy": "Այդպես են անում երկու տեսակն էլ։",
+          "ru": "Так делают оба вида.",
+          "en": "Both kinds do this."
+        }
+      },
+      {
+        "text": {
+          "hy": "Փոխել կանչողի session-ի պարամետրերը",
+          "ru": "Менять параметры сессии вызывающего",
+          "en": "Change the parameters of the caller’s session"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տիրոջ իրավունքներով պրոցեդուրային session-ը փոխել չի թույլատրվում։",
+          "ru": "Процедуре с правами владельца менять сессию нельзя.",
+          "en": "A procedure with the owner’s rights isn’t allowed to change the session."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կատարել INSERT և DELETE",
+          "ru": "Выполнять INSERT и DELETE",
+          "en": "Run INSERT and DELETE"
+        },
+        "why": {
+          "hy": "Կարող են երկուսն էլ, եթե իրավունքն ունի այն դերը, որի իրավունքներով աշխատում են։",
+          "ru": "Могут обе, если права есть у той роли, с чьими правами они работают.",
+          "en": "Both kinds can, if the role whose rights apply has the privileges."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերադարձնել արժեք",
+          "ru": "Возвращать значение",
+          "en": "Return a value"
+        },
+        "why": {
+          "hy": "Արժեք կարող է վերադարձնել ցանկացած պրոցեդուրա։",
+          "ru": "Вернуть значение может любая процедура.",
+          "en": "Any procedure can return a value."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-20",
+    "ref": "1.3.2#scripting",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-scripting/variables",
+    "text": {
+      "hy": "Snowflake Scripting-ի բլոկում կա limit_price փոփոխականը։ Ինչպե՞ս օգտագործել այն բլոկի ներսի SQL հրամանում։",
+      "ru": "В блоке Snowflake Scripting есть переменная limit_price. Как использовать её в команде SQL внутри блока?",
+      "en": "A Snowflake Scripting block has a variable limit_price. How do you use it in a SQL statement inside the block?"
+    },
+    "options": [
+      {
+        "text": "DELETE FROM orders WHERE price < $limit_price",
+        "why": {
+          "hy": "$-ը SET-ով ստեղծված session-ի փոփոխականների համար է։",
+          "ru": "$ — для переменных сессии, созданных через SET.",
+          "en": "$ is for session variables that were created with SET."
+        }
+      },
+      {
+        "text": "DELETE FROM orders WHERE price < :limit_price",
+        "correct": true,
+        "why": {
+          "hy": "SQL հրամանում բլոկի փոփոխականը գրում են երկու կետով։",
+          "ru": "В команде SQL переменную блока пишут с двоеточием.",
+          "en": "In a SQL statement a variable of the block is written with a colon."
+        }
+      },
+      {
+        "text": "DELETE FROM orders WHERE price < &limit_price",
+        "why": {
+          "hy": "&-ը SnowSQL կլիենտի փոփոխականների համար է։",
+          "ru": "& — для переменных клиента SnowSQL.",
+          "en": "& is for variables of the SnowSQL client."
+        }
+      },
+      {
+        "text": "DELETE FROM orders WHERE price < 'limit_price'",
+        "why": {
+          "hy": "Չակերտների մեջ սա պարզապես տեքստ է։",
+          "ru": "В кавычках это просто текст.",
+          "en": "In quotes it is just text."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-21",
+    "ref": "1.3.2#overload",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/udf-stored-procedure-naming-conventions",
+    "text": {
+      "hy": "Schema-ում կան label(NUMBER) և label(DATE)։ Ո՞ր հրամանը կջնջի միայն երկրորդը։",
+      "ru": "В схеме есть label(NUMBER) и label(DATE). Какая команда удалит только вторую?",
+      "en": "In the schema there are label(NUMBER) and label(DATE). Which command deletes only the second one?"
+    },
+    "options": [
+      {
+        "text": "DROP FUNCTION label",
+        "why": {
+          "hy": "Առանց արգումենտների տեսակների պարզ չէ, թե որ տարբերակի մասին է խոսքը։",
+          "ru": "Без типов аргументов непонятно, о каком варианте речь.",
+          "en": "Without argument types it isn’t clear which version is meant."
+        }
+      },
+      {
+        "text": "DROP FUNCTION label(d)",
+        "why": {
+          "hy": "Պետք է նշել արգումենտի տեսակը, ոչ թե անունը։",
+          "ru": "Нужно указать тип, а не имя аргумента.",
+          "en": "You have to give the type, not the name of the argument."
+        }
+      },
+      {
+        "text": "DROP FUNCTION label RETURNS DATE",
+        "why": {
+          "hy": "Տարբերակներն իրարից տարբերվում են արգումենտներով, ոչ թե արդյունքի տեսակով։",
+          "ru": "Варианты различаются аргументами, а не типом результата.",
+          "en": "Versions differ by arguments, not by the type of the result."
+        }
+      },
+      {
+        "text": "DROP FUNCTION label(DATE)",
+        "correct": true,
+        "why": {
+          "hy": "Անունը արգումենտների տեսակների հետ ցույց է տալիս մեկ տարբերակ։",
+          "ru": "Имя вместе с типами аргументов указывает на один вариант.",
+          "en": "The name together with the argument types points to one version."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-22",
+    "ref": "1.3.2#overload",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/secure-udf-procedure",
+    "text": {
+      "hy": "Վերլուծաբաններն օգտագործում են զեղչի գաղտնի բանաձևով ֆունկցիա։ Նրանք պետք է ստանան արդյունքը, բայց չտեսնեն բանաձևը։ Ի՞նչ կանես։",
+      "ru": "Аналитики пользуются функцией с секретной формулой скидки. Они должны получать результат, но не видеть формулу. Что вы сделаете?",
+      "en": "Analysts use a function with a secret discount formula. They must get the result but not see the formula. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆունկցիան կդարձնեմ secure",
+          "ru": "Сделаю функцию secure",
+          "en": "Make the function secure"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Secure ֆունկցիայի մարմինը տեսնում են միայն այն դերերը, որոնց այն պատկանում է։",
+          "ru": "Тело secure функции видят только роли, которым она принадлежит.",
+          "en": "The body of a secure function is visible only to roles that own it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կվերցնեմ ֆունկցիայի USAGE-ը",
+          "ru": "Заберу USAGE на функцию",
+          "en": "Take away USAGE on the function"
+        },
+        "why": {
+          "hy": "Այդ դեպքում նրանք ընդհանրապես չեն կարողանա կանչել այն։",
+          "ru": "Тогда они вообще не смогут её вызвать.",
+          "en": "Then they couldn’t call it at all."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կավելացնեմ նույն անունով ևս մեկ տարբերակ",
+          "ru": "Добавлю ещё один вариант с тем же именем",
+          "en": "Add another version with the same name"
+        },
+        "why": {
+          "hy": "Երկրորդ տարբերակը չի թաքցնի առաջինի կոդը։",
+          "ru": "Второй вариант не скроет код первого.",
+          "en": "A second version doesn’t hide the code of the first."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, կոդն առանց այդ էլ թաքնված է",
+          "ru": "Ничего, код и так скрыт",
+          "en": "Nothing, the code is always hidden"
+        },
+        "why": {
+          "hy": "Սովորական ֆունկցիայի կոդը կարելի է տեսնել, օրինակ՝ DESCRIBE FUNCTION-ով։",
+          "ru": "Код обычной функции можно увидеть, например через DESCRIBE FUNCTION.",
+          "en": "The code of an ordinary function can be seen, for example with DESCRIBE FUNCTION."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-23",
+    "ref": "1.3.2#external",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/external-functions-introduction",
+    "text": {
+      "hy": "Ի՞նչ կա միշտ external function-ի և արտաքին ծառայության միջև։",
+      "ru": "Что всегда стоит между external function и внешним сервисом?",
+      "en": "What always stands between an external function and the remote service?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Virtual warehouse",
+          "ru": "Virtual warehouse",
+          "en": "A virtual warehouse"
+        },
+        "why": {
+          "hy": "Հարցումը կատարվում է դրա վրա, բայց կանչերը ծառայությանը փոխանցողն այն չէ։",
+          "ru": "На нём выполняется запрос, но вызовы сервису передаёт не он.",
+          "en": "The query runs on it, but it isn’t what passes calls to the service."
+        }
+      },
+      {
+        "text": {
+          "hy": "External stage",
+          "ru": "External stage",
+          "en": "An external stage"
+        },
+        "why": {
+          "hy": "Stage-ը ցույց է տալիս ֆայլեր։ Այստեղ ֆայլեր պետք չեն։",
+          "ru": "Stage указывает на файлы. Здесь файлы не нужны.",
+          "en": "A stage points to files. No files are needed here."
+        }
+      },
+      {
+        "text": {
+          "hy": "Proxy ծառայություն, օրինակ՝ Amazon API Gateway",
+          "ru": "Прокси, например Amazon API Gateway",
+          "en": "A proxy service, such as Amazon API Gateway"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowflake-ը դիմում է proxy-ին, իսկ այն հարցումը փոխանցում է առաջ։ Դրա մուտքի տվյալները API integration-ում են։",
+          "ru": "Snowflake обращается к прокси, а он передаёт запрос дальше. Доступ к нему хранится в API integration.",
+          "en": "Snowflake calls the proxy, and the proxy passes the request on. Access to it is in the API integration."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowpipe",
+          "ru": "Snowpipe",
+          "en": "A Snowpipe"
+        },
+        "why": {
+          "hy": "Այն ֆայլեր է բեռնում աղյուսակներ և ֆունկցիաների հետ կապ չունի։",
+          "ru": "Он загружает файлы в таблицы и с функциями не связан.",
+          "en": "It loads files into tables and has nothing to do with functions."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-24",
+    "ref": "1.3.3#types",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/parameters",
+    "text": {
+      "hy": "Ո՞ր տեսակի պարամետր է TIMEZONE-ը։",
+      "ru": "К какому типу относится параметр TIMEZONE?",
+      "en": "What type of parameter is TIMEZONE?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Account-ի պարամետր՝ մեկ արժեք բոլորի համար",
+          "ru": "Параметр аккаунта: одно значение для всех",
+          "en": "An account parameter: one value for everyone"
+        },
+        "why": {
+          "hy": "Այն կարելի է տալ account-ի համար, բայց ամեն օգտատեր կարող է փոխել այն իր համար։",
+          "ru": "Его можно задать для аккаунта, но каждый пользователь может его переопределить.",
+          "en": "It can be set for the account, but each user can override it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Session-ի պարամետր",
+          "ru": "Параметр сессии",
+          "en": "A session parameter"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն կարելի է տալ account-ի, օգտատիրոջ և session-ի համար։",
+          "ru": "Его можно задать для аккаунта, пользователя и сессии.",
+          "en": "It can be set for the account, a user and a session."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակի օբյեկտային պարամետր",
+          "ru": "Параметр таблицы как объекта",
+          "en": "An object parameter of a table"
+        },
+        "why": {
+          "hy": "Աղյուսակն իր ժամային գոտին չունի։",
+          "ru": "У таблицы нет своего часового пояса.",
+          "en": "A table has no time zone of its own."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ի օբյեկտային պարամետր",
+          "ru": "Параметр warehouse как объекта",
+          "en": "An object parameter of a warehouse"
+        },
+        "why": {
+          "hy": "Դրա օրինակ է MAX_CONCURRENCY_LEVEL-ը։",
+          "ru": "Пример такого — MAX_CONCURRENCY_LEVEL.",
+          "en": "An example of that is MAX_CONCURRENCY_LEVEL."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-25",
+    "ref": "1.3.3#precedence",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/parameters",
+    "text": {
+      "hy": "TIMEZONE-ն account-ում UTC է, օգտատիրոջ համար՝ Asia/Yerevan։ Session-ում օգտատերը տալիս է Europe/London, հետո դուրս է գալիս և նորից մուտք գործում։ Ո՞ր ժամային գոտին է հիմա գործում։",
+      "ru": "TIMEZONE у аккаунта — UTC, у пользователя — Asia/Yerevan. В сессии пользователь задаёт Europe/London, затем выходит и входит снова. Какой часовой пояс действует теперь?",
+      "en": "TIMEZONE is set to UTC for the account and to Asia/Yerevan for the user. In a session the user sets Europe/London, then signs out and signs in again. Which time zone applies now?"
+    },
+    "options": [
+      {
+        "text": "UTC",
+        "why": {
+          "hy": "Account-ի արժեքը գործում է միայն, եթե օգտատերն իրենը չունի։",
+          "ru": "Значение аккаунта действует, только если у пользователя нет своего.",
+          "en": "The account value applies only if the user has none."
+        }
+      },
+      {
+        "text": "Europe/London",
+        "why": {
+          "hy": "Այդ արժեքը միայն նախորդ session-ի համար էր։",
+          "ru": "Это значение было только для прошлой сессии.",
+          "en": "That value was for the previous session only."
+        }
+      },
+      {
+        "text": "Asia/Yerevan",
+        "correct": true,
+        "why": {
+          "hy": "Նոր session-ը սկսվում է օգտատիրոջը տրված արժեքով։",
+          "ru": "Новая сессия начинается со значения, заданного у пользователя.",
+          "en": "A new session starts with the value set for the user."
+        }
+      },
+      {
+        "text": "America/Los_Angeles",
+        "why": {
+          "hy": "Սա Snowflake-ի լռելյայն արժեքն է։ Այն գործում է, երբ պարամետրը ոչ ոք չի տվել։",
+          "ru": "Это значение Snowflake по умолчанию. Оно действует, когда параметр никто не задал.",
+          "en": "This is Snowflake’s default. It applies when nobody has set the parameter."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-26",
+    "ref": "1.3.3#precedence",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/parameters",
+    "text": {
+      "hy": "DATA_RETENTION_TIME_IN_DAYS-ը բազայի համար 30 է, schema-ի համար՝ 7։ Աղյուսակի համար ոչինչ տրված չէ։ Քանի՞ օր է գործում աղյուսակի համար։",
+      "ru": "DATA_RETENTION_TIME_IN_DAYS у базы — 30, у схемы — 7. Для таблицы ничего не задано. Сколько дней действует для таблицы?",
+      "en": "DATA_RETENTION_TIME_IN_DAYS is 30 for the database and 7 for the schema. Nothing is set for the table. How many days apply to the table?"
+    },
+    "options": [
+      {
+        "text": "7",
+        "correct": true,
+        "why": {
+          "hy": "Schema-ն աղյուսակին ամենամոտ մակարդակն է, որտեղ արժեք կա։",
+          "ru": "Схема — ближайший к таблице уровень, где есть значение.",
+          "en": "The schema is the closest level to the table that has a value."
+        }
+      },
+      {
+        "text": "30",
+        "why": {
+          "hy": "Schema-ի արժեքը փոխարինում է բազայինը։",
+          "ru": "Значение схемы переопределяет значение базы.",
+          "en": "The value of the schema overrides the value of the database."
+        }
+      },
+      {
+        "text": "1",
+        "why": {
+          "hy": "Սա լռելյայն արժեքն է։ Այն գործում է, եթե ոչ մի մակարդակում արժեք չկա։",
+          "ru": "Это значение по умолчанию. Оно действует, если не задан ни один уровень.",
+          "en": "This is the default. It applies only if no level has a value."
+        }
+      },
+      {
+        "text": "37",
+        "why": {
+          "hy": "Տարբեր մակարդակների արժեքները երբեք չեն գումարվում։",
+          "ru": "Значения разных уровней никогда не складываются.",
+          "en": "Values of different levels are never added up."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-27",
+    "ref": "1.3.3#precedence",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/parameters",
+    "text": {
+      "hy": "STATEMENT_TIMEOUT_IN_SECONDS-ն օգտատիրոջ համար 1200 է, session-ում՝ 7200, warehouse-ի համար՝ 3600։ Քանի՞ վայրկյանից կչեղարկվի երկար հարցումը։",
+      "ru": "STATEMENT_TIMEOUT_IN_SECONDS у пользователя — 1200, в сессии — 7200, у warehouse — 3600. Через сколько секунд отменится долгий запрос?",
+      "en": "STATEMENT_TIMEOUT_IN_SECONDS is 1200 for the user, 7200 for the session and 3600 for the warehouse. After how many seconds is a long query cancelled?"
+    },
+    "options": [
+      {
+        "text": "1200",
+        "why": {
+          "hy": "Session-ը փոխարինել է օգտատիրոջ արժեքը, ուստի այն այլևս հաշվի չի առնվում։",
+          "ru": "Сессия переопределила пользователя, поэтому это значение уже не учитывается.",
+          "en": "The session overrides the user, so this value no longer counts."
+        }
+      },
+      {
+        "text": "7200",
+        "why": {
+          "hy": "Session-ի արժեքը համեմատվում է նաև warehouse-ի հետ, իսկ այնտեղ ավելի փոքր է։",
+          "ru": "Значение сессии сравнивается ещё и с warehouse, а там оно меньше.",
+          "en": "The session value is also compared with the warehouse, and there it is lower."
+        }
+      },
+      {
+        "text": "172800",
+        "why": {
+          "hy": "Սա լռելյայն արժեքն է՝ երկու օր։ Այստեղ պարամետրը տրված է։",
+          "ru": "Это значение по умолчанию, два дня. Здесь параметр задан.",
+          "en": "This is the default of two days. Here the parameter is set."
+        }
+      },
+      {
+        "text": "3600",
+        "correct": true,
+        "why": {
+          "hy": "Նախ session-ի շղթան տալիս է 7200, հետո 7200-ից և 3600-ից գործում է փոքրը։",
+          "ru": "Сначала цепочка сессии даёт 7200, затем из 7200 и 3600 действует меньшее.",
+          "en": "First the session chain gives 7200, then the lower of 7200 and 3600 applies."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-28",
+    "ref": "1.3.3#change",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/alter-session",
+    "text": {
+      "hy": "Աղյուսակն իր DATA_RETENTION_TIME_IN_DAYS = 90-ն ունի, իսկ schema-ն՝ 14։ Կատարում ես ALTER TABLE orders UNSET DATA_RETENTION_TIME_IN_DAYS։ Ի՞նչն է հիմա գործում աղյուսակի համար։",
+      "ru": "У таблицы свой DATA_RETENTION_TIME_IN_DAYS = 90, у её схемы — 14. Вы выполняете ALTER TABLE orders UNSET DATA_RETENTION_TIME_IN_DAYS. Что теперь действует для таблицы?",
+      "en": "A table has its own DATA_RETENTION_TIME_IN_DAYS = 90, its schema has 14. You run ALTER TABLE orders UNSET DATA_RETENTION_TIME_IN_DAYS. What applies to the table now?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "90, մինչև աղյուսակը նորից ստեղծվի",
+          "ru": "90, пока таблицу не создадут заново",
+          "en": "90, until the table is created again"
+        },
+        "why": {
+          "hy": "UNSET-ը գործում է անմիջապես՝ գոյություն ունեցող աղյուսակի համար։",
+          "ru": "UNSET действует сразу, для существующей таблицы.",
+          "en": "UNSET works at once, for an existing table."
+        }
+      },
+      {
+        "text": {
+          "hy": "14՝ schema-ից",
+          "ru": "14, от схемы",
+          "en": "14, from the schema"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Աղյուսակն այլևս իր արժեքը չունի, ուստի վերցնում է վերևի ամենամոտը։",
+          "ru": "Своего значения у таблицы больше нет, и она берёт ближайшее сверху.",
+          "en": "The table has no value of its own any more, so it takes the closest one above."
+        }
+      },
+      {
+        "text": {
+          "hy": "0, Time Travel-ն անջատված է",
+          "ru": "0, Time Travel выключен",
+          "en": "0, Time Travel is off"
+        },
+        "why": {
+          "hy": "Անջատելու համար պետք է ինքդ տաս 0։",
+          "ru": "Чтобы его выключить, нужно самому задать 0.",
+          "en": "To turn it off you have to set 0 yourself."
+        }
+      },
+      {
+        "text": {
+          "hy": "1՝ Snowflake-ի լռելյայն արժեքը",
+          "ru": "1, значение Snowflake по умолчанию",
+          "en": "1, the Snowflake default"
+        },
+        "why": {
+          "hy": "Լռելյայնը կգործեր, եթե վերևում ոչ մի արժեք չլիներ։",
+          "ru": "По умолчанию было бы, если бы выше ничего не задали.",
+          "en": "The default would apply only if no level above had a value."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-29",
+    "ref": "1.3.3#change",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/show-parameters",
+    "text": {
+      "hy": "etl_wh warehouse-ի հարցումները չեղարկվում են 10 րոպեից։ Ինչպե՞ս իմանալ՝ սահմանը տրված է հենց warehouse-ի՞ն, թե՞ գալիս է վերևից։",
+      "ru": "Запросы на warehouse etl_wh отменяются через 10 минут. Как узнать, задан ли лимит у самого warehouse или пришёл сверху?",
+      "en": "Queries on the warehouse etl_wh are cancelled after 10 minutes. How do you find out whether the limit is set on the warehouse itself or comes from above?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դա ցույց կտա SHOW VARIABLES-ը",
+          "ru": "Это покажет SHOW VARIABLES",
+          "en": "SHOW VARIABLES shows it"
+        },
+        "why": {
+          "hy": "Սա ցույց է տալիս SET-ով ստեղծված session-ի փոփոխականները, ոչ թե պարամետրերը։",
+          "ru": "Так выводят переменные сессии, созданные через SET, а не параметры.",
+          "en": "This lists session variables created with SET, not parameters."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դա ցույց կտա SHOW PARAMETERS-ն առանց IN-ի",
+          "ru": "Это покажет SHOW PARAMETERS без IN",
+          "en": "SHOW PARAMETERS without IN shows it"
+        },
+        "why": {
+          "hy": "Առանց IN-ի երևում են քո session-ի պարամետրերը, ոչ թե warehouse-ինը։",
+          "ru": "Без IN видны параметры вашей сессии, а не warehouse.",
+          "en": "Without IN you see the parameters of your session, not of the warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դա ցույց կտա SELECT CURRENT_WAREHOUSE()-ը",
+          "ru": "Это покажет SELECT CURRENT_WAREHOUSE()",
+          "en": "SELECT CURRENT_WAREHOUSE() shows it"
+        },
+        "why": {
+          "hy": "Այն վերադարձնում է միայն ընթացիկ warehouse-ի անունը։",
+          "ru": "Функция возвращает только имя текущего warehouse.",
+          "en": "It returns only the name of the current warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "SHOW PARAMETERS IN WAREHOUSE etl_wh-ի level սյունակով",
+          "ru": "По столбцу level в SHOW PARAMETERS IN WAREHOUSE etl_wh",
+          "en": "By the column level in SHOW PARAMETERS IN WAREHOUSE etl_wh"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն ցույց է տալիս, թե որ մակարդակում է տրված արժեքը։ Եթե դատարկ է, գործում է լռելյայնը։",
+          "ru": "Он показывает, на каком уровне задано значение. Если он пуст, действует значение по умолчанию.",
+          "en": "It shows at which level the value was set. If it is empty, the default applies."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-30",
+    "ref": "1.3.3#context",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-user",
+    "text": {
+      "hy": "Կատարում ես CREATE USER anna DEFAULT_ROLE = analyst։ Մուտք գործելուց հետո Աննան չի կարողանում օգտագործել analyst դերը։ Ինչո՞ւ։",
+      "ru": "Вы выполняете CREATE USER anna DEFAULT_ROLE = analyst. Войдя в систему, Анна не может использовать роль analyst. Почему?",
+      "en": "You run CREATE USER anna DEFAULT_ROLE = analyst. After signing in, Anna can’t use the role analyst. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դերը նրան տրված չէ",
+          "ru": "Роль ей не выдана",
+          "en": "The role hasn’t been granted to her"
+        },
+        "correct": true,
+        "why": {
+          "hy": "DEFAULT_ROLE-ը միայն նշում է սկզբնական դերը։ Պետք է նաև GRANT ROLE։",
+          "ru": "DEFAULT_ROLE лишь называет роль для начала работы. Нужен ещё GRANT ROLE.",
+          "en": "DEFAULT_ROLE only names the role to start with. GRANT ROLE is needed too."
+        }
+      },
+      {
+        "text": {
+          "hy": "DEFAULT_ROLE-ը գործում է միայն հաջորդ օրվանից",
+          "ru": "DEFAULT_ROLE действует только со следующего дня",
+          "en": "DEFAULT_ROLE works only from the next day"
+        },
+        "why": {
+          "hy": "Այն գործում է հաջորդ մուտքից՝ առանց սպասելու։",
+          "ru": "Он действует со следующего входа, без задержки.",
+          "en": "It applies from the next sign-in, without any delay."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նա DEFAULT_WAREHOUSE չունի",
+          "ru": "У неё нет DEFAULT_WAREHOUSE",
+          "en": "She has no DEFAULT_WAREHOUSE"
+        },
+        "why": {
+          "hy": "Դերը կարելի է օգտագործել նաև առանց warehouse-ի։",
+          "ru": "Роль можно использовать и без warehouse.",
+          "en": "A role can be used without a warehouse too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Լռելյայն դեր կարող է ունենալ միայն ACCOUNTADMIN-ը",
+          "ru": "Роль по умолчанию бывает только у ACCOUNTADMIN",
+          "en": "Only ACCOUNTADMIN can have a default role"
+        },
+        "why": {
+          "hy": "Այն կարող է ունենալ ցանկացած օգտատեր և կարող է փոխել։",
+          "ru": "Она может быть у любого пользователя, и он может её менять.",
+          "en": "Any user can have one, and can change it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-31",
+    "ref": "1.3.3#variables",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/session-variables",
+    "text": {
+      "hy": "Կատարում ես SET target = 'shop.sales.orders'։ Ո՞ր հարցումը կհաշվի այս աղյուսակի տողերը։",
+      "ru": "Вы выполняете SET target = 'shop.sales.orders'. Какой запрос посчитает строки этой таблицы?",
+      "en": "You run SET target = 'shop.sales.orders'. Which query counts the rows of this table?"
+    },
+    "options": [
+      {
+        "text": "SELECT COUNT(*) FROM target",
+        "why": {
+          "hy": "Snowflake-ը կփնտրի TARGET անունով աղյուսակ։",
+          "ru": "Snowflake будет искать таблицу с именем TARGET.",
+          "en": "Snowflake looks for a table called TARGET."
+        }
+      },
+      {
+        "text": "SELECT COUNT(*) FROM '$target'",
+        "why": {
+          "hy": "Չակերտների մեջ սա պարզապես տեքստ է։",
+          "ru": "В кавычках это просто текст.",
+          "en": "In quotes it is just text."
+        }
+      },
+      {
+        "text": "SELECT COUNT(*) FROM IDENTIFIER($target)",
+        "correct": true,
+        "why": {
+          "hy": "IDENTIFIER-ը Snowflake-ին ասում է, որ արժեքն օբյեկտի անուն է։",
+          "ru": "IDENTIFIER говорит Snowflake, что значение — это имя объекта.",
+          "en": "IDENTIFIER tells Snowflake to read the value as the name of an object."
+        }
+      },
+      {
+        "text": "SELECT COUNT(*) FROM :target",
+        "why": {
+          "hy": "Երկու կետը Snowflake Scripting-ի բլոկի ներսի փոփոխականների համար է։",
+          "ru": "Двоеточие — для переменных внутри блока Snowflake Scripting.",
+          "en": "A colon is for variables inside a Snowflake Scripting block."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-32",
+    "ref": "1.3.3#variables",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/session-variables",
+    "text": {
+      "hy": "Որքա՞ն է ապրում SET-ով ստեղծված փոփոխականը։",
+      "ru": "Сколько живёт переменная, созданная через SET?",
+      "en": "How long does a variable created with SET exist?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մինչև հարցման վերջը",
+          "ru": "До конца запроса",
+          "en": "Until the end of the query"
+        },
+        "why": {
+          "hy": "Այն կարող են օգտագործել նաև session-ի հաջորդ հարցումները։",
+          "ru": "Ею могут пользоваться и следующие запросы сессии.",
+          "en": "The next queries of the session can use it too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մինչև session-ի վերջը կամ UNSET-ը",
+          "ru": "До конца сессии или до UNSET",
+          "en": "Until the end of the session or until UNSET"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրանից հետո այն պետք է նորից ստեղծել։",
+          "ru": "После этого её нужно создавать заново.",
+          "en": "After that it has to be created again."
+        }
+      },
+      {
+        "text": {
+          "hy": "24 ժամ",
+          "ru": "24 часа",
+          "en": "24 hours"
+        },
+        "why": {
+          "hy": "Ֆիքսված ժամկետ չկա։ 24 ժամ պահվում են հարցումների արդյունքները։",
+          "ru": "Фиксированного срока нет. 24 часа хранятся результаты запросов.",
+          "en": "There is no fixed time. 24 hours is how long query results are kept."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մինչև այն ջնջեն՝ բոլոր session-ներում",
+          "ru": "Пока её не удалят, во всех сессиях",
+          "en": "Until someone deletes it, in all sessions"
+        },
+        "why": {
+          "hy": "Այդպես է աշխատում schema-ի փոփոխականը։ Այն ստեղծում են CREATE VARIABLE-ով։",
+          "ru": "Так работает переменная схемы. Её создают через CREATE VARIABLE.",
+          "en": "That is how a schema variable works. It is created with CREATE VARIABLE."
+        }
+      }
+    ]
+  }
+]

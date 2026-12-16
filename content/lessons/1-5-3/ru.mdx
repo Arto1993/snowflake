@@ -1,0 +1,164 @@
+<Goals>
+- объяснить, что хранит view и чьими правами она пользуется
+- сказать, что может выдать обычная view и как это предотвращает secure view
+- решить, когда окупается materialized view
+- по запросу понять, можно ли сделать из него materialized view
+- выбрать между view, secure view, materialized view и dynamic table
+</Goals>
+
+<Section id="view" title="View — это сохранённый запрос">
+
+У **view** есть имя, и читают её как таблицу, но данных в ней нет, есть только запрос. Каждый раз, когда вы читаете view, Snowflake выполняет этот запрос.
+
+```sql
+CREATE VIEW shop.sales.big_orders AS
+SELECT id, customer, price
+FROM shop.sales.orders
+WHERE price > 1000;
+
+GRANT SELECT ON VIEW shop.sales.big_orders TO ROLE analyst;
+```
+
+Это полезно в двух случаях:
+
+- **Простота.** Длинный join пишут один раз, а пользуются им все.
+- **Доступ.** Роли можно показать только часть строк и столбцов. Ей нужен `SELECT` на view, а на таблицу не нужен. Доступ к таблице должен быть у роли, которой принадлежит view.
+
+О чём помнить:
+
+- Через view нельзя вставлять и менять строки.
+- `ALTER VIEW` не меняет запрос. Создайте view заново через `CREATE OR REPLACE VIEW … COPY GRANTS`, чтобы права сохранились.
+- View не следит за таблицей. Если она создана через `SELECT *`, а в таблицу добавили столбец или удалили его, view вернёт ошибку.
+- View можно строить на других view, до 20 уровней. Обычная view может ссылаться и на саму себя, это помогает с иерархиями.
+
+</Section>
+
+<Section id="secure" title="Secure view: ничего лишнего не видно">
+
+Обычная view скрывает строки, но может кое-что выдать двумя путями.
+
+**Текст запроса.** Его видят и другие, например через `GET_DDL`. В нём есть имена таблиц и условия.
+
+**Скрытые строки.** Оптимизатор может выполнить фильтр читателя раньше, чем фильтр view. Допустим, view показывает только заказы из Армении, а аналитик пишет:
+
+```sql
+SELECT * FROM my_orders
+WHERE 1 / IFF(
+  customer = 'Pierre', 0, 1
+) = 1;
+```
+
+Если в таблице есть заказ Pierre, может возникнуть ошибка деления на ноль, хотя этой строки во view нет. Аналитик узнал, что Pierre — клиент.
+
+**Secure view** закрывает оба пути: текст видит только роль-владелец, а фильтр view всегда работает первым. Сравните:
+
+<ViewExposure />
+
+```sql
+CREATE SECURE VIEW shop.sales.my_orders AS
+SELECT id, customer, price
+FROM shop.sales.orders
+WHERE country = 'AM';
+
+ALTER VIEW shop.sales.big_orders SET SECURE;
+ALTER VIEW shop.sales.big_orders UNSET SECURE;
+```
+
+- Часть оптимизаций отключена, поэтому secure view может работать медленнее. Если view нужна только для удобства, оставьте её обычной.
+- Какие view защищены, показывает столбец `is_secure` в `SHOW VIEWS`.
+- Администраторы всё же могут найти текст в `SNOWFLAKE.ACCOUNT_USAGE.VIEWS`.
+- Разные роли могут видеть разные строки, если в условии есть `CURRENT_ROLE()`. В share вместо неё нужна `CURRENT_ACCOUNT()`, урок 5.2.1.
+
+</Section>
+
+<Section id="materialized" title="Materialized view: сохранённый результат">
+
+**Materialized view** выполняет запрос заранее и хранит результат. Прочитать его быстрее, чем считать всё заново. Нужна Enterprise Edition или выше.
+
+```sql
+CREATE MATERIALIZED VIEW shop.sales.daily_sales AS
+SELECT order_date, SUM(price) AS total
+FROM shop.sales.orders
+GROUP BY order_date;
+```
+
+- **Она всегда актуальна.** Snowflake обновляет её в фоне. Если она отстала, недостающее читается из таблицы.
+- **Называть её не обязательно.** Оптимизатор может взять её сам, когда вы запрашиваете базовую таблицу.
+- **Платите вы дважды:** за хранение и за serverless-вычисления, которые её обновляют. Чем чаще меняется таблица, тем дороже.
+
+Она окупается, когда запрос тяжёлый, результат небольшой и читают его часто, а таблица меняется редко. Ускоряет она и запросы к external tables.
+
+Подходит не каждый запрос:
+
+| Можно | Нельзя |
+|---|---|
+| Одна таблица | Joins, другие view, dynamic и hybrid tables |
+| `WHERE`, `GROUP BY` | `HAVING`, `ORDER BY`, `LIMIT` |
+| `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | Оконные функции, UDF |
+
+- В неё нельзя вставить строки, её нельзя клонировать отдельно, а прошлое нельзя прочитать через Time Travel.
+- Новый столбец таблицы в ней не появляется.
+- Если столбец таблицы изменили или удалили, view приостанавливается. Её нужно создать заново.
+- У неё может быть clustering key, и она тоже может быть защищённой: `CREATE SECURE MATERIALIZED VIEW`.
+
+</Section>
+
+<Section id="choose" title="Что выбрать">
+
+| | View | Secure view | Materialized view |
+|---|---|---|---|
+| Хранит результат | Нет | Нет | Да |
+| Скрывает текст | Нет | Да | Только если secure |
+| Скорость | Как у запроса | Может быть ниже | Выше |
+| Edition | Любая | Любая | Enterprise |
+| За что платите | За каждый запрос | За каждый запрос | Ещё за хранение и обновления |
+
+Если нужны joins или несколько шагов, а небольшая задержка допустима, берите dynamic table, урок 3.2.3.
+
+<Scenarios
+  title="Что бы вы создали?"
+  options={{ view: 'View', secure: 'Secure view', mat: 'Materialized view', dynamic: 'Dynamic table' }}
+  items={[
+    { text: 'Дать своей команде короткое имя для длинного join пяти таблиц. Запрос быстрый.', answer: 'view', why: 'Это только для удобства: скрывать и ускорять нечего.' },
+    { text: 'Показать каждому партнёру только его строки, не раскрывая условие.', answer: 'secure', why: 'Она скрывает и текст запроса, и следы чужих строк.' },
+    { text: 'Dashboard каждую минуту читает суммы по дням из одной таблицы на 5 TB. Таблица меняется раз в день.', answer: 'mat', why: 'Одна таблица, тяжёлый запрос, маленький результат и редкие изменения.' },
+    { text: 'Хранить результат join трёх таблиц. Задержка в 10 минут подходит.', answer: 'dynamic', why: 'В materialized view не может быть joins.' },
+    { text: 'Ускорить запросы к external table с файлами Parquet.', answer: 'mat', why: 'Она держит результат в Snowflake, и файлы не нужно читать каждый раз.' },
+    { text: 'Суммы из таблицы, которая меняется каждую секунду. Читают их раз в неделю.', answer: 'view', why: 'Постоянные обновления стоили бы дороже одного запроса в неделю.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Обычная view ничего не ускоряет: запрос выполняется каждый раз.
+- Materialized view никогда не возвращает старые данные, а dynamic table может отставать на свой target lag.
+- Materialized view читает только одну таблицу. Нельзя даже соединить таблицу с самой собой.
+- Внутреннее устройство secure view в Query Profile не видит даже владелец.
+- Secure view работает в любой edition, materialized view — начиная с Enterprise.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Чтобы читать view, роли нужен SELECT на таблицы, из которых она собрана.">
+Хватает SELECT на саму view. Доступ к таблицам должен быть у роли, которой view принадлежит.
+</Check>
+
+<Check answer={true} statement="Запрос к базовой таблице может прочитать данные из materialized view.">
+Оптимизатор сам решает, выгоднее ли materialized view, и использует её.
+</Check>
+
+<Check answer={false} statement="Лучше всего сделать все view защищёнными.">
+Они могут работать медленнее. Делайте view защищённой, когда она бережёт данные, а не просто сокращает запросы.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Обзор view](https://docs.snowflake.com/en/user-guide/views-introduction)
+- [CREATE VIEW](https://docs.snowflake.com/en/sql-reference/sql/create-view)
+- [Secure views](https://docs.snowflake.com/en/user-guide/views-secure)
+- [Materialized views](https://docs.snowflake.com/en/user-guide/views-materialized)
+- [ALTER VIEW](https://docs.snowflake.com/en/sql-reference/sql/alter-view)
+- [Когда выбирать dynamic tables](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
+</Docs>

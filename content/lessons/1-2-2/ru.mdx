@@ -1,0 +1,189 @@
+<Goals>
+- назвать способы подключиться к Snowflake и выбрать подходящий под задачу
+- выполнить запрос и файл через Snowflake CLI
+- объяснить, что Snowflake CLI умеет кроме SQL
+- отличать SnowSQL от Snowflake CLI
+- сказать, что даёт расширение для VS Code
+</Goals>
+
+<Section id="ways" title="Один аккаунт, много входов">
+
+Snowsight работает в браузере. Но SQL можно отправить и из терминала, из редактора кода или из своей программы. Аккаунт, роли и warehouses везде одни и те же. Инструмент не даёт дополнительных прав и не удешевляет запрос.
+
+| Инструмент | Где работает | Для чего |
+|---|---|---|
+| Snowsight | В браузере | SQL, графики, управление аккаунтом |
+| Snowflake CLI | В терминале | SQL, скрипты, развёртывание приложений |
+| Расширение VS Code | В редакторе кода | SQL и Snowpark рядом с вашим кодом |
+| Drivers | Внутри вашей программы | Запросы из приложения или BI-инструмента |
+| SQL API | По HTTP | Запросы там, где нельзя установить driver |
+| Terraform provider | В коде инфраструктуры | Создание объектов по описанию в файлах |
+
+Каждому инструменту нужен **идентификатор аккаунта**. Предпочтительный вид — организация и имя аккаунта через дефис: `myorg-shop`. Найти его можно в Snowsight, в сведениях об аккаунте. В меню пользователя есть ещё **Connect a tool to Snowflake**: там готовые настройки для CLI и drivers.
+
+Есть и ИИ-помощник CoCo (Cortex Code). Он работает в Snowsight, как программа для компьютера и в терминале, всегда в пределах прав вашей роли.
+
+</Section>
+
+<Section id="cli" title="Snowflake CLI: команда snow">
+
+**Snowflake CLI** — программа для терминала с открытым кодом. Её команда — `snow`. Подключения описывают в `config.toml`:
+
+```toml
+default_connection_name = "dev"
+
+[connections.dev]
+account = "myorg-shop"
+user = "ANNA"
+warehouse = "DEV_WH"
+authenticator = "OAUTH_AUTHORIZATION_CODE"
+oauth_scope = "refresh_token"
+oauth_enable_refresh_tokens = true
+client_store_temporary_credential = true
+```
+
+Пароля здесь нет. В первый раз вы входите через браузер. Последние три строки сохраняют этот вход, чтобы вас не спрашивали при каждой команде.
+
+```bash
+snow connection test -c dev
+snow sql -q "SELECT CURRENT_ROLE(), CURRENT_WAREHOUSE()"
+snow sql -f report.sql -D "db=dev_db"
+```
+
+- `-q` принимает текст запроса, `-f` — файл.
+- `-c` выбирает подключение. Без него берётся подключение по умолчанию.
+- `-D` задаёт значение переменной. В SQL переменная пишется как `<% db %>`.
+- Указанное в команде важнее настроек в файле.
+
+Соберите команду и сравните её с такой же в SnowSQL, более старом клиенте:
+
+<SnowCommand />
+
+</Section>
+
+<Section id="files" title="Когда файлы лежат на вашем компьютере">
+
+`PUT` отправляет файлы с компьютера в internal stage, а `GET` скачивает их. Этим командам нужен доступ к вашему диску, поэтому их выполняют Snowflake CLI и drivers. Редактор SQL в Snowsight и SQL API этого не могут.
+
+```sql
+PUT file:///home/anna/orders.csv @shop.sales.load_stage;
+
+COPY INTO shop.sales.orders
+  FROM @shop.sales.load_stage/orders.csv.gz;
+```
+
+Сохраните это как `load.sql` и выполните `snow sql -f load.sql`. Чтобы только скопировать файлы, есть команда короче: `snow stage copy orders.csv @shop.sales.load_stage`.
+
+Для нескольких файлов терминал не нужен: в Snowsight их загружают мышью. Предел — 250 файлов за раз, до 250 MB каждый.
+
+</Section>
+
+<Section id="deploy" title="Не только SQL: приложения и автоматизация">
+
+Через Snowflake CLI вы развёртываете то, что написали на своём компьютере. Проект описывают в файле `snowflake.yml`.
+
+| Команда | Что делает |
+|---|---|
+| `snow streamlit deploy` | Загружает файлы и создаёт приложение Streamlit |
+| `snow snowpark deploy` | Создаёт функции и процедуры Snowpark |
+| `snow app run` | Создаёт или обновляет Native App для разработки |
+| `snow git fetch` | Обновляет Git repository clone |
+| `snow object list warehouse` | Показывает объекты указанного типа |
+
+Поэтому он подходит для **CI/CD**. После изменения в Git pipeline сам запускается, выполняет `snow` и развёртывает новую версию. Для GitHub, GitLab и Azure DevOps есть готовые интеграции, которые устанавливают Snowflake CLI.
+
+Войти через браузер там некому. Поэтому для pipeline создают отдельного service user. Snowflake рекомендует workload identity federation: тогда в CI-системе не хранится долгоживущий ключ или пароль.
+
+</Section>
+
+<Section id="snowsql" title="SnowSQL: предыдущий клиент">
+
+**SnowSQL** — более старый клиент командной строки. Он выполняет SQL, загружает и выгружает файлы. Он всё ещё работает: версия 1.5 поддерживается до 16 апреля 2028 года. Но новые возможности появляются только в Snowflake CLI, и для новых задач Snowflake рекомендует именно его.
+
+| | SnowSQL | Snowflake CLI |
+|---|---|---|
+| Команда | `snowsql` | `snow sql` |
+| Файл настроек | `~/.snowsql/config` | `config.toml` |
+| Переменная в SQL | `&db` | `<% db %>` |
+| Вывод в CSV | `-o output_format=csv` | `--format CSV` |
+| Развёртывает приложения | Нет | Да |
+
+Для перехода нужны две команды:
+
+```bash
+snow helpers import-snowsql-connections
+alias snowsql='snow sql'
+```
+
+- Первая копирует подключения. Переменные из файла настроек она не копирует.
+- Snowflake CLI понимает и `&db`, поэтому старые SQL-файлы ради этого переписывать не нужно.
+- Параметр `-o` Snowflake CLI не принимает. Скрипты, где он есть, придётся изменить.
+- Обе программы могут стоять на одном компьютере.
+
+</Section>
+
+<Section id="vscode" title="Snowflake в VS Code">
+
+**Snowflake Extension for Visual Studio Code** выполняет SQL прямо из редактора. Расширение работает и в Cursor. Сбоку вы видите аккаунт, дерево объектов и историю запросов, а под кодом — результат. Его можно сохранить в CSV.
+
+- Вход — через SSO, пароль или key pair. Можно взять подключение из `connections.toml`.
+- В файлах Python расширение подсвечивает и дополняет SQL внутри строк. Процедуры Snowpark можно отлаживать с точками останова.
+- Запросы выполняются в Snowflake, на вашем warehouse, а не на компьютере.
+- После каждого запроса расширение выполняет `DESC RESULT`, чтобы показать результат. Поэтому `LAST_QUERY_ID()` может вернуть ID этой команды, а не вашего запроса.
+
+</Section>
+
+<Section id="choose" title="Какой инструмент взять">
+
+<Scenarios
+  title="Задача и инструмент"
+  options={{ snowsight: 'Snowsight', cli: 'Snowflake CLI', vscode: 'VS Code', driver: 'Driver', api: 'SQL API' }}
+  items={[
+    { text: 'Аналитик хочет выполнить запрос и сделать из результата график. Устанавливать на компьютер ничего нельзя.', answer: 'snowsight', why: 'Он работает в браузере и строит графики по результатам.' },
+    { text: 'Каждую ночь скрипт должен отправлять файлы с сервера в internal stage и выполнять SQL-файл.', answer: 'cli', why: 'Он выполняет PUT и SQL-файлы, и его можно вызвать из скрипта.' },
+    { text: 'Разработчик хранит SQL и код Snowpark в проекте и хочет выполнять и отлаживать его в редакторе.', answer: 'vscode', why: 'Расширение выполняет SQL и отлаживает процедуры Snowpark, не выходя из редактора.' },
+    { text: 'Программа на Java должна читать заказы из Snowflake.', answer: 'driver', why: 'JDBC driver работает внутри программы на Java.' },
+    { text: 'Сервис умеет только отправлять HTTP-запросы, и добавить в него библиотеки нельзя.', answer: 'api', why: 'SQL API принимает SQL по HTTP.' },
+    { text: 'После каждого merge в Git pipeline должен развёртывать приложение Streamlit.', answer: 'cli', why: 'Это делает команда snow streamlit deploy, и человек для неё не нужен.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `snow` и `snowsql` — две разные программы. Snowflake CLI — это не новая версия SnowSQL.
+- SnowSQL старый, но его всё ещё поддерживают. Его не убрали.
+- `PUT` и `GET` не работают в редакторе SQL в Snowsight и через SQL API.
+- Если есть файл `connections.toml`, Snowflake CLI не читает подключения из `config.toml`.
+- Запрос из любого инструмента выполняется на warehouse и с правами вашей роли.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Snowflake CLI выполняет только SQL. Чтобы развернуть приложение Streamlit, нужен Snowsight.">
+Snowflake CLI развёртывает и приложения: для Streamlit есть команда snow streamlit deploy.
+</Check>
+
+<Check answer={true} statement="Через Snowflake CLI можно отправить файл с компьютера в internal stage.">
+Либо командой PUT внутри snow sql, либо командой snow stage copy.
+</Check>
+
+<Check answer={false} statement="Запрос из VS Code выполняется на вашем компьютере, и warehouse ему не нужен.">
+Расширение только отправляет запрос. Он выполняется в Snowflake, на warehouse вашей сессии.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Инструменты для подключения к Snowflake](https://docs.snowflake.com/en/guides-overview-connecting)
+- [Идентификаторы аккаунта](https://docs.snowflake.com/en/user-guide/admin-account-identifier)
+- [Настройки подключения для инструментов](https://docs.snowflake.com/en/user-guide/gen-conn-config)
+- [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/introduction)
+- [Подключения в Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/connecting/configure-connections)
+- [SQL в Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/sql/execute-sql)
+- [CI/CD](https://docs.snowflake.com/en/developer-guide/cicd)
+- [От SnowSQL к Snowflake CLI](https://docs.snowflake.com/en/user-guide/snowsql-migrate)
+- [Расширение для VS Code](https://docs.snowflake.com/en/user-guide/vscode-ext)
+- [Terraform provider](https://docs.snowflake.com/en/user-guide/terraform)
+- [CoCo (Cortex Code)](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)
+</Docs>

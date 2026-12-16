@@ -1,0 +1,176 @@
+<Goals>
+- տարբերել պարամետրերի երեք տեսակը
+- հասկանալ, թե որ արժեքն է գործում, երբ պարամետրը տրված է մի քանի մակարդակում
+- հարմար հրամանով տեսնել և փոխել պարամետրը
+- բացատրել, թե ինչից է կազմված session-ի context-ը
+- session-ի փոփոխականներն օգտագործել հարցումներում և օբյեկտների անուններում
+</Goals>
+
+<Section id="types" title="Պարամետրերի երեք տեսակ">
+
+**Պարամետրերը** կարգավորումներ են, որոնք փոխում են Snowflake-ի վարքը։ Ամեն մեկն ունի լռելյայն արժեք, և այն կարող ես փոխել հարմար մակարդակում։
+
+| Տեսակ | Ինչն է կառավարում | Որտեղ են տալիս | Օրինակ |
+|---|---|---|---|
+| Account | Ամբողջ account-ը | Միայն account | `MIN_DATA_RETENTION_TIME_IN_DAYS` |
+| Session | Ինչպես են կատարվում հրամաններդ և ինչ տեսք ունի արդյունքը | Account, օգտատեր, session | `TIMEZONE`, `QUERY_TAG`, `USE_CACHED_RESULT` |
+| Օբյեկտ | Մեկ warehouse, բազա, schema կամ աղյուսակ | Account, հետո՝ օբյեկտ | `DATA_RETENTION_TIME_IN_DAYS`, `MAX_CONCURRENCY_LEVEL` |
+
+Ամենաշատը session-ի պարամետրերն են։ Account-ի պարամետրը չես կարող փոխել մեկ օգտատիրոջ կամ աղյուսակի համար։
+
+</Section>
+
+<Section id="precedence" title="Հաղթում է ամենամոտ մակարդակը">
+
+Վերևի մակարդակում տրված արժեքը լռելյայն է դառնում ներքևի ամեն ինչի համար։ Ավելի ներքև տրված արժեքը փոխարինում է դրան։
+
+- Session-ի պարամետրերը՝ account → օգտատեր → session։
+- Տվյալների օբյեկտների պարամետրերը՝ account → բազա → schema → աղյուսակ։
+- Warehouse-ի պարամետրերը՝ account → warehouse։
+
+Արժեք տուր մի քանի մակարդակում և տես, թե որն է գործում.
+
+<ParameterPrecedence />
+
+`STATEMENT_TIMEOUT_IN_SECONDS`-ը հատուկ դեպք է։ Այն կարելի է տալ և՛ session-ի շղթայում, և՛ warehouse-ի համար։ Snowflake-ը վերցնում է session-ի շղթայի արժեքն ու warehouse-ի արժեքը և կիրառում **փոքրը**՝ զրոն չհաշված։ Նույնպես է աշխատում `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS`-ը։
+
+</Section>
+
+<Section id="change" title="Տեսնել և փոխել">
+
+Ամեն մակարդակ իր հրամանն ունի.
+
+```sql
+ALTER ACCOUNT SET TIMEZONE = 'UTC';               -- for everyone
+ALTER USER anna SET TIMEZONE = 'Asia/Yerevan';    -- for this user
+ALTER SESSION SET TIMEZONE = 'Europe/London';     -- until the session ends
+
+ALTER SCHEMA shop.sales SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER SCHEMA shop.sales UNSET DATA_RETENTION_TIME_IN_DAYS;
+```
+
+- `UNSET`-ը հանում է այս մակարդակի արժեքը, և նորից գործում է վերևինը։ Դա նույնը չէ, ինչ լռելյայն արժեքն ինքդ տալը։
+- Account-ի մակարդակում պարամետրերը փոխում է account-ի ադմինիստրատորը՝ `ACCOUNTADMIN`։
+- Session-ի պարամետրերը քեզ համար կարող ես փոխել ինքդ՝ `ALTER USER`-ով և `ALTER SESSION`-ով, առանց ադմինիստրատորի։
+- Օբյեկտի համար պետք են այդ օբյեկտի իրավունքներ։
+
+`SHOW PARAMETERS`-ը ցույց է տալիս արժեքը, լռելյայն արժեքը և մակարդակը, որտեղից այն գալիս է.
+
+```sql
+SHOW PARAMETERS;                                          -- of this session
+SHOW PARAMETERS LIKE 'TIMEZONE' IN USER anna;
+SHOW PARAMETERS IN WAREHOUSE etl_wh;
+SHOW PARAMETERS LIKE 'DATA_RETENTION%' IN TABLE shop.sales.orders;
+SHOW PARAMETERS IN ACCOUNT;                               -- all three types
+```
+
+Առանց `IN`-ի երևում են միայն session-ի պարամետրերը։ Եթե `level` սյունակը դատարկ է, պարամետրը ոչ ոք չի տվել, և գործում է լռելյայն արժեքը։
+
+</Section>
+
+<Section id="context" title="Session-ի context-ը">
+
+Երբ միանում ես, սկսվում է **session**։ Այն իր context-ն ունի.
+
+| Մաս | Ինչպես փոխել | Ինչպես տեսնել | Օգտատիրոջ լռելյայնը |
+|---|---|---|---|
+| Դեր | `USE ROLE` | `CURRENT_ROLE()` | `DEFAULT_ROLE` |
+| Warehouse | `USE WAREHOUSE` | `CURRENT_WAREHOUSE()` | `DEFAULT_WAREHOUSE` |
+| Բազա | `USE DATABASE` | `CURRENT_DATABASE()` | `DEFAULT_NAMESPACE` |
+| Schema | `USE SCHEMA` | `CURRENT_SCHEMA()` | `DEFAULT_NAMESPACE` |
+
+```sql
+CREATE USER anna
+  DEFAULT_ROLE = analyst
+  DEFAULT_WAREHOUSE = report_wh
+  DEFAULT_NAMESPACE = shop.sales;
+
+GRANT ROLE analyst TO USER anna;
+```
+
+- Լռելյայն արժեքներն իրավունք չեն տալիս։ Դերը պետք է առանձին տալ, ինչպես վերջին տողում։
+- Snowflake-ը չի ստուգում, թե այդ warehouse-ը, բազան կամ դերը գոյություն ունեն։
+- `CREATE WAREHOUSE`-ը, `CREATE DATABASE`-ը և `CREATE SCHEMA`-ն նոր օբյեկտը միանգամից դնում են context-ի մեջ։
+- Առանց ընթացիկ warehouse-ի չես կարող կատարել հարցում, որին այն պետք է, բայց `SHOW`-ն, `USE`-ը և `ALTER SESSION`-ն աշխատում են։
+
+Session-ի մասին պատմում են նաև այլ ֆունկցիաներ՝ `CURRENT_USER()`, `CURRENT_SESSION()`, `CURRENT_ACCOUNT_NAME()`, `CURRENT_REGION()`, `LAST_QUERY_ID()`։ `CURRENT_ACCOUNT()`-ը վերադարձնում է account-ի հին identifier-ը՝ locator-ը, ոչ թե անունը։
+
+</Section>
+
+<Section id="variables" title="Session-ի փոփոխականներ">
+
+Փոփոխականն արժեքը պահում է մինչև session-ի վերջը։ Ստեղծում ես `SET`-ով, իսկ օգտագործելիս անունից առաջ գրում ես `$`.
+
+```sql
+SET min_price = 100;
+SET last_day = (SELECT MAX(order_date) FROM shop.sales.orders);
+
+SELECT * FROM shop.sales.orders
+WHERE price >= $min_price AND order_date = $last_day;
+
+SET target = 'shop.sales.orders';
+SELECT COUNT(*) FROM IDENTIFIER($target);
+
+SHOW VARIABLES;
+UNSET min_price;
+```
+
+- Աղյուսակի կամ այլ օբյեկտի անվան համար գրիր `IDENTIFIER($target)`։ Այլապես Snowflake-ն արժեքը կընդունի որպես սովորական տեքստ։
+- Անվան մեջ տառերի չափը կարևոր չէ. `$min_price`-ը և `$MIN_PRICE`-ը նույնն են։
+- Մյուս session-ները փոփոխականը չեն տեսնում, նույնիսկ նույն օգտատիրոջ session-ները։
+
+Այժմ Snowflake-ում կան նաև **schema-ի փոփոխականներ**։ Դրանք ստեղծում են `CREATE VARIABLE`-ով։ Դա schema-ի օբյեկտ է. մնում է session-ից հետո, և մյուս դերերը կարող են օգտագործել, եթե իրավունք ունեն։
+
+</Section>
+
+<Section id="which" title="Պարամետր, context, թե փոփոխական">
+
+<Scenarios
+  title="Ո՞ր հրամանն է պետք"
+  options={{ account: 'ALTER ACCOUNT', user: 'ALTER USER', session: 'ALTER SESSION', use: 'USE', set: 'SET' }}
+  items={[
+    { text: 'Ընկերությունում բոլորը ժամը պետք է տեսնեն UTC-ով, եթե իրենք այլ բան չընտրեն։', answer: 'account', why: 'Այսպես տալիս են լռելյայն արժեք բոլորի համար։ Ամեն մեկը կարող է այն փոխել իր համար։' },
+    { text: 'Աննան միշտ աշխատում է Երևանի ժամով, նաև վաղը՝ նոր session-ում։', answer: 'user', why: 'Օգտատիրոջը տրված արժեքը գործում է նրա ամեն session-ում։' },
+    { text: 'Warehouse-ը ստուգելու համար ուզում ես կես ժամով անջատել արդյունքների cache-ը։', answer: 'session', why: 'USE_CACHED_RESULT = FALSE-ը գործում է միայն մինչև այս session-ի վերջը։' },
+    { text: 'Հաջորդ հարցումները պետք է կատարվեն ավելի մեծ warehouse-ի վրա։', answer: 'use', why: 'Warehouse-ը context-ի մաս է՝ USE WAREHOUSE։' },
+    { text: 'Նույն ամսաթիվը կա տասը հարցման մեջ, և ուզում ես այն գրել միայն մեկ անգամ։', answer: 'set', why: 'Արժեքը պահում է session-ի փոփոխականը։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Հաղթում է ներքևի մակարդակը, ոչ թե վերջինը տրվածը կամ ավելի ուժեղ դերի տվածը։
+- `STATEMENT_TIMEOUT_IN_SECONDS`-ի համար session-ի և warehouse-ի միջև կանոնն ուրիշ է. գործում է փոքր արժեքը։
+- `SHOW PARAMETERS`-ն առանց `IN`-ի օբյեկտների պարամետրերը ցույց չի տալիս։
+- `DEFAULT_ROLE`-ը դերը չի տալիս օգտատիրոջը։
+- Պարամետրը տալիս են `ALTER … SET`-ով, փոփոխականը՝ պարզապես `SET`-ով։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Account-ում TIMEZONE = 'UTC' է, իսկ օգտատիրոջը տրված է 'Asia/Yerevan'։ Այդ օգտատիրոջ նոր session-ում ժամային գոտին 'Asia/Yerevan'-ն է։">
+Օգտատիրոջ մակարդակը session-ին ավելի մոտ է, քան account-ինը։
+</Check>
+
+<Check answer={false} statement="Session-ում STATEMENT_TIMEOUT_IN_SECONDS = 3600 է, warehouse-ում՝ 600։ Հարցումը կարող է մեկ ժամ տևել, որովհետև session-ն ամենաներքև մակարդակն է։">
+Session-ի և warehouse-ի միջև գործում է փոքր արժեքը։ Հարցումը կչեղարկվի 600 վայրկյանից։
+</Check>
+
+<Check answer={false} statement="Մեկ session-ում SET-ով ստեղծված փոփոխականը երևում է նույն օգտատիրոջ մյուս session-ում։">
+Session-ի փոփոխականը գոյություն ունի միայն իր session-ում։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Պարամետրեր](https://docs.snowflake.com/en/sql-reference/parameters)
+- [SHOW PARAMETERS](https://docs.snowflake.com/en/sql-reference/sql/show-parameters)
+- [Պարամետրերի կառավարում](https://docs.snowflake.com/en/user-guide/admin-account-management)
+- [ALTER SESSION](https://docs.snowflake.com/en/sql-reference/sql/alter-session)
+- [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)
+- [Context-ի ֆունկցիաներ](https://docs.snowflake.com/en/sql-reference/functions-context)
+- [SQL փոփոխականներ](https://docs.snowflake.com/en/sql-reference/session-variables)
+- [Schema-ի փոփոխականներ](https://docs.snowflake.com/en/sql-reference/schema-variables)
+- [IDENTIFIER()](https://docs.snowflake.com/en/sql-reference/identifier-literal)
+</Docs>

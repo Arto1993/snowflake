@@ -1,0 +1,200 @@
+<Goals>
+- name the levels from the organization down to a table
+- say whether an object lives in the account, in a database or in a schema
+- work out which table Snowflake finds when you don't write its full name
+- explain when upper and lower case matter in a name
+- create unique numbers with a sequence and say what it doesn't promise
+</Goals>
+
+<Section id="levels" title="Boxes inside boxes">
+
+In Snowflake every object sits in exactly one container, and that container sits in a bigger one:
+
+```text
+myorg                      organization
+└── shop_prod              account
+    ├── etl_wh             warehouse
+    ├── analyst            role
+    └── shop               database
+        └── sales          schema
+            ├── orders     table
+            ├── load_stage stage
+            └── order_seq  sequence
+```
+
+- The **organization** joins all the accounts of a company. They can be in different clouds and regions. Snowflake creates the organization itself when you sign up.
+- The **account** has its own address, users, roles and warehouses.
+- A **database** groups schemas, and a **schema** groups tables and other objects.
+
+There is no hard limit on the number of databases, schemas or objects. Each object has one owner: a role, not a person. By default it is the role that created the object.
+
+</Section>
+
+<Section id="place" title="What lives where">
+
+| Level | Objects |
+|---|---|
+| Account | Warehouses, databases, users, roles, integrations, network policies, resource monitors, shares |
+| Database | Schemas, database roles |
+| Schema | Tables, views, stages, file formats, sequences, functions, procedures, streams, tasks, pipes, policies on data, tags |
+
+The level tells you two things. First, how the name is written: a table needs `database.schema.table`, a warehouse only its own name. Second, what goes together: when you clone or drop a database, its tables and stages go with it, but warehouses and users don't.
+
+A warehouse belongs to no database. One warehouse can serve all of them.
+
+<Scenarios
+  title="Where does it live?"
+  options={{ account: 'Account', database: 'Database', schema: 'Schema' }}
+  items={[
+    { text: 'A warehouse for loading data.', answer: 'account', why: 'Warehouses are separate from data and serve any database.' },
+    { text: 'A named stage with files.', answer: 'schema', why: 'A named stage is an object in a schema, like a table.' },
+    { text: 'A storage integration, through which the stage reaches S3.', answer: 'account', why: 'All integrations are account objects. Many stages can use one.' },
+    { text: 'A masking policy for phone numbers.', answer: 'schema', why: 'Masking and row access policies are created in a schema.' },
+    { text: 'A database role.', answer: 'database', why: 'Unlike an ordinary role, it lives inside one database.' },
+    { text: 'A task that runs every night.', answer: 'schema', why: 'The task is in a schema. The warehouse it uses is in the account.' },
+  ]}
+/>
+
+</Section>
+
+<Section id="names" title="How Snowflake finds an object">
+
+A full name works always. A short name depends on the **context** of the session, the current database and schema:
+
+```sql
+SELECT COUNT(*) FROM shop.sales.orders;   -- works in any context
+
+USE DATABASE shop;                        -- the current schema is now PUBLIC
+USE SCHEMA sales;
+SELECT COUNT(*) FROM orders;              -- shop.sales.orders
+```
+
+If you leave something out, Snowflake fills it in:
+
+- `sales.orders` gets the current database.
+- `shop..orders` with two dots means the `PUBLIC` schema. This is an old notation, and the documentation advises against it.
+- `orders` in `INSERT`, `CREATE` and other DML and DDL commands gets the current database and schema.
+- `orders` in a query is looked up along the **search path**. By default that is the current schema and then `PUBLIC`.
+
+In the database `shop` there are two tables: `sales.orders` and `public.customers`. Try different names:
+
+<NameResolver />
+
+- `CREATE DATABASE` and `CREATE SCHEMA` also switch the context to the new object.
+- Short names inside a view or a UDF are looked up in the schema of that view or UDF, not in yours.
+
+</Section>
+
+<Section id="case" title="Upper and lower case">
+
+Without quotes the case doesn't matter: Snowflake stores and looks up the name in upper case. Double quotes keep it exactly as written.
+
+```sql
+CREATE TABLE Orders (id INT);     -- stored as ORDERS
+CREATE TABLE "Orders" (id INT);   -- a second table, stored as Orders
+
+SELECT * FROM orders;             -- reads ORDERS
+SELECT * FROM "Orders";           -- reads Orders
+SELECT * FROM "orders";           -- error: there is no such table
+```
+
+- A name without quotes starts with a letter or `_` and contains only letters, digits, `_` and `$`.
+- In quotes you can use spaces and any characters. Then you must write the quotes every time.
+- `"ORDERS"` and `orders` are the same table.
+
+</Section>
+
+<Section id="builtin" title="What is there from the start">
+
+| Name | Where | What it is |
+|---|---|---|
+| `PUBLIC` | In each new database | An ordinary empty schema |
+| `INFORMATION_SCHEMA` | In each database | Read-only views about the objects of this database and the account |
+| `SNOWFLAKE` | In each account | A read-only database with usage history, for example `ACCOUNT_USAGE` |
+
+There is also a role called `PUBLIC`, which every user has. It has nothing to do with the schema of the same name.
+
+To see what is in a container, name it in `SHOW`:
+
+```sql
+SHOW SCHEMAS IN DATABASE shop;
+SHOW TABLES IN SCHEMA shop.sales;
+SHOW TABLES IN ACCOUNT;
+```
+
+`SHOW` needs no warehouse. It lists only the objects your role has some privilege on.
+
+</Section>
+
+<Section id="contents" title="What passes down to the contents">
+
+- **Dropping.** `DROP DATABASE` removes all its schemas and tables too. Within the Time Travel period `UNDROP DATABASE` brings everything back together.
+- **The transient property.** Everything created in a transient database or schema is transient too, so it has no Fail-safe.
+- **Parameters.** A table takes its Time Travel period from the schema, the schema from the database. Lesson 1.3.3 covers this.
+
+Privileges don't pass down. To read `shop.sales.orders`, a role needs three: `USAGE` on the database, `USAGE` on the schema and `SELECT` on the table.
+
+An account can be dropped too, but only by the organization administrator. It is locked at once and can be restored for 3 to 90 days, depending on the period set when it was dropped.
+
+</Section>
+
+<Section id="sequences" title="Sequences: unique numbers">
+
+A **sequence** is a schema object that gives out unique numbers, for example for order IDs:
+
+```sql
+CREATE SEQUENCE shop.sales.order_seq START = 1 INCREMENT = 1;
+
+CREATE TABLE shop.sales.orders (
+  id       INT DEFAULT shop.sales.order_seq.NEXTVAL,
+  customer STRING
+);
+
+INSERT INTO shop.sales.orders (customer) VALUES ('Anna'), ('Levon');
+```
+
+- The numbers are unique even when many sessions insert at once.
+- There can be gaps. Snowflake doesn't promise consecutive numbers.
+- By default the order isn't promised either (`NOORDER`). With `ORDER` the numbers grow, but parallel inserts can be slower.
+- There is no `CURRVAL`. Each `NEXTVAL` in a query gives its own number.
+
+If one table needs the numbers, `AUTOINCREMENT` on the column is enough. `IDENTITY` means the same. Inside it works through a sequence too, so gaps are also possible there.
+
+</Section>
+
+<Traps>
+- A stage is in a schema, but the storage integration it uses is in the account.
+- A network policy is an account object, a network rule is a schema object.
+- `USE DATABASE` also changes the schema, usually to `PUBLIC`.
+- A query can find a table in `PUBLIC` by its short name, while `INSERT` with the same name fails.
+- A sequence promises unique numbers, not consecutive ones.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="After CREATE TABLE Orders (id INT) the query SELECT * FROM oRdErS works.">
+Without quotes both names become ORDERS.
+</Check>
+
+<Check answer={false} statement="If a role has USAGE on a database, it can read all its tables.">
+It also needs USAGE on the schema and SELECT on the table.
+</Check>
+
+<Check answer={false} statement="A sequence with START = 1 and INCREMENT = 1 gives 1, 2, 3 and so on without gaps.">
+The numbers are unique, but there can be gaps. Snowflake doesn't promise consecutive numbers.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Securable objects and their hierarchy](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
+- [Organizations](https://docs.snowflake.com/en/user-guide/organizations)
+- [Databases, tables and views](https://docs.snowflake.com/en/guides-overview-db)
+- [Object name resolution](https://docs.snowflake.com/en/sql-reference/name-resolution)
+- [Identifier requirements](https://docs.snowflake.com/en/sql-reference/identifiers-syntax)
+- [Information Schema](https://docs.snowflake.com/en/sql-reference/info-schema)
+- [SNOWFLAKE database](https://docs.snowflake.com/en/sql-reference/snowflake-db)
+- [DROP DATABASE](https://docs.snowflake.com/en/sql-reference/sql/drop-database)
+- [Dropping an account](https://docs.snowflake.com/en/user-guide/organizations-manage-accounts-delete)
+- [Using sequences](https://docs.snowflake.com/en/user-guide/querying-sequences)
+</Docs>

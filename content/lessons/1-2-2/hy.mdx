@@ -1,0 +1,189 @@
+<Goals>
+- թվարկել Snowflake-ին միանալու ձևերը և խնդրի համար ընտրել հարմարը
+- Snowflake CLI-ով կատարել հարցում և ֆայլ
+- բացատրել, թե ինչ կարող է անել Snowflake CLI-ն SQL-ից բացի
+- տարբերել SnowSQL-ը Snowflake CLI-ից
+- ասել, թե ինչ է տալիս VS Code-ի extension-ը
+</Goals>
+
+<Section id="ways" title="Մեկ account, շատ մուտքեր">
+
+Snowsight-ն աշխատում է browser-ում։ Բայց SQL կարող ես ուղարկել նաև տերմինալից, կոդի խմբագրիչից կամ քո ծրագրից։ Account-ը, դերերն ու warehouse-ները ամենուր նույնն են։ Գործիքը լրացուցիչ իրավունք չի տալիս և հարցումը չի էժանացնում։
+
+| Գործիք | Որտեղ է աշխատում | Ինչի համար է |
+|---|---|---|
+| Snowsight | Browser-ում | SQL, գրաֆիկներ, account-ի կառավարում |
+| Snowflake CLI | Տերմինալում | SQL, script-եր, հավելվածների տեղադրում |
+| VS Code extension | Կոդի խմբագրիչում | SQL և Snowpark քո կոդի կողքին |
+| Driver-ներ | Քո ծրագրի ներսում | Հավելվածի կամ BI գործիքի հարցումներ |
+| SQL API | HTTP-ով | Հարցումներ այնտեղ, որտեղ driver տեղադրել չի կարելի |
+| Terraform provider | Terraform-ի ֆայլերում | Օբյեկտների ստեղծում ըստ այդ ֆայլերի |
+
+Ամեն գործիքի պետք է **account-ի identifier-ը**։ Նախընտրելի ձևը կազմակերպության և account-ի անուններն են՝ գծիկով. `myorg-shop`։ Այն կգտնես Snowsight-ում՝ account-ի տվյալների մեջ։ Օգտատիրոջ մենյուում կա նաև **Connect a tool to Snowflake**. այնտեղ CLI-ի և driver-ների պատրաստի կարգավորումներն են։
+
+Կա նաև AI օգնական՝ CoCo (Cortex Code)։ Այն աշխատում է Snowsight-ում, որպես համակարգչի ծրագիր և տերմինալում, միշտ քո դերի իրավունքների սահմաններում։
+
+</Section>
+
+<Section id="cli" title="Snowflake CLI՝ snow հրամանը">
+
+**Snowflake CLI**-ն տերմինալի բաց կոդով ծրագիր է։ Դրա հրամանը `snow`-ն է։ Միացումները նկարագրում ես `config.toml`-ում.
+
+```toml
+default_connection_name = "dev"
+
+[connections.dev]
+account = "myorg-shop"
+user = "ANNA"
+warehouse = "DEV_WH"
+authenticator = "OAUTH_AUTHORIZATION_CODE"
+oauth_scope = "refresh_token"
+oauth_enable_refresh_tokens = true
+client_store_temporary_credential = true
+```
+
+Գաղտնաբառ այստեղ չկա։ Առաջին անգամ մուտք ես գործում browser-ով։ Վերջին երեք տողը պահում է այդ մուտքը, որ ամեն հրամանի ժամանակ նորից չհարցնի։
+
+```bash
+snow connection test -c dev
+snow sql -q "SELECT CURRENT_ROLE(), CURRENT_WAREHOUSE()"
+snow sql -f report.sql -D "db=dev_db"
+```
+
+- `-q`-ն ստանում է հարցման տեքստը, `-f`-ը՝ ֆայլ։
+- `-c`-ն ընտրում է միացումը։ Առանց դրա վերցվում է լռելյայն միացումը։
+- `-D`-ն արժեք է տալիս փոփոխականին։ SQL-ում փոփոխականը գրվում է այսպես՝ `<% db %>`։
+- Հրամանում գրածդ ավելի կարևոր է, քան ֆայլի կարգավորումը։
+
+Կազմիր հրամանը և համեմատիր նույնի հետ SnowSQL-ում, որն ավելի հին կլիենտն է.
+
+<SnowCommand />
+
+</Section>
+
+<Section id="files" title="Երբ ֆայլերը քո համակարգչում են">
+
+`PUT`-ը ֆայլերը համակարգչից ուղարկում է internal stage, իսկ `GET`-ը ներբեռնում է։ Այս հրամաններին քո սկավառակի մուտքն է պետք, ուստի դրանք կատարում են Snowflake CLI-ն և driver-ները։ Snowsight-ի SQL խմբագրիչը և SQL API-ն չեն կարող։
+
+```sql
+PUT file:///home/anna/orders.csv @shop.sales.load_stage;
+
+COPY INTO shop.sales.orders
+  FROM @shop.sales.load_stage/orders.csv.gz;
+```
+
+Պահիր սա `load.sql` անունով և կատարիր `snow sql -f load.sql`։ Միայն ֆայլերը պատճենելու համար ավելի կարճ հրաման կա՝ `snow stage copy orders.csv @shop.sales.load_stage`։
+
+Մի քանի ֆայլի համար տերմինալ պետք չէ. Snowsight-ում դրանք բեռնում ես մկնիկով։ Սահմանը միանգամից 250 ֆայլ է, ամեն մեկը՝ մինչև 250 MB։
+
+</Section>
+
+<Section id="deploy" title="Ոչ միայն SQL. հավելվածներ և ավտոմատացում">
+
+Snowflake CLI-ով տեղադրում ես այն, ինչ գրել ես քո համակարգչում։ Նախագիծը նկարագրվում է `snowflake.yml` ֆայլում։
+
+| Հրաման | Ինչ է անում |
+|---|---|
+| `snow streamlit deploy` | Վերբեռնում է ֆայլերը և ստեղծում Streamlit հավելված |
+| `snow snowpark deploy` | Ստեղծում է Snowpark ֆունկցիաներ և պրոցեդուրաներ |
+| `snow app run` | Մշակման համար ստեղծում կամ թարմացնում է Native App |
+| `snow git fetch` | Թարմացնում է Git repository clone-ը |
+| `snow object list warehouse` | Ցույց է տալիս նշված տեսակի օբյեկտները |
+
+Դրա համար այն հարմար է **CI/CD**-ին։ Git-ում փոփոխությունից հետո pipeline-ն ինքն է գործարկվում, կատարում `snow`-ն և տեղադրում նոր տարբերակը։ GitHub-ի, GitLab-ի և Azure DevOps-ի համար կան պատրաստի ինտեգրացիաներ, որոնք տեղադրում են Snowflake CLI-ն։
+
+Այնտեղ browser-ով մուտք գործող մարդ չկա։ Ուստի pipeline-ի համար ստեղծում են առանձին service user։ Snowflake-ը խորհուրդ է տալիս workload identity federation. այդ դեպքում CI համակարգում երկարատև բանալի կամ գաղտնաբառ չի պահվում։
+
+</Section>
+
+<Section id="snowsql" title="SnowSQL՝ նախորդ կլիենտը">
+
+**SnowSQL**-ը հրամանի տողի ավելի հին կլիենտն է։ Այն կատարում է SQL, բեռնում և արտահանում ֆայլեր։ Դեռ աշխատում է. 1.5 տարբերակն աջակցվում է մինչև 2028 թվականի ապրիլի 16-ը։ Բայց նոր հնարավորություններն ավելանում են միայն Snowflake CLI-ում, և նոր գործերի համար Snowflake-ը հենց այն է խորհուրդ տալիս։
+
+| | SnowSQL | Snowflake CLI |
+|---|---|---|
+| Հրաման | `snowsql` | `snow sql` |
+| Կարգավորման ֆայլ | `~/.snowsql/config` | `config.toml` |
+| Փոփոխականը SQL-ում | `&db` | `<% db %>` |
+| Արդյունքը CSV-ով | `-o output_format=csv` | `--format CSV` |
+| Տեղադրում է հավելվածներ | Ոչ | Այո |
+
+Անցնելու համար երկու հրաման է պետք.
+
+```bash
+snow helpers import-snowsql-connections
+alias snowsql='snow sql'
+```
+
+- Առաջինը պատճենում է միացումները։ Կարգավորման ֆայլի փոփոխականները չի պատճենում։
+- Snowflake CLI-ն `&db`-ն էլ է հասկանում, ուստի դրա պատճառով հին SQL ֆայլերը փոխել պետք չէ։
+- `-o`-ն Snowflake CLI-ն չի ընդունում։ Այն script-երը, որտեղ կա `-o`, պետք է փոխել։
+- Երկու ծրագիրն էլ կարող են լինել նույն համակարգչում։
+
+</Section>
+
+<Section id="vscode" title="Snowflake-ը VS Code-ում">
+
+**Snowflake Extension for Visual Studio Code**-ը SQL է կատարում հենց խմբագրիչից։ Աշխատում է նաև Cursor-ում։ Կողքից տեսնում ես account-ը, օբյեկտների ծառը և հարցումների պատմությունը, իսկ կոդի տակ՝ արդյունքը։ Այն կարող ես պահել CSV-ով։
+
+- Մուտք ես գործում SSO-ով, գաղտնաբառով կամ key pair-ով։ Կարող ես վերցնել միացում `connections.toml`-ից։
+- Python ֆայլերում extension-ը գունավորում և լրացնում է տողերի ներսի SQL-ը։ Snowpark պրոցեդուրաները կարող ես կարգաբերել breakpoint-ներով։
+- Հարցումները կատարվում են Snowflake-ում՝ քո warehouse-ի վրա, ոչ թե քո համակարգչում։
+- Ամեն հարցումից հետո extension-ը կատարում է `DESC RESULT`, որ ցույց տա արդյունքը։ Դրա պատճառով `LAST_QUERY_ID()`-ն կարող է վերադարձնել այդ հրամանի ID-ն, ոչ թե քո հարցման։
+
+</Section>
+
+<Section id="choose" title="Որ գործիքը վերցնել">
+
+<Scenarios
+  title="Խնդիր և գործիք"
+  options={{ snowsight: 'Snowsight', cli: 'Snowflake CLI', vscode: 'VS Code', driver: 'Driver', api: 'SQL API' }}
+  items={[
+    { text: 'Վերլուծաբանն ուզում է հարցում կատարել և արդյունքը գրաֆիկ դարձնել։ Համակարգչում ոչինչ տեղադրել չի կարելի։', answer: 'snowsight', why: 'Այն աշխատում է browser-ում և արդյունքից գրաֆիկ է կառուցում։' },
+    { text: 'Ամեն գիշեր script-ը պետք է սերվերից ֆայլեր ուղարկի internal stage և կատարի SQL ֆայլ։', answer: 'cli', why: 'Այն կատարում է PUT և SQL ֆայլեր, և կարելի է կանչել script-ից։' },
+    { text: 'Ծրագրավորողը SQL-ն ու Snowpark-ի կոդը պահում է նախագծում և ուզում է դրանք կատարել ու կարգաբերել խմբագրիչում։', answer: 'vscode', why: 'Extension-ը SQL է կատարում և կարգաբերում Snowpark պրոցեդուրաները հենց խմբագրիչում։' },
+    { text: 'Java ծրագիրը պետք է պատվերներ կարդա Snowflake-ից։', answer: 'driver', why: 'JDBC driver-ն աշխատում է Java ծրագրի ներսում։' },
+    { text: 'Ծառայությունը կարող է միայն HTTP հարցումներ ուղարկել, և գրադարան ավելացնել չի կարելի։', answer: 'api', why: 'SQL API-ն SQL է ընդունում HTTP-ով։' },
+    { text: 'Git-ում ամեն merge-ից հետո pipeline-ը պետք է Streamlit հավելված տեղադրի։', answer: 'cli', why: 'Դա անում է snow streamlit deploy հրամանը, և մարդ պետք չէ։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `snow`-ն և `snowsql`-ը երկու տարբեր ծրագիր են։ Snowflake CLI-ն SnowSQL-ի նոր տարբերակը չէ։
+- SnowSQL-ը հին է, բայց դեռ աջակցվում է։ Այն չեն հանել։
+- `PUT`-ը և `GET`-ը չեն աշխատում Snowsight-ի SQL խմբագրիչում և SQL API-ով։
+- Եթե կա `connections.toml` ֆայլ, Snowflake CLI-ն `config.toml`-ի միացումները չի կարդում։
+- Ցանկացած գործիքից ուղարկված հարցումը կատարվում է warehouse-ի վրա և քո դերի իրավունքներով։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Snowflake CLI-ն միայն SQL է կատարում։ Streamlit հավելված տեղադրելու համար պետք է Snowsight։">
+Snowflake CLI-ն նաև հավելվածներ է տեղադրում. Streamlit-ի հրամանը snow streamlit deploy-ն է։
+</Check>
+
+<Check answer={true} statement="Snowflake CLI-ով կարող ես ֆայլը քո համակարգչից ուղարկել internal stage։">
+Կա՛մ PUT-ով snow sql-ի ներսում, կա՛մ snow stage copy հրամանով։
+</Check>
+
+<Check answer={false} statement="VS Code-ից ուղարկված հարցումը կատարվում է քո համակարգչում, և warehouse պետք չէ։">
+Extension-ը միայն ուղարկում է հարցումը։ Այն կատարվում է Snowflake-ում՝ քո session-ի warehouse-ի վրա։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowflake-ին միանալու գործիքները](https://docs.snowflake.com/en/guides-overview-connecting)
+- [Account-ի identifier-ներ](https://docs.snowflake.com/en/user-guide/admin-account-identifier)
+- [Միացման կարգավորումները գործիքների համար](https://docs.snowflake.com/en/user-guide/gen-conn-config)
+- [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/introduction)
+- [Միացումները Snowflake CLI-ում](https://docs.snowflake.com/en/developer-guide/snowflake-cli/connecting/configure-connections)
+- [SQL-ը Snowflake CLI-ում](https://docs.snowflake.com/en/developer-guide/snowflake-cli/sql/execute-sql)
+- [CI/CD](https://docs.snowflake.com/en/developer-guide/cicd)
+- [SnowSQL-ից Snowflake CLI](https://docs.snowflake.com/en/user-guide/snowsql-migrate)
+- [VS Code-ի extension-ը](https://docs.snowflake.com/en/user-guide/vscode-ext)
+- [Terraform provider](https://docs.snowflake.com/en/user-guide/terraform)
+- [CoCo (Cortex Code)](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)
+</Docs>

@@ -1,0 +1,176 @@
+<Goals>
+- tell the three types of parameters apart
+- work out which value applies when a parameter is set at several levels
+- look up and change a parameter with the right command
+- explain what makes up the context of a session
+- use session variables in queries and in object names
+</Goals>
+
+<Section id="types" title="Three types of parameters">
+
+**Parameters** are settings that change how Snowflake behaves. Each has a default value, and you can change it at a suitable level.
+
+| Type | What it controls | Where it is set | Example |
+|---|---|---|---|
+| Account | The whole account | Account only | `MIN_DATA_RETENTION_TIME_IN_DAYS` |
+| Session | How your commands run and what results look like | Account, user, session | `TIMEZONE`, `QUERY_TAG`, `USE_CACHED_RESULT` |
+| Object | One warehouse, database, schema or table | Account, then the object | `DATA_RETENTION_TIME_IN_DAYS`, `MAX_CONCURRENCY_LEVEL` |
+
+Most parameters are session parameters. An account parameter can't be overridden for one user or table.
+
+</Section>
+
+<Section id="precedence" title="The closest level wins">
+
+A value set at a higher level becomes the default for everything below. A value set lower down overrides it.
+
+- Session parameters: account → user → session.
+- Parameters of data objects: account → database → schema → table.
+- Parameters of warehouses: account → warehouse.
+
+Set a value at several levels and see which one applies:
+
+<ParameterPrecedence />
+
+`STATEMENT_TIMEOUT_IN_SECONDS` is special. It can be set both along the session chain and on the warehouse. Snowflake takes the value of the session chain and the value of the warehouse and applies the **lower** one, not counting zero. `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` works the same way.
+
+</Section>
+
+<Section id="change" title="Looking up and changing">
+
+Each level has its own command:
+
+```sql
+ALTER ACCOUNT SET TIMEZONE = 'UTC';               -- for everyone
+ALTER USER anna SET TIMEZONE = 'Asia/Yerevan';    -- for this user
+ALTER SESSION SET TIMEZONE = 'Europe/London';     -- until the session ends
+
+ALTER SCHEMA shop.sales SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER SCHEMA shop.sales UNSET DATA_RETENTION_TIME_IN_DAYS;
+```
+
+- `UNSET` removes the value at this level, and the value from above applies again. It isn't the same as setting the default value yourself.
+- At the account level parameters are changed by an account administrator, `ACCOUNTADMIN`.
+- You can change session parameters for yourself with `ALTER USER` and `ALTER SESSION`, without an administrator.
+- For an object you need rights on that object.
+
+`SHOW PARAMETERS` shows the value, the default and the level the value comes from:
+
+```sql
+SHOW PARAMETERS;                                          -- of this session
+SHOW PARAMETERS LIKE 'TIMEZONE' IN USER anna;
+SHOW PARAMETERS IN WAREHOUSE etl_wh;
+SHOW PARAMETERS LIKE 'DATA_RETENTION%' IN TABLE shop.sales.orders;
+SHOW PARAMETERS IN ACCOUNT;                               -- all three types
+```
+
+Without `IN` you see only session parameters. If the column `level` is empty, nobody has set the parameter and the default applies.
+
+</Section>
+
+<Section id="context" title="The context of a session">
+
+When you connect, a **session** begins. It has its own context:
+
+| Part | How to change it | How to see it | Default for a user |
+|---|---|---|---|
+| Role | `USE ROLE` | `CURRENT_ROLE()` | `DEFAULT_ROLE` |
+| Warehouse | `USE WAREHOUSE` | `CURRENT_WAREHOUSE()` | `DEFAULT_WAREHOUSE` |
+| Database | `USE DATABASE` | `CURRENT_DATABASE()` | `DEFAULT_NAMESPACE` |
+| Schema | `USE SCHEMA` | `CURRENT_SCHEMA()` | `DEFAULT_NAMESPACE` |
+
+```sql
+CREATE USER anna
+  DEFAULT_ROLE = analyst
+  DEFAULT_WAREHOUSE = report_wh
+  DEFAULT_NAMESPACE = shop.sales;
+
+GRANT ROLE analyst TO USER anna;
+```
+
+- The defaults give no rights. The role has to be granted separately, as in the last line.
+- Snowflake doesn't check that the warehouse, database or role exists.
+- `CREATE WAREHOUSE`, `CREATE DATABASE` and `CREATE SCHEMA` put the new object into the context at once.
+- Without a current warehouse you can't run a query that needs one, but `SHOW`, `USE` and `ALTER SESSION` work.
+
+Other functions tell you about the session too: `CURRENT_USER()`, `CURRENT_SESSION()`, `CURRENT_ACCOUNT_NAME()`, `CURRENT_REGION()`, `LAST_QUERY_ID()`. The function `CURRENT_ACCOUNT()` returns the old identifier of the account, the locator, not its name.
+
+</Section>
+
+<Section id="variables" title="Session variables">
+
+A variable keeps a value until the end of the session. Create it with `SET` and write a `$` before its name when you use it:
+
+```sql
+SET min_price = 100;
+SET last_day = (SELECT MAX(order_date) FROM shop.sales.orders);
+
+SELECT * FROM shop.sales.orders
+WHERE price >= $min_price AND order_date = $last_day;
+
+SET target = 'shop.sales.orders';
+SELECT COUNT(*) FROM IDENTIFIER($target);
+
+SHOW VARIABLES;
+UNSET min_price;
+```
+
+- For the name of a table or another object use `IDENTIFIER($target)`. Otherwise Snowflake takes the value as plain text.
+- The case of the name doesn't matter: `$min_price` and `$MIN_PRICE` are the same.
+- Other sessions don't see the variable, even sessions of the same user.
+
+Snowflake now also has **schema variables**. You create one with `CREATE VARIABLE`. It is a schema object: it stays after the session, and other roles can use it if they have rights.
+
+</Section>
+
+<Section id="which" title="Parameter, context or variable">
+
+<Scenarios
+  title="Which command do you need?"
+  options={{ account: 'ALTER ACCOUNT', user: 'ALTER USER', session: 'ALTER SESSION', use: 'USE', set: 'SET' }}
+  items={[
+    { text: 'Everyone in the company should see times in UTC, unless they choose otherwise.', answer: 'account', why: 'This sets the default for all users. Anyone can override it for themselves.' },
+    { text: 'Anna always works in the Yerevan time zone, also tomorrow in a new session.', answer: 'user', why: 'A value for the user applies in each of their sessions.' },
+    { text: 'To test a warehouse, you want to turn off the result cache for half an hour.', answer: 'session', why: 'USE_CACHED_RESULT = FALSE works only until this session ends.' },
+    { text: 'The next queries should run on a larger warehouse.', answer: 'use', why: 'The warehouse is part of the context: USE WAREHOUSE.' },
+    { text: 'One date appears in ten queries, and you want to write it only once.', answer: 'set', why: 'A session variable keeps the value.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- The lower level wins, not the one set last and not the one set by the more powerful role.
+- For `STATEMENT_TIMEOUT_IN_SECONDS` the rule between the session and the warehouse is different: the lower value applies.
+- `SHOW PARAMETERS` without `IN` shows no object parameters.
+- `DEFAULT_ROLE` doesn't grant the role.
+- A parameter is set with `ALTER … SET`, a variable just with `SET`.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="The account has TIMEZONE = 'UTC' and the user has 'Asia/Yerevan'. In a new session of this user the time zone is 'Asia/Yerevan'.">
+The user level is closer to the session than the account level.
+</Check>
+
+<Check answer={false} statement="The session has STATEMENT_TIMEOUT_IN_SECONDS = 3600 and the warehouse 600. The query may run for an hour, because the session is the lowest level.">
+Between the session and the warehouse the lower value applies. The query is cancelled after 600 seconds.
+</Check>
+
+<Check answer={false} statement="A variable created with SET in one session is visible in another session of the same user.">
+A session variable exists only in its own session.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Parameters](https://docs.snowflake.com/en/sql-reference/parameters)
+- [SHOW PARAMETERS](https://docs.snowflake.com/en/sql-reference/sql/show-parameters)
+- [Parameter management](https://docs.snowflake.com/en/user-guide/admin-account-management)
+- [ALTER SESSION](https://docs.snowflake.com/en/sql-reference/sql/alter-session)
+- [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)
+- [Context functions](https://docs.snowflake.com/en/sql-reference/functions-context)
+- [SQL variables](https://docs.snowflake.com/en/sql-reference/session-variables)
+- [Schema variables](https://docs.snowflake.com/en/sql-reference/schema-variables)
+- [IDENTIFIER()](https://docs.snowflake.com/en/sql-reference/identifier-literal)
+</Docs>

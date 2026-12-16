@@ -241,14 +241,14 @@
     "options": [
       {
         "text": {
-          "hy": "PUT կատարել Snowsight-ի worksheet-ում",
-          "ru": "Выполнить PUT в worksheet Snowsight",
-          "en": "Run PUT in a Snowsight worksheet"
+          "hy": "PUT կատարել Snowsight-ի SQL խմբագրիչում",
+          "ru": "Выполнить PUT в редакторе SQL в Snowsight",
+          "en": "Run PUT in the Snowsight SQL editor"
         },
         "why": {
-          "hy": "PUT-ը worksheet-ում չի կատարվում և external stage-երի հետ չի աշխատում։",
-          "ru": "PUT не выполняется в worksheet и не работает с external stages.",
-          "en": "PUT doesn’t run in worksheets, and it doesn’t work with external stages."
+          "hy": "PUT-ը Snowsight-ում չի կատարվում և external stage-երի հետ չի աշխատում։",
+          "ru": "PUT не выполняется в Snowsight и не работает с external stages.",
+          "en": "PUT doesn’t run in Snowsight, and it doesn’t work with external stages."
         }
       },
       {

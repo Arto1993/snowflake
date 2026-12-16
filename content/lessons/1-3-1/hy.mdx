@@ -1,0 +1,200 @@
+<Goals>
+- թվարկել մակարդակները՝ կազմակերպությունից մինչև աղյուսակ
+- ասել, թե որտեղ է օբյեկտը՝ account-ում, բազայում, թե schema-ում
+- հասկանալ, թե որ աղյուսակը կգտնի Snowflake-ը, երբ լրիվ անունը գրված չէ
+- բացատրել, թե երբ են անվան մեջ կարևոր մեծատառն ու փոքրատառը
+- sequence-ով ստեղծել եզակի համարներ և իմանալ, թե ինչ այն չի խոստանում
+</Goals>
+
+<Section id="levels" title="Տուփեր տուփերի մեջ">
+
+Snowflake-ում ամեն օբյեկտ գտնվում է ճիշտ մեկ container-ում, իսկ դա էլ՝ ավելի մեծի մեջ.
+
+```text
+myorg                      organization
+└── shop_prod              account
+    ├── etl_wh             warehouse
+    ├── analyst            role
+    └── shop               database
+        └── sales          schema
+            ├── orders     table
+            ├── load_stage stage
+            └── order_seq  sequence
+```
+
+- **Կազմակերպությունը** միավորում է ընկերության բոլոր account-ները։ Դրանք կարող են լինել տարբեր cloud-երում և region-ներում։ Կազմակերպությունը Snowflake-ն ինքն է ստեղծում, երբ գրանցվում ես։
+- **Account**-ն ունի իր հասցեն, օգտատերերը, դերերն ու warehouse-ները։
+- **Բազան** միավորում է schema-ները, իսկ **schema**-ն՝ աղյուսակներն ու մյուս օբյեկտները։
+
+Բազաների, schema-ների և օբյեկտների թվի կոշտ սահման չկա։ Ամեն օբյեկտ ունի մեկ տեր, և դա դեր է, ոչ թե մարդ։ Լռելյայն դա այն դերն է, որը ստեղծել է օբյեկտը։
+
+</Section>
+
+<Section id="place" title="Ինչը որտեղ է">
+
+| Մակարդակ | Օբյեկտներ |
+|---|---|
+| Account | Warehouse-ներ, բազաներ, օգտատերեր, դերեր, integration-ներ, network policy-ներ, resource monitor-ներ, share-եր |
+| Բազա | Schema-ներ, database role-եր |
+| Schema | Աղյուսակներ, view-եր, stage-եր, file format-ներ, sequence-ներ, ֆունկցիաներ, պրոցեդուրաներ, stream-եր, task-եր, pipe-եր, տվյալների policy-ներ, tag-եր |
+
+Մակարդակը երկու բան է ասում։ Նախ՝ ինչպես է գրվում անունը. աղյուսակին պետք է `database.schema.table`, իսկ warehouse-ին՝ միայն իր անունը։ Հետո՝ ինչն ինչի հետ է գնում. երբ բազան clone ես անում կամ ջնջում, աղյուսակներն ու stage-երը գնում են դրա հետ, իսկ warehouse-ներն ու օգտատերերը՝ ոչ։
+
+Warehouse-ը ոչ մի բազայի չի պատկանում։ Մեկ warehouse-ը կարող է սպասարկել բոլորը։
+
+<Scenarios
+  title="Որտե՞ղ է սա"
+  options={{ account: 'Account', database: 'Բազա', schema: 'Schema' }}
+  items={[
+    { text: 'Տվյալներ բեռնելու warehouse։', answer: 'account', why: 'Warehouse-ներն առանձին են տվյալներից և աշխատում են ցանկացած բազայի հետ։' },
+    { text: 'Named stage՝ ֆայլերով։', answer: 'schema', why: 'Named stage-ը schema-ի օբյեկտ է, ինչպես աղյուսակը։' },
+    { text: 'Storage integration, որով stage-ը դիմում է S3-ին։', answer: 'account', why: 'Բոլոր integration-ները account-ի օբյեկտներ են։ Մեկը կարող են օգտագործել շատ stage-եր։' },
+    { text: 'Հեռախոսահամարների masking policy։', answer: 'schema', why: 'Masking policy-ները և row access policy-ները ստեղծվում են schema-ում։' },
+    { text: 'Database role։', answer: 'database', why: 'Ի տարբերություն սովորական դերի՝ այն մեկ բազայի ներսում է։' },
+    { text: 'Task, որը գործարկվում է ամեն գիշեր։', answer: 'schema', why: 'Task-ը schema-ում է։ Warehouse-ը, որն այն օգտագործում է, account-ում է։' },
+  ]}
+/>
+
+</Section>
+
+<Section id="names" title="Ինչպես է Snowflake-ը գտնում օբյեկտը">
+
+Լրիվ անունն աշխատում է միշտ։ Կարճ անունը կախված է session-ի **context**-ից՝ ընթացիկ բազայից և schema-ից.
+
+```sql
+SELECT COUNT(*) FROM shop.sales.orders;   -- works in any context
+
+USE DATABASE shop;                        -- the current schema is now PUBLIC
+USE SCHEMA sales;
+SELECT COUNT(*) FROM orders;              -- shop.sales.orders
+```
+
+Եթե ինչ-որ բան բաց թողնես, Snowflake-ն ինքը կլրացնի.
+
+- `sales.orders`-ին ավելանում է ընթացիկ բազան։
+- `shop..orders`-ը՝ երկու կետով, նշանակում է `PUBLIC` schema։ Սա հին գրելաձև է, և documentation-ը խորհուրդ չի տալիս այն։
+- `INSERT`-ում, `CREATE`-ում և մյուս DML ու DDL հրամաններում `orders`-ին ավելանում են ընթացիկ բազան և schema-ն։
+- Հարցման մեջ `orders`-ը փնտրվում է **search path**-ով։ Լռելյայն դա ընթացիկ schema-ն է, հետո՝ `PUBLIC`-ը։
+
+`shop` բազայում երկու աղյուսակ կա՝ `sales.orders` և `public.customers`։ Փորձիր տարբեր անուններ.
+
+<NameResolver />
+
+- `CREATE DATABASE`-ը և `CREATE SCHEMA`-ն նույնպես context-ը տեղափոխում են նոր օբյեկտի վրա։
+- View-ի կամ UDF-ի ներսի կարճ անունները փնտրվում են այդ view-ի կամ UDF-ի schema-ում, ոչ թե քո։
+
+</Section>
+
+<Section id="case" title="Մեծատառ և փոքրատառ">
+
+Առանց չակերտների տառերի չափը կարևոր չէ. Snowflake-ն անունը պահում և փնտրում է մեծատառերով։ Կրկնակի չակերտներն այն պահում են ճիշտ այնպես, ինչպես գրված է։
+
+```sql
+CREATE TABLE Orders (id INT);     -- stored as ORDERS
+CREATE TABLE "Orders" (id INT);   -- a second table, stored as Orders
+
+SELECT * FROM orders;             -- reads ORDERS
+SELECT * FROM "Orders";           -- reads Orders
+SELECT * FROM "orders";           -- error: there is no such table
+```
+
+- Առանց չակերտների անունը սկսվում է տառով կամ `_`-ով և պարունակում է միայն տառեր, թվանշաններ, `_` և `$`։
+- Չակերտների մեջ կարող ես օգտագործել բացատներ և ցանկացած նշան։ Բայց այդ դեպքում չակերտները պետք է գրես ամեն անգամ։
+- `"ORDERS"`-ը և `orders`-ը նույն աղյուսակն են։
+
+</Section>
+
+<Section id="builtin" title="Ինչ կա հենց սկզբից">
+
+| Անուն | Որտեղ | Ինչ է |
+|---|---|---|
+| `PUBLIC` | Ամեն նոր բազայում | Սովորական դատարկ schema |
+| `INFORMATION_SCHEMA` | Ամեն բազայում | Միայն կարդալու view-եր այս բազայի և account-ի օբյեկտների մասին |
+| `SNOWFLAKE` | Ամեն account-ում | Միայն կարդալու բազա՝ օգտագործման պատմությամբ, օրինակ՝ `ACCOUNT_USAGE` |
+
+Կա նաև `PUBLIC` անունով դեր, որն ունի ամեն օգտատեր։ Այն կապ չունի նույնանուն schema-ի հետ։
+
+Container-ի պարունակությունը տեսնելու համար նշիր այն `SHOW`-ում.
+
+```sql
+SHOW SCHEMAS IN DATABASE shop;
+SHOW TABLES IN SCHEMA shop.sales;
+SHOW TABLES IN ACCOUNT;
+```
+
+`SHOW`-ին warehouse պետք չէ։ Այն ցույց է տալիս միայն այն օբյեկտները, որոնց նկատմամբ քո դերը որևէ իրավունք ունի։
+
+</Section>
+
+<Section id="contents" title="Ինչ է անցնում պարունակությանը">
+
+- **Ջնջումը։** `DROP DATABASE`-ը ջնջում է նաև բոլոր schema-ներն ու աղյուսակները։ Քանի դեռ Time Travel-ի ժամկետը չի անցել, `UNDROP DATABASE`-ը միանգամից վերադարձնում է ամեն ինչ։
+- **Transient հատկությունը։** Transient բազայում կամ schema-ում ստեղծված ամեն ինչ նույնպես transient է, այսինքն՝ առանց Fail-safe-ի։
+- **Պարամետրերը։** Աղյուսակը Time Travel-ի ժամկետը վերցնում է schema-ից, schema-ն՝ բազայից։ Սրա մասին է 1.3.3 դասը։
+
+Իրավունքները ներքև չեն անցնում։ `shop.sales.orders`-ը կարդալու համար դերին երեքն են պետք՝ բազայի `USAGE`, schema-ի `USAGE` և աղյուսակի `SELECT`։
+
+Account էլ կարելի է ջնջել, բայց միայն կազմակերպության ադմինիստրատորը կարող է։ Account-ն անմիջապես արգելափակվում է, և այն կարելի է վերականգնել 3–90 օրվա ընթացքում. ժամկետը նշում են ջնջելիս։
+
+</Section>
+
+<Section id="sequences" title="Sequence-ներ՝ եզակի համարներ">
+
+**Sequence**-ը schema-ի օբյեկտ է, որը եզակի համարներ է տալիս, օրինակ՝ պատվերների համար.
+
+```sql
+CREATE SEQUENCE shop.sales.order_seq START = 1 INCREMENT = 1;
+
+CREATE TABLE shop.sales.orders (
+  id       INT DEFAULT shop.sales.order_seq.NEXTVAL,
+  customer STRING
+);
+
+INSERT INTO shop.sales.orders (customer) VALUES ('Anna'), ('Levon');
+```
+
+- Համարները եզակի են, նույնիսկ երբ միաժամանակ շատ session-ներ են տողեր ավելացնում։
+- Կարող են բացթողումներ լինել։ Snowflake-ը չի խոստանում, որ համարներն իրար հաջորդում են։
+- Լռելյայն հերթականությունն էլ խոստացված չէ (`NOORDER`)։ `ORDER`-ով համարներն աճում են, բայց զուգահեռ ավելացումները կարող են դանդաղել։
+- `CURRVAL` չկա։ Հարցման մեջ ամեն `NEXTVAL` իր համարն է տալիս։
+
+Եթե համարները պետք են մեկ աղյուսակի, բավական է սյունակի `AUTOINCREMENT`-ը։ `IDENTITY`-ն նույնն է։ Ներսում դա էլ է sequence-ով աշխատում, ուստի այնտեղ էլ կարող են բացթողումներ լինել։
+
+</Section>
+
+<Traps>
+- Stage-ը schema-ում է, իսկ storage integration-ը, որն այն օգտագործում է, account-ում է։
+- Network policy-ն account-ի օբյեկտ է, network rule-ը՝ schema-ի։
+- `USE DATABASE`-ը փոխում է նաև schema-ն, սովորաբար՝ `PUBLIC`-ի։
+- Հարցումը կարճ անունով կարող է աղյուսակը գտնել `PUBLIC`-ում, իսկ նույն անունով `INSERT`-ը սխալ կտա։
+- Sequence-ը խոստանում է եզակի համարներ, ոչ թե իրար հաջորդող։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="CREATE TABLE Orders (id INT) հրամանից հետո SELECT * FROM oRdErS հարցումը կաշխատի։">
+Առանց չակերտների երկու անունն էլ դառնում են ORDERS։
+</Check>
+
+<Check answer={false} statement="Եթե դերն ունի բազայի USAGE, կարող է կարդալ դրա բոլոր աղյուսակները։">
+Պետք են նաև schema-ի USAGE և աղյուսակի SELECT։
+</Check>
+
+<Check answer={false} statement="START = 1 և INCREMENT = 1 sequence-ը տալիս է 1, 2, 3 և այդպես շարունակ՝ առանց բացթողումների։">
+Համարները եզակի են, բայց կարող են բացթողումներ լինել։ Snowflake-ը չի խոստանում, որ համարներն իրար հաջորդում են։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Օբյեկտները և դրանց հիերարխիան](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
+- [Կազմակերպություններ](https://docs.snowflake.com/en/user-guide/organizations)
+- [Բազաներ, աղյուսակներ և view-եր](https://docs.snowflake.com/en/guides-overview-db)
+- [Ինչպես են փնտրվում անունները](https://docs.snowflake.com/en/sql-reference/name-resolution)
+- [Անունների կանոնները](https://docs.snowflake.com/en/sql-reference/identifiers-syntax)
+- [Information Schema](https://docs.snowflake.com/en/sql-reference/info-schema)
+- [SNOWFLAKE բազան](https://docs.snowflake.com/en/sql-reference/snowflake-db)
+- [DROP DATABASE](https://docs.snowflake.com/en/sql-reference/sql/drop-database)
+- [Account-ի ջնջումը](https://docs.snowflake.com/en/user-guide/organizations-manage-accounts-delete)
+- [Sequence-ների օգտագործումը](https://docs.snowflake.com/en/user-guide/querying-sequences)
+</Docs>

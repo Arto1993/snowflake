@@ -1,0 +1,200 @@
+<Goals>
+- назвать уровни от организации до таблицы
+- сказать, где лежит объект: в аккаунте, в базе или в схеме
+- понять, какую таблицу найдёт Snowflake, если полное имя не написано
+- объяснить, когда в имени важен регистр букв
+- создавать уникальные номера через sequence и знать, чего она не обещает
+</Goals>
+
+<Section id="levels" title="Коробки в коробках">
+
+В Snowflake каждый объект лежит ровно в одном контейнере, а тот — в контейнере побольше:
+
+```text
+myorg                      organization
+└── shop_prod              account
+    ├── etl_wh             warehouse
+    ├── analyst            role
+    └── shop               database
+        └── sales          schema
+            ├── orders     table
+            ├── load_stage stage
+            └── order_seq  sequence
+```
+
+- **Организация** объединяет все аккаунты компании. Они могут быть в разных облаках и регионах. Организацию Snowflake создаёт сам, когда вы регистрируетесь.
+- У **аккаунта** свой адрес, свои пользователи, роли и warehouses.
+- **База данных** объединяет схемы, а **схема** — таблицы и другие объекты.
+
+Жёсткого ограничения на число баз, схем и объектов нет. У каждого объекта один владелец, и это роль, а не человек. По умолчанию это роль, которая создала объект.
+
+</Section>
+
+<Section id="place" title="Что где лежит">
+
+| Уровень | Объекты |
+|---|---|
+| Аккаунт | Warehouses, базы, пользователи, роли, integrations, network policies, resource monitors, shares |
+| База | Схемы, database roles |
+| Схема | Таблицы, views, stages, file formats, sequences, функции, процедуры, streams, tasks, pipes, политики для данных, теги |
+
+Уровень говорит о двух вещах. Во-первых, как пишется имя: таблице нужно `database.schema.table`, а warehouse — только его собственное имя. Во-вторых, что идёт вместе: если клонировать или удалить базу, её таблицы и stages идут вместе с ней, а warehouses и пользователи — нет.
+
+Warehouse не принадлежит никакой базе. Один warehouse может обслуживать их все.
+
+<Scenarios
+  title="Где это лежит?"
+  options={{ account: 'Аккаунт', database: 'База', schema: 'Схема' }}
+  items={[
+    { text: 'Warehouse для загрузки данных.', answer: 'account', why: 'Warehouses отделены от данных и работают с любой базой.' },
+    { text: 'Named stage с файлами.', answer: 'schema', why: 'Named stage — объект схемы, как и таблица.' },
+    { text: 'Storage integration, через которую stage обращается к S3.', answer: 'account', why: 'Все integrations — объекты аккаунта. Одну могут использовать многие stages.' },
+    { text: 'Masking policy для телефонов.', answer: 'schema', why: 'Masking policies и row access policies создают в схеме.' },
+    { text: 'Database role.', answer: 'database', why: 'В отличие от обычной роли, она живёт внутри одной базы.' },
+    { text: 'Task, который запускается каждую ночь.', answer: 'schema', why: 'Task лежит в схеме. Warehouse, которым он пользуется, — в аккаунте.' },
+  ]}
+/>
+
+</Section>
+
+<Section id="names" title="Как Snowflake находит объект">
+
+Полное имя работает всегда. Короткое зависит от **контекста** сессии, то есть от текущей базы и схемы:
+
+```sql
+SELECT COUNT(*) FROM shop.sales.orders;   -- works in any context
+
+USE DATABASE shop;                        -- the current schema is now PUBLIC
+USE SCHEMA sales;
+SELECT COUNT(*) FROM orders;              -- shop.sales.orders
+```
+
+Если что-то пропустить, Snowflake дополнит имя сам:
+
+- К `sales.orders` добавится текущая база.
+- `shop..orders` с двумя точками означает схему `PUBLIC`. Это старая запись, и документация её не советует.
+- К `orders` в `INSERT`, `CREATE` и других командах DML и DDL добавятся текущая база и схема.
+- `orders` в запросе ищется по **search path**. По умолчанию это текущая схема, а потом `PUBLIC`.
+
+В базе `shop` две таблицы: `sales.orders` и `public.customers`. Попробуйте разные имена:
+
+<NameResolver />
+
+- `CREATE DATABASE` и `CREATE SCHEMA` тоже переключают контекст на новый объект.
+- Короткие имена внутри view или UDF ищутся в схеме этой view или UDF, а не в вашей.
+
+</Section>
+
+<Section id="case" title="Большие и маленькие буквы">
+
+Без кавычек регистр не важен: Snowflake хранит и ищет имя большими буквами. Двойные кавычки сохраняют его точно так, как написано.
+
+```sql
+CREATE TABLE Orders (id INT);     -- stored as ORDERS
+CREATE TABLE "Orders" (id INT);   -- a second table, stored as Orders
+
+SELECT * FROM orders;             -- reads ORDERS
+SELECT * FROM "Orders";           -- reads Orders
+SELECT * FROM "orders";           -- error: there is no such table
+```
+
+- Имя без кавычек начинается с буквы или `_` и содержит только буквы, цифры, `_` и `$`.
+- В кавычках можно использовать пробелы и любые символы. Но тогда кавычки придётся писать каждый раз.
+- `"ORDERS"` и `orders` — одна и та же таблица.
+
+</Section>
+
+<Section id="builtin" title="Что есть с самого начала">
+
+| Имя | Где | Что это |
+|---|---|---|
+| `PUBLIC` | В каждой новой базе | Обычная пустая схема |
+| `INFORMATION_SCHEMA` | В каждой базе | Views только для чтения об объектах этой базы и аккаунта |
+| `SNOWFLAKE` | В каждом аккаунте | База только для чтения с историей использования, например `ACCOUNT_USAGE` |
+
+Есть ещё роль `PUBLIC`, которая есть у каждого пользователя. Со схемой `PUBLIC` она никак не связана.
+
+Чтобы увидеть содержимое контейнера, назовите его в `SHOW`:
+
+```sql
+SHOW SCHEMAS IN DATABASE shop;
+SHOW TABLES IN SCHEMA shop.sales;
+SHOW TABLES IN ACCOUNT;
+```
+
+Для `SHOW` warehouse не нужен. Команда показывает только те объекты, на которые у вашей роли есть хоть какое-то право.
+
+</Section>
+
+<Section id="contents" title="Что передаётся содержимому">
+
+- **Удаление.** `DROP DATABASE` удаляет и все её схемы и таблицы. Пока не истёк срок Time Travel, `UNDROP DATABASE` возвращает всё сразу.
+- **Свойство transient.** Всё, что создано в transient базе или схеме, тоже transient, то есть без Fail-safe.
+- **Параметры.** Таблица берёт срок Time Travel у схемы, а схема — у базы. Об этом урок 1.3.3.
+
+Права вниз не передаются. Чтобы читать `shop.sales.orders`, роли нужны три: `USAGE` на базу, `USAGE` на схему и `SELECT` на таблицу.
+
+Удалить можно и аккаунт, но только администратору организации. Аккаунт сразу блокируется, и вернуть его можно в течение 3–90 дней: срок задают при удалении.
+
+</Section>
+
+<Section id="sequences" title="Sequences: уникальные номера">
+
+**Sequence** — объект схемы, который выдаёт уникальные номера, например для заказов:
+
+```sql
+CREATE SEQUENCE shop.sales.order_seq START = 1 INCREMENT = 1;
+
+CREATE TABLE shop.sales.orders (
+  id       INT DEFAULT shop.sales.order_seq.NEXTVAL,
+  customer STRING
+);
+
+INSERT INTO shop.sales.orders (customer) VALUES ('Anna'), ('Levon');
+```
+
+- Номера уникальны, даже когда вставляют сразу много сессий.
+- Возможны пропуски. Snowflake не обещает, что номера идут подряд.
+- По умолчанию не обещан и порядок (`NOORDER`). С `ORDER` номера растут, но параллельные вставки могут идти медленнее.
+- `CURRVAL` нет. Каждый `NEXTVAL` в запросе даёт свой номер.
+
+Если номера нужны одной таблице, достаточно `AUTOINCREMENT` у столбца. `IDENTITY` — то же самое. Внутри тоже работает sequence, поэтому пропуски возможны и там.
+
+</Section>
+
+<Traps>
+- Stage лежит в схеме, а storage integration, через которую он работает, — в аккаунте.
+- Network policy — объект аккаунта, а network rule — объект схемы.
+- `USE DATABASE` меняет и схему, обычно на `PUBLIC`.
+- Запрос может найти таблицу в `PUBLIC` по короткому имени, а `INSERT` с тем же именем выдаст ошибку.
+- Sequence обещает уникальные номера, а не номера подряд.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="После CREATE TABLE Orders (id INT) запрос SELECT * FROM oRdErS сработает.">
+Без кавычек оба имени превращаются в ORDERS.
+</Check>
+
+<Check answer={false} statement="Если у роли есть USAGE на базу, она может читать все её таблицы.">
+Нужны ещё USAGE на схему и SELECT на таблицу.
+</Check>
+
+<Check answer={false} statement="Sequence со START = 1 и INCREMENT = 1 выдаёт 1, 2, 3 и так далее без пропусков.">
+Номера уникальны, но пропуски возможны. Snowflake не обещает, что номера идут подряд.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Объекты и их иерархия](https://docs.snowflake.com/en/user-guide/security-access-control-overview)
+- [Организации](https://docs.snowflake.com/en/user-guide/organizations)
+- [Базы, таблицы и views](https://docs.snowflake.com/en/guides-overview-db)
+- [Как ищутся имена объектов](https://docs.snowflake.com/en/sql-reference/name-resolution)
+- [Требования к именам](https://docs.snowflake.com/en/sql-reference/identifiers-syntax)
+- [Information Schema](https://docs.snowflake.com/en/sql-reference/info-schema)
+- [База SNOWFLAKE](https://docs.snowflake.com/en/sql-reference/snowflake-db)
+- [DROP DATABASE](https://docs.snowflake.com/en/sql-reference/sql/drop-database)
+- [Удаление аккаунта](https://docs.snowflake.com/en/user-guide/organizations-manage-accounts-delete)
+- [Использование sequences](https://docs.snowflake.com/en/user-guide/querying-sequences)
+</Docs>

@@ -1,0 +1,176 @@
+<Goals>
+- различать три типа параметров
+- понять, какое значение действует, если параметр задан на нескольких уровнях
+- посмотреть и изменить параметр подходящей командой
+- объяснить, из чего состоит контекст сессии
+- использовать переменные сессии в запросах и в именах объектов
+</Goals>
+
+<Section id="types" title="Три типа параметров">
+
+**Параметры** — это настройки, которые меняют поведение Snowflake. У каждого есть значение по умолчанию, и его можно изменить на подходящем уровне.
+
+| Тип | На что влияет | Где задают | Пример |
+|---|---|---|---|
+| Аккаунт | Весь аккаунт | Только аккаунт | `MIN_DATA_RETENTION_TIME_IN_DAYS` |
+| Сессия | Ваши команды и вид результата | Аккаунт, пользователь, сессия | `TIMEZONE`, `QUERY_TAG`, `USE_CACHED_RESULT` |
+| Объект | Один warehouse, база, схема или таблица | Аккаунт, затем объект | `DATA_RETENTION_TIME_IN_DAYS`, `MAX_CONCURRENCY_LEVEL` |
+
+Больше всего параметров сессии. Параметр аккаунта нельзя переопределить для одного пользователя или таблицы.
+
+</Section>
+
+<Section id="precedence" title="Побеждает ближайший уровень">
+
+Значение, заданное на верхнем уровне, становится значением по умолчанию для всего, что ниже. Значение, заданное ниже, его переопределяет.
+
+- Параметры сессии: аккаунт → пользователь → сессия.
+- Параметры объектов с данными: аккаунт → база → схема → таблица.
+- Параметры warehouse: аккаунт → warehouse.
+
+Задайте значение на нескольких уровнях и посмотрите, какое действует:
+
+<ParameterPrecedence />
+
+`STATEMENT_TIMEOUT_IN_SECONDS` — особый случай. Его можно задать и по цепочке сессии, и у warehouse. Snowflake берёт значение цепочки сессии и значение warehouse и применяет **меньшее**, не считая нуля. Так же работает `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS`.
+
+</Section>
+
+<Section id="change" title="Посмотреть и изменить">
+
+У каждого уровня своя команда:
+
+```sql
+ALTER ACCOUNT SET TIMEZONE = 'UTC';               -- for everyone
+ALTER USER anna SET TIMEZONE = 'Asia/Yerevan';    -- for this user
+ALTER SESSION SET TIMEZONE = 'Europe/London';     -- until the session ends
+
+ALTER SCHEMA shop.sales SET DATA_RETENTION_TIME_IN_DAYS = 7;
+ALTER SCHEMA shop.sales UNSET DATA_RETENTION_TIME_IN_DAYS;
+```
+
+- `UNSET` убирает значение на этом уровне, и снова действует значение сверху. Это не то же самое, что самому задать значение по умолчанию.
+- На уровне аккаунта параметры меняет администратор аккаунта, `ACCOUNTADMIN`.
+- Параметры сессии вы можете менять для себя сами, через `ALTER USER` и `ALTER SESSION`, без администратора.
+- Для объекта нужны права на этот объект.
+
+`SHOW PARAMETERS` показывает значение, значение по умолчанию и уровень, с которого оно взято:
+
+```sql
+SHOW PARAMETERS;                                          -- of this session
+SHOW PARAMETERS LIKE 'TIMEZONE' IN USER anna;
+SHOW PARAMETERS IN WAREHOUSE etl_wh;
+SHOW PARAMETERS LIKE 'DATA_RETENTION%' IN TABLE shop.sales.orders;
+SHOW PARAMETERS IN ACCOUNT;                               -- all three types
+```
+
+Без `IN` видны только параметры сессии. Если столбец `level` пуст, параметр никто не задавал и действует значение по умолчанию.
+
+</Section>
+
+<Section id="context" title="Контекст сессии">
+
+Когда вы подключаетесь, начинается **сессия**. У неё есть свой контекст:
+
+| Часть | Как изменить | Как увидеть | По умолчанию |
+|---|---|---|---|
+| Роль | `USE ROLE` | `CURRENT_ROLE()` | `DEFAULT_ROLE` |
+| Warehouse | `USE WAREHOUSE` | `CURRENT_WAREHOUSE()` | `DEFAULT_WAREHOUSE` |
+| База | `USE DATABASE` | `CURRENT_DATABASE()` | `DEFAULT_NAMESPACE` |
+| Схема | `USE SCHEMA` | `CURRENT_SCHEMA()` | `DEFAULT_NAMESPACE` |
+
+```sql
+CREATE USER anna
+  DEFAULT_ROLE = analyst
+  DEFAULT_WAREHOUSE = report_wh
+  DEFAULT_NAMESPACE = shop.sales;
+
+GRANT ROLE analyst TO USER anna;
+```
+
+- Значения по умолчанию не дают прав. Роль нужно выдать отдельно, как в последней строке.
+- Snowflake не проверяет, существуют ли warehouse, база и роль.
+- `CREATE WAREHOUSE`, `CREATE DATABASE` и `CREATE SCHEMA` сразу ставят новый объект в контекст.
+- Без текущего warehouse нельзя выполнить запрос, которому он нужен, но `SHOW`, `USE` и `ALTER SESSION` работают.
+
+О сессии рассказывают и другие функции: `CURRENT_USER()`, `CURRENT_SESSION()`, `CURRENT_ACCOUNT_NAME()`, `CURRENT_REGION()`, `LAST_QUERY_ID()`. Функция `CURRENT_ACCOUNT()` возвращает старый идентификатор аккаунта, locator, а не его имя.
+
+</Section>
+
+<Section id="variables" title="Переменные сессии">
+
+Переменная хранит значение до конца сессии. Её создают командой `SET`, а при использовании ставят перед именем `$`:
+
+```sql
+SET min_price = 100;
+SET last_day = (SELECT MAX(order_date) FROM shop.sales.orders);
+
+SELECT * FROM shop.sales.orders
+WHERE price >= $min_price AND order_date = $last_day;
+
+SET target = 'shop.sales.orders';
+SELECT COUNT(*) FROM IDENTIFIER($target);
+
+SHOW VARIABLES;
+UNSET min_price;
+```
+
+- Для имени таблицы или другого объекта пишите `IDENTIFIER($target)`. Иначе Snowflake примет значение за обычный текст.
+- Регистр имени не важен: `$min_price` и `$MIN_PRICE` — одно и то же.
+- Другие сессии переменную не видят, даже сессии того же пользователя.
+
+Теперь в Snowflake есть и **переменные схемы**. Такую создают командой `CREATE VARIABLE`. Это объект схемы: он остаётся после сессии, и другие роли могут им пользоваться, если у них есть права.
+
+</Section>
+
+<Section id="which" title="Параметр, контекст или переменная">
+
+<Scenarios
+  title="Какая команда нужна?"
+  options={{ account: 'ALTER ACCOUNT', user: 'ALTER USER', session: 'ALTER SESSION', use: 'USE', set: 'SET' }}
+  items={[
+    { text: 'Все в компании должны видеть время в UTC, если сами не выберут другое.', answer: 'account', why: 'Так задают значение по умолчанию для всех. Каждый может переопределить его для себя.' },
+    { text: 'Анна всегда работает по времени Еревана, в том числе завтра в новой сессии.', answer: 'user', why: 'Значение у пользователя действует в каждой его сессии.' },
+    { text: 'Чтобы проверить warehouse, вы хотите на полчаса отключить кэш результатов.', answer: 'session', why: 'USE_CACHED_RESULT = FALSE действует только до конца этой сессии.' },
+    { text: 'Следующие запросы должны идти на warehouse побольше.', answer: 'use', why: 'Warehouse — часть контекста: USE WAREHOUSE.' },
+    { text: 'Одна дата встречается в десяти запросах, и вы хотите написать её только раз.', answer: 'set', why: 'Значение хранит переменная сессии.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Побеждает нижний уровень, а не тот, что задан последним, и не тот, что задан более сильной ролью.
+- Для `STATEMENT_TIMEOUT_IN_SECONDS` правило между сессией и warehouse другое: действует меньшее значение.
+- `SHOW PARAMETERS` без `IN` не показывает параметры объектов.
+- `DEFAULT_ROLE` не выдаёт роль.
+- Параметр задают через `ALTER … SET`, а переменную — просто `SET`.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="У аккаунта TIMEZONE = 'UTC', а у пользователя 'Asia/Yerevan'. В новой сессии этого пользователя часовой пояс — 'Asia/Yerevan'.">
+Уровень пользователя ближе к сессии, чем уровень аккаунта.
+</Check>
+
+<Check answer={false} statement="У сессии STATEMENT_TIMEOUT_IN_SECONDS = 3600, а у warehouse 600. Запрос может идти час, потому что сессия — самый нижний уровень.">
+Между сессией и warehouse действует меньшее значение. Запрос отменится через 600 секунд.
+</Check>
+
+<Check answer={false} statement="Переменная, созданная через SET в одной сессии, видна в другой сессии того же пользователя.">
+Переменная сессии существует только в своей сессии.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Параметры](https://docs.snowflake.com/en/sql-reference/parameters)
+- [SHOW PARAMETERS](https://docs.snowflake.com/en/sql-reference/sql/show-parameters)
+- [Управление параметрами](https://docs.snowflake.com/en/user-guide/admin-account-management)
+- [ALTER SESSION](https://docs.snowflake.com/en/sql-reference/sql/alter-session)
+- [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)
+- [Функции контекста](https://docs.snowflake.com/en/sql-reference/functions-context)
+- [Переменные SQL](https://docs.snowflake.com/en/sql-reference/session-variables)
+- [Переменные схемы](https://docs.snowflake.com/en/sql-reference/schema-variables)
+- [IDENTIFIER()](https://docs.snowflake.com/en/sql-reference/identifier-literal)
+</Docs>

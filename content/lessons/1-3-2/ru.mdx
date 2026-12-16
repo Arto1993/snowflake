@@ -1,0 +1,233 @@
+<Goals>
+- выбирать между UDF и stored procedure
+- назвать виды UDF и их языки
+- сказать, с чьими правами работает процедура и что от этого меняется
+- прочитать простой блок на Snowflake Scripting
+- объяснить перегрузку и что скрывает SECURE
+</Goals>
+
+<Section id="difference" title="Функция считает, процедура действует">
+
+**UDF** (user-defined function) — ваша собственная функция. Она работает внутри запроса, как встроенные:
+
+```sql
+CREATE FUNCTION shop.sales.with_tax(price NUMBER(10, 2))
+RETURNS NUMBER(10, 2)
+AS 'price * 1.20';
+
+SELECT id, shop.sales.with_tax(price) FROM shop.sales.orders;
+```
+
+**Stored procedure** выполняет задачу из нескольких шагов. Её запускают отдельной командой `CALL`:
+
+```sql
+CREATE PROCEDURE shop.sales.delete_old(days INT)
+RETURNS STRING
+LANGUAGE SQL
+AS
+$$
+BEGIN
+  DELETE FROM shop.sales.orders WHERE order_date < CURRENT_DATE() - :days;
+  RETURN 'Deleted: ' || SQLROWCOUNT;
+END;
+$$;
+
+CALL shop.sales.delete_old(365);
+```
+
+| | UDF | Процедура |
+|---|---|---|
+| Для чего | Вычислить значение | Выполнить действия |
+| Как вызывают | Внутри запроса | `CALL`, одна на команду |
+| Возвращает значение | Всегда | Не обязательно, иначе `NULL` |
+| SQL внутри | Только запросы | Запросы, DML и DDL |
+| `RETURNS` в описании | Обязателен | Обязателен |
+
+Написать `SELECT delete_old(365)` нельзя. Есть одно исключение: процедура, которая возвращает таблицу и только читает данные, может стоять во `FROM`: `SELECT * FROM TABLE(my_proc())`.
+
+</Section>
+
+<Section id="kinds" title="Виды UDF">
+
+| Вид | Что возвращает | Языки |
+|---|---|---|
+| Скалярная UDF | Одно значение на каждую строку | SQL, JavaScript, Python, Java, Scala |
+| UDTF, табличная функция | Ноль, одну или несколько строк на каждую строку | SQL, JavaScript, Python, Java |
+| UDAF, агрегатная функция | Одно значение на группу строк | Python |
+| Векторизованная UDF | То же, что скалярная, но получает строки пачками | Python |
+
+UDTF вызывают во `FROM`:
+
+```sql
+CREATE FUNCTION shop.sales.orders_of(who STRING)
+RETURNS TABLE (id INT, price NUMBER(10, 2))
+AS 'SELECT id, price FROM shop.sales.orders WHERE customer = who';
+
+SELECT * FROM TABLE(shop.sales.orders_of('Anna'));
+```
+
+Для других языков указывают версию и функцию, которую надо запустить, то есть **handler**:
+
+```sql
+CREATE FUNCTION shop.sales.clean_phone(phone STRING)
+RETURNS STRING
+LANGUAGE PYTHON
+RUNTIME_VERSION = '3.12'
+HANDLER = 'clean'
+AS
+$$
+def clean(phone):
+    return phone and ''.join(filter(str.isdigit, phone))
+$$;
+```
+
+Процедуры пишут на Snowflake Scripting (`LANGUAGE SQL`), JavaScript, Python, Java или Scala. Код может быть в самой команде или в файле на stage.
+
+</Section>
+
+<Section id="rights" title="С чьими правами она работает">
+
+Процедура работает одним из двух способов:
+
+| | Права владельца | Права вызывающего |
+|---|---|---|
+| В описании | `EXECUTE AS OWNER`, по умолчанию | `EXECUTE AS CALLER` |
+| Привилегии | Роли, которой принадлежит процедура | Роли, которая её вызывает |
+| Короткие имена | Ищутся в схеме процедуры | Ищутся в текущей схеме вызывающего |
+| Сессия вызывающего | Нельзя менять и нельзя видеть её переменные | Можно читать и менять |
+| Warehouse | Текущий у вызывающего | Текущий у вызывающего |
+
+С правами владельца можно поручить одно действие, не отдавая таблицу. У роли `support` нет `DELETE` на `orders`, но удалять старые заказы через процедуру она может:
+
+```sql
+GRANT USAGE ON PROCEDURE shop.sales.delete_old(INT) TO ROLE support;
+
+ALTER PROCEDURE shop.sales.delete_old(INT) EXECUTE AS CALLER;
+```
+
+Вторая команда меняет способ работы процедуры. Посмотрите, что это даёт:
+
+<RightsSimulator />
+
+У UDF такого выбора нет. Таблицы внутри SQL UDF читаются с правами её владельца, а вызывающему нужен только `USAGE` на функцию.
+
+</Section>
+
+<Section id="scripting" title="Snowflake Scripting">
+
+**Snowflake Scripting** добавляет в SQL переменные, условия и циклы. Код пишут в блоке:
+
+```sql
+DECLARE
+  total INT;
+BEGIN
+  SELECT COUNT(*) INTO :total FROM shop.sales.orders;
+
+  IF (total = 0) THEN
+    RETURN 'Nothing to do';
+  END IF;
+
+  DELETE FROM shop.sales.orders WHERE customer IS NULL;
+  RETURN 'Deleted: ' || SQLROWCOUNT;
+EXCEPTION
+  WHEN OTHER THEN
+    RETURN 'Error: ' || SQLERRM;
+END;
+```
+
+- Обязательны только `BEGIN` и `END`. `DECLARE` нужен для переменных, `EXCEPTION` — для ошибок.
+- Значение присваивают через `:=`. Внутри команды SQL переменную пишут с двоеточием: `:total`.
+- Есть циклы `FOR`, `WHILE`, `REPEAT` и `LOOP`, а также курсоры, чтобы пройти по строкам результата.
+- Блок работает и без процедуры. Это **анонимный блок**: он выполняется один раз и не сохраняется.
+- `BEGIN` здесь начинает блок, а не транзакцию. Транзакцию начинайте командой `BEGIN TRANSACTION`.
+
+На Snowflake Scripting можно написать и UDF. В ней есть условия и циклы, но не может быть команд SQL, даже `SELECT`.
+
+</Section>
+
+<Section id="overload" title="Одно имя, несколько вариантов">
+
+В одной схеме может быть несколько функций или процедур с одним именем, если их аргументы различаются числом или типом. Это **перегрузка** (overloading):
+
+```sql
+CREATE FUNCTION shop.sales.label(n NUMBER) RETURNS STRING
+AS $$ 'No. ' || n $$;
+
+CREATE FUNCTION shop.sales.label(d DATE) RETURNS STRING
+AS $$ TO_VARCHAR(d, 'DD.MM.YYYY') $$;
+
+SELECT shop.sales.label(15), shop.sales.label(CURRENT_DATE());
+
+DROP FUNCTION shop.sales.label(DATE);
+```
+
+Поэтому в `DROP`, `GRANT` и `ALTER` после имени пишут типы аргументов, даже если вариант только один.
+
+Тот, кто может пользоваться функцией, видит и её код. Чтобы скрыть код, создайте **secure** функцию или процедуру: `CREATE SECURE FUNCTION …`. Тогда тело видят только роли, которым она принадлежит. Типы аргументов и язык остаются видны. Secure функция может работать медленнее, потому что оптимизатор пропускает для неё часть шагов. Чтобы дать функцию другому аккаунту, её обычно нужно сделать secure.
+
+</Section>
+
+<Section id="external" title="Код за пределами Snowflake">
+
+**External function** — это UDF, код которой лежит не в Snowflake. Она отправляет строки внешнему сервису, например в AWS Lambda, и получает ответы. Между ними всегда стоит прокси, например Amazon API Gateway. Доступ к нему хранится в **API integration**.
+
+- В запросе её вызывают как любую другую UDF, и она возвращает одно значение на каждую строку.
+- Она медленнее обычной UDF, и передать её через data sharing нельзя.
+- Внешней может быть только функция, не процедура.
+
+Сегодня UDF или процедура на Python часто может сама обратиться к сервису через external access integration. Эти два способа сравнивает урок 3.3.2.
+
+</Section>
+
+<Section id="choose" title="Что создать">
+
+<Scenarios
+  title="Функция или процедура"
+  options={{ scalar: 'Скалярная UDF', table: 'UDTF', procedure: 'Процедура', external: 'External function' }}
+  items={[
+    { text: 'В нескольких отчётах нужно считать цену по одной и той же формуле скидки.', answer: 'scalar', why: 'Это одно значение на строку, прямо в запросе.' },
+    { text: 'Каждый месяц вы создаёте новую таблицу, копируете туда данные и удаляете старые строки.', answer: 'procedure', why: 'Это DDL и DML, а UDF так не умеет.' },
+    { text: 'В одном текстовом поле несколько телефонов. Для каждого нужна отдельная строка.', answer: 'table', why: 'UDTF может вернуть несколько строк на одну входную.' },
+    { text: 'Цену даёт сервис за Amazon API Gateway, и она нужна для каждой строки запроса.', answer: 'external', why: 'External function отправляет строки сервису через прокси.' },
+    { text: 'Служба поддержки должна сбрасывать статус клиента, но не должна получить права на таблицу.', answer: 'procedure', why: 'Процедура с правами владельца делает ровно это и ничего больше.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Без `EXECUTE AS` процедура работает с правами владельца.
+- `RETURNS` у процедуры обязателен, но возвращать значение она не обязана.
+- UDF не может выполнить `INSERT`, `UPDATE` или `CREATE`, на каком бы языке она ни была.
+- Даже с правами владельца процедура использует warehouse вызывающего.
+- Чтобы вызвать процедуру, нужен `USAGE` на неё. Привилегии `EXECUTE` для процедур нет.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Роль без DELETE на таблицу может удалить её строки через процедуру с правами владельца.">
+Процедура работает с привилегиями владельца. Вызывающему нужен USAGE на процедуру, её схему и базу.
+</Check>
+
+<Check answer={false} statement="UDF может при каждом вызове записывать строку в таблицу логов.">
+Внутри UDF разрешены только запросы. Для INSERT нужна процедура.
+</Check>
+
+<Check answer={false} statement="Процедура с правами владельца может читать переменные сессии вызывающего.">
+Не может. Передайте значение аргументом или используйте права вызывающего.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Stored procedure или UDF](https://docs.snowflake.com/en/developer-guide/stored-procedures-vs-udfs)
+- [Обзор UDF](https://docs.snowflake.com/en/developer-guide/udf/udf-overview)
+- [Обзор stored procedures](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview)
+- [Права вызывающего и владельца](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights)
+- [SELECT из stored procedure](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-selecting-from)
+- [Snowflake Scripting](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/index)
+- [UDF на Snowflake Scripting](https://docs.snowflake.com/en/developer-guide/udf/sql/udf-sql-procedural-functions)
+- [Имена и перегрузка](https://docs.snowflake.com/en/developer-guide/udf-stored-procedure-naming-conventions)
+- [Secure UDF и процедуры](https://docs.snowflake.com/en/developer-guide/secure-udf-procedure)
+- [External functions](https://docs.snowflake.com/en/sql-reference/external-functions-introduction)
+</Docs>

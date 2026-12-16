@@ -51,7 +51,7 @@ Tables come in three main types.
 | Table | How it keeps data | Best for |
 |---|---|---|
 | Snowflake table | Columnar micro-partitions in Snowflake storage | Analytics |
-| Apache Iceberg table | Files in external cloud storage that you manage | An existing data lake |
+| Apache Iceberg table | Files in an open format, in your cloud storage or Snowflake's | A data lake shared with other engines |
 | Hybrid table | Rows, with a copy in object storage for large scans | Transactions with fast reads and writes of single rows |
 
 Snowflake works with structured, semi-structured (JSON, XML) and unstructured data (documents, images, audio).

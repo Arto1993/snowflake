@@ -1,0 +1,233 @@
+<Goals>
+- ընտրել UDF-ի և stored procedure-ի միջև
+- թվարկել UDF-ի տեսակներն ու լեզուները
+- ասել, թե ում իրավունքներով է աշխատում պրոցեդուրան և ինչ է դրանից փոխվում
+- կարդալ Snowflake Scripting-ի պարզ բլոկ
+- բացատրել overloading-ը և ասել, թե ինչ է թաքցնում SECURE-ը
+</Goals>
+
+<Section id="difference" title="Ֆունկցիան հաշվում է, պրոցեդուրան՝ գործում">
+
+**UDF**-ը (user-defined function) քո սեփական ֆունկցիան է։ Այն աշխատում է հարցման ներսում, ինչպես ներկառուցվածները.
+
+```sql
+CREATE FUNCTION shop.sales.with_tax(price NUMBER(10, 2))
+RETURNS NUMBER(10, 2)
+AS 'price * 1.20';
+
+SELECT id, shop.sales.with_tax(price) FROM shop.sales.orders;
+```
+
+**Stored procedure**-ն կատարում է մի քանի քայլից կազմված գործ։ Այն գործարկում են առանձին հրամանով՝ `CALL`.
+
+```sql
+CREATE PROCEDURE shop.sales.delete_old(days INT)
+RETURNS STRING
+LANGUAGE SQL
+AS
+$$
+BEGIN
+  DELETE FROM shop.sales.orders WHERE order_date < CURRENT_DATE() - :days;
+  RETURN 'Deleted: ' || SQLROWCOUNT;
+END;
+$$;
+
+CALL shop.sales.delete_old(365);
+```
+
+| | UDF | Պրոցեդուրա |
+|---|---|---|
+| Ինչի համար է | Հաշվել արժեք | Կատարել մի քանի քայլ |
+| Ինչպես են կանչում | Հարցման ներսում | `CALL`, մեկը մեկ հրամանում |
+| Տալիս է արժեք | Միշտ | Պարտադիր չէ, այլապես՝ `NULL` |
+| SQL-ը ներսում | Միայն հարցումներ | Հարցումներ, DML և DDL |
+| `RETURNS` բառը | Պարտադիր է | Պարտադիր է |
+
+`SELECT delete_old(365)` գրել չի կարելի։ Մեկ բացառություն կա. պրոցեդուրան, որն աղյուսակ է վերադարձնում և միայն կարդում է տվյալներ, կարող է լինել `FROM`-ում՝ `SELECT * FROM TABLE(my_proc())`։
+
+</Section>
+
+<Section id="kinds" title="UDF-ի տեսակները">
+
+| Տեսակ | Ինչ է վերադարձնում | Լեզուներ |
+|---|---|---|
+| Սկալյար UDF | Մեկ արժեք ամեն տողի համար | SQL, JavaScript, Python, Java, Scala |
+| UDTF՝ աղյուսակային ֆունկցիա | Զրո, մեկ կամ մի քանի տող ամեն տողի համար | SQL, JavaScript, Python, Java |
+| UDAF՝ ագրեգատային ֆունկցիա | Մեկ արժեք տողերի խմբի համար | Python |
+| Վեկտորացված UDF | Նույնը, ինչ սկալյարը, բայց տողերը ստանում է խմբերով | Python |
+
+UDTF-ը կանչում են `FROM`-ում.
+
+```sql
+CREATE FUNCTION shop.sales.orders_of(who STRING)
+RETURNS TABLE (id INT, price NUMBER(10, 2))
+AS 'SELECT id, price FROM shop.sales.orders WHERE customer = who';
+
+SELECT * FROM TABLE(shop.sales.orders_of('Anna'));
+```
+
+Մյուս լեզուների համար նշում ես տարբերակը և այն ֆունկցիան, որը պետք է գործարկել, այսինքն՝ **handler**-ը.
+
+```sql
+CREATE FUNCTION shop.sales.clean_phone(phone STRING)
+RETURNS STRING
+LANGUAGE PYTHON
+RUNTIME_VERSION = '3.12'
+HANDLER = 'clean'
+AS
+$$
+def clean(phone):
+    return phone and ''.join(filter(str.isdigit, phone))
+$$;
+```
+
+Պրոցեդուրաները գրում են Snowflake Scripting-ով (`LANGUAGE SQL`), JavaScript-ով, Python-ով, Java-ով կամ Scala-ով։ Կոդը կարող է լինել հենց հրամանում կամ stage-ի ֆայլում։
+
+</Section>
+
+<Section id="rights" title="Ում իրավունքներով է աշխատում">
+
+Պրոցեդուրան աշխատում է երկու ձևից մեկով.
+
+| | Տիրոջ իրավունքներ | Կանչողի իրավունքներ |
+|---|---|---|
+| Ինչպես ես գրում | `EXECUTE AS OWNER`, լռելյայն | `EXECUTE AS CALLER` |
+| Իրավունքները | Պրոցեդուրայի տեր դերի | Կանչող դերի |
+| Կարճ անունները | Փնտրվում են պրոցեդուրայի schema-ում | Փնտրվում են կանչողի ընթացիկ schema-ում |
+| Կանչողի session-ը | Փակ է. ո՛չ կարդում է, ո՛չ փոխում | Բաց է. կարդում և փոխում է |
+| Warehouse | Կանչողի ընթացիկը | Կանչողի ընթացիկը |
+
+Տիրոջ իրավունքներով կարող ես մեկ գործողություն վստահել ուրիշին՝ աղյուսակը չտալով։ `support` դերը `orders`-ի `DELETE` չունի, բայց պրոցեդուրայով կարող է ջնջել հին պատվերները.
+
+```sql
+GRANT USAGE ON PROCEDURE shop.sales.delete_old(INT) TO ROLE support;
+
+ALTER PROCEDURE shop.sales.delete_old(INT) EXECUTE AS CALLER;
+```
+
+Երկրորդ հրամանը փոխում է պրոցեդուրայի աշխատանքի ձևը։ Տես, թե ինչ է դա տալիս.
+
+<RightsSimulator />
+
+UDF-ն այդպիսի ընտրություն չունի։ SQL UDF-ի ներսի աղյուսակները կարդացվում են դրա տիրոջ իրավունքներով, իսկ կանչողին պետք է միայն ֆունկցիայի `USAGE`-ը։
+
+</Section>
+
+<Section id="scripting" title="Snowflake Scripting">
+
+**Snowflake Scripting**-ը SQL-ին ավելացնում է փոփոխականներ, պայմաններ և ցիկլեր։ Կոդը գրում են բլոկի մեջ.
+
+```sql
+DECLARE
+  total INT;
+BEGIN
+  SELECT COUNT(*) INTO :total FROM shop.sales.orders;
+
+  IF (total = 0) THEN
+    RETURN 'Nothing to do';
+  END IF;
+
+  DELETE FROM shop.sales.orders WHERE customer IS NULL;
+  RETURN 'Deleted: ' || SQLROWCOUNT;
+EXCEPTION
+  WHEN OTHER THEN
+    RETURN 'Error: ' || SQLERRM;
+END;
+```
+
+- Պարտադիր են միայն `BEGIN`-ը և `END`-ը։ `DECLARE`-ը փոփոխականների համար է, `EXCEPTION`-ը՝ սխալների։
+- Արժեքը տալիս են `:=`-ով։ SQL հրամանի ներսում փոփոխականը գրվում է երկու կետով՝ `:total`։
+- Կան `FOR`, `WHILE`, `REPEAT` և `LOOP` ցիկլերը, նաև cursor-ներ՝ արդյունքի տողերով անցնելու համար։
+- Բլոկն աշխատում է նաև առանց պրոցեդուրայի։ Դա **անանուն բլոկ** է. կատարվում է մեկ անգամ և չի պահվում։
+- `BEGIN`-ն այստեղ սկսում է բլոկ, ոչ թե տրանզակցիա։ Տրանզակցիան սկսիր `BEGIN TRANSACTION`-ով։
+
+Snowflake Scripting-ով կարելի է գրել նաև UDF։ Այնտեղ կան պայմաններ և ցիկլեր, բայց չեն կարող լինել SQL հրամաններ, նույնիսկ `SELECT`։
+
+</Section>
+
+<Section id="overload" title="Մեկ անուն, մի քանի տարբերակ">
+
+Մեկ schema-ում կարող են լինել նույն անունով մի քանի ֆունկցիա կամ պրոցեդուրա, եթե դրանց արգումենտները տարբերվում են թվով կամ տեսակով։ Սա կոչվում է **overloading**.
+
+```sql
+CREATE FUNCTION shop.sales.label(n NUMBER) RETURNS STRING
+AS $$ 'No. ' || n $$;
+
+CREATE FUNCTION shop.sales.label(d DATE) RETURNS STRING
+AS $$ TO_VARCHAR(d, 'DD.MM.YYYY') $$;
+
+SELECT shop.sales.label(15), shop.sales.label(CURRENT_DATE());
+
+DROP FUNCTION shop.sales.label(DATE);
+```
+
+Դրա համար `DROP`-ում, `GRANT`-ում և `ALTER`-ում անունից հետո գրում ես արգումենտների տեսակները, նույնիսկ եթե տարբերակը մեկն է։
+
+Ով կարող է օգտագործել ֆունկցիան, տեսնում է նաև դրա կոդը։ Կոդը թաքցնելու համար ստեղծիր **secure** ֆունկցիա կամ պրոցեդուրա՝ `CREATE SECURE FUNCTION …`։ Այդ դեպքում մարմինը տեսնում են միայն այն դերերը, որոնց այն պատկանում է։ Արգումենտների տեսակներն ու լեզուն մնում են տեսանելի։ Secure ֆունկցիան կարող է ավելի դանդաղ լինել, որովհետև optimizer-ը դրա համար որոշ քայլեր բաց է թողնում։ Ֆունկցիան այլ account-ի տալու համար այն սովորաբար պետք է secure լինի։
+
+</Section>
+
+<Section id="external" title="Կոդ Snowflake-ից դուրս">
+
+**External function**-ը UDF է, որի կոդը Snowflake-ում չէ։ Այն տողերն ուղարկում է արտաքին ծառայության, օրինակ՝ AWS Lambda-ի, և ստանում պատասխանները։ Դրանց միջև միշտ կա proxy ծառայություն, օրինակ՝ Amazon API Gateway։ Դրա մուտքի տվյալները պահվում են **API integration**-ում։
+
+- Հարցման մեջ այն կանչում ես ինչպես ցանկացած UDF, և այն ամեն տողի համար մեկ արժեք է վերադարձնում։
+- Այն սովորական UDF-ից դանդաղ է, և data sharing-ով տալ չի կարելի։
+- Արտաքին կարող է լինել միայն ֆունկցիան, ոչ թե պրոցեդուրան։
+
+Այսօր Python-ով UDF-ը կամ պրոցեդուրան հաճախ ինքն է դիմում ծառայությանը՝ external access integration-ով։ Այս երկու ձևը համեմատում է 3.3.2 դասը։
+
+</Section>
+
+<Section id="choose" title="Ինչ ստեղծել">
+
+<Scenarios
+  title="Ֆունկցիա, թե պրոցեդուրա"
+  options={{ scalar: 'Սկալյար UDF', table: 'UDTF', procedure: 'Պրոցեդուրա', external: 'External function' }}
+  items={[
+    { text: 'Մի քանի հաշվետվությունում գինը պետք է հաշվել զեղչի նույն բանաձևով։', answer: 'scalar', why: 'Դա մեկ արժեք է ամեն տողի համար՝ հենց հարցման մեջ։' },
+    { text: 'Ամեն ամիս ստեղծում ես նոր աղյուսակ, տվյալները պատճենում այնտեղ և ջնջում հին տողերը։', answer: 'procedure', why: 'Սա DDL և DML է, իսկ UDF-ը դա չի կարող։' },
+    { text: 'Մեկ տեքստային դաշտում մի քանի հեռախոսահամար կա։ Ամեն մեկի համար առանձին տող է պետք։', answer: 'table', why: 'UDTF-ը մեկ մուտքային տողի համար կարող է մի քանի տող վերադարձնել։' },
+    { text: 'Գինը տալիս է Amazon API Gateway-ի հետևում գտնվող ծառայությունը, և այն պետք է հարցման ամեն տողի համար։', answer: 'external', why: 'External function-ը տողերը ծառայությանն ուղարկում է proxy-ով։' },
+    { text: 'Աջակցման թիմը պետք է զրոյացնի հաճախորդի կարգավիճակը, բայց աղյուսակի իրավունք չպետք է ստանա։', answer: 'procedure', why: 'Տիրոջ իրավունքներով պրոցեդուրան անում է միայն սա և ոչ ավելին։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Առանց `EXECUTE AS`-ի պրոցեդուրան աշխատում է տիրոջ իրավունքներով։
+- Պրոցեդուրայի `RETURNS`-ը պարտադիր է, բայց արժեք վերադարձնելը՝ ոչ։
+- UDF-ը չի կարող կատարել `INSERT`, `UPDATE` կամ `CREATE`՝ ոչ մի լեզվով։
+- Տիրոջ իրավունքներով էլ պրոցեդուրան օգտագործում է կանչողի warehouse-ը։
+- Պրոցեդուրան կանչելու համար պետք է դրա `USAGE`-ը։ Պրոցեդուրաների համար `EXECUTE` իրավունք չկա։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Աղյուսակի DELETE չունեցող դերը կարող է դրա տողերը ջնջել տիրոջ իրավունքներով աշխատող պրոցեդուրայով։">
+Պրոցեդուրան աշխատում է տիրոջ իրավունքներով։ Կանչողին պետք է պրոցեդուրայի, դրա schema-ի և բազայի USAGE։
+</Check>
+
+<Check answer={false} statement="UDF-ը կարող է ամեն կանչի ժամանակ տող ավելացնել log-երի աղյուսակում։">
+UDF-ի ներսում թույլատրված են միայն հարցումներ։ INSERT-ի համար պրոցեդուրա է պետք։
+</Check>
+
+<Check answer={false} statement="Տիրոջ իրավունքներով պրոցեդուրան կարող է կարդալ կանչողի session-ի փոփոխականները։">
+Չի կարող։ Արժեքը փոխանցիր արգումենտով կամ օգտագործիր կանչողի իրավունքները։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Stored procedure, թե UDF](https://docs.snowflake.com/en/developer-guide/stored-procedures-vs-udfs)
+- [UDF-ի ընդհանուր նկարագիրը](https://docs.snowflake.com/en/developer-guide/udf/udf-overview)
+- [Stored procedure-ի ընդհանուր նկարագիրը](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview)
+- [Կանչողի և տիրոջ իրավունքներ](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights)
+- [SELECT stored procedure-ից](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-selecting-from)
+- [Snowflake Scripting](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/index)
+- [UDF Snowflake Scripting-ով](https://docs.snowflake.com/en/developer-guide/udf/sql/udf-sql-procedural-functions)
+- [Անուններ և overloading](https://docs.snowflake.com/en/developer-guide/udf-stored-procedure-naming-conventions)
+- [Secure UDF-ներ և պրոցեդուրաներ](https://docs.snowflake.com/en/developer-guide/secure-udf-procedure)
+- [External function-ներ](https://docs.snowflake.com/en/sql-reference/external-functions-introduction)
+</Docs>

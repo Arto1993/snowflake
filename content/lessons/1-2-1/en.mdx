@@ -1,0 +1,177 @@
+<Goals>
+- say what Snowsight is and what in it needs a warehouse
+- find the right section of the menu for a task
+- write SQL in Workspaces and choose between a private, a Git and a shared workspace
+- explain why another role sees other pages and tables
+- find an old query and say who can see its result
+</Goals>
+
+<Section id="what" title="Snowflake in the browser">
+
+**Snowsight** is Snowflake's web interface. You open `app.snowflake.com`, enter your account identifier and sign in. There is nothing to install. You need a recent version of Chrome, Edge, Firefox or Safari.
+
+In Snowsight you write SQL and Python, load files, build Streamlit apps and watch your queries. You also manage users, warehouses and costs there.
+
+- Signing in and moving through the menu need no warehouse. Running a query does.
+- Some pages run queries too, for example the preview of a table's data or the run history of tasks. They need a warehouse, and it uses credits. An X-Small is usually enough.
+- The search on the home page looks through names, comments and tags. It also covers the Marketplace and the documentation. It doesn't look at the data inside your tables.
+
+</Section>
+
+<Section id="menu" title="What is where">
+
+| Section | What you find there |
+|---|---|
+| Projects | Workspaces, notebooks, Streamlit apps |
+| Ingestion | Loading files, copy history, Openflow |
+| Transformation | Tasks, dynamic tables, dbt projects |
+| AI & ML | Cortex AI and Snowflake ML |
+| Monitoring | Query history, traces and logs |
+| Marketplace | Data and apps from other companies |
+| Catalog | Databases and their objects, Internal Marketplace |
+| Data sharing | Shares and listings |
+| Governance & security | Users and roles, network policies, tags, Trust Center |
+| Compute | Warehouses and compute pools |
+| Admin | Accounts, billing, contacts |
+
+The menu used to be grouped differently. In older courses you will see `Data » Databases`, `Admin » Warehouses` and `Admin » Users & Roles`. Today these are `Catalog » Explorer`, `Compute » Warehouses` and `Governance & security » Users & roles`.
+
+<Scenarios
+  title="Which section to open"
+  options={{ projects: 'Projects', ingestion: 'Ingestion', monitoring: 'Monitoring', governance: 'Governance & security', compute: 'Compute' }}
+  items={[
+    { text: 'Write a query and save it in a file.', answer: 'projects', why: 'Workspaces are here.' },
+    { text: 'Change the size of a warehouse.', answer: 'compute', why: 'Warehouses moved here from Admin.' },
+    { text: 'Find out why a query failed this morning.', answer: 'monitoring', why: 'Query History shows the status, the error text and the profile.' },
+    { text: 'Create a role and grant it to a user.', answer: 'governance', why: 'The Users & roles page is here.' },
+    { text: 'See which files were loaded into a table yesterday.', answer: 'ingestion', why: 'Copy history moved here from Monitoring.' },
+  ]}
+/>
+
+</Section>
+
+<Section id="workspaces" title="Workspaces: where you write SQL">
+
+A **workspace** holds folders and files, mostly SQL and Python. Open a file, choose a role and a warehouse for it, and run the query. `Ctrl+Enter` runs the selected statement, and `Ctrl+Shift+Enter` runs the whole file. On a Mac it is `Command` instead of `Ctrl`.
+
+The result appears under the editor. You can turn it into a chart, look at statistics for each column, or pin it and compare it with the next one.
+
+There are three kinds of workspace:
+
+| | Private | Git | Shared |
+|---|---|---|---|
+| For what | Your own work | Files of a Git repository | Teamwork |
+| Who sees it | Only you | Only you | Roles you give access to |
+| Where it is stored | Your personal database | Your personal database and the repository | An ordinary schema |
+
+Everyone has a private workspace called **My Workspace** from the start. You can't rename or delete it.
+
+You create a shared workspace in a schema, so access to it works like access to other objects:
+
+```sql
+-- analyst may create workspaces in this schema
+GRANT USAGE ON DATABASE shop TO ROLE analyst;
+GRANT USAGE, CREATE WORKSPACE ON SCHEMA shop.team TO ROLE analyst;
+
+-- the owner opens the workspace to another role
+GRANT USAGE ON DATABASE shop TO ROLE manager;
+GRANT READ ON WORKSPACE shop.team.reports TO ROLE manager;
+```
+
+- `READ` lets a role view the files, `WRITE` also lets it edit them.
+- While you edit a file in a shared workspace, only you see the changes. The others see them after you click **Publish**.
+- Access to a file is not access to the data. A colleague runs your query with their own role, and that role must have rights on the tables.
+- You can't share a Git workspace. Each person has their own, and changes are exchanged through the repository.
+
+</Section>
+
+<Section id="roles" title="The role decides what you see">
+
+Snowsight follows the same privileges as SQL. Your **primary role** and the active secondary roles decide which pages open and which objects are listed. So if a table or a page is missing, first check the role.
+
+- A new object belongs to the primary role, even if secondary roles are active.
+- The role in the user menu works for the whole of Snowsight.
+- The role inside an open file works only for the queries of that file.
+
+</Section>
+
+<Section id="history" title="Query History: what ran and when">
+
+`Monitoring » Query History` shows the queries of the last 14 days. For each one you see the status, duration, warehouse, query ID and the program that sent it. From here you also open the **Query Profile**, the execution plan of the query.
+
+You always see your own queries. For other people's queries it depends on your role:
+
+<QueryAccess />
+
+- `ACCOUNTADMIN` sees the queries of the whole account.
+- `MONITOR` or `OPERATE` on a warehouse opens the queries that ran on it.
+- Only the person who ran a query can view its result. The page shows the first 10,000 rows, and you can export all of them to CSV.
+
+Older queries are in a view that keeps them for a year:
+
+```sql
+SELECT query_id, user_name, warehouse_name, total_elapsed_time
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time >= DATEADD(month, -3, CURRENT_TIMESTAMP())
+ORDER BY total_elapsed_time DESC
+LIMIT 10;
+```
+
+New queries reach this view with a delay of up to 45 minutes.
+
+</Section>
+
+<Section id="old" title="What replaced Worksheets and Dashboards">
+
+Older courses and practice tests talk about Worksheets and Dashboards. Their removal from Snowsight began on June 22, 2026:
+
+| Before | Now |
+|---|---|
+| Worksheet | A SQL file in a workspace |
+| Shared worksheet | A shared workspace |
+| Python worksheet | A Python file in a workspace |
+| Dashboard | A Streamlit app or a BI tool |
+
+- You can't go back to Worksheets. Old worksheets were moved to Workspaces automatically.
+- When a shared worksheet was moved, everyone who had access got their own copy.
+- You can still download an old dashboard as JSON or turn it into a Streamlit app.
+
+</Section>
+
+<Traps>
+- The Query History page goes back 14 days, the `ACCOUNT_USAGE.QUERY_HISTORY` view goes back a year.
+- `ACCOUNTADMIN` sees the text of someone else's query, but not its result.
+- A shared workspace shares files. It gives no rights on tables.
+- The role in the user menu and the role in an open file are two separate choices.
+- The search on the home page looks for objects, not for values in tables.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="ACCOUNTADMIN can open another user's query in Query History, but can't view its result.">
+Only the person who ran the query can view the result.
+</Check>
+
+<Check answer={false} statement="A colleague with access to your shared workspace can run its queries on any table you can read.">
+The query runs with the colleague's role. If that role has no rights on the table, the query fails.
+</Check>
+
+<Check answer={false} statement="You can find a query from two months ago on the Query History page.">
+The page shows the last 14 days. For older queries use the ACCOUNT_USAGE.QUERY_HISTORY view.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowsight](https://docs.snowflake.com/en/user-guide/ui-snowsight)
+- [Getting started with Snowsight](https://docs.snowflake.com/en/user-guide/ui-snowsight-gs)
+- [Navigation menu](https://docs.snowflake.com/en/user-guide/ui-snowsight-navigation)
+- [Universal Search](https://docs.snowflake.com/en/user-guide/ui-snowsight-universal-search)
+- [Workspaces](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces)
+- [Working with workspaces](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-working)
+- [Shared workspaces](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-shared)
+- [Git in Workspaces](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-git)
+- [Query History](https://docs.snowflake.com/en/user-guide/ui-snowsight-activity)
+- [QUERY_HISTORY view](https://docs.snowflake.com/en/sql-reference/account-usage/query_history)
+- [Removal of Worksheets and Dashboards](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-2260)
+</Docs>

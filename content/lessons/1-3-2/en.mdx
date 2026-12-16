@@ -1,0 +1,233 @@
+<Goals>
+- choose between a UDF and a stored procedure
+- name the kinds of UDF and their languages
+- say with whose rights a procedure runs and what that changes
+- read a simple block of Snowflake Scripting
+- explain overloading and what SECURE hides
+</Goals>
+
+<Section id="difference" title="A function calculates, a procedure acts">
+
+A **UDF** (user-defined function) is your own function. It works inside a query, like the built-in ones:
+
+```sql
+CREATE FUNCTION shop.sales.with_tax(price NUMBER(10, 2))
+RETURNS NUMBER(10, 2)
+AS 'price * 1.20';
+
+SELECT id, shop.sales.with_tax(price) FROM shop.sales.orders;
+```
+
+A **stored procedure** carries out a task that takes several steps. You start it with a separate command, `CALL`:
+
+```sql
+CREATE PROCEDURE shop.sales.delete_old(days INT)
+RETURNS STRING
+LANGUAGE SQL
+AS
+$$
+BEGIN
+  DELETE FROM shop.sales.orders WHERE order_date < CURRENT_DATE() - :days;
+  RETURN 'Deleted: ' || SQLROWCOUNT;
+END;
+$$;
+
+CALL shop.sales.delete_old(365);
+```
+
+| | UDF | Procedure |
+|---|---|---|
+| What for | Calculate a value | Carry out actions |
+| How it is called | Inside a query | `CALL`, one per statement |
+| Value returned | Always | Optional, otherwise `NULL` |
+| SQL inside | Queries only | Queries, DML and DDL |
+| `RETURNS` in the definition | Required | Required |
+
+You can't write `SELECT delete_old(365)`. There is one exception: a procedure that returns a table and only reads data can stand in `FROM`, as `SELECT * FROM TABLE(my_proc())`.
+
+</Section>
+
+<Section id="kinds" title="Kinds of UDF">
+
+| Kind | What it returns | Languages |
+|---|---|---|
+| Scalar UDF | One value for each row | SQL, JavaScript, Python, Java, Scala |
+| UDTF, a table function | Zero, one or more rows for each row | SQL, JavaScript, Python, Java |
+| UDAF, an aggregate function | One value for a group of rows | Python |
+| Vectorized UDF | The same as a scalar one, but takes rows in batches | Python |
+
+A UDTF is called in `FROM`:
+
+```sql
+CREATE FUNCTION shop.sales.orders_of(who STRING)
+RETURNS TABLE (id INT, price NUMBER(10, 2))
+AS 'SELECT id, price FROM shop.sales.orders WHERE customer = who';
+
+SELECT * FROM TABLE(shop.sales.orders_of('Anna'));
+```
+
+For other languages you name the version and the function to run, the **handler**:
+
+```sql
+CREATE FUNCTION shop.sales.clean_phone(phone STRING)
+RETURNS STRING
+LANGUAGE PYTHON
+RUNTIME_VERSION = '3.12'
+HANDLER = 'clean'
+AS
+$$
+def clean(phone):
+    return phone and ''.join(filter(str.isdigit, phone))
+$$;
+```
+
+Procedures are written in Snowflake Scripting (`LANGUAGE SQL`), JavaScript, Python, Java or Scala. The code can be in the command itself or in a file on a stage.
+
+</Section>
+
+<Section id="rights" title="Whose rights it runs with">
+
+A procedure runs in one of two ways:
+
+| | Owner's rights | Caller's rights |
+|---|---|---|
+| In the definition | `EXECUTE AS OWNER`, the default | `EXECUTE AS CALLER` |
+| Privileges | Of the role that owns the procedure | Of the role that calls it |
+| Short names | Looked up in the procedure's schema | Looked up in the caller's current schema |
+| The caller's session | Can't change it or see its variables | Can read and change it |
+| Warehouse | The caller's current one | The caller's current one |
+
+With owner's rights you can delegate one action without giving away the table. The role `support` has no `DELETE` on `orders`, but it may delete old orders through the procedure:
+
+```sql
+GRANT USAGE ON PROCEDURE shop.sales.delete_old(INT) TO ROLE support;
+
+ALTER PROCEDURE shop.sales.delete_old(INT) EXECUTE AS CALLER;
+```
+
+The second command changes the way the procedure runs. See what that gives:
+
+<RightsSimulator />
+
+A UDF has no such choice. The tables in a SQL UDF are read with the privileges of its owner, and the caller needs only `USAGE` on the function.
+
+</Section>
+
+<Section id="scripting" title="Snowflake Scripting">
+
+**Snowflake Scripting** adds variables, conditions and loops to SQL. The code is written in a block:
+
+```sql
+DECLARE
+  total INT;
+BEGIN
+  SELECT COUNT(*) INTO :total FROM shop.sales.orders;
+
+  IF (total = 0) THEN
+    RETURN 'Nothing to do';
+  END IF;
+
+  DELETE FROM shop.sales.orders WHERE customer IS NULL;
+  RETURN 'Deleted: ' || SQLROWCOUNT;
+EXCEPTION
+  WHEN OTHER THEN
+    RETURN 'Error: ' || SQLERRM;
+END;
+```
+
+- Only `BEGIN` and `END` are required. `DECLARE` is for variables, `EXCEPTION` for errors.
+- A value is assigned with `:=`. Inside a SQL statement a variable is written with a colon: `:total`.
+- There are the loops `FOR`, `WHILE`, `REPEAT` and `LOOP`, and cursors to go through the rows of a result.
+- A block also works without a procedure. This is an **anonymous block**: it runs once and isn't stored.
+- `BEGIN` here starts a block, not a transaction. Start a transaction with `BEGIN TRANSACTION`.
+
+You can write a UDF in Snowflake Scripting as well. It has conditions and loops, but can't contain SQL statements, not even `SELECT`.
+
+</Section>
+
+<Section id="overload" title="One name, several versions">
+
+In one schema there can be several functions or procedures with the same name, if their arguments differ in number or type. This is **overloading**:
+
+```sql
+CREATE FUNCTION shop.sales.label(n NUMBER) RETURNS STRING
+AS $$ 'No. ' || n $$;
+
+CREATE FUNCTION shop.sales.label(d DATE) RETURNS STRING
+AS $$ TO_VARCHAR(d, 'DD.MM.YYYY') $$;
+
+SELECT shop.sales.label(15), shop.sales.label(CURRENT_DATE());
+
+DROP FUNCTION shop.sales.label(DATE);
+```
+
+So in `DROP`, `GRANT` and `ALTER` you write the argument types after the name, even if there is only one version.
+
+Anyone who can use a function can also see its code. To hide the code, create a **secure** function or procedure: `CREATE SECURE FUNCTION …`. Then only roles that own it see the body. The argument types and the language stay visible. A secure function can be slower, because the optimizer skips some steps for it. To share a function with another account, it usually has to be secure.
+
+</Section>
+
+<Section id="external" title="Code outside Snowflake">
+
+An **external function** is a UDF whose code isn't in Snowflake. It sends rows to a remote service, for example to AWS Lambda, and gets the answers back. Between them there is always a proxy service, such as Amazon API Gateway. Access to it is stored in an **API integration**.
+
+- You call it in a query like any other UDF, and it returns one value for each row.
+- It is slower than an ordinary UDF, and you can't share it through data sharing.
+- Only a function can be external, not a procedure.
+
+Today a Python UDF or procedure can often call the service itself through an external access integration. Lesson 3.3.2 compares the two ways.
+
+</Section>
+
+<Section id="choose" title="What to create">
+
+<Scenarios
+  title="Function or procedure"
+  options={{ scalar: 'Scalar UDF', table: 'UDTF', procedure: 'Procedure', external: 'External function' }}
+  items={[
+    { text: 'In several reports you need to calculate the price with the same discount formula.', answer: 'scalar', why: 'It is one value for each row, right in the query.' },
+    { text: 'Every month you create a new table, copy the data into it and delete the old rows.', answer: 'procedure', why: 'This is DDL and DML, and a UDF can’t do that.' },
+    { text: 'One text field holds several phone numbers. You need a separate row for each.', answer: 'table', why: 'A UDTF can return several rows for one input row.' },
+    { text: 'The price comes from a service behind Amazon API Gateway, and it is needed for each row of a query.', answer: 'external', why: 'An external function sends the rows to the service through the proxy.' },
+    { text: 'The support team has to reset a customer’s status but must not get rights on the table.', answer: 'procedure', why: 'A procedure with owner’s rights does exactly this and nothing more.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Without `EXECUTE AS` a procedure runs with the owner's rights.
+- A procedure must have `RETURNS`, but it doesn't have to return a value.
+- A UDF can't run `INSERT`, `UPDATE` or `CREATE`, in any language.
+- With owner's rights the procedure still uses the caller's warehouse.
+- To call a procedure you need `USAGE` on it. There is no `EXECUTE` privilege for procedures.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="A role without DELETE on a table can delete its rows through a procedure with owner's rights.">
+The procedure runs with the privileges of its owner. The caller needs USAGE on the procedure, its schema and its database.
+</Check>
+
+<Check answer={false} statement="A UDF can write a row to a log table each time it is called.">
+Inside a UDF only queries are allowed. INSERT needs a procedure.
+</Check>
+
+<Check answer={false} statement="A procedure with owner's rights can read the session variables of the caller.">
+It can't. Pass the value as an argument or use caller's rights.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Stored procedure or UDF](https://docs.snowflake.com/en/developer-guide/stored-procedures-vs-udfs)
+- [UDF overview](https://docs.snowflake.com/en/developer-guide/udf/udf-overview)
+- [Stored procedures overview](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview)
+- [Caller's rights and owner's rights](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights)
+- [Selecting from a stored procedure](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-selecting-from)
+- [Snowflake Scripting](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/index)
+- [Snowflake Scripting UDFs](https://docs.snowflake.com/en/developer-guide/udf/sql/udf-sql-procedural-functions)
+- [Names and overloading](https://docs.snowflake.com/en/developer-guide/udf-stored-procedure-naming-conventions)
+- [Secure UDFs and procedures](https://docs.snowflake.com/en/developer-guide/secure-udf-procedure)
+- [External functions](https://docs.snowflake.com/en/sql-reference/external-functions-introduction)
+</Docs>

@@ -1,0 +1,195 @@
+<Goals>
+- выбрать между permanent, transient и temporary таблицей
+- сказать, какие ограничения Snowflake проверяет, а какие только запоминает
+- объяснить, что умеет и чего не умеет external table
+- разделить два выбора в Iceberg-таблице: где лежат файлы и кто ведёт каталог
+- узнать задачу для hybrid, dynamic, event и interactive таблицы
+</Goals>
+
+<Section id="lifetime" title="Permanent, transient, temporary">
+
+Обычная таблица бывает трёх типов. Данные они хранят одинаково, но живут разное время и защищены по-разному.
+
+| | Permanent | Transient | Temporary |
+|---|---|---|---|
+| Живёт | Пока не удалят | Пока не удалят | До конца сессии |
+| Видят | Роли с правом | Роли с правом | Только её сессия |
+| Time Travel | 0–90 дней | 0–1 день | 0–1 день |
+| Fail-safe | 7 дней | Нет | Нет |
+
+Для Time Travel больше 1 дня нужна Enterprise Edition. Обе защиты подробно разбирает урок 5.1.1.
+
+```sql
+CREATE TABLE orders (id INT);                -- permanent
+CREATE TRANSIENT TABLE orders_raw (id INT);
+CREATE TEMPORARY TABLE orders_today (id INT);
+```
+
+Transient подходит для данных, которые легко загрузить заново: за Fail-safe вы не платите. Temporary подходит для промежуточных результатов одной сессии.
+
+- Сменить тип потом нельзя. Нужна новая таблица и копия данных.
+- Permanent таблицу можно клонировать в любой тип, а transient и temporary нельзя клонировать в permanent.
+- У temporary таблицы может быть то же имя, что и у permanent. Тогда все команды сессии относятся к temporary, даже `DROP TABLE`.
+- За хранение temporary таблицы вы тоже платите. Если сессия длинная, удалите таблицу сами.
+
+</Section>
+
+<Section id="constraints" title="Какие ограничения проверяются">
+
+В `CREATE TABLE` можно написать все привычные ограничения. Но стандартная таблица проверяет не все:
+
+| Ограничение | Стандартная таблица | Hybrid table |
+|---|---|---|
+| `NOT NULL`, `CHECK` | Проверяет | Проверяет |
+| `PRIMARY KEY` | Не проверяет | Требует и проверяет |
+| `UNIQUE`, `FOREIGN KEY` | Не проверяет | Проверяет |
+
+Поэтому в стандартную таблицу с primary key можно дважды вставить один и тот же `id`, и ошибки не будет. Такие ключи нужны людям и инструментам: они показывают, как связаны таблицы. Дубликаты вы ищете сами.
+
+</Section>
+
+<Section id="external" title="External table: файлы остаются на месте">
+
+**External table** позволяет запрашивать файлы из external stage так, будто это таблица. Snowflake хранит только сведения о файлах, а не сами данные.
+
+```sql
+CREATE EXTERNAL TABLE shop.sales.old_orders (
+  order_date DATE AS
+    TO_DATE(SPLIT_PART(METADATA$FILENAME, '/', 2)),
+  customer STRING AS (VALUE:customer::STRING)
+)
+PARTITION BY (order_date)
+LOCATION = @archive_stage/orders/
+FILE_FORMAT = (TYPE = PARQUET);
+```
+
+- Она только для чтения: `INSERT`, `UPDATE` и `DELETE` не работают.
+- Каждая строка лежит в столбце `VALUE` типа `VARIANT`. Остальные столбцы — выражения над ним.
+- Читает все форматы, которые загружает `COPY INTO`, кроме XML.
+- О новых файлах Snowflake узнаёт при обновлении: автоматически, по событиям облака, или вручную через `ALTER EXTERNAL TABLE … REFRESH`.
+- Запросы обычно медленнее, чем к обычной таблице. Помогают партиции по папкам и materialized view поверх неё.
+- Time Travel и clustering key для неё нет.
+
+Она подходит для архива, который читают редко. Если данные нужны часто, загрузите их или возьмите Iceberg-таблицу.
+
+</Section>
+
+<Section id="iceberg" title="Iceberg-таблица: открытый формат">
+
+**Apache Iceberg** — открытый формат таблиц: файлы данных в Parquet и рядом файлы метаданных. С одной и той же таблицей могут работать Snowflake, Spark и другие движки, копировать её не нужно. В отличие от external table, в неё можно и писать из Snowflake.
+
+Создавая её, вы делаете два отдельных выбора.
+
+**1. Где лежат файлы.**
+
+| | Хранилище Snowflake | Ваше облачное хранилище |
+|---|---|---|
+| Что настроить | Ничего | External volume |
+| Кто берёт плату за хранение | Snowflake | Облачный провайдер |
+| Fail-safe | Есть у permanent | Нет |
+
+**2. Кто ведёт каталог.** Каталог знает, какой файл метаданных сейчас текущий.
+
+| | Snowflake | Внешний, например AWS Glue |
+|---|---|---|
+| Что настроить | Ничего | Catalog integration |
+| Файлы | В любом хранилище | Только в вашем |
+| Запись из Snowflake | Да | Да, с AWS Glue или REST-каталогом |
+| Обслуживание файлов | Snowflake | Вы |
+
+```sql
+CREATE ICEBERG TABLE shop.sales.orders_ice (
+  id INT,
+  customer STRING
+)
+CATALOG = 'SNOWFLAKE'
+EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED';
+```
+
+Если файлы лежат у вас, вместо `SNOWFLAKE_MANAGED` напишите имя своего external volume и добавьте `BASE_LOCATION`, папку для таблицы.
+
+Где бы ни лежали файлы, за warehouse, который выполняет запросы, вы платите Snowflake.
+
+</Section>
+
+<Section id="hybrid" title="Hybrid table: быстрые отдельные строки">
+
+Обычная таблица хорошо читает миллионы строк, но плохо подходит, чтобы тысячу раз в секунду менять по одной. **Hybrid table** хранит данные по строкам и создана как раз для такой работы: корзины, состояние приложения, профиль по ID.
+
+```sql
+CREATE HYBRID TABLE shop.sales.carts (
+  cart_id  INT PRIMARY KEY,
+  customer STRING,
+  status   STRING,
+  INDEX idx_customer (customer)
+);
+```
+
+- Primary key обязателен, и Snowflake действительно его проверяет.
+- Есть обычные индексы, которых нет у стандартных таблиц.
+- Изменение блокирует строку, а не партицию или таблицу.
+- Её можно соединять с обычными таблицами и менять вместе с ними в одной транзакции.
+
+У этого есть цена. Hybrid table не может быть temporary или transient. У неё нет clustering key, Fail-safe, streams и Snowpipe, и ею нельзя поделиться через share. Большие аналитические запросы быстрее на стандартной таблице.
+
+Транзакции и аналитика на одной платформе называются в Snowflake **Unistore**.
+
+</Section>
+
+<Section id="special" title="Таблицы с особой задачей">
+
+| Таблица | Что делает |
+|---|---|
+| Dynamic | Поддерживает результат запроса свежим. Урок 3.2.3 |
+| Event | Собирает логи, traces и метрики функций и процедур |
+| Interactive | Отвечает сразу на много коротких запросов, вместе с interactive warehouse |
+
+У event table набор столбцов постоянный. Одна уже есть в каждом аккаунте: `SNOWFLAKE.TELEMETRY.EVENTS`.
+
+У interactive table всегда есть `CLUSTER BY`, а `UPDATE` и `DELETE` для неё не работают. Она сделана для dashboards и API.
+
+</Section>
+
+<Section id="choose" title="Выберите таблицу">
+
+Ответьте на вопросы и посмотрите, какая таблица подойдёт:
+
+<TableChooser />
+
+</Section>
+
+<Traps>
+- Transient живёт, пока вы её не удалите, temporary — до конца сессии. Fail-safe нет у обеих.
+- Primary key в стандартной таблице не защищает от дубликатов.
+- External table только для чтения. В Iceberg-таблицу можно писать.
+- External volume отвечает за хранилище, catalog integration — за каталог. Это разные объекты.
+- За Iceberg-файлы в вашем хранилище счёт выставляет облачный провайдер, а не Snowflake.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Transient таблица исчезает, когда заканчивается сессия.">
+Так ведёт себя temporary. Transient живёт, пока её кто-нибудь не удалит.
+</Check>
+
+<Check answer={true} statement="В стандартную таблицу можно вставить две строки с одинаковым primary key.">
+Стандартные таблицы проверяют только NOT NULL и CHECK. Primary key проверяется в hybrid tables.
+</Check>
+
+<Check answer={false} statement="Файлы Iceberg-таблицы могут лежать только в вашем облачном хранилище.">
+Snowflake может хранить их и сам, если указать EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED'.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Temporary и transient таблицы](https://docs.snowflake.com/en/user-guide/tables-temp-transient)
+- [Ограничения (constraints)](https://docs.snowflake.com/en/sql-reference/constraints-overview)
+- [External tables](https://docs.snowflake.com/en/user-guide/tables-external-intro)
+- [Таблицы Apache Iceberg](https://docs.snowflake.com/en/user-guide/tables-iceberg)
+- [Хранилище для Iceberg-таблиц](https://docs.snowflake.com/en/user-guide/tables-iceberg-storage)
+- [Hybrid tables](https://docs.snowflake.com/en/user-guide/tables-hybrid)
+- [Чего не умеют hybrid tables](https://docs.snowflake.com/en/user-guide/tables-hybrid-limitations)
+- [Event tables](https://docs.snowflake.com/en/developer-guide/logging-tracing/event-table-setting-up)
+- [Interactive tables](https://docs.snowflake.com/en/user-guide/interactive)
+</Docs>

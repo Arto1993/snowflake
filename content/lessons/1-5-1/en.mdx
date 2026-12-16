@@ -1,0 +1,179 @@
+<Goals>
+- say what a micro-partition is and what Snowflake remembers about it
+- explain how a filter lets Snowflake skip part of a table
+- tell from the clustering depth how well a table is ordered
+- decide whether a table needs a clustering key and which columns to put in it
+- say who keeps the table in order and what it costs
+</Goals>
+
+<Section id="partitions" title="How a table is stored">
+
+Snowflake cuts every table into small pieces called **micro-partitions**. It does this by itself, in the order in which the rows arrive. You don't choose how a regular table is split.
+
+| Property | What it means |
+|---|---|
+| Size | 50 to 500 MB of data before compression, less on disk |
+| Columns | Inside a piece each column is stored and compressed separately |
+| No edits | A piece is never changed. A change writes a new one |
+| Metadata | For each column Snowflake knows the range of values and how many different ones there are |
+
+A large table can have millions of such pieces. They are all small and of similar size, so there is no partition that has grown much bigger than the others.
+
+Some operations don't touch the data itself:
+
+- Deleting all rows changes only the metadata.
+- Dropping a column doesn't rewrite the pieces. The data of the column stays in storage.
+
+</Section>
+
+<Section id="pruning" title="Skipping what isn't needed">
+
+You ask for the orders of December 5. Snowflake first looks at the metadata. If the dates in a piece run from December 1 to 3, there is nothing to look for in it, and it isn't read. This is called **pruning**.
+
+It works in two steps:
+
+1. Pieces whose range doesn't match the filter are skipped.
+2. In the remaining pieces only the columns named in the query are read.
+
+How much is skipped depends on the order of the rows. Below is the same table of 32 orders, stored in three ways. Change the order and the filter:
+
+<PruningMap />
+
+In the real world there are millions of rows in a piece, but the idea is the same.
+
+- A piece can be read in vain: the range matches, but the row isn't there.
+- Pruning also works by fields inside semi-structured data.
+- A filter with a subquery doesn't skip anything, even if the subquery returns one constant. Lesson 4.4.4 shows how to write filters better.
+
+</Section>
+
+<Section id="depth" title="Overlap and depth">
+
+If dates are mixed, the ranges of many pieces overlap, and one date has to be looked for in all of them. The **clustering depth** shows how many pieces overlap on average.
+
+| Depth | What it means |
+|---|---|
+| 1 | Ranges don't overlap, it can't be better |
+| Large | Many pieces contain the same values |
+| 0 | The table is empty |
+
+Two functions show it. You can ask about any columns, even if the table has no clustering key:
+
+```sql
+SELECT SYSTEM$CLUSTERING_DEPTH(
+  'shop.sales.orders', '(order_date)');
+
+SELECT SYSTEM$CLUSTERING_INFORMATION(
+  'shop.sales.orders', '(order_date)');
+```
+
+The second one returns JSON with the number of micro-partitions, the average overlap and the average depth.
+
+There is no number at which a table becomes “bad”. Look at the queries: if they are fast enough, the order is good enough. If they get slower from month to month, check the depth.
+
+</Section>
+
+<Section id="key" title="Clustering key">
+
+Usually data arrives by date, and the table is already well ordered by date. If that order doesn't suit your queries, you can set another one. A **clustering key** is the columns by which Snowflake keeps similar rows in the same pieces:
+
+```sql
+ALTER TABLE shop.sales.orders
+  CLUSTER BY (country, order_date);
+
+ALTER TABLE shop.sales.orders DROP CLUSTERING KEY;
+```
+
+A key is worth its price when all of this is true:
+
+- the table is very large, usually several TB
+- queries read a small part of it or sort it
+- most queries filter by the same columns
+- the table is read often and changed rarely
+
+How to choose the columns:
+
+- First take columns from filters, then from joins.
+- Take at most 3 or 4.
+- Put the column with fewer different values first.
+- A column with two values, such as `is_new`, skips almost nothing.
+- A column with a different value in each row is expensive to maintain. Take an expression that keeps the order, for example `TO_DATE(created_at)`.
+
+<Scenarios
+  title="Does the table need a clustering key?"
+  options={{ yes: 'Yes', no: 'No' }}
+  items={[
+    { text: 'A 15 TB table is loaded by date. Almost all queries filter by country and read nearly the whole table.', answer: 'yes', why: 'The table is large, and one key helps most of the queries.' },
+    { text: 'Queries on a 2 GB table seem slow.', answer: 'no', why: 'There are too few micro-partitions to skip. Look for the cause in the query itself.' },
+    { text: 'A 10 TB table is loaded by date, and the filters are by date too.', answer: 'no', why: 'It is already ordered by date. A key would only add cost.' },
+    { text: 'An 8 TB table is updated all day and read once a month.', answer: 'no', why: 'Each change spoils the order, and almost nobody uses it.' },
+    { text: 'A 5 TB table is read by six teams, and each filters by its own column.', answer: 'no', why: 'One key can’t help all of them. Other tools are covered in module 4.2.' },
+    { text: 'A 20 TB table gets data from many sources with mixed dates. Reports take one day and get slower.', answer: 'yes', why: 'The queries are selective and share the date, and the natural order is lost.' },
+  ]}
+/>
+
+</Section>
+
+<Section id="auto" title="Who keeps the order">
+
+New rows spoil the order again. **Automatic Clustering** restores it: Snowflake rewrites the pieces in the background. It needs no warehouse of yours and doesn't block `INSERT`, `UPDATE` or other commands.
+
+The work isn't free:
+
+- **Credits.** They are charged separately from your warehouses.
+- **Storage.** The old pieces stay until Time Travel and Fail-safe end.
+
+Since September 2026 there are two versions of the service:
+
+| | Clustering Classic | Optima Clustering |
+|---|---|---|
+| Which tables | Clustered earlier | Newly clustered |
+| What you pay for | Compute time | GB of new data, before compression |
+
+If you don't know which key to take, let Snowflake choose it with `CLUSTER BY AUTO`. If the table already has a key, drop it first.
+
+```sql
+ALTER TABLE shop.sales.orders CLUSTER BY AUTO;
+
+ALTER TABLE shop.sales.orders SUSPEND RECLUSTER;
+ALTER TABLE shop.sales.orders RESUME RECLUSTER;
+```
+
+- Work doesn't start the moment you set a key, only when the table will benefit from it.
+- A clone gets the key too, but Automatic Clustering is suspended in it.
+- How much was spent is shown by `AUTOMATIC_CLUSTERING_HISTORY`.
+
+</Section>
+
+<Traps>
+- 50 to 500 MB is the size before compression, not on disk.
+- A clustering key isn't an index and doesn't check that values are unique.
+- The smaller the depth, the better. A depth of 1 is the best result, not the worst.
+- The order of columns in the key matters: first the one with fewer different values.
+- Automatic Clustering needs no warehouse, but it does cost credits.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="For a new table you need to define how it is split into micro-partitions.">
+Snowflake splits every table by itself, in the order in which rows arrive.
+</Check>
+
+<Check answer={true} statement="You can find out the clustering depth by a column that isn't in the clustering key.">
+Both functions accept any columns. This helps you choose a future key.
+</Check>
+
+<Check answer={false} statement="It's best to set a clustering key on every table.">
+Maintenance costs credits. A key pays off for very large tables that are read often and changed rarely.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Micro-partitions and data clustering](https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions)
+- [Clustering keys and clustered tables](https://docs.snowflake.com/en/user-guide/tables-clustering-keys)
+- [Automatic Clustering](https://docs.snowflake.com/en/user-guide/tables-auto-reclustering)
+- [SYSTEM$CLUSTERING_DEPTH](https://docs.snowflake.com/en/sql-reference/functions/system_clustering_depth)
+- [SYSTEM$CLUSTERING_INFORMATION](https://docs.snowflake.com/en/sql-reference/functions/system_clustering_information)
+- [ALTER TABLE](https://docs.snowflake.com/en/sql-reference/sql/alter-table)
+</Docs>

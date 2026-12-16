@@ -1,0 +1,164 @@
+<Goals>
+- explain what a view stores and whose privileges it uses
+- say what an ordinary view can reveal and how a secure view prevents it
+- decide when a materialized view pays off
+- tell from a query whether it can become a materialized view
+- choose between a view, a secure view, a materialized view and a dynamic table
+</Goals>
+
+<Section id="view" title="A view is a saved query">
+
+A **view** has a name and is read like a table, but there is no data in it, only a query. Each time you read the view, Snowflake runs that query.
+
+```sql
+CREATE VIEW shop.sales.big_orders AS
+SELECT id, customer, price
+FROM shop.sales.orders
+WHERE price > 1000;
+
+GRANT SELECT ON VIEW shop.sales.big_orders TO ROLE analyst;
+```
+
+This is useful in two cases:
+
+- **Simplicity.** A long join is written once, and everyone uses it.
+- **Access.** Show a role only some of the rows and columns. The role needs `SELECT` on the view and doesn't need it on the table. The table must be available to the role that owns the view.
+
+What to keep in mind:
+
+- You can't insert or change rows through a view.
+- `ALTER VIEW` doesn't change the query. Create the view again with `CREATE OR REPLACE VIEW … COPY GRANTS`, so that the privileges stay.
+- A view doesn't follow the table. If it was created with `SELECT *` and a column was added to or dropped from the table, the view returns an error.
+- Views can be built on other views, up to 20 levels. An ordinary view can also refer to itself, which helps with hierarchies.
+
+</Section>
+
+<Section id="secure" title="Secure view: nothing extra is visible">
+
+An ordinary view hides rows, but it can give something away in two ways.
+
+**The text of the query.** Others can see it, for example with `GET_DDL`. It contains the names of tables and the conditions.
+
+**Hidden rows.** The optimizer may run the reader's filter before the filter of the view. Suppose the view shows only orders from Armenia, and an analyst writes:
+
+```sql
+SELECT * FROM my_orders
+WHERE 1 / IFF(
+  customer = 'Pierre', 0, 1
+) = 1;
+```
+
+If there is an order by Pierre in the table, a division by zero error can occur, though that row isn't in the view. The analyst has learned that Pierre is a customer.
+
+A **secure view** closes both ways: only the owner role sees the text, and the filter of the view always runs first. Compare:
+
+<ViewExposure />
+
+```sql
+CREATE SECURE VIEW shop.sales.my_orders AS
+SELECT id, customer, price
+FROM shop.sales.orders
+WHERE country = 'AM';
+
+ALTER VIEW shop.sales.big_orders SET SECURE;
+ALTER VIEW shop.sales.big_orders UNSET SECURE;
+```
+
+- Some optimizations are turned off, so a secure view can be slower. If a view is there only for convenience, leave it ordinary.
+- Which views are secure is shown by the `is_secure` column in `SHOW VIEWS`.
+- Administrators can still find the text in `SNOWFLAKE.ACCOUNT_USAGE.VIEWS`.
+- Different roles can see different rows if the condition contains `CURRENT_ROLE()`. In a share you need `CURRENT_ACCOUNT()` instead, lesson 5.2.1.
+
+</Section>
+
+<Section id="materialized" title="Materialized view: a stored result">
+
+A **materialized view** runs the query in advance and stores the result. Reading it is faster than computing everything again. It needs Enterprise Edition or higher.
+
+```sql
+CREATE MATERIALIZED VIEW shop.sales.daily_sales AS
+SELECT order_date, SUM(price) AS total
+FROM shop.sales.orders
+GROUP BY order_date;
+```
+
+- **It's always current.** Snowflake updates it in the background. If it's behind, the missing part is read from the table.
+- **You don't have to name it.** The optimizer can use it by itself when you query the base table.
+- **You pay twice:** for storage and for the serverless compute that updates it. The more often the table changes, the more expensive it is.
+
+It pays off when the query is heavy, its result is small and read often, and the table changes rarely. It also speeds up queries on external tables.
+
+Not every query is suitable:
+
+| Allowed | Not allowed |
+|---|---|
+| One table | Joins, other views, dynamic and hybrid tables |
+| `WHERE`, `GROUP BY` | `HAVING`, `ORDER BY`, `LIMIT` |
+| `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | Window functions, UDFs |
+
+- You can't insert rows into it, clone it alone or read its past with Time Travel.
+- A new column of the table doesn't appear in it.
+- If a column of the table is changed or dropped, the view is suspended. It has to be created again.
+- It can have a clustering key and can also be secure: `CREATE SECURE MATERIALIZED VIEW`.
+
+</Section>
+
+<Section id="choose" title="Which one to choose">
+
+| | View | Secure view | Materialized view |
+|---|---|---|---|
+| Stores the result | No | No | Yes |
+| Hides its text | No | Yes | Only if secure |
+| Speed | As the query | Can be slower | Faster |
+| Edition | Any | Any | Enterprise |
+| You pay for | Each query | Each query | Storage and updates too |
+
+If you need joins or several steps and a small lag is acceptable, take a dynamic table, lesson 3.2.3.
+
+<Scenarios
+  title="What would you create?"
+  options={{ view: 'View', secure: 'Secure view', mat: 'Materialized view', dynamic: 'Dynamic table' }}
+  items={[
+    { text: 'Give your own team a short name for a long join of five tables. The query is fast.', answer: 'view', why: 'It’s only for convenience: there is nothing to hide or speed up.' },
+    { text: 'Show each partner only its own rows, without revealing the condition.', answer: 'secure', why: 'It hides both the text of the query and traces of other rows.' },
+    { text: 'A dashboard reads totals by day from one 5 TB table every minute. The table changes once a day.', answer: 'mat', why: 'One table, a heavy query, a small result and rare changes.' },
+    { text: 'Store the result of a join of three tables. A lag of 10 minutes is fine.', answer: 'dynamic', why: 'A materialized view can’t contain joins.' },
+    { text: 'Speed up queries on an external table with Parquet files.', answer: 'mat', why: 'It keeps the result in Snowflake, and the files don’t have to be read each time.' },
+    { text: 'Totals from a table that changes every second. They are read once a week.', answer: 'view', why: 'Constant updates would cost more than one query a week.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- An ordinary view doesn't speed anything up: the query runs each time.
+- A materialized view never returns old data, while a dynamic table can be behind by its target lag.
+- A materialized view reads from one table only. Even a join of a table with itself isn't allowed.
+- Even the owner doesn't see the inside of a secure view in Query Profile.
+- Secure views work in every edition, materialized views from Enterprise.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="To read a view, a role needs SELECT on the tables it uses.">
+SELECT on the view is enough. The role that owns the view must have access to the tables.
+</Check>
+
+<Check answer={true} statement="A query on the base table can read data from a materialized view.">
+The optimizer itself decides whether the materialized view is better and uses it.
+</Check>
+
+<Check answer={false} statement="It's best to make all views secure.">
+They can be slower. Make a view secure when it protects data, not when it only makes queries shorter.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Overview of views](https://docs.snowflake.com/en/user-guide/views-introduction)
+- [CREATE VIEW](https://docs.snowflake.com/en/sql-reference/sql/create-view)
+- [Secure views](https://docs.snowflake.com/en/user-guide/views-secure)
+- [Materialized views](https://docs.snowflake.com/en/user-guide/views-materialized)
+- [ALTER VIEW](https://docs.snowflake.com/en/sql-reference/sql/alter-view)
+- [Decision guide for dynamic tables](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
+</Docs>

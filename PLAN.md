@@ -262,6 +262,15 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | Cortex Analyst | Աշխատում է, բայց [խորհուրդ է տրվում անցնել Cortex Agents-ի](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst) | 1.6.2 |
 | Notebooks | Հինը դարձել է [Legacy Notebooks](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks), 2026 ապրիլից հետո բացված հաշիվներում միայն Notebooks in Workspaces | 1.6.1 |
 | Worksheets, Dashboards | [Հանված են Snowsight-ից](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-2260), փոխարենը Workspaces և Streamlit | 1.2.1 |
+| SnowSQL | Հին կլիենտ է, [աջակցվում է մինչև 2028-04-16](https://docs.snowflake.com/en/user-guide/snowsql-migrate)։ Նոր գործերի համար Snowflake CLI (`snow sql`) | 1.2.2 |
+| Snowsight-ի մենյուն | [Նոր խմբավորում](https://docs.snowflake.com/en/user-guide/ui-snowsight-navigation). warehouse-ները Compute-ում են, դերերը՝ Governance & security-ում, բազաները՝ Catalog-ում | 1.2.1 |
+| Sequence-ի հերթականությունը | Լռելյայն [NOORDER](https://docs.snowflake.com/en/sql-reference/parameters) է. համարները եզակի են, բայց հերթականությունը խոստացված չէ | 1.3.1 |
+| Stored procedure-ի արդյունքը | Աղյուսակ վերադարձնող և միայն կարդացող պրոցեդուրան կարելի է կանչել [FROM-ում](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-selecting-from)՝ `TABLE(proc())` | 1.3.2 |
+| SQL փոփոխականներ | Session-ի փոփոխականներից բացի կան [schema-ի փոփոխականներ](https://docs.snowflake.com/en/sql-reference/schema-variables) (`CREATE VARIABLE`), որոնք մնում են session-ից հետո | 1.3.3 |
+| Automatic Clustering | 2026-ի սեպտեմբերից նոր աղյուսակներն օգտագործում են [Optima Clustering](https://docs.snowflake.com/en/user-guide/tables-auto-reclustering). վճարը նոր տվյալի GB-երով է, և key-ը կարող է ընտրել Snowflake-ը (`CLUSTER BY AUTO`) | 1.5.1 |
+| Constraint-ներ | Ստանդարտ աղյուսակը `NOT NULL`-ից բացի ստուգում է նաև [`CHECK`](https://docs.snowflake.com/en/sql-reference/constraints-overview) | 1.5.2 |
+| Iceberg աղյուսակի ֆայլերը | 2026-ի հունիսից կարող են լինել նաև [Snowflake-ի պահոցում](https://docs.snowflake.com/en/release-notes/2026/other/2026-06-01-iceberg-snowflake-storage-ga), external volume պարտադիր չէ | 1.1.1, 1.5.2 |
+| Interactive table | Աղյուսակի [նոր տեսակ](https://docs.snowflake.com/en/user-guide/interactive) dashboard-ների և API-ների համար | 1.5.2 |
 | Մուտք միայն գաղտնաբառով | [Աստիճանաբար փակվում է](https://docs.snowflake.com/en/user-guide/security-mfa-rollout). մարդկանց համար MFA-ն պարտադիր է, service user-ները գաղտնաբառ չեն օգտագործում։ Վերջին փուլը նախատեսված էր 2026 օգոստոս–հոկտեմբերին, trial և reader հաշիվներին չի վերաբերում | 2.1.3 |
 | Snowpipe-ի գինը | Հիմա [credit ամեն GB-ի համար](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing)։ Հին մոդելը (compute-ի ժամանակ և վճար ամեն 1000 ֆայլի համար) Standard և Enterprise հաշիվներում փոխվել է 2025-12-08-ին | 3.2.1 |
 | VARIANT-ի չափը | Մեկ արժեքի սահմանը մոտ [128 MB է](https://docs.snowflake.com/en/user-guide/semistructured-intro), հին աղբյուրներում՝ 16 MB | 4.4.2 |
@@ -305,7 +314,7 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | 3 | 2.1, 2.2, 2.3 | 10 | 4-րդ բաժնի մնացածը (77 ր) |
 | 4 | 4.1, 4.2, 4.3 | 6 | Բաժին 6 (57 ր) |
 
-**Պատրաստ մոդուլներ (9 / 19, 23 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.4 (3 դաս, 23 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց), 5.2 (2 դաս, 29 հարց), 5.3 (1 դաս, 28 հարց)։ Քայլ 1-ն ավարտված է։ Հաջորդը՝ 1.2 (քայլ 2)։
+**Պատրաստ մոդուլներ (12 / 19, 31 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.2 (2 դաս, 27 հարց), 1.3 (3 դաս, 32 հարց), 1.4 (3 դաս, 23 հարց), 1.5 (3 դաս, 33 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց), 5.2 (2 դաս, 29 հարց), 5.3 (1 դաս, 28 հարց)։ Քայլ 1-ն ավարտված է։ Հաջորդը՝ 1.6 (քայլ 2)։
 
 Նոր մոդուլ ավելացնելուց հետո `npm run dev`-ը պետք է վերագործարկել, այլապես նրա էջերը չեն բացվի։
 

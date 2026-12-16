@@ -1,0 +1,195 @@
+<Goals>
+- ընտրել permanent, transient և temporary աղյուսակների միջև
+- ասել, թե որ constraint-ներն է Snowflake-ը ստուգում, իսկ որոնք միայն հիշում
+- բացատրել, թե ինչ կարելի է և ինչ չի կարելի անել external table-ով
+- տարբերել Iceberg աղյուսակի երկու ընտրությունը՝ որտեղ են ֆայլերը և ով է վարում catalog-ը
+- ճանաչել hybrid, dynamic, event և interactive աղյուսակների խնդիրները
+</Goals>
+
+<Section id="lifetime" title="Permanent, transient, temporary">
+
+Սովորական աղյուսակը լինում է երեք տեսակի։ Տվյալները պահում են նույն ձևով, բայց տարբեր ժամանակ են ապրում և տարբեր կերպ են պաշտպանված։
+
+| | Permanent | Transient | Temporary |
+|---|---|---|---|
+| Ապրում է | Մինչև ջնջվի | Մինչև ջնջվի | Մինչև session-ի վերջը |
+| Տեսնում են | Իրավունք ունեցող դերերը | Իրավունք ունեցող դերերը | Միայն իր session-ը |
+| Time Travel | 0–90 օր | 0–1 օր | 0–1 օր |
+| Fail-safe | 7 օր | Չկա | Չկա |
+
+1 օրից երկար Time Travel-ի համար պետք է Enterprise Edition։ Երկու պաշտպանությունն էլ մանրամասն 5.1.1 դասում են։
+
+```sql
+CREATE TABLE orders (id INT);                -- permanent
+CREATE TRANSIENT TABLE orders_raw (id INT);
+CREATE TEMPORARY TABLE orders_today (id INT);
+```
+
+Transient-ը հարմար է տվյալների համար, որոնք հեշտ է նորից բեռնել. Fail-safe-ի համար չես վճարում։ Temporary-ն հարմար է մեկ session-ի միջանկյալ արդյունքների համար։
+
+- Տեսակը հետո փոխել չի կարելի։ Պետք է նոր աղյուսակ և տվյալների պատճեն։
+- Permanent աղյուսակից կարելի է ցանկացած տեսակի clone անել, իսկ transient-ից և temporary-ից permanent clone անել չի կարելի։
+- Temporary աղյուսակը կարող է ունենալ նույն անունը, ինչ permanent-ը։ Այդ դեպքում session-ի բոլոր հրամանները վերաբերում են temporary-ին, նույնիսկ `DROP TABLE`-ը։
+- Temporary աղյուսակի պահելու համար նույնպես վճարում ես։ Եթե session-ը երկար է, աղյուսակն ինքդ ջնջիր։
+
+</Section>
+
+<Section id="constraints" title="Որ constraint-ներն են ստուգվում">
+
+`CREATE TABLE`-ում կարող ես գրել բոլոր սովորական constraint-ները։ Բայց ստանդարտ աղյուսակը բոլորը չի ստուգում.
+
+| Constraint | Ստանդարտ աղյուսակ | Hybrid table |
+|---|---|---|
+| `NOT NULL`, `CHECK` | Ստուգում է | Ստուգում է |
+| `PRIMARY KEY` | Չի ստուգում | Պահանջում է և ստուգում |
+| `UNIQUE`, `FOREIGN KEY` | Չի ստուգում | Ստուգում է |
+
+Այսինքն՝ primary key ունեցող ստանդարտ աղյուսակում կարող ես երկու անգամ գրել նույն `id`-ն, և սխալ չի լինի։ Այդ key-երը մարդկանց և գործիքների համար են. ցույց են տալիս, թե ինչպես են կապված աղյուսակները։ Կրկնվող տողերը դու ես փնտրում։
+
+</Section>
+
+<Section id="external" title="External table. ֆայլերը մնում են տեղում">
+
+**External table**-ը թույլ է տալիս external stage-ի ֆայլերին հարցում անել այնպես, կարծես աղյուսակ լինեն։ Snowflake-ը պահում է միայն ֆայլերի մասին տեղեկությունը, ոչ թե տվյալները։
+
+```sql
+CREATE EXTERNAL TABLE shop.sales.old_orders (
+  order_date DATE AS
+    TO_DATE(SPLIT_PART(METADATA$FILENAME, '/', 2)),
+  customer STRING AS (VALUE:customer::STRING)
+)
+PARTITION BY (order_date)
+LOCATION = @archive_stage/orders/
+FILE_FORMAT = (TYPE = PARQUET);
+```
+
+- Միայն կարդալու համար է. `INSERT`, `UPDATE` և `DELETE` չկա։
+- Ամեն տող `VARIANT` տեսակի `VALUE` սյունակում է։ Մյուս սյունակները դրանից ստացվող արտահայտություններ են։
+- Կարդում է բոլոր ձևաչափերը, որոնք բեռնում է `COPY INTO`-ն, բացի XML-ից։
+- Նոր ֆայլերի մասին Snowflake-ն իմանում է refresh-ի ժամանակ՝ ինքնաշխատ, cloud-ի իրադարձություններով, կամ ձեռքով՝ `ALTER EXTERNAL TABLE … REFRESH`-ով։
+- Հարցումները սովորաբար ավելի դանդաղ են, քան սովորական աղյուսակինը։ Օգնում են ըստ թղթապանակների partition-ները և դրա վրա կառուցված materialized view-ն։
+- Time Travel և clustering key չունի։
+
+Հարմար է արխիվի համար, որը հազվադեպ են կարդում։ Եթե տվյալները հաճախ են պետք, բեռնիր դրանք կամ վերցրու Iceberg աղյուսակ։
+
+</Section>
+
+<Section id="iceberg" title="Iceberg աղյուսակ. բաց ձևաչափ">
+
+**Apache Iceberg**-ը աղյուսակների բաց ձևաչափ է՝ Parquet տվյալների ֆայլեր և կողքին metadata ֆայլեր։ Նույն աղյուսակի հետ կարող են աշխատել Snowflake-ը, Spark-ը և ուրիշ շարժիչներ, պատճենել պետք չէ։ Ի տարբերություն external table-ի, սրա մեջ Snowflake-ից կարելի է նաև գրել։
+
+Ստեղծելիս երկու առանձին ընտրություն ես անում։
+
+**1. Որտեղ են ֆայլերը։**
+
+| | Snowflake-ի պահոց | Քո cloud պահոցը |
+|---|---|---|
+| Ինչ կարգավորել | Ոչինչ | External volume |
+| Պահելու հաշիվը | Snowflake-ից | Cloud-ից |
+| Fail-safe | Կա permanent-ում | Չկա |
+
+**2. Ով է վարում catalog-ը։** Catalog-ը գիտի, թե metadata-ի որ ֆայլն է հիմա ընթացիկը։
+
+| | Snowflake | Արտաքին, օր.՝ AWS Glue |
+|---|---|---|
+| Ինչ կարգավորել | Ոչինչ | Catalog integration |
+| Ֆայլերը | Ցանկացած պահոցում | Միայն քո պահոցում |
+| Գրել Snowflake-ից | Այո | Այո, եթե AWS Glue է կամ REST catalog |
+| Ֆայլերի խնամքը | Snowflake | Դու |
+
+```sql
+CREATE ICEBERG TABLE shop.sales.orders_ice (
+  id INT,
+  customer STRING
+)
+CATALOG = 'SNOWFLAKE'
+EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED';
+```
+
+Եթե ֆայլերը քեզ մոտ են, `SNOWFLAKE_MANAGED`-ի փոխարեն գրիր քո external volume-ի անունը և ավելացրու `BASE_LOCATION`-ը՝ աղյուսակի թղթապանակը։
+
+Որտեղ էլ լինեն ֆայլերը, հարցումները կատարող warehouse-ի համար վճարում ես Snowflake-ին։
+
+</Section>
+
+<Section id="hybrid" title="Hybrid table. արագ առանձին տողեր">
+
+Սովորական աղյուսակը լավ է կարդում միլիոնավոր տողեր, բայց հարմար չէ վայրկյանում հազար անգամ մեկ տող փոխելու համար։ **Hybrid table**-ը տվյալները պահում է ըստ տողերի և ստեղծված է հենց այդպիսի աշխատանքի համար՝ զամբյուղներ, հավելվածի վիճակ, պրոֆիլ ըստ ID-ի։
+
+```sql
+CREATE HYBRID TABLE shop.sales.carts (
+  cart_id  INT PRIMARY KEY,
+  customer STRING,
+  status   STRING,
+  INDEX idx_customer (customer)
+);
+```
+
+- Primary key-ը պարտադիր է, և Snowflake-ն իսկապես ստուգում է այն։
+- Կան սովորական index-ներ, որոնք ստանդարտ աղյուսակները չունեն։
+- Փոփոխությունը կողպում է տողը, ոչ թե partition-ը կամ աղյուսակը։
+- Կարող ես join անել սովորական աղյուսակների հետ և երկուսն էլ փոխել մեկ transaction-ում։
+
+Սա գին ունի։ Hybrid table-ը չի կարող լինել temporary կամ transient։ Չունի clustering key, Fail-safe, stream-եր և Snowpipe, և share-ով տալ չի կարելի։ Մեծ վերլուծական հարցումները ստանդարտ աղյուսակում ավելի արագ են։
+
+Transaction-ները և վերլուծությունը մեկ հարթակում Snowflake-ը կոչում է **Unistore**։
+
+</Section>
+
+<Section id="special" title="Հատուկ գործի աղյուսակներ">
+
+| Աղյուսակ | Ինչ է անում |
+|---|---|
+| Dynamic | Հարցման արդյունքը թարմ է պահում։ Դաս 3.2.3 |
+| Event | Հավաքում է ֆունկցիաների և procedure-ների log-երը, trace-երն ու մետրիկաները |
+| Interactive | Միանգամից պատասխանում է շատ կարճ հարցումների, interactive warehouse-ի հետ |
+
+Event table-ի սյունակները հաստատուն են։ Մեկն արդեն կա ամեն account-ում՝ `SNOWFLAKE.TELEMETRY.EVENTS`։
+
+Interactive table-ը միշտ ունի `CLUSTER BY`, իսկ `UPDATE` և `DELETE` անել չի կարելի։ Այն dashboard-ների և API-ների համար է։
+
+</Section>
+
+<Section id="choose" title="Ընտրիր աղյուսակը">
+
+Պատասխանիր հարցերին և տես, թե որ աղյուսակն է հարմար.
+
+<TableChooser />
+
+</Section>
+
+<Traps>
+- Transient-ն ապրում է, մինչև ջնջես, temporary-ն՝ մինչև session-ի վերջը։ Երկուսն էլ Fail-safe չունեն։
+- Ստանդարտ աղյուսակի primary key-ը չի պաշտպանում կրկնվող տողերից։
+- External table-ը միայն կարդալու համար է։ Iceberg աղյուսակում կարելի է գրել։
+- External volume-ը պահոցի համար է, catalog integration-ը՝ catalog-ի։ Սրանք տարբեր օբյեկտներ են։
+- Քո պահոցի Iceberg ֆայլերի համար հաշիվը գալիս է cloud-ից, ոչ թե Snowflake-ից։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Transient աղյուսակն անհետանում է, երբ session-ն ավարտվում է։">
+Այդպիսին temporary-ն է։ Transient-ն ապրում է, մինչև մեկը ջնջի։
+</Check>
+
+<Check answer={true} statement="Ստանդարտ աղյուսակում կարելի է գրել նույն primary key-ով երկու տող։">
+Ստանդարտ աղյուսակները ստուգում են միայն NOT NULL-ը և CHECK-ը։ Primary key-ը ստուգվում է hybrid table-ներում։
+</Check>
+
+<Check answer={false} statement="Iceberg աղյուսակի ֆայլերը կարող են լինել միայն քո cloud պահոցում։">
+Snowflake-ը կարող է դրանք նաև ինքը պահել, եթե գրես EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED'։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Temporary և transient աղյուսակներ](https://docs.snowflake.com/en/user-guide/tables-temp-transient)
+- [Constraint-ներ](https://docs.snowflake.com/en/sql-reference/constraints-overview)
+- [External table-ներ](https://docs.snowflake.com/en/user-guide/tables-external-intro)
+- [Apache Iceberg աղյուսակներ](https://docs.snowflake.com/en/user-guide/tables-iceberg)
+- [Iceberg աղյուսակների պահոցը](https://docs.snowflake.com/en/user-guide/tables-iceberg-storage)
+- [Hybrid table-ներ](https://docs.snowflake.com/en/user-guide/tables-hybrid)
+- [Ինչ չեն կարող hybrid table-ները](https://docs.snowflake.com/en/user-guide/tables-hybrid-limitations)
+- [Event table-ներ](https://docs.snowflake.com/en/developer-guide/logging-tracing/event-table-setting-up)
+- [Interactive table-ներ](https://docs.snowflake.com/en/user-guide/interactive)
+</Docs>

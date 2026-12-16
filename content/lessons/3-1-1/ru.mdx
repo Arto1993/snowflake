@@ -68,7 +68,7 @@ CREATE STAGE s3_stage
 | `GET` | Скачивает файлы из internal stage на компьютер |
 | `REMOVE` | Удаляет файлы из stage |
 
-`PUT` и `GET` работают только с internal stages, и в worksheet Snowsight их выполнить нельзя. Нужен Snowflake CLI или драйвер. Для external stage используйте инструменты своего облака.
+`PUT` и `GET` работают только с internal stages, и в редакторе SQL в Snowsight их выполнить нельзя. Нужен Snowflake CLI или драйвер. Для external stage используйте инструменты своего облака.
 
 В файлы можно заглянуть до загрузки. `$1` — это первый столбец файла:
 

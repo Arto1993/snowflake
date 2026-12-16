@@ -13,14 +13,22 @@ import { LayerMap } from '@/components/interactive/LayerMap';
 import { ListingAdvisor } from '@/components/interactive/ListingAdvisor';
 import { LoadSimulator } from '@/components/interactive/LoadSimulator';
 import { LocationChecker } from '@/components/interactive/LocationChecker';
+import { NameResolver } from '@/components/interactive/NameResolver';
+import { ParameterPrecedence } from '@/components/interactive/ParameterPrecedence';
 import { PathFinder } from '@/components/interactive/PathFinder';
+import { PruningMap } from '@/components/interactive/PruningMap';
+import { QueryAccess } from '@/components/interactive/QueryAccess';
 import { RetentionTimeline } from '@/components/interactive/RetentionTimeline';
+import { RightsSimulator } from '@/components/interactive/RightsSimulator';
 import { Scenarios } from '@/components/interactive/Scenarios';
 import { ShareSimulator } from '@/components/interactive/ShareSimulator';
 import { ShareSteps } from '@/components/interactive/ShareSteps';
+import { SnowCommand } from '@/components/interactive/SnowCommand';
 import { StageBuilder } from '@/components/interactive/StageBuilder';
 import { StreamPlayer } from '@/components/interactive/StreamPlayer';
+import { TableChooser } from '@/components/interactive/TableChooser';
 import { UnloadBuilder } from '@/components/interactive/UnloadBuilder';
+import { ViewExposure } from '@/components/interactive/ViewExposure';
 import { WarehouseBuilder } from '@/components/interactive/WarehouseBuilder';
 
 /** `id` is what questions and review links point at, so keep it stable. */
@@ -83,11 +91,13 @@ const components: MDXComponents = {
   Scenarios,
   CreditCalculator,
   ClusterTimeline,
+  ViewExposure,
   WarehouseBuilder,
   LayerMap,
   EditionPicker,
   LoadSimulator,
   StageBuilder,
+  TableChooser,
   UnloadBuilder,
   StreamPlayer,
   LagBuilder,
@@ -100,6 +110,12 @@ const components: MDXComponents = {
   ShareSimulator,
   ListingAdvisor,
   AppPermissions,
+  PruningMap,
+  QueryAccess,
+  SnowCommand,
+  NameResolver,
+  RightsSimulator,
+  ParameterPrecedence,
   // Wide tables scroll on their own instead of stretching the page.
   table: (props) => (
     <div className="my-5 overflow-x-auto">
