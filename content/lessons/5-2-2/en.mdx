@@ -1,0 +1,145 @@
+<Goals>
+- share data with an account in another region or another cloud
+- explain why a Business Critical account can't share with everyone by default
+- pass on data you received, and know where the limits are
+- explain how a clean room differs from a share
+- choose the right way to share for a task
+</Goals>
+
+<Section id="regions" title="A consumer in another region">
+
+A direct share works only within one region. If the consumer is in another region or another cloud, the data has to get there first. There are two ways:
+
+- **Listing.** You describe the data as a product, and Snowflake copies it to the consumer's region itself. This is called auto-fulfillment, and module 5.3 covers it.
+- **Replication.** You have your own account in that region. You replicate the database and the share to it, and add local consumers there.
+
+```sql
+-- in the main account
+CREATE REPLICATION GROUP partners_rg
+  OBJECT_TYPES = DATABASES, SHARES
+  ALLOWED_DATABASES = shop
+  ALLOWED_SHARES = orders_share
+  ALLOWED_ACCOUNTS = myorg.account_eu;
+
+-- in your account in Europe
+CREATE REPLICATION GROUP partners_rg
+  AS REPLICA OF myorg.account_us.partners_rg;
+ALTER REPLICATION GROUP partners_rg REFRESH;
+ALTER SHARE orders_share ADD ACCOUNTS = partner.analytics_eu;
+```
+
+One copy per region is enough, no matter how many consumers are there.
+
+</Section>
+
+<Section id="critical" title="When the provider is Business Critical">
+
+Business Critical is chosen for sensitive data. So by default such an account can't add a consumer with a lower edition to a direct share. The administrator can allow it for a specific account:
+
+```sql
+ALTER SHARE orders_share ADD ACCOUNTS = partner.analytics
+  SHARE_RESTRICTIONS = FALSE;
+```
+
+This takes the `OVERRIDE SHARE RESTRICTIONS` privilege, which only `ACCOUNTADMIN` has at first. The parameter is set again for each new account. There is no such restriction in the other direction: a Standard account can share with a Business Critical one.
+
+</Section>
+
+<Section id="reshare" title="Can you pass shared data on">
+
+Old materials answer "no". Now **resharing** is possible, but not directly. If you try to add a table from a shared database to your own share, the command returns an error. Instead, create a secure view in your own database and share the view:
+
+```sql
+SHOW DATABASES LIKE 'shop_data';  -- column resharing_settings
+
+CREATE DATABASE reshare;
+CREATE SECURE VIEW reshare.public.orders AS
+SELECT * FROM shop_data.sales.orders;
+
+CREATE SHARE orders_reshare;
+GRANT USAGE ON DATABASE reshare TO SHARE orders_reshare;
+GRANT USAGE ON SCHEMA reshare.public TO SHARE orders_reshare;
+GRANT SELECT ON VIEW reshare.public.orders TO SHARE orders_reshare;
+ALTER SHARE orders_reshare ADD ACCOUNTS = myorg.finance;
+```
+
+Who you can pass the data to depends on how you received it:
+
+| | Received by direct share | Received by listing |
+|---|---|---|
+| Is it allowed | Yes | If the provider turned it on |
+| To whom | Only accounts of your organization | Other organizations too, if the provider didn't forbid it |
+| To another region | No | Yes, with auto-fulfillment |
+
+By default the provider's masking and row access policies are applied as for you. So the next consumer doesn't see more than you do. If the provider turns resharing off for a listing, everyone down the chain loses access.
+
+</Section>
+
+<Section id="cleanroom" title="Clean room: an answer without the rows">
+
+With a share, the partner sees your rows. Sometimes that isn't allowed. For example, a shop and a bank want to know how many customers they have in common, but neither may show its list to the other.
+
+For this there is **Snowflake Data Clean Room**. Each side brings its data, but can’t read the raw rows of the other side. You can run only approved queries, called **templates**, and get a result such as the number of common customers.
+
+| Role | What it does |
+|---|---|
+| Owner | Creates the clean room and assigns roles |
+| Data provider | Brings data and decides who can use it and how |
+| Analysis runner | Runs templates and pays for the calculation |
+
+- One participant can have several roles, and there can be more than two participants.
+- The data isn't a snapshot: queries always see the current version.
+- A data provider needs Enterprise or higher. For the other two roles Standard is enough.
+- Saving the result to a participant's account is called **activation**. The participants have to allow it.
+
+</Section>
+
+<Section id="choose" title="Which way to choose">
+
+<Scenarios
+  title="Task and way of sharing"
+  options={{ direct: 'Direct share', reader: 'Reader account', listing: 'Listing', clean: 'Clean room', reshare: 'Resharing' }}
+  items={[
+    { text: 'A partner in your region has a Snowflake account and wants to query the orders table every day.', answer: 'direct', why: 'The region is the same, and the partner has an account. Nothing else is needed.' },
+    { text: 'A small supplier isn’t a Snowflake customer and only wants to look at its sales.', answer: 'reader', why: 'You create the account for the supplier and pay for its warehouse.' },
+    { text: 'Customers in five regions need the same data, and you don’t want to set up replication.', answer: 'listing', why: 'With auto-fulfillment Snowflake delivers the data to the right regions itself.' },
+    { text: 'Two companies are looking for common customers, but neither may show its list to the other.', answer: 'clean', why: 'Only approved templates run there, and raw rows stay hidden.' },
+    { text: 'A vendor shared data with the head office. The office wants to give part of it to another account of the same company.', answer: 'reshare', why: 'A secure view over the shared database can go to accounts of the same organization.' },
+    { text: 'You want to offer a data set publicly and charge for access.', answer: 'listing', why: 'A direct share can’t be public or paid. A listing can be both.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- For another region, a direct share alone is not enough. You need a listing or replication.
+- You can't add an object from a shared database to your own share. You share a secure view over it.
+- Data from a direct share can be passed on only within your own organization.
+- In a clean room participants don't read each other's raw rows. With a share or a listing they do.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="For ten consumers in one remote region, it is enough to replicate the database there once.">
+All local consumers are added to the share in that account. A separate copy for each isn't needed.
+</Check>
+
+<Check answer={false} statement="You received a table by direct share. You can pass it on to a partner in another organization.">
+Data from a direct share can be passed on only to accounts of your own organization.
+</Check>
+
+<Check answer={false} statement="In a clean room, everyone who runs templates needs Enterprise Edition.">
+Enterprise is needed for those who provide data. To run templates, Standard is enough.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Ways to share data in Snowflake](https://docs.snowflake.com/en/guides-overview-sharing)
+- [Sharing across regions and clouds](https://docs.snowflake.com/en/user-guide/secure-data-sharing-across-regions-platforms)
+- [Direct share restrictions](https://docs.snowflake.com/en/user-guide/direct-share-restrictions)
+- [Resharing a direct share](https://docs.snowflake.com/en/user-guide/data-share-consumers)
+- [Resharing listings](https://docs.snowflake.com/en/collaboration/reshare-listings)
+- [About Data Clean Rooms](https://docs.snowflake.com/en/user-guide/cleanrooms/about)
+- [Clean room roles and requirements](https://docs.snowflake.com/en/user-guide/cleanrooms/overview)
+</Docs>

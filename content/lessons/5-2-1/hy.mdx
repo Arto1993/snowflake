@@ -1,0 +1,180 @@
+<Goals>
+- բացատրել, թե ինչպես է ուրիշ account-ը կարդում քո տվյալներն առանց պատճենի, և ով ինչի համար է վճարում
+- ճիշտ հերթականությամբ ստեղծել share և բացել այն consumer-ի account-ում
+- ասել, թե ինչ կտեսնի consumer-ը provider-ի ամեն փոփոխությունից հետո
+- ամեն գործընկերոջը ցույց տալ միայն իր տողերը
+- որոշել, թե երբ է գործընկերոջը պետք reader account
+</Goals>
+
+<Section id="idea" title="Մուտք՝ պատճենի փոխարեն">
+
+Գործընկերդ ուզում է հարցումներ անել քո պատվերներին։ Կարող ես ամեն գիշեր ֆայլեր ուղարկել, բայց այդ դեպքում տվյալները երկու տարբերակ կունենան, և ինչ-որ մեկը պետք է հետևի, որ դրանք նույնը մնան։ **Secure Data Sharing**-ն ուրիշ կերպ է աշխատում. գործընկերը կարդում է հենց քո աղյուսակը։ Ոչինչ չի պատճենվում և չի տեղափոխվում։
+
+| | Provider | Consumer |
+|---|---|---|
+| Ինչ է անում | Ընտրում է օբյեկտներն ու account-ները | Share-ից բազա է ստեղծում |
+| Ինչի համար է վճարում | Պահպանման | Իր warehouse-ների |
+| Ինչ կարող է անել տվյալների հետ | Ամեն ինչ | Միայն կարդալ |
+
+Թե կոնկրետ ինչն է բաց և ում համար, գրված է **share** կոչվող օբյեկտում։ Account-ը կարող է ցանկացած թվով share ունենալ և միաժամանակ լինել և՛ provider, և՛ consumer։
+
+Երբ account-ները share-ի մեջ դու ինքդ ես ավելացնում, դա կոչվում է **direct share**։ Այն աշխատում է միայն նույն region-ի account-ների միջև։ Թե ինչ անել ուրիշ region-ների դեպքում, բացատրված է 5.2.2 դասում։
+
+</Section>
+
+<Section id="create" title="Ինչպես ստեղծել share">
+
+Նոր share-ը դատարկ է։ Օբյեկտներն ավելացնում ես `GRANT … TO SHARE`-ով, ճիշտ ինչպես դերին իրավունք տալիս. նախ բազան, հետո schema-ն, հետո աղյուսակը։
+
+Փորձիր հրամանները դասավորել ճիշտ հերթականությամբ։ Մի մասը կատարում է provider-ը, մյուսը՝ consumer-ը։
+
+<ShareSteps />
+
+Ամբողջ script-ն այսպիսին է.
+
+```sql
+-- in the provider's account
+CREATE SHARE orders_share;
+GRANT USAGE ON DATABASE shop TO SHARE orders_share;
+GRANT USAGE ON SCHEMA shop.sales TO SHARE orders_share;
+GRANT SELECT ON TABLE shop.sales.orders TO SHARE orders_share;
+SHOW GRANTS TO SHARE orders_share;  -- check before opening
+ALTER SHARE orders_share ADD ACCOUNTS = partner.analytics;
+
+-- in the consumer's account; xy12345 is the provider
+CREATE DATABASE shop_data FROM SHARE xy12345.orders_share;
+GRANT IMPORTED PRIVILEGES ON DATABASE shop_data TO ROLE analyst;
+```
+
+Լռելյայն սա կարող է անել միայն `ACCOUNTADMIN`-ը։ Մյուս դերերին պետք են account-ի այս իրավունքները.
+
+- `CREATE SHARE`՝ share ստեղծելու համար
+- `MANAGE SHARE TARGET`՝ account-ներ ավելացնելու և հանելու համար
+- `IMPORT SHARE` և `CREATE DATABASE`՝ share-ից բազա ստեղծելու համար
+
+</Section>
+
+<Section id="consume" title="Ինչ է ստանում consumer-ը">
+
+Share-ից ստեղծված բազան սովորականի է նման, և դրա աղյուսակները կարող ես միացնել քոնոնց հետ։ Բայց այն միայն կարդալու համար է.
+
+- չես կարող տողեր փոխել կամ դրա մեջ օբյեկտներ ստեղծել
+- չես կարող այն clone անել, Time Travel օգտագործել կամ replication անել
+- ամեն share-ից կարող ես միայն մեկ բազա ստեղծել
+
+Սկզբում բազան տեսնում է միայն այն դերը, որն ստեղծել է այն։ `IMPORTED PRIVILEGES`-ը բացում է այն ուրիշ դերի համար, բայց միշտ ամբողջությամբ։
+
+Եթե ֆինանսների և մարքեթինգի բաժիններին տարբեր աղյուսակներ են պետք, provider-ը share-ի մեջ ավելացնում է **database role**-եր։ Այդ դեպքում consumer-ը դրանք տալիս է առանձին-առանձին.
+
+```sql
+GRANT DATABASE ROLE shop_data.finance TO ROLE accountant;
+```
+
+Share-ի աղյուսակի վրա կարող ես նաև stream ստեղծել, որ տեսնես միայն փոփոխությունները։ Այն ստեղծում ես քո բազայում, իսկ provider-ը նախ պետք է աղյուսակի համար միացնի change tracking-ը։
+
+</Section>
+
+<Section id="changes" title="Երբ provider-ը որևէ բան է փոխում">
+
+Consumer-ը կարդում է բնօրինակը, ուստի նոր տողերը միանգամից երևում են։ Նոր աղյուսակները՝ ոչ. provider-ը պետք է ամեն մեկն ավելացնի share-ի մեջ։ Future grant-ները share-երի համար չեն աշխատում։
+
+Երկու կողմում էլ փոփոխություններ արա և նայիր, թե ինչ են վերադարձնում consumer-ի հարցումները։
+
+<ShareSimulator />
+
+- Եթե աղյուսակը ջնջես և նույն անունով նորից ստեղծես, դա նոր օբյեկտ է։ Այն նորից ավելացրու share-ի մեջ։
+- Երբ account-ը հանում ես, դրա բազան անմիջապես դադարում է աշխատել։ Եթե account-ը վերադարձնես, consumer-ը պետք է բազան նորից ստեղծի։
+- `DROP SHARE`-ը նույնն անում է բոլոր consumer-ների հետ։ Մեկ աղյուսակ թաքցնելու համար հանիր միայն այն.
+
+```sql
+REVOKE SELECT ON TABLE shop.sales.refunds FROM SHARE orders_share;
+```
+
+</Section>
+
+<Section id="views" title="Տարբեր տողեր տարբեր գործընկերների համար">
+
+Ամեն գործընկերոջ համար առանձին աղյուսակ պետք չէ։ Բացիր մեկ **secure view**, որն ստուգում է, թե ով է հարցնում.
+
+```sql
+CREATE SECURE VIEW shop.partners.my_orders AS
+SELECT o.id, o.amount, o.created_at
+FROM shop.sales.orders o
+JOIN shop.sales.partner_access a ON a.partner_id = o.partner_id
+WHERE a.account = CURRENT_ACCOUNT();
+```
+
+`CURRENT_ACCOUNT()`-ը վերադարձնում է այն account-ը, որը կատարում է հարցումը։ Բուն աղյուսակները share-ի մեջ չեն մտնում, ուստի գործընկերները չեն տեսնում ո՛չ դրանք, ո՛չ view-ի սահմանումը։ Այստեղ մի՛ օգտագործիր `CURRENT_ROLE` և `CURRENT_USER`. consumer-ի դերերն ու օգտատերերը քեզ հայտնի չեն, և view-ը չի աշխատի։
+
+Մինչև բացելը view-ին նայիր գործընկերոջ աչքերով.
+
+```sql
+ALTER SESSION SET SIMULATED_DATA_SHARING_CONSUMER = ab67890;
+SELECT * FROM shop.partners.my_orders;
+```
+
+- Լռելյայն share-ն ընդունում է միայն secure view-եր։ Սովորական view-ի համար պետք է `SECURE_OBJECTS_ONLY = FALSE` ունեցող share, և նախկին արժեքը վերադարձնել չես կարող։
+- Մեկ share-ին `USAGE` կարող ես տալ միայն մեկ բազայի համար։ Եթե view-ը կարդում է նաև ուրիշ բազաներ, դրանցից ամեն մեկի համար տուր `REFERENCE_USAGE`։
+
+</Section>
+
+<Section id="reader" title="Երբ գործընկերը Snowflake-ի account չունի">
+
+Տվյալներով կարող են կիսվել միայն Snowflake-ի account-ները։ Եթե գործընկերը Snowflake-ի հաճախորդ չէ, provider-ը նրա համար ստեղծում է **reader account**.
+
+```sql
+CREATE MANAGED ACCOUNT partner_reader
+  ADMIN_NAME = partner_admin,
+  ADMIN_PASSWORD = '<password>',
+  TYPE = READER;
+```
+
+| | Սովորական account | Reader account |
+|---|---|---|
+| Ումն է | Գործընկերոջը | Provider-ինը |
+| Ով է վճարում warehouse-ների համար | Գործընկերը | Provider-ը |
+| Ում share-երն են հասանելի | Ցանկացած provider-ի | Միայն իր provider-ի |
+| Կարո՞ղ է տվյալ բեռնել և փոխել | Այո | Ոչ |
+| Ով է օգնում օգտատերերին | Snowflake-ի աջակցությունը | Provider-ը |
+
+Reader account-ի edition-ն ու region-ը նույնն են, ինչ provider-ինը։ Լռելյայն կարող ես ունենալ մինչև 75 այդպիսի account։
+
+Հետո account-ն ավելացնում ես share-ի մեջ։ Դրա ներսում դեռ պետք է ստեղծել warehouse, օգտատերեր և share-ից բազա։ Այնտեղի warehouse-ը կարող է քո հաշվին անսահմանափակ credit ծախսել, ուստի միանգամից resource monitor դիր։
+
+Եթե գործընկերն ուզում է նաև իր տվյալները բեռնել, նրան սովորական account է պետք։
+
+</Section>
+
+<Traps>
+- Consumer-ը վճարում է իր warehouse-ի համար, բայց ոչ պահպանման։ Reader account-ի դեպքում երկուսի համար էլ վճարում է provider-ը։
+- Նոր տողերը consumer-ին ինքնուրույն են հասնում։ Նոր աղյուսակները՝ ոչ. դրանց պետք է `GRANT … TO SHARE`։
+- Direct share-ն աշխատում է միայն մեկ region-ի ներսում։
+- Share-ից ստեղծված բազան clone անել չես կարող, և դրա համար Time Travel չկա։
+- Reader account-ը տվյալներ ստանում է միայն այն provider-ից, որն ստեղծել է այն։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Consumer-ը վճարում է իր համար բացված աղյուսակների պահպանման համար։">
+Տվյալները մնում են provider-ի account-ում, և պահպանման համար վճարում է նա։ Consumer-ը վճարում է միայն իր warehouse-ների համար։
+</Check>
+
+<Check answer={true} statement="Եթե provider-ն account-ը հանի share-ից և հետո վերադարձնի, consumer-ը պետք է բազան նորից ստեղծի։">
+Account-ը հանելիս բազան դադարում է աշխատել, և account-ը վերադարձնելը բազան չի վերականգնում։
+</Check>
+
+<Check answer={false} statement="Reader account-ի օգտատերը կարող է այնտեղ բեռնել իր ֆայլը և միացնել բացված տվյալներին։">
+Reader account-ում տվյալներ բեռնել կամ փոխել չի կարելի։ Դրա համար սովորական account է պետք։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Ինչպես է աշխատում Secure Data Sharing-ը](https://docs.snowflake.com/en/user-guide/data-sharing-intro)
+- [Share-երի ստեղծումն ու կարգավորումը](https://docs.snowflake.com/en/user-guide/data-sharing-provider)
+- [Ստացված տվյալների օգտագործումը](https://docs.snowflake.com/en/user-guide/data-share-consumers)
+- [Data sharing-ի իրավունքները](https://docs.snowflake.com/en/user-guide/security-access-privileges-shares)
+- [Secure օբյեկտները share-ում](https://docs.snowflake.com/en/user-guide/data-sharing-secure-views)
+- [Տվյալներ մի քանի բազայից](https://docs.snowflake.com/en/user-guide/data-sharing-multiple-db)
+- [Reader account-ներ](https://docs.snowflake.com/en/user-guide/data-sharing-reader-create)
+</Docs>

@@ -1,0 +1,180 @@
+<Goals>
+- explain how another account reads your data without a copy, and who pays for what
+- create a share in the right order and open it in the consumer's account
+- say what the consumer sees after each change on the provider's side
+- show every partner only its own rows
+- decide when a partner needs a reader account
+</Goals>
+
+<Section id="idea" title="Access instead of a copy">
+
+A partner wants to query your orders. You could send files every night, but then there are two versions of the data, and someone has to keep them the same. **Secure Data Sharing** works differently: the partner reads your table itself. Nothing is copied or moved.
+
+| | Provider | Consumer |
+|---|---|---|
+| What it does | Chooses the objects and the accounts | Creates a database from the share |
+| What it pays for | Storage | Its own warehouses |
+| What it can do with the data | Everything | Only read |
+
+What exactly is shared and with whom is written in an object called a **share**. An account can have any number of shares, and it can be a provider and a consumer at the same time.
+
+When you add accounts to a share yourself, it is called a **direct share**. It works only between accounts in the same region. Lesson 5.2.2 explains what to do with other regions.
+
+</Section>
+
+<Section id="create" title="How to create a share">
+
+A new share is empty. Objects are added to it with `GRANT … TO SHARE`, just like privileges are granted to a role: first the database, then the schema, then the table.
+
+Try to put the commands in order. Some are run by the provider, others by the consumer.
+
+<ShareSteps />
+
+The whole script looks like this:
+
+```sql
+-- in the provider's account
+CREATE SHARE orders_share;
+GRANT USAGE ON DATABASE shop TO SHARE orders_share;
+GRANT USAGE ON SCHEMA shop.sales TO SHARE orders_share;
+GRANT SELECT ON TABLE shop.sales.orders TO SHARE orders_share;
+SHOW GRANTS TO SHARE orders_share;  -- check before opening
+ALTER SHARE orders_share ADD ACCOUNTS = partner.analytics;
+
+-- in the consumer's account; xy12345 is the provider
+CREATE DATABASE shop_data FROM SHARE xy12345.orders_share;
+GRANT IMPORTED PRIVILEGES ON DATABASE shop_data TO ROLE analyst;
+```
+
+By default only `ACCOUNTADMIN` can do this. Other roles need these privileges on the account:
+
+- `CREATE SHARE` to create a share
+- `MANAGE SHARE TARGET` to add and remove accounts
+- `IMPORT SHARE` and `CREATE DATABASE` to create a database from a share
+
+</Section>
+
+<Section id="consume" title="What the consumer gets">
+
+A database from a share looks like an ordinary one, and you can join its tables with your own. But it is read-only:
+
+- you can't change rows or create objects in it
+- you can't clone it, use Time Travel or replicate it
+- you can create only one database from each share
+
+At first only the role that created the database can see it. `IMPORTED PRIVILEGES` opens it to another role, but always as a whole.
+
+If finance and marketing need different tables, the provider adds **database roles** to the share. Then the consumer grants each of them separately:
+
+```sql
+GRANT DATABASE ROLE shop_data.finance TO ROLE accountant;
+```
+
+You can also create a stream on a shared table to see only the changes. You create it in your own database, and the provider has to turn on change tracking for the table first.
+
+</Section>
+
+<Section id="changes" title="When the provider changes something">
+
+The consumer reads the original, so new rows are visible at once. New tables are not: the provider has to add each one to the share. Future grants don't work for shares.
+
+Make changes on both sides and watch what the consumer's queries return.
+
+<ShareSimulator />
+
+- If you drop a table and create it again with the same name, it is a new object. Grant it to the share again.
+- When you remove an account, its database stops working immediately. If you add the account back, the consumer has to create the database again.
+- `DROP SHARE` does the same to all consumers. To hide one table, remove only that table:
+
+```sql
+REVOKE SELECT ON TABLE shop.sales.refunds FROM SHARE orders_share;
+```
+
+</Section>
+
+<Section id="views" title="Different rows for different partners">
+
+You don't need a separate table for every partner. Share one **secure view** that checks who is asking:
+
+```sql
+CREATE SECURE VIEW shop.partners.my_orders AS
+SELECT o.id, o.amount, o.created_at
+FROM shop.sales.orders o
+JOIN shop.sales.partner_access a ON a.partner_id = o.partner_id
+WHERE a.account = CURRENT_ACCOUNT();
+```
+
+`CURRENT_ACCOUNT()` returns the account that runs the query. The tables stay outside the share, so partners see neither them nor the definition of the view. Don't use `CURRENT_ROLE` and `CURRENT_USER` here: you don't know the consumer's roles and users, and the view will fail.
+
+Before sharing, look at the view as a partner would:
+
+```sql
+ALTER SESSION SET SIMULATED_DATA_SHARING_CONSUMER = ab67890;
+SELECT * FROM shop.partners.my_orders;
+```
+
+- By default a share accepts only secure views. An ordinary view needs a share with `SECURE_OBJECTS_ONLY = FALSE`, and you can't switch this back.
+- You can grant `USAGE` on only one database to a share. If the view also reads other databases, grant `REFERENCE_USAGE` on each of them.
+
+</Section>
+
+<Section id="reader" title="When the partner has no Snowflake account">
+
+Sharing works only between Snowflake accounts. For a partner who isn't a Snowflake customer, the provider creates a **reader account**:
+
+```sql
+CREATE MANAGED ACCOUNT partner_reader
+  ADMIN_NAME = partner_admin,
+  ADMIN_PASSWORD = '<password>',
+  TYPE = READER;
+```
+
+| | Full account | Reader account |
+|---|---|---|
+| Belongs to | The partner | The provider |
+| Who pays for warehouses | The partner | The provider |
+| Whose shares it can use | Any provider's | Only its own provider's |
+| Can load and change data | Yes | No |
+| Who helps users | Snowflake Support | The provider |
+
+A reader account has the same edition and region as the provider. By default you can have up to 75 of them.
+
+After that you add the account to a share. Inside it you still need to create a warehouse, users and a database from the share. A warehouse there can spend an unlimited number of credits at your cost, so set a resource monitor right away.
+
+If the partner also wants to load its own data, it needs a full account.
+
+</Section>
+
+<Traps>
+- A consumer pays for its warehouse, not for storage. With a reader account, the provider pays for both.
+- New rows reach the consumer by themselves. New tables don't: they need `GRANT … TO SHARE`.
+- A direct share works only within one region.
+- A shared database can't be cloned, and it has no Time Travel.
+- A reader account gets data only from the provider that created it.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="The consumer pays for storing the tables that were shared with it.">
+The data stays in the provider's account, and the provider pays for storage. The consumer pays only for its warehouses.
+</Check>
+
+<Check answer={true} statement="If the provider removes an account from a share and adds it back, the consumer has to create the database again.">
+Removing the account invalidates the database, and adding the account back doesn't restore it.
+</Check>
+
+<Check answer={false} statement="A user of a reader account can load their own file there and join it with the shared data.">
+Loading and changing data isn't allowed in a reader account. That takes a full account.
+</Check>
+
+</Checks>
+
+<Docs>
+- [About Secure Data Sharing](https://docs.snowflake.com/en/user-guide/data-sharing-intro)
+- [Create and configure shares](https://docs.snowflake.com/en/user-guide/data-sharing-provider)
+- [Consume imported data](https://docs.snowflake.com/en/user-guide/data-share-consumers)
+- [Privileges for sharing](https://docs.snowflake.com/en/user-guide/security-access-privileges-shares)
+- [Secure objects in a share](https://docs.snowflake.com/en/user-guide/data-sharing-secure-views)
+- [Share data from multiple databases](https://docs.snowflake.com/en/user-guide/data-sharing-multiple-db)
+- [Reader accounts](https://docs.snowflake.com/en/user-guide/data-sharing-reader-create)
+</Docs>

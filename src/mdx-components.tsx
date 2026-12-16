@@ -1,6 +1,7 @@
 import type { MDXComponents } from 'mdx/types';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { AppPermissions } from '@/components/interactive/AppPermissions';
 import { Check } from '@/components/interactive/Check';
 import { CloneStorage } from '@/components/interactive/CloneStorage';
 import { ClusterTimeline } from '@/components/interactive/ClusterTimeline';
@@ -9,11 +10,14 @@ import { EditionPicker } from '@/components/interactive/EditionPicker';
 import { FrameViewer } from '@/components/interactive/FrameViewer';
 import { LagBuilder } from '@/components/interactive/LagBuilder';
 import { LayerMap } from '@/components/interactive/LayerMap';
+import { ListingAdvisor } from '@/components/interactive/ListingAdvisor';
 import { LoadSimulator } from '@/components/interactive/LoadSimulator';
 import { LocationChecker } from '@/components/interactive/LocationChecker';
 import { PathFinder } from '@/components/interactive/PathFinder';
 import { RetentionTimeline } from '@/components/interactive/RetentionTimeline';
 import { Scenarios } from '@/components/interactive/Scenarios';
+import { ShareSimulator } from '@/components/interactive/ShareSimulator';
+import { ShareSteps } from '@/components/interactive/ShareSteps';
 import { StageBuilder } from '@/components/interactive/StageBuilder';
 import { StreamPlayer } from '@/components/interactive/StreamPlayer';
 import { UnloadBuilder } from '@/components/interactive/UnloadBuilder';
@@ -92,6 +96,10 @@ const components: MDXComponents = {
   PathFinder,
   RetentionTimeline,
   CloneStorage,
+  ShareSteps,
+  ShareSimulator,
+  ListingAdvisor,
+  AppPermissions,
   // Wide tables scroll on their own instead of stretching the page.
   table: (props) => (
     <div className="my-5 overflow-x-auto">

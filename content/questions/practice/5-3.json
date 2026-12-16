@@ -1,0 +1,1680 @@
+[
+  {
+    "id": "5.3-01",
+    "ref": "5.3.1#listing",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/guides-overview-sharing",
+    "text": {
+      "hy": "Ի՞նչ կարող է անել listing-ը, որ direct share-ը չի կարող։",
+      "ru": "Что умеет listing, но не умеет direct share?",
+      "en": "What can a listing do that a direct share can’t?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Թույլ տալ consumer-ին փոխել բացված աղյուսակները",
+          "ru": "Дать consumer изменять открытые таблицы",
+          "en": "Let the consumer change the shared tables"
+        },
+        "why": {
+          "hy": "Երկու դեպքում էլ consumer-ը միայն կարդում է։",
+          "ru": "В обоих случаях consumer только читает.",
+          "en": "The consumer only reads in both cases."
+        }
+      },
+      {
+        "text": {
+          "hy": "Անվճար դարձնել consumer-ի հարցումները",
+          "ru": "Сделать запросы consumer бесплатными",
+          "en": "Make the consumer’s queries free"
+        },
+        "why": {
+          "hy": "Consumer-ն ամեն դեպքում վճարում է իր warehouse-ի համար։",
+          "ru": "Consumer всё равно платит за свой warehouse.",
+          "en": "The consumer still pays for its warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տվյալները հասցնել ուրիշ region և ցույց տալ օգտագործման վիճակագրությունը",
+          "ru": "Доставить данные в другой регион и показать статистику использования",
+          "en": "Deliver data to another region and show usage statistics"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Direct share-ն աշխատում է մեկ region-ում և վիճակագրություն չի տալիս։",
+          "ru": "Direct share работает в одном регионе и не даёт статистики.",
+          "en": "A direct share works in one region and gives no statistics."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տվյալները բացել ուրիշ կազմակերպության account-ի համար",
+          "ru": "Открыть данные аккаунту другой организации",
+          "en": "Share with an account of another organization"
+        },
+        "why": {
+          "hy": "Direct share-ն էլ կարող է դա անել։",
+          "ru": "Direct share это тоже умеет.",
+          "en": "A direct share can do this too."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-02",
+    "ref": "5.3.1#listing",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-listings-creating-publishing",
+    "text": {
+      "hy": "Քո region-ի գործընկերը տվյալները ստանում է direct share-ով։ Հիմա ուզում ես տեսնել, թե ինչ հաճախականությամբ է նա հարցումներ անում։ Ի՞նչ ես անում։",
+      "ru": "Партнёр в вашем регионе получает данные через direct share. Теперь вы хотите видеть, как часто он делает запросы. Что сделать?",
+      "en": "A partner in your region gets data by direct share. Now you want to see how often it runs queries. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Share-ը դարձնել private listing",
+          "ru": "Превратить share в private listing",
+          "en": "Turn the share into a private listing"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Գործընկերը մուտքը չի կորցնի, իսկ դու վիճակագրությունը կտեսնես հրապարակման օրվանից։",
+          "ru": "Партнёр сохранит доступ, а вы увидите статистику со дня публикации.",
+          "en": "The partner keeps access, and you see statistics from the day of publishing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նայել քո QUERY_HISTORY-ն",
+          "ru": "Посмотреть свой QUERY_HISTORY",
+          "en": "Query your own QUERY_HISTORY"
+        },
+        "why": {
+          "hy": "Գործընկերոջ հարցումները կատարվում են իր account-ում, և քո պատմության մեջ դրանք չկան։",
+          "ru": "Запросы партнёра выполняются в его аккаунте, и в вашей истории их нет.",
+          "en": "The partner’s queries run in its account and aren’t in your history."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործընկերոջը տալ share-ի OWNERSHIP",
+          "ru": "Выдать партнёру OWNERSHIP на share",
+          "en": "Grant the partner OWNERSHIP on the share"
+        },
+        "why": {
+          "hy": "Share-ի OWNERSHIP-ը փոխանցել հնարավոր չէ, և այն վիճակագրություն չի տալիս։",
+          "ru": "Владение share передать нельзя, и статистики оно не даёт.",
+          "en": "Ownership of a share can’t be transferred, and it gives no statistics."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործընկերոջը տեղափոխել reader account",
+          "ru": "Перевести партнёра на reader account",
+          "en": "Move the partner to a reader account"
+        },
+        "why": {
+          "hy": "Այդ դեպքում դու կվճարեիր նրա warehouse-ի համար։ Reader account-ը նրանց համար է, ովքեր Snowflake չունեն։",
+          "ru": "Тогда за его warehouse платили бы вы. Reader account нужен тем, у кого нет Snowflake.",
+          "en": "Then you would pay for its warehouse. A reader account is for those without Snowflake."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-03",
+    "ref": "5.3.1#listing",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/guides-overview-sharing",
+    "text": {
+      "hy": "Ընտրում ես direct share-ի և listing-ի միջև։ Ո՞ր երկու պահանջի դեպքում է պետք listing։",
+      "ru": "Вы выбираете между direct share и listing. Какие два требования означают, что нужен listing?",
+      "en": "You are choosing between a direct share and a listing. Which two requirements call for a listing?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Consumer-ը պետք է նոր տողերը միանգամից տեսնի",
+          "ru": "Consumer должен сразу видеть новые строки",
+          "en": "The consumer must see new rows at once"
+        },
+        "why": {
+          "hy": "Մեկ region-ում direct share-ն էլ է դա անում։",
+          "ru": "В одном регионе direct share тоже это даёт.",
+          "en": "In one region a direct share does this too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Consumer-ն ուրիշ cloud-ում է",
+          "ru": "Consumer находится в другом облаке",
+          "en": "The consumer is in another cloud"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Listing-ը տվյալներն այնտեղ կհասցնի auto-fulfillment-ով։",
+          "ru": "Listing доставит туда данные через auto-fulfillment.",
+          "en": "A listing delivers data there with auto-fulfillment."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պետք է միայն secure view բացել",
+          "ru": "Открыть нужно только secure view",
+          "en": "Only a secure view must be shared"
+        },
+        "why": {
+          "hy": "Secure view կարող է լինել և՛ direct share-ի, և՛ listing-ի մեջ։",
+          "ru": "Secure view может быть и в direct share, и в listing.",
+          "en": "Both a direct share and a listing can contain a secure view."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մուտքը պետք է վճարովի լինի",
+          "ru": "Доступ должен быть платным",
+          "en": "Access must be paid"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Direct share-ը consumer-ից գումար վերցնելու ձև չունի։",
+          "ru": "В direct share нет способа брать плату с consumer.",
+          "en": "A direct share has no way to charge the consumer."
+        }
+      },
+      {
+        "text": {
+          "hy": "Consumer-ն ուրիշ կազմակերպությունից է",
+          "ru": "Consumer из другой организации",
+          "en": "The consumer is in another organization"
+        },
+        "why": {
+          "hy": "Direct share-ը մեկ կազմակերպությամբ չի սահմանափակվում։",
+          "ru": "Direct share не ограничен одной организацией.",
+          "en": "A direct share isn’t limited to one organization."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-04",
+    "ref": "5.3.1#listing",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-listings-creating-publishing",
+    "text": {
+      "hy": "Քո direct share-ն ակտիվ օգտագործում են հինգ consumer։ Ուզում ես նրանցից գումար վերցնել և այդ share-ը դարձնել վճարովի listing։ Ի՞նչ տեղի կունենա։",
+      "ru": "Ваш direct share активно используют пять consumers. Вы хотите брать с них плату и превратить этот share в платный listing. Что произойдёт?",
+      "en": "Five consumers actively use your direct share. You want to start charging them and turn this share into a paid listing. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Consumer-ները հաշիվներ կստանան անցած ամիսների համար",
+          "ru": "Consumers получат счета за прошлые месяцы",
+          "en": "The consumers get invoices for past months"
+        },
+        "why": {
+          "hy": "Listing-ը գումար չի վերցնում հրապարակումից առաջվա ժամանակի համար։",
+          "ru": "Listing не берёт плату за время до публикации.",
+          "en": "A listing never charges for the time before it was published."
+        }
+      },
+      {
+        "text": {
+          "hy": "Share-ը կպատճենվի, իսկ հինը կջնջվի",
+          "ru": "Share скопируется, а старый удалится",
+          "en": "The share is copied, and the old one is deleted"
+        },
+        "why": {
+          "hy": "Փոխարկելիս մնում է նույն share-ը, այն չի պատճենվում։",
+          "ru": "При превращении остаётся тот же share, он не копируется.",
+          "en": "The conversion keeps the same share, it isn’t copied."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կստացվի, և մուտքը կշարունակվի առանց փոփոխության",
+          "ru": "Всё получится, доступ продолжится без изменений",
+          "en": "It works, and access continues without changes"
+        },
+        "why": {
+          "hy": "Այդպես է անվճար listing-ի դեպքում։",
+          "ru": "Так бывает с бесплатным listing.",
+          "en": "That is how it works for a free listing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դա հնարավոր չէ, քանի դեռ share-ն ակտիվ consumer-ներ ունի",
+          "ru": "Это невозможно, пока у share есть активные consumers",
+          "en": "It isn’t allowed while the share has active consumers"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդպիսի share-ը կարող է դառնալ միայն անվճար listing։",
+          "ru": "Такой share может стать только бесплатным listing.",
+          "en": "Such a share can become only a free listing."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-05",
+    "ref": "5.3.1#publish",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/collaboration/collaboration-listings-about",
+    "text": {
+      "hy": "Ո՞վ կարող է տեսնել private listing-ը։",
+      "ru": "Кто может видеть private listing?",
+      "en": "Who can see a private listing?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Provider-ի region-ի բոլոր account-ները",
+          "ru": "Все аккаунты в регионе provider",
+          "en": "All accounts in the provider’s region"
+        },
+        "why": {
+          "hy": "Region-ը կարևոր չէ. account-ները նշում է provider-ը։",
+          "ru": "Регион не важен: аккаунты указывает provider.",
+          "en": "The region doesn’t matter: the provider names the accounts."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն provider-ի նշած account-ները",
+          "ru": "Только аккаунты, которые указал provider",
+          "en": "Only the accounts the provider named"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բաց կատալոգում այն չկա։",
+          "ru": "В открытом каталоге его нет.",
+          "en": "It isn’t in the public catalog."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն provider-ի կազմակերպության account-ները",
+          "ru": "Только аккаунты организации provider",
+          "en": "Only accounts of the provider’s organization"
+        },
+        "why": {
+          "hy": "Դա organizational listing-ն է։ Private-ը կարող ես տալ ցանկացած կազմակերպության։",
+          "ru": "Это organizational listing. Private listing можно дать любой организации.",
+          "en": "That is an organizational listing. A private one can go to any organization."
+        }
+      },
+      {
+        "text": {
+          "hy": "Marketplace-ում բոլորը, բայց առանց գնի",
+          "ru": "Все в Marketplace, но без цены",
+          "en": "Everyone on the Marketplace, but without the price"
+        },
+        "why": {
+          "hy": "Private listing-ը Marketplace-ում ընդհանրապես չի երևում։",
+          "ru": "Private listing в Marketplace вообще не показывают.",
+          "en": "A private listing isn’t shown on the Marketplace at all."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-06",
+    "ref": "5.3.1#publish",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/collaboration/collaboration-listings-about",
+    "text": {
+      "hy": "Ի՞նչ է միանգամից տալիս consumer-ին limited trial listing-ը։",
+      "ru": "Что сразу даёт consumer limited trial listing?",
+      "en": "What does a limited trial listing give the consumer right away?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Տվյալների մի մասը կամ մուտք սահմանափակ ժամկետով",
+          "ru": "Часть данных или доступ на ограниченный срок",
+          "en": "Part of the data, or access for a limited time"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լրիվ մուտքի համար consumer-ը հարցում է ուղարկում, և որոշում է provider-ը։",
+          "ru": "Для полного доступа consumer отправляет запрос, а решает provider.",
+          "en": "For full access the consumer sends a request, and the provider decides."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամբողջ պրոդուկտը՝ զեղչով",
+          "ru": "Весь продукт со скидкой",
+          "en": "The full product with a discount"
+        },
+        "why": {
+          "hy": "Limited trial-ը ոչինչ չարժե, բայց մուտքը սահմանափակ է։",
+          "ru": "Limited trial ничего не стоит, но доступ ограничен.",
+          "en": "A limited trial costs nothing, but access is limited."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն նկարագրությունը՝ առանց տվյալների",
+          "ru": "Только описание, без данных",
+          "en": "Only the description, without any data"
+        },
+        "why": {
+          "hy": "Նկարագրությունը երևում է դրանից առաջ էլ։ Փորձնական մուտքը տվյալներ է տալիս։",
+          "ru": "Описание видно и до этого. Пробный доступ даёт данные.",
+          "en": "The description is visible before that. The trial gives data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տվյալները նորից հրապարակելու իրավունք",
+          "ru": "Право опубликовать данные снова",
+          "en": "The right to publish the data again"
+        },
+        "why": {
+          "hy": "Խոսքը պրոդուկտը փորձելու մասին է, ոչ թե ուրիշին փոխանցելու։",
+          "ru": "Речь о том, чтобы попробовать продукт, а не передать его дальше.",
+          "en": "This is about trying the product, not about resharing."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-07",
+    "ref": "5.3.1#publish",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-listings-pricing-model",
+    "text": {
+      "hy": "Provider-ն ուզում է, որ consumer-ները վճարեն միայն այն ամիսների համար, երբ հարցումներ են արել։ Ո՞ր մոդելն է հարմար։",
+      "ru": "Provider хочет, чтобы consumers платили только за те месяцы, когда делали запросы. Какая модель подходит?",
+      "en": "A provider wants consumers to pay only for the months in which they ran queries. Which model fits?"
+    },
+    "options": [
+      {
+        "text": "Flat fee",
+        "why": {
+          "hy": "Consumer-ը նախապես վճարում է ամբողջ ժամկետի համար՝ անկախ հարցումներից։",
+          "ru": "Consumer платит вперёд за весь срок, даже если запросов нет.",
+          "en": "The consumer pays in advance for the whole term, whether it runs queries or not."
+        }
+      },
+      {
+        "text": "Limited trial",
+        "why": {
+          "hy": "Սա մուտքի ձև է, ոչ թե վճարման մոդել։",
+          "ru": "Это вид доступа, а не модель оплаты.",
+          "en": "This is a way of access, not a pricing model."
+        }
+      },
+      {
+        "text": "Auto-fulfillment",
+        "why": {
+          "hy": "Այն տվյալները հասցնում է ուրիշ region-ներ, և դրա համար վճարում է provider-ը։",
+          "ru": "Он доставляет данные в другие регионы, и платит за него provider.",
+          "en": "It delivers data to other regions, and the provider pays for it."
+        }
+      },
+      {
+        "text": "Usage-based",
+        "correct": true,
+        "why": {
+          "hy": "Հաշիվը գալիս է այն ամսից հետո, երբ օգտագործում է եղել։ Վճարը կարող է լինել ամսական, ամեն հարցման համար կամ երկուսն էլ։",
+          "ru": "Счёт приходит после месяца, в котором были запросы. Платить можно за месяц, за запрос или за то и другое.",
+          "en": "The bill comes after a month with usage. It can be per month, per query or both."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-08",
+    "ref": "5.3.1#publish",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-listings-privileges",
+    "text": {
+      "hy": "partner_manager դերը պետք է ինքը listing-ներ ստեղծի՝ առանց ACCOUNTADMIN-ի։ Share-ը պատրաստ է և պատկանում է այդ դերին։ Account-ի ո՞ր իրավունքն է պակասում։",
+      "ru": "Роль partner_manager должна сама создавать listings, без ACCOUNTADMIN. Share готов, и роль им владеет. Какого права на аккаунт не хватает?",
+      "en": "The role partner_manager has to create listings on its own, without ACCOUNTADMIN. The share is ready, and the role owns it. Which privilege on the account is missing?"
+    },
+    "options": [
+      {
+        "text": "IMPORT SHARE",
+        "why": {
+          "hy": "Դա պետք է consumer-ի դերին՝ listing ստանալու համար։",
+          "ru": "Оно нужно роли consumer, чтобы получить listing.",
+          "en": "The consumer’s role needs it to get a listing."
+        }
+      },
+      {
+        "text": "PURCHASE DATA EXCHANGE LISTING",
+        "why": {
+          "hy": "Այն թույլ է տալիս consumer-ին վճարովի listing գնել։",
+          "ru": "Оно позволяет consumer купить платный listing.",
+          "en": "It lets a consumer buy a paid listing."
+        }
+      },
+      {
+        "text": "CREATE LISTING",
+        "correct": true,
+        "why": {
+          "hy": "Սկզբում այն միայն ACCOUNTADMIN-ն ունի, բայց կարելի է տալ ուրիշ դերի։",
+          "ru": "Сначала оно есть только у ACCOUNTADMIN, но его можно выдать другой роли.",
+          "en": "At first only ACCOUNTADMIN has it, but it can be granted to another role."
+        }
+      },
+      {
+        "text": "CREATE DATABASE",
+        "why": {
+          "hy": "Դա պետք է consumer-ի կողմում՝ listing-ից ստացվող բազայի համար։",
+          "ru": "Оно нужно на стороне consumer, для базы из listing.",
+          "en": "It is needed on the consumer’s side, for the database created from the listing."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-09",
+    "ref": "5.3.1#publish",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-becoming",
+    "text": {
+      "hy": "Անվճար private listing ես պատրաստում մեկ գործընկերոջ համար։ Ինչի՞ կարիք չկա։",
+      "ru": "Вы готовите бесплатный private listing для одного партнёра. Без чего можно обойтись?",
+      "en": "You are preparing a free private listing for one partner. What can you skip?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Օբյեկտներով share-ի",
+          "ru": "Без share с объектами",
+          "en": "A share with the objects"
+        },
+        "why": {
+          "hy": "Listing-ը կցվում է share-ին, ուստի այն պետք է։",
+          "ru": "Listing прикрепляется к share, поэтому он нужен.",
+          "en": "The listing is attached to a share, so you need one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Provider-ի հաստատված պրոֆիլի",
+          "ru": "Без одобренного профиля provider",
+          "en": "An approved provider profile"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն պետք է Marketplace-ի և վճարովի listing-ների համար։",
+          "ru": "Он нужен для Marketplace и для платных listings.",
+          "en": "It is needed for the Marketplace and for paid listings."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործընկերոջ account-ի անվան",
+          "ru": "Без имени аккаунта партнёра",
+          "en": "The partner’s account name"
+        },
+        "why": {
+          "hy": "Private listing-ը տեսնում են միայն նշված account-ները, ուստի անունը պետք է։",
+          "ru": "Private listing видят только указанные аккаунты, поэтому имя нужно.",
+          "en": "A private listing is visible only to the named accounts, so you have to name one."
+        }
+      },
+      {
+        "text": {
+          "hy": "CREATE LISTING իրավունքի",
+          "ru": "Без права CREATE LISTING",
+          "en": "The CREATE LISTING privilege"
+        },
+        "why": {
+          "hy": "Այն պետք է ցանկացած listing-ի համար։ ACCOUNTADMIN-ը լռելյայն ունի։",
+          "ru": "Оно нужно для любого listing. У ACCOUNTADMIN оно есть по умолчанию.",
+          "en": "Every listing takes it. ACCOUNTADMIN has it by default."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-10",
+    "ref": "5.3.1#publish",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-becoming",
+    "text": {
+      "hy": "Ստարտափը փորձարկում է Snowflake-ը trial account-ով և ուզում է իր տվյալները հրապարակել Marketplace-ում։ Ի՞նչ է նախ պետք։",
+      "ru": "Стартап пробует Snowflake на trial account и хочет опубликовать свои данные в Marketplace. Что нужно сделать сначала?",
+      "en": "A startup is trying Snowflake on a trial account and wants to publish its data on the Marketplace. What does it need first?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Անցնել լիարժեք account-ի",
+          "ru": "Перейти на полноценный аккаунт",
+          "en": "Switch to a full account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Trial account-ից Marketplace-ում հրապարակել հնարավոր չէ։",
+          "ru": "Из trial account публиковать в Marketplace нельзя.",
+          "en": "Trial accounts can’t publish on the Marketplace."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստեղծել reader account",
+          "ru": "Создать reader account",
+          "en": "Create a reader account"
+        },
+        "why": {
+          "hy": "Reader account-ը կարող է միայն կարդալ իր provider-ի տվյալները։",
+          "ru": "Reader account может только читать данные своего provider.",
+          "en": "A reader account can only read data from its provider."
+        }
+      },
+      {
+        "text": {
+          "hy": "Data Exchange պահանջել",
+          "ru": "Запросить Data Exchange",
+          "en": "Request a Data Exchange"
+        },
+        "why": {
+          "hy": "Դա առանձին փակ հարթակ է և Marketplace-ի համար պետք չէ։",
+          "ru": "Это отдельная закрытая площадка, для Marketplace она не нужна.",
+          "en": "It is a separate closed hub and isn’t needed for the Marketplace."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տվյալները պատճենել բոլոր region-ներ",
+          "ru": "Реплицировать данные во все регионы",
+          "en": "Replicate the data to every region"
+        },
+        "why": {
+          "hy": "Տվյալները կհասցնի auto-fulfillment-ը, երբ consumer հայտնվի։",
+          "ru": "Данные доставит auto-fulfillment, когда появится consumer.",
+          "en": "Auto-fulfillment delivers the data when a consumer appears."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-11",
+    "ref": "5.3.1#regions",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-listings-auto-fulfillment",
+    "text": {
+      "hy": "Ի՞նչ է անում Cross-Cloud Auto-Fulfillment-ը։",
+      "ru": "Что делает Cross-Cloud Auto-Fulfillment?",
+      "en": "What does Cross-Cloud Auto-Fulfillment do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հաստատում է consumer-ների լրիվ մուտքի հարցումները",
+          "ru": "Одобряет запросы consumers на полный доступ",
+          "en": "Approves consumers’ requests for full access"
+        },
+        "why": {
+          "hy": "Այդպիսի հարցումների վերաբերյալ որոշում է provider-ը։",
+          "ru": "По таким запросам решает provider.",
+          "en": "The provider decides on such requests."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն consumer-ի համար warehouse է միացնում",
+          "ru": "Запускает warehouse для каждого consumer",
+          "en": "Starts a warehouse for each consumer"
+        },
+        "why": {
+          "hy": "Consumer-ները հարցումները կատարում են իրենց warehouse-ներով։",
+          "ru": "Consumers выполняют запросы на своих warehouses.",
+          "en": "Consumers run queries on their own warehouses."
+        }
+      },
+      {
+        "text": {
+          "hy": "Consumer-ի account-ը տեղափոխում է provider-ի region",
+          "ru": "Переносит аккаунт consumer в регион provider",
+          "en": "Moves the consumer’s account to the provider’s region"
+        },
+        "why": {
+          "hy": "Account-ը մնում է իր տեղում։ Պատճենվում են տվյալները։",
+          "ru": "Аккаунт остаётся на месте. Копируются данные.",
+          "en": "The account stays where it is. The data is copied."
+        }
+      },
+      {
+        "text": {
+          "hy": "Listing-ի տվյալները պատճենում է consumer-ների region-ներ",
+          "ru": "Копирует данные listing в регионы его consumers",
+          "en": "Copies the listing’s data to the regions of its consumers"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Replication կարգավորել կամ այնտեղ account ստեղծել պետք չէ։",
+          "ru": "Настраивать репликацию и создавать там аккаунты не нужно.",
+          "en": "You don’t have to set up replication or accounts there."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-12",
+    "ref": "5.3.1#regions",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-understand-cost-auto-fulfillment",
+    "text": {
+      "hy": "ԱՄՆ-ի provider-ն անվճար listing ունի։ Այն ստացել է Ճապոնիայի consumer-ը։ Ո՞վ է վճարում տվյալները Ճապոնիա պատճենելու և այնտեղ պահելու համար։",
+      "ru": "У provider в США есть бесплатный listing. Его получил consumer в Японии. Кто платит за копирование данных в Японию и их хранение там?",
+      "en": "A provider in the US has a free listing. A consumer in Japan got it. Who pays for copying the data to Japan and storing it there?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Consumer-ը",
+          "ru": "Consumer",
+          "en": "The consumer"
+        },
+        "why": {
+          "hy": "Consumer-ը վճարում է միայն իր warehouse-ի համար։",
+          "ru": "Consumer платит только за свой warehouse.",
+          "en": "The consumer pays only for its own warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ը, քանի որ listing-ն անվճար է",
+          "ru": "Snowflake, потому что listing бесплатный",
+          "en": "Snowflake, because the listing is free"
+        },
+        "why": {
+          "hy": "Անվճար նշանակում է, որ consumer-ից մուտքի համար գումար չեն վերցնում։",
+          "ru": "«Бесплатный» значит, что с consumer не берут плату за доступ.",
+          "en": "Free means that the consumer isn’t charged for access."
+        }
+      },
+      {
+        "text": {
+          "hy": "Provider-ը",
+          "ru": "Provider",
+          "en": "The provider"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Provider-ը վճարում է հաշվարկի, պահպանման և տվյալների փոխանցման համար։",
+          "ru": "Provider платит за вычисления, хранение и передачу данных.",
+          "en": "The provider pays for compute, storage and data transfer."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսը՝ կիսով չափ",
+          "ru": "Оба, поровну",
+          "en": "Both, half each"
+        },
+        "why": {
+          "hy": "Այս ծախսերը չեն կիսվում. դրանք provider-ինն են։",
+          "ru": "Эти расходы не делятся: они идут provider.",
+          "en": "These costs aren’t split: they go to the provider."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-13",
+    "ref": "5.3.1#regions",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-listings-auto-fulfillment",
+    "text": {
+      "hy": "Որտե՞ղ է Snowflake-ը դնում տվյալների պատճենը, երբ listing-ը հասցնում է ուրիշ region։",
+      "ru": "Куда Snowflake помещает копию данных, когда доставляет listing в другой регион?",
+      "en": "Where does Snowflake put the copy of the data when a listing is delivered to another region?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Consumer-ի account-ում",
+          "ru": "В аккаунт consumer",
+          "en": "Into the consumer’s account"
+        },
+        "why": {
+          "hy": "Consumer-ը ստանում է միայն կարդալու բազա, իսկ բուն տվյալներն այնտեղ չեն պահվում։",
+          "ru": "Consumer получает базу только для чтения, а сами данные там не хранятся.",
+          "en": "The consumer gets a read-only database, and the data itself isn’t stored there."
+        }
+      },
+      {
+        "text": {
+          "hy": "Secure share area-ում, որը կառավարում է Snowflake-ը",
+          "ru": "В secure share area, которой управляет Snowflake",
+          "en": "Into a secure share area that Snowflake manages"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կազմակերպությունն ամեն region-ում մեկ այդպիսի տարածք ունի։",
+          "ru": "У организации одна такая область на регион.",
+          "en": "An organization has one such area per region."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն account-ում, որը provider-ը նախապես ստեղծել է այնտեղ",
+          "ru": "В аккаунт, который provider заранее создал там",
+          "en": "Into an account the provider created there in advance"
+        },
+        "why": {
+          "hy": "Այդպես է աշխատում ձեռքով կարգավորված replication-ը։",
+          "ru": "Так работает ручная репликация.",
+          "en": "That is how manual replication works."
+        }
+      },
+      {
+        "text": {
+          "hy": "Cloud-ի external stage-ում",
+          "ru": "Во внешний stage в облаке",
+          "en": "Into an external stage in the cloud"
+        },
+        "why": {
+          "hy": "Ֆայլեր չեն արտահանվում. աղյուսակները մնում են Snowflake-ի ներսում։",
+          "ru": "Файлы не выгружаются: таблицы остаются внутри Snowflake.",
+          "en": "No files are exported: tables stay inside Snowflake."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-14",
+    "ref": "5.3.1#regions",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-listings-auto-fulfillment",
+    "text": {
+      "hy": "Listing-ը թարմացվում է ամեն գիշեր։ Կեսօրին provider-ը տողեր է ավելացնում։ Մի consumer-ը provider-ի region-ում է, մյուսը՝ ուրիշում։ Ե՞րբ կտեսնեն տողերը։",
+      "ru": "Listing обновляется каждую ночь. В полдень provider добавил строки. Один consumer находится в регионе provider, другой — в ином. Когда они увидят строки?",
+      "en": "A listing is refreshed every night. At noon the provider adds rows. One consumer is in the provider’s region, another is in a different one. When do they see the rows?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Առաջինը՝ միանգամից, երկրորդը՝ գիշերային թարմացումից հետո",
+          "ru": "Первый сразу, второй после ночного обновления",
+          "en": "The first one at once, the second one after the nightly refresh"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Առաջինը կարդում է բնօրինակ աղյուսակները, երկրորդը՝ իր region-ի պատճենը։",
+          "ru": "Первый читает исходные таблицы, второй — копию в своём регионе.",
+          "en": "The first reads the original tables, the second reads a copy in its region."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ՝ միանգամից",
+          "ru": "Оба сразу",
+          "en": "Both at once"
+        },
+        "why": {
+          "hy": "Մյուս region-ում պատճեն է, և այն սպասում է թարմացման։",
+          "ru": "В другом регионе лежит копия, и она ждёт обновления.",
+          "en": "In the other region there is a copy, and it waits for the refresh."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ՝ գիշերային թարմացումից հետո",
+          "ru": "Оба после ночного обновления",
+          "en": "Both after the nightly refresh"
+        },
+        "why": {
+          "hy": "Provider-ի region-ում ոչինչ չի պատճենվում, ուստի սպասելու բան չկա։",
+          "ru": "В регионе provider ничего не копируется, поэтому ждать нечего.",
+          "en": "In the provider’s region nothing is copied, so there is nothing to wait for."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ՝ listing-ը նորից ստանալուց հետո",
+          "ru": "Оба после того, как снова получат listing",
+          "en": "Both after they get the listing again"
+        },
+        "why": {
+          "hy": "Listing-ը ստանում են մեկ անգամ։ Թարմացումներն ինքնուրույն են գալիս։",
+          "ru": "Listing получают один раз. Обновления приходят сами.",
+          "en": "A consumer gets a listing once. Updates come by themselves."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-15",
+    "ref": "5.3.1#regions",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-listings-auto-fulfillment",
+    "text": {
+      "hy": "Գիշերային բեռնումն ամեն օր տարբեր ժամի է ավարտվում։ Ուրիշ region-ների consumer-ները տվյալները պետք է ստանան անմիջապես դրանից հետո։ Ո՞րն է ամենահարմարը։",
+      "ru": "Ночная загрузка каждый день заканчивается в разное время. Consumers в других регионах должны получать данные сразу после неё. Что подойдёт лучше всего?",
+      "en": "The nightly load ends at a different time each day. Consumers in other regions must get the data right after it. What fits best?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Cron գրաֆիկ դնել կեսգիշերին",
+          "ru": "Задать расписание cron на полночь",
+          "en": "Set a cron schedule for midnight"
+        },
+        "why": {
+          "hy": "Կեսգիշերին բեռնումը դեռ կարող է ավարտված չլինել։",
+          "ru": "В полночь загрузка может ещё идти.",
+          "en": "At midnight the load may still be running."
+        }
+      },
+      {
+        "text": {
+          "hy": "8 օր ինտերվալ դնել",
+          "ru": "Задать интервал 8 дней",
+          "en": "Set an interval of 8 days"
+        },
+        "why": {
+          "hy": "Consumer-ները օրերով հին տվյալներ կտեսնեին։",
+          "ru": "Consumers несколько дней видели бы старые данные.",
+          "en": "Consumers would see old data for days."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն գիշեր նոր listing հրապարակել",
+          "ru": "Каждую ночь публиковать новый listing",
+          "en": "Publish a new listing every night"
+        },
+        "why": {
+          "hy": "Consumer-ները ստիպված կլինեին ամեն օր այն ստանալ։ Թարմացնելու համար նոր listing պետք չէ։",
+          "ru": "Consumers пришлось бы получать его каждый день. Для обновления новый listing не нужен.",
+          "en": "Consumers would have to get it every day. Updates don’t need a new listing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բեռնման վերջում կանչել SYSTEM$TRIGGER_LISTING_REFRESH",
+          "ru": "Вызвать SYSTEM$TRIGGER_LISTING_REFRESH в конце загрузки",
+          "en": "Call SYSTEM$TRIGGER_LISTING_REFRESH at the end of the load"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Թարմացումը կսկսվի, երբ տվյալները պատրաստ լինեն, ոչ թե ժամացույցով։",
+          "ru": "Обновление начнётся, когда данные готовы, а не по часам.",
+          "en": "The refresh starts when the data is ready, not by the clock."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-16",
+    "ref": "5.3.1#regions",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/provider-listings-auto-fulfillment",
+    "text": {
+      "hy": "Հրապարակային listing-ն առաջարկված է բոլոր region-ներում։ Provider-ը Ֆրանկֆուրտում է։ Մինչ այժմ այն ստացել են Տոկիոյի և Օրեգոնի consumer-ներ։ Քանի՞ region են պատճենվել տվյալները։",
+      "ru": "Открытый listing предложен во всех регионах. Provider находится во Франкфурте. Пока его получили consumers в Токио и Орегоне. В сколько регионов скопированы данные?",
+      "en": "A public listing is offered in all regions. The provider is in Frankfurt. So far consumers in Tokyo and Oregon have got it. To how many regions has the data been copied?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչ մի",
+          "ru": "Ни в один",
+          "en": "To none"
+        },
+        "why": {
+          "hy": "Առանց պատճենի ուրիշ region-ների consumer-ները չէին կարողանա կարդալ տվյալները։",
+          "ru": "Без копии consumers в других регионах не смогли бы читать данные.",
+          "en": "Without a copy, consumers in other regions couldn’t read the data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միանգամից բոլոր region-ները",
+          "ru": "Сразу во все регионы",
+          "en": "To all regions at once"
+        },
+        "why": {
+          "hy": "Տվյալները գնում են միայն այնտեղ, որտեղ ինչ-որ մեկն ստացել է listing-ը։",
+          "ru": "Данные попадают только туда, где кто-то получил listing.",
+          "en": "Data goes only to regions where someone got the listing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու",
+          "ru": "В два",
+          "en": "To two"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մեկական պատճեն Տոկիոյում և Օրեգոնում։ Ֆրանկֆուրտում բնօրինակն է։",
+          "ru": "По одной копии в Токио и Орегон. Во Франкфурте лежит оригинал.",
+          "en": "One copy each for Tokyo and Oregon. Frankfurt has the original."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ՝ երկու consumer-ի համար ընդհանուր",
+          "ru": "В один, общий для обоих consumers",
+          "en": "To one, shared by both consumers"
+        },
+        "why": {
+          "hy": "Մեկ պատճենը ծառայում է միայն իր region-ին։",
+          "ru": "Одна копия обслуживает только свой регион.",
+          "en": "One copy serves only its own region."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-17",
+    "ref": "5.3.1#consumer",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/collaboration/consumer-becoming",
+    "text": {
+      "hy": "Marketplace-ից անվճար listing ես ստացել և հարցումներ ես անում դրան։ Ինչի՞ համար ես վճարում։",
+      "ru": "Вы получили бесплатный listing из Marketplace и делаете к нему запросы. За что вы платите?",
+      "en": "You got a free listing from the Marketplace and run queries on it. What do you pay for?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչ մի բանի",
+          "ru": "Ни за что",
+          "en": "For nothing"
+        },
+        "why": {
+          "hy": "Մուտքն է անվճար, բայց հարցումներին հաշվարկ է պետք։",
+          "ru": "Бесплатен доступ, но запросам нужны вычисления.",
+          "en": "Access is free, but queries still need compute."
+        }
+      },
+      {
+        "text": {
+          "hy": "Քո warehouse-ի",
+          "ru": "За свой warehouse",
+          "en": "For your warehouse"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումները կատարվում են քո warehouse-ով, ինչպես ցանկացած share-ի դեպքում։",
+          "ru": "Запросы выполняются на вашем warehouse, как и с любым share.",
+          "en": "Queries run on your warehouse, as with any share."
+        }
+      },
+      {
+        "text": {
+          "hy": "Listing-ի տվյալների պահպանման",
+          "ru": "За хранение данных listing",
+          "en": "For storing the listing’s data"
+        },
+        "why": {
+          "hy": "Պահպանման համար վճարում է provider-ը։",
+          "ru": "За хранение платит provider.",
+          "en": "The provider pays for storage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Provider-ի warehouse-ի",
+          "ru": "За warehouse provider",
+          "en": "For the provider’s warehouse"
+        },
+        "why": {
+          "hy": "Քո հարցումները provider-ի warehouse-ը չեն օգտագործում։",
+          "ru": "Ваши запросы не используют warehouse provider.",
+          "en": "Your queries don’t use the provider’s warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-18",
+    "ref": "5.3.1#consumer",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/consumer-listings-access",
+    "text": {
+      "hy": "Վերլուծաբանը պետք է անվճար listing-ներ ստանա առանց ACCOUNTADMIN-ի։ Ո՞ր երկու իրավունքն է պետք դերին։",
+      "ru": "Аналитик должен получать бесплатные listings без ACCOUNTADMIN. Какие два права нужны роли?",
+      "en": "An analyst has to get free listings without ACCOUNTADMIN. Which two privileges does the role need?"
+    },
+    "options": [
+      {
+        "text": "IMPORT SHARE",
+        "correct": true,
+        "why": {
+          "hy": "Առանց դրա դերը չի կարող ուրիշ account-ի տվյալներ վերցնել։",
+          "ru": "Без него роль не может взять данные другого аккаунта.",
+          "en": "Without it the role can’t take data from another account."
+        }
+      },
+      {
+        "text": "CREATE SHARE",
+        "why": {
+          "hy": "Դա նրանց համար է, ովքեր իրենց տվյալներն են բացում։",
+          "ru": "Оно нужно тем, кто открывает свои данные.",
+          "en": "It is for those who open their own data."
+        }
+      },
+      {
+        "text": "CREATE LISTING",
+        "why": {
+          "hy": "Դա պետք է provider-ին՝ listing հրապարակելու համար։",
+          "ru": "Оно нужно provider, чтобы опубликовать listing.",
+          "en": "A provider needs it to publish a listing."
+        }
+      },
+      {
+        "text": "PURCHASE DATA EXCHANGE LISTING",
+        "why": {
+          "hy": "Դա պետք է միայն վճարովի listing գնելու համար։",
+          "ru": "Оно нужно только для покупки платного listing.",
+          "en": "It is needed only to buy a paid listing."
+        }
+      },
+      {
+        "text": "CREATE DATABASE",
+        "correct": true,
+        "why": {
+          "hy": "Listing-ն account-ում հայտնվում է որպես բազա։",
+          "ru": "Listing появляется в аккаунте как база.",
+          "en": "The listing appears in the account as a database."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-19",
+    "ref": "5.3.1#consumer",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/consumer-becoming",
+    "text": {
+      "hy": "Marketplace-ի listing-ի աղյուսակում սխալ կա, և ուզում ես այն ուղղել քո հաշվետվությունների համար։ Ի՞նչը կաշխատի։",
+      "ru": "В таблице из listing Marketplace есть ошибка, и вы хотите исправить её для своих отчётов. Что сработает?",
+      "en": "There is a mistake in a Marketplace listing’s table, and you want to correct it for your reports. What works?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "UPDATE՝ listing-ի աղյուսակի վրա",
+          "ru": "UPDATE таблицы из listing",
+          "en": "UPDATE on the listing’s table"
+        },
+        "why": {
+          "hy": "Listing-ի բազան միայն կարդալու համար է։",
+          "ru": "База из listing доступна только для чтения.",
+          "en": "The listing’s database is read-only."
+        }
+      },
+      {
+        "text": {
+          "hy": "Listing-ի բազայի clone, հետո UPDATE",
+          "ru": "Clone базы из listing, затем UPDATE",
+          "en": "A clone of the listing’s database, then UPDATE"
+        },
+        "why": {
+          "hy": "Share-ից ստացված բազան clone անել հնարավոր չէ։",
+          "ru": "Базу из share нельзя клонировать.",
+          "en": "A shared database can’t be cloned."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ուղղումով view՝ քո բազայում",
+          "ru": "View с исправлением в своей базе",
+          "en": "A view in your own database with the correction"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Listing-ի տվյալներին քո օբյեկտներից կարող ես դիմել ինչպես ուզես։",
+          "ru": "К данным listing можно как угодно обращаться из своих объектов.",
+          "en": "You can query the listing’s data from your own objects as you like."
+        }
+      },
+      {
+        "text": {
+          "hy": "Time Travel՝ մինչև սխալի տարբերակը",
+          "ru": "Time Travel к версии до ошибки",
+          "en": "Time Travel to the version before the mistake"
+        },
+        "why": {
+          "hy": "Share-ից ստացված բազայի համար Time Travel չի աշխատում։",
+          "ru": "Time Travel для базы из share не работает.",
+          "en": "Time Travel doesn’t work for a shared database."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-20",
+    "ref": "5.3.1#internal",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/collaboration/listings/organizational/org-listing-about",
+    "text": {
+      "hy": "Բանկը տասներկու account ունի։ Որտե՞ղ կարող են թիմերը տվյալներ հրապարակել, որ դրանք գտնեն միայն բանկի account-ները։",
+      "ru": "У банка двенадцать аккаунтов. Где команды могут публиковать наборы данных, чтобы их находили только аккаунты самого банка?",
+      "en": "A bank has twelve accounts. Where can its teams publish data sets so that only the bank’s own accounts find them?"
+    },
+    "options": [
+      {
+        "text": "Internal Marketplace",
+        "correct": true,
+        "why": {
+          "hy": "Դա մեկ կազմակերպության ներքին կատալոգ է։",
+          "ru": "Это каталог внутри одной организации.",
+          "en": "It is a catalog inside one organization."
+        }
+      },
+      {
+        "text": "Snowflake Marketplace",
+        "why": {
+          "hy": "Այնտեղ listing-ները տեսնում են բոլորը։",
+          "ru": "Listings там видят все.",
+          "en": "Everyone can see listings there."
+        }
+      },
+      {
+        "text": "Reader account",
+        "why": {
+          "hy": "Դա Snowflake չունեցող գործընկերոջ համար է և կատալոգ չէ։",
+          "ru": "Он нужен партнёру без Snowflake и каталогом не является.",
+          "en": "It is for a partner without Snowflake and isn’t a catalog."
+        }
+      },
+      {
+        "text": "Data Clean Room",
+        "why": {
+          "hy": "Դա համատեղ վերլուծության համար է՝ առանց տողերը ցույց տալու։",
+          "ru": "Он нужен для совместного анализа без показа строк.",
+          "en": "It is for joint analysis without showing rows."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-21",
+    "ref": "5.3.1#internal",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/collaboration/listings/organizational/org-listing-query",
+    "text": {
+      "hy": "Գործընկերդ քեզ այս հարցումն է ուղարկել՝ SELECT * FROM ORGDATACLOUD$INTERNAL$RISK.public.scores։ Ի՞նչ է մինչև առաջին կետը գրված մասը։",
+      "ru": "Коллега прислал запрос: SELECT * FROM ORGDATACLOUD$INTERNAL$RISK.public.scores. Что означает часть до первой точки?",
+      "en": "A colleague sent you this query: SELECT * FROM ORGDATACLOUD$INTERNAL$RISK.public.scores. What is the part before the first period?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բազա, որը նախ պետք է ստեղծել share-ից",
+          "ru": "База, которую сначала нужно создать из share",
+          "en": "A database you have to create from a share first"
+        },
+        "why": {
+          "hy": "Organizational listing-ին կարող ես հարցում անել առանց բազա ստեղծելու։",
+          "ru": "К organizational listing можно делать запросы, не создавая базу.",
+          "en": "An organizational listing can be queried without creating a database."
+        }
+      },
+      {
+        "text": {
+          "hy": "Session-ի ժամանակավոր աղյուսակ",
+          "ru": "Временная таблица сессии",
+          "en": "A temporary table of the session"
+        },
+        "why": {
+          "hy": "Այն գրված է բազայի անվան տեղում, ոչ թե աղյուսակի։",
+          "ru": "Она стоит на месте имени базы, а не таблицы.",
+          "en": "It stands in place of a database name, not a table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործընկերոջդ account-ի անունը",
+          "ru": "Имя аккаунта коллеги",
+          "en": "The name of the colleague’s account"
+        },
+        "why": {
+          "hy": "Այստեղ account-ի անուն չկա. INTERNAL-ը listing-ը հրապարակած պրոֆիլն է։",
+          "ru": "Имени аккаунта здесь нет: INTERNAL — это профиль, который опубликовал listing.",
+          "en": "There is no account name here: INTERNAL is the profile that published the listing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Organizational listing-ի հասցեն",
+          "ru": "Адрес organizational listing",
+          "en": "The address of an organizational listing"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դա ULL է։ Այն գրում ես բազայի անվան փոխարեն։",
+          "ru": "Это ULL. Его пишут вместо имени базы.",
+          "en": "This is a ULL. You write it instead of a database name."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-22",
+    "ref": "5.3.1#internal",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-exchange",
+    "text": {
+      "hy": "Արտադրողն ուզում է մեկ փակ տեղ, որտեղ տվյալներ կփոխանակի երեսուն մատակարարի հետ։ Մի մասը միայն կարդում է, մյուսները նաև հրապարակում են։ Մասնակիցներ ավելացնում է միայն արտադրողը։ Ի՞նչն է հարմար։",
+      "ru": "Производитель хочет одно закрытое место для обмена данными с тридцатью поставщиками. Одни только читают, другие ещё и публикуют. Участников добавляет только производитель. Что подойдёт?",
+      "en": "A manufacturer wants one closed place where it exchanges data with thirty suppliers. Some of them only read, others publish too. Only the manufacturer adds members. What fits?"
+    },
+    "options": [
+      {
+        "text": "Internal Marketplace",
+        "why": {
+          "hy": "Այն աշխատում է միայն մեկ կազմակերպության ներսում, իսկ մատակարարներն ուրիշ ընկերություններ են։",
+          "ru": "Он работает только внутри одной организации, а поставщики — другие компании.",
+          "en": "It works only inside one organization, and suppliers are other companies."
+        }
+      },
+      {
+        "text": "Snowflake Marketplace",
+        "why": {
+          "hy": "Այնտեղ listing-ները տեսնում են բոլորը, ոչ թե փակ խումբը։",
+          "ru": "Listings там видны всем, а не закрытой группе.",
+          "en": "Listings there are visible to everyone, not to a closed group."
+        }
+      },
+      {
+        "text": "Data Exchange",
+        "correct": true,
+        "why": {
+          "hy": "Ադմինիստրատորը հրավիրում է account-ներին և որոշում, թե ով է տալիս և ով է ստանում։",
+          "ru": "Администратор приглашает аккаунты и решает, кто даёт данные, а кто получает.",
+          "en": "The administrator invites accounts and decides who provides and who consumes."
+        }
+      },
+      {
+        "text": "Native App",
+        "why": {
+          "hy": "Այն հավելված է հասցնում և մասնակիցների խումբ չի կառավարում։",
+          "ru": "Он доставляет приложение и не управляет группой участников.",
+          "en": "It delivers an application and doesn’t manage a group of members."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-23",
+    "ref": "5.3.1#apps",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-about",
+    "text": {
+      "hy": "Որտե՞ղ է աշխատում Snowflake Native App-ը տեղադրելուց հետո։",
+      "ru": "Где работает Snowflake Native App после установки?",
+      "en": "Where does a Snowflake Native App run after installation?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Provider-ի account-ում",
+          "ru": "В аккаунте provider",
+          "en": "In the provider’s account"
+        },
+        "why": {
+          "hy": "Provider-ի մոտ application package-ն է, ոչ թե աշխատող հավելվածը։",
+          "ru": "У provider остаётся application package, а не работающее приложение.",
+          "en": "The provider keeps the application package, not the running app."
+        }
+      },
+      {
+        "text": {
+          "hy": "Consumer-ի account-ում",
+          "ru": "В аккаунте consumer",
+          "en": "In the consumer’s account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդ պատճառով consumer-ի տվյալները դուրս գալու կարիք չունեն։",
+          "ru": "Поэтому данные consumer не должны его покидать.",
+          "en": "So the consumer’s data doesn’t have to leave it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մատակարարի սերվերում՝ Snowflake-ից դուրս",
+          "ru": "На сервере поставщика вне Snowflake",
+          "en": "On the vendor’s server outside Snowflake"
+        },
+        "why": {
+          "hy": "Այդպես է աշխատում Connected App-ը։",
+          "ru": "Так работает Connected App.",
+          "en": "That is how a Connected App works."
+        }
+      },
+      {
+        "text": {
+          "hy": "Secure share area-ում",
+          "ru": "В secure share area",
+          "en": "In a secure share area"
+        },
+        "why": {
+          "hy": "Այնտեղ միայն պահվում են պատճենները՝ ուրիշ region-ների համար։",
+          "ru": "Там только хранятся копии для других регионов.",
+          "en": "That area only stores copies for other regions."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-24",
+    "ref": "5.3.1#apps",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/native-apps/ui-consumer-granting-privs",
+    "text": {
+      "hy": "Marketplace-ից հավելված ես տեղադրել։ Այն պետք է գնահատի քո հաճախորդներին, բայց չի կարողանում կարդալ customers աղյուսակը։ Ո՞րն է ամենահավանական պատճառը։",
+      "ru": "Вы установили приложение из Marketplace. Оно должно оценивать ваших клиентов, но не может прочитать таблицу customers. Какая причина самая вероятная?",
+      "en": "You installed an app from the Marketplace. It should score your customers, but it can’t read the customers table. What is the most likely reason?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հավելվածին չես տվել աղյուսակի մուտքը",
+          "ru": "Вы не дали приложению доступ к таблице",
+          "en": "You haven’t given the app access to the table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն հավելվածը տեսնում է միայն իր օբյեկտները։",
+          "ru": "По умолчанию приложение видит только свои объекты.",
+          "en": "By default an app sees only its own objects."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը նախ պետք է պատճենել provider-ի մոտ",
+          "ru": "Таблицу сначала нужно скопировать provider",
+          "en": "The table has to be copied to the provider first"
+        },
+        "why": {
+          "hy": "Հավելվածն աշխատում է քո account-ում, պատճեն պետք չէ։",
+          "ru": "Приложение работает в вашем аккаунте, копия не нужна.",
+          "en": "The app works in your account, so no copy is needed."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածները կարող են կարդալ միայն view-եր",
+          "ru": "Приложения могут читать только views",
+          "en": "Apps can read only views"
+        },
+        "why": {
+          "hy": "Հավելվածն աղյուսակների հետ էլ է աշխատում, եթե թույլ տաս։",
+          "ru": "С таблицами приложение тоже работает, если вы разрешите.",
+          "en": "An app can work with tables too, if you allow it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածին ACCOUNTADMIN է պետք",
+          "ru": "Приложению нужен ACCOUNTADMIN",
+          "en": "The app needs ACCOUNTADMIN"
+        },
+        "why": {
+          "hy": "Հավելվածին պետք է միայն այն կոնկրետ մուտքը, որը խնդրում է։",
+          "ru": "Приложению нужен только конкретный доступ, который оно запрашивает.",
+          "en": "An app needs only the specific access it asks for."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-25",
+    "ref": "5.3.1#apps",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/native-apps/native-apps-about",
+    "text": {
+      "hy": "Provider-ն ունի տվյալներ, պրոցեդուրաներ և Streamlit ինտերֆեյս։ Ինչի՞ մեջ է դրանք հավաքում, որ listing-ով Native App առաջարկի։",
+      "ru": "У provider есть данные, процедуры и интерфейс Streamlit. Во что он их объединяет, чтобы предложить Native App в listing?",
+      "en": "A provider has data, procedures and a Streamlit interface. Into what does it combine them to offer a Native App in a listing?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Replication group",
+          "ru": "Replication group",
+          "en": "A replication group"
+        },
+        "why": {
+          "hy": "Այն բազաներն ու share-երը պատճենում է քո մյուս account-ներ։",
+          "ru": "Она копирует базы и shares в другие ваши аккаунты.",
+          "en": "It copies databases and shares to your other accounts."
+        }
+      },
+      {
+        "text": {
+          "hy": "Reader account",
+          "ru": "Reader account",
+          "en": "A reader account"
+        },
+        "why": {
+          "hy": "Դա գործընկերոջ համար account է, ոչ թե փաթեթ։",
+          "ru": "Это аккаунт для партнёра, а не пакет.",
+          "en": "It is an account for a partner, not a package."
+        }
+      },
+      {
+        "text": {
+          "hy": "Resource monitor",
+          "ru": "Resource monitor",
+          "en": "A resource monitor"
+        },
+        "why": {
+          "hy": "Այն սահմանափակում է credit-ների ծախսը։",
+          "ru": "Он ограничивает расход кредитов.",
+          "en": "It limits credit usage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Application package",
+          "ru": "Application package",
+          "en": "An application package"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա մեջ կան նաև manifest և setup script։",
+          "ru": "В нём есть ещё manifest и setup script.",
+          "en": "It also contains a manifest and a setup script."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-26",
+    "ref": "5.3.1#apps",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-model",
+    "text": {
+      "hy": "Անվտանգության թիմը հարցնում է, թե ինչ է տեսնում տեղադրված Native App-ի provider-ը քո account-ում, եթե լրացուցիչ ոչինչ թույլ չես տվել։ Ո՞րն է ճիշտ պատասխանը։",
+      "ru": "Служба безопасности спрашивает, что provider установленного Native App видит в вашем аккаунте, если вы ничего дополнительно не разрешали. Какой ответ верный?",
+      "en": "The security team asks what the provider of an installed Native App sees in your account if you have allowed nothing extra. What is the right answer?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հավելվածի log-երն ու իրադարձությունները",
+          "ru": "Логи и события приложения",
+          "en": "The app’s logs and events"
+        },
+        "why": {
+          "hy": "Դրանք փոխանցվում են միայն consumer-ի համաձայնությամբ։",
+          "ru": "Их передают, только если consumer согласился.",
+          "en": "They are shared only if the consumer agrees."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածի հարցումների արդյունքները",
+          "ru": "Результаты запросов приложения",
+          "en": "The results of the app’s queries"
+        },
+        "why": {
+          "hy": "Արդյունքները մնում են քո account-ում։",
+          "ru": "Результаты остаются в вашем аккаунте.",
+          "en": "The results stay in your account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ",
+          "ru": "Ничего",
+          "en": "Nothing"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Provider-ը գրել է հավելվածը, բայց քո account մուտք չունի։",
+          "ru": "Provider написал приложение, но доступа к вашему аккаунту у него нет.",
+          "en": "The provider wrote the app but has no access to your account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն աղյուսակները, որոնք հավելվածն օգտագործում է",
+          "ru": "Таблицы, которые использует приложение",
+          "en": "The tables the app uses"
+        },
+        "why": {
+          "hy": "Նույնիսկ հավելվածն է դրանք տեսնում միայն քո թույլտվությամբ, իսկ provider-ը՝ ընդհանրապես չի տեսնում։",
+          "ru": "Даже приложение видит их только с вашего разрешения, а provider не видит вовсе.",
+          "en": "Even the app sees them only with your permission, and the provider doesn’t see them at all."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-27",
+    "ref": "5.3.1#apps",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-uninstall",
+    "text": {
+      "hy": "Ինչ-որ մեկը DROP APPLICATION է արել մի հավելվածի վրա, որի ներսում տվյալներ կային։ Ինչպե՞ս վերադարձնես դրանք։",
+      "ru": "Кто-то выполнил DROP APPLICATION для приложения, внутри которого были данные. Как вернуть данные приложения?",
+      "en": "Someone ran DROP APPLICATION on an app with data inside. How do you get the app’s data back?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "UNDROP APPLICATION-ով",
+          "ru": "Через UNDROP APPLICATION",
+          "en": "With UNDROP APPLICATION"
+        },
+        "why": {
+          "hy": "Այդպիսի հրաման չկա. հավելվածը ջնջվում է ընդմիշտ։",
+          "ru": "Такой команды нет: приложение удаляется навсегда.",
+          "en": "There is no such command: an app is dropped for good."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հնարավոր չէ, տվյալները ջնջվել են հավելվածի հետ",
+          "ru": "Никак, данные удалены вместе с приложением",
+          "en": "You can’t, the data was removed with the app"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հավելվածը կարող ես նորից տեղադրել, բայց այն դատարկ կլինի։",
+          "ru": "Приложение можно установить снова, но оно будет пустым.",
+          "en": "You can install the app again, but it starts empty."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածը listing-ից նորից տեղադրելով",
+          "ru": "Снова установить приложение из listing",
+          "en": "By installing the app again from the listing"
+        },
+        "why": {
+          "hy": "Կստանաս նոր հավելված՝ առանց հին տվյալների։",
+          "ru": "Получится новое приложение без старых данных.",
+          "en": "You get a new app without the old data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Provider-ից պատճեն խնդրելով",
+          "ru": "Попросить копию у provider",
+          "en": "By asking the provider for a copy"
+        },
+        "why": {
+          "hy": "Provider-ը քո տվյալներին մուտք չունի։",
+          "ru": "У provider нет доступа к вашим данным.",
+          "en": "The provider has no access to your data."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-28",
+    "ref": "5.3.1#choose",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-about",
+    "text": {
+      "hy": "Մատակարարը խարդախություն հայտնաբերող գաղտնի մոդել ունի։ Բանկն ուզում է այն կիրառել իր գործարքների վրա, բայց դրանք չպետք է դուրս գան բանկի account-ից, իսկ մատակարարը կոդը ցույց չի տա։ Ի՞նչն է հարմար։",
+      "ru": "У поставщика есть секретная модель поиска мошенничества. Банк хочет применить её к своим транзакциям, но они не должны покидать аккаунт банка, а поставщик не покажет код. Что подойдёт?",
+      "en": "A vendor has a secret fraud detection model. A bank wants to use it on its transactions, but the transactions must not leave the bank’s account, and the vendor won’t show its code. What fits?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Connected App",
+          "ru": "Connected App",
+          "en": "A Connected App"
+        },
+        "why": {
+          "hy": "Այն աշխատում է բանկի account-ից դուրս, և տվյալները դուրս կգան այնտեղից։",
+          "ru": "Оно работает вне аккаунта банка, и данные его покинут.",
+          "en": "It runs outside the bank’s account, so the data would leave it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Direct share՝ բանկից մատակարարին",
+          "ru": "Direct share от банка поставщику",
+          "en": "A direct share from the bank to the vendor"
+        },
+        "why": {
+          "hy": "Մատակարարը կտեսնի բանկի գործարքները։",
+          "ru": "Поставщик увидит транзакции банка.",
+          "en": "The vendor would see the bank’s transactions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վճարովի listing՝ արդյունքների աղյուսակով",
+          "ru": "Платный listing с таблицей результатов",
+          "en": "A paid listing with a table of results"
+        },
+        "why": {
+          "hy": "Արդյունքները հաշվելու համար մատակարարին պետք են բանկի տվյալները։",
+          "ru": "Чтобы посчитать результаты, поставщику нужны данные банка.",
+          "en": "To calculate the results, the vendor would need the bank’s data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Native App",
+          "ru": "Native App",
+          "en": "A Native App"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մոդելն է գալիս տվյալների մոտ, իսկ դրա կոդը բանկից թաքնված է։",
+          "ru": "Модель приходит к данным, а её код от банка скрыт.",
+          "en": "The model comes to the data, and its code is hidden from the bank."
+        }
+      }
+    ]
+  }
+]

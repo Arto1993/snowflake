@@ -1,0 +1,1774 @@
+[
+  {
+    "id": "5.2-01",
+    "ref": "5.2.1#idea",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-intro",
+    "text": {
+      "hy": "Provider-ը բացել է 5 ՏԲ-անոց աղյուսակ։ Ինչի՞ համար է վճարում consumer-ը։",
+      "ru": "Provider открыл таблицу на 5 ТБ. За что платит consumer?",
+      "en": "A provider shared a 5 TB table. What does the consumer pay for?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "5 ՏԲ-ի պահպանման",
+          "ru": "За хранение 5 ТБ",
+          "en": "For 5 TB of storage"
+        },
+        "why": {
+          "hy": "Տվյալները մնում են provider-ի մոտ, և պահպանման համար վճարում է նա։",
+          "ru": "Данные остаются у provider, и за хранение платит он.",
+          "en": "The data stays with the provider, and the provider pays for storage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն իր warehouse-ի, որը կատարում է հարցումները",
+          "ru": "Только за свой warehouse, который выполняет запросы",
+          "en": "Only for its warehouse that runs the queries"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ոչինչ չի պատճենվում, ուստի consumer-ը վճարում է միայն հաշվարկի համար։",
+          "ru": "Ничего не копируется, поэтому consumer платит только за вычисления.",
+          "en": "Nothing is copied, so the only cost for the consumer is compute."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տվյալներն իր account պատճենելու",
+          "ru": "За копирование данных в свой аккаунт",
+          "en": "For copying the data to its account"
+        },
+        "why": {
+          "hy": "Պատճենում չկա. consumer-ը կարդում է բնօրինակ աղյուսակը։",
+          "ru": "Копирования нет: consumer читает исходную таблицу.",
+          "en": "There is no copying: the consumer reads the original table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի բանի, ամեն ինչի համար վճարում է provider-ը",
+          "ru": "Ни за что, за всё платит provider",
+          "en": "For nothing, the provider pays for everything"
+        },
+        "why": {
+          "hy": "Այդպես է միայն reader account-ի դեպքում։",
+          "ru": "Так бывает только с reader account.",
+          "en": "That is how it works only with a reader account."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-02",
+    "ref": "5.2.1#idea",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/guides-overview-sharing",
+    "text": {
+      "hy": "Ո՞ր account-ները կարող ես ավելացնել direct share-ի մեջ։",
+      "ru": "Какие аккаунты можно добавить в direct share?",
+      "en": "Which accounts can you add to a direct share?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Միայն քո կազմակերպության account-ները",
+          "ru": "Только аккаунты своей организации",
+          "en": "Only accounts of your own organization"
+        },
+        "why": {
+          "hy": "Consumer-ը կարող է ցանկացած կազմակերպությունից լինել։",
+          "ru": "Consumer может быть из любой организации.",
+          "en": "The consumer can belong to any organization."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ցանկացած account՝ ցանկացած region-ում և cloud-ում",
+          "ru": "Любые аккаунты в любом регионе и облаке",
+          "en": "Any account in any region and cloud"
+        },
+        "why": {
+          "hy": "Ուրիշ region-ի համար պետք է listing կամ replication։",
+          "ru": "Для другого региона нужен listing или репликация.",
+          "en": "For another region you need a listing or replication."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն նույն edition-ով account-ները",
+          "ru": "Только аккаунты с той же редакцией",
+          "en": "Only accounts with the same edition"
+        },
+        "why": {
+          "hy": "Edition-ները կարող են տարբերվել։ Սահմանափակված է միայն Business Critical-ից ավելի ցածրին կիսվելը։",
+          "ru": "Редакции могут отличаться. Ограничена только передача из Business Critical в более низкую.",
+          "en": "Editions can differ. Only sharing from Business Critical to a lower edition is limited."
+        }
+      },
+      {
+        "text": {
+          "hy": "Քո region-ում գտնվող account-ները",
+          "ru": "Аккаунты в том же регионе, что и ваш",
+          "en": "Accounts in the same region as yours"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Direct share-ը տվյալներ չի տեղափոխում, ուստի երկու account-ը պետք է նույն region-ում լինեն։",
+          "ru": "Direct share не перемещает данные, поэтому оба аккаунта должны быть в одном регионе.",
+          "en": "A direct share doesn’t move data, so both accounts must be in one region."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-03",
+    "ref": "5.2.1#create",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-gs",
+    "text": {
+      "hy": "Դու կատարել ես CREATE SHARE sales_s։ Ի՞նչ կա հիմա share-ի մեջ։",
+      "ru": "Вы выполнили CREATE SHARE sales_s. Что сейчас есть в share?",
+      "en": "You ran CREATE SHARE sales_s. What is in the share now?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ, այն դատարկ է",
+          "ru": "Ничего, он пуст",
+          "en": "Nothing, it is empty"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Օբյեկտներն ավելացնում ես GRANT … TO SHARE-ով, account-ները՝ ALTER SHARE-ով։",
+          "ru": "Объекты добавляют через GRANT … TO SHARE, а аккаунты — через ALTER SHARE.",
+          "en": "You add objects with GRANT … TO SHARE and accounts with ALTER SHARE."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ընթացիկ բազան՝ բոլոր աղյուսակներով",
+          "ru": "Текущая база со всеми таблицами",
+          "en": "The current database with all tables"
+        },
+        "why": {
+          "hy": "Session-ի ընթացիկ բազան ինքնուրույն share-ի մեջ չի ընկնում։",
+          "ru": "Текущая база сессии сама в share не попадает.",
+          "en": "The current database of the session doesn’t get into the share by itself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ստեղծած դերի բոլոր օբյեկտները",
+          "ru": "Все объекты роли, которая его создала",
+          "en": "All objects of the role that created it"
+        },
+        "why": {
+          "hy": "Օբյեկտներն ավելացնում են հատ-հատ՝ իրավունքներ տալով։",
+          "ru": "Объекты добавляют по одному, выдавая права.",
+          "en": "Objects are added one by one with privileges."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կազմակերպության բոլոր account-ները",
+          "ru": "Все аккаунты организации",
+          "en": "All accounts of the organization"
+        },
+        "why": {
+          "hy": "Account-ները դու ինքդ ես նշում։",
+          "ru": "Аккаунты вы указываете сами.",
+          "en": "You name the accounts yourself."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-04",
+    "ref": "5.2.1#create",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-provider",
+    "text": {
+      "hy": "Share-ին տվել են բազայի USAGE և աղյուսակի SELECT, account-ն էլ ավելացրել են։ Բայց consumer-ը չի կարողանում հարցում անել աղյուսակին։ Ի՞նչ է մոռացել provider-ը։",
+      "ru": "В share выдали USAGE на базу и SELECT на таблицу и добавили аккаунт. Но consumer не может сделать запрос к таблице. Что забыл provider?",
+      "en": "A share has USAGE on a database and SELECT on its table, and the account has been added. But the consumer can’t query the table. What did the provider forget?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակը պատճենել consumer-ի մոտ",
+          "ru": "Скопировать таблицу consumer",
+          "en": "To copy the table to the consumer"
+        },
+        "why": {
+          "hy": "Data sharing-ն աշխատում է առանց պատճենների։",
+          "ru": "Data sharing работает без копий.",
+          "en": "Sharing works without copies."
+        }
+      },
+      {
+        "text": {
+          "hy": "Share-ին տալ warehouse-ի USAGE",
+          "ru": "Выдать share право USAGE на warehouse",
+          "en": "To grant USAGE on a warehouse to the share"
+        },
+        "why": {
+          "hy": "Consumer-ն օգտագործում է իր warehouse-ը։",
+          "ru": "Consumer использует свой warehouse.",
+          "en": "The consumer uses its own warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Share-ին տալ schema-ի USAGE",
+          "ru": "Выдать share право USAGE на схему",
+          "en": "To grant USAGE on the schema to the share"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պետք է ամբողջ շղթան՝ բազան, schema-ն և աղյուսակը։",
+          "ru": "Нужна вся цепочка: база, схема и таблица.",
+          "en": "The whole chain is needed: the database, the schema and the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Consumer-ին դարձնել աղյուսակի տերը",
+          "ru": "Сделать consumer владельцем таблицы",
+          "en": "To make the consumer the owner of the table"
+        },
+        "why": {
+          "hy": "Տերը չի փոխվում, իսկ consumer-ը միայն կարդում է։",
+          "ru": "Владелец не меняется, а consumer только читает.",
+          "en": "The owner doesn’t change, and the consumer only reads."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-05",
+    "ref": "5.2.1#create",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-privileges-shares",
+    "text": {
+      "hy": "share_admin դերը նոր է ստացել account-ի CREATE SHARE իրավունքը։ Այն share է ստեղծել ու աղյուսակներ ավելացրել, բայց չի կարողանում ավելացնել consumer-ի account-ը։ Ի՞նչն է պակասում։",
+      "ru": "Роль share_admin только что получила CREATE SHARE на аккаунт. Она создала share и добавила таблицы, но не может добавить аккаунт consumer. Чего не хватает?",
+      "en": "The role share_admin has just received CREATE SHARE on the account. It created a share and added tables, but can’t add a consumer’s account. What is missing?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "IMPORT SHARE իրավունքը",
+          "ru": "Права IMPORT SHARE",
+          "en": "The IMPORT SHARE privilege"
+        },
+        "why": {
+          "hy": "Դա պետք է consumer-ի կողմում՝ share-ից բազա ստեղծելու համար։",
+          "ru": "Оно нужно на стороне consumer, чтобы создать базу из share.",
+          "en": "The consumer’s side needs it to create a database from a share."
+        }
+      },
+      {
+        "text": {
+          "hy": "Share-ի տիրոջ իրավունքը",
+          "ru": "Владения share",
+          "en": "Ownership of the share"
+        },
+        "why": {
+          "hy": "Share-ը ստեղծած դերն արդեն դրա տերն է։",
+          "ru": "Роль, которая создала share, уже им владеет.",
+          "en": "The role that created the share already owns it."
+        }
+      },
+      {
+        "text": {
+          "hy": "IMPORTED PRIVILEGES իրավունքը",
+          "ru": "Права IMPORTED PRIVILEGES",
+          "en": "The IMPORTED PRIVILEGES privilege"
+        },
+        "why": {
+          "hy": "Այն տալիս են share-ից ստեղծված բազայի համար։",
+          "ru": "Его выдают на базу, созданную из share.",
+          "en": "It is granted on a database that was created from a share."
+        }
+      },
+      {
+        "text": {
+          "hy": "MANAGE SHARE TARGET իրավունքը",
+          "ru": "Права MANAGE SHARE TARGET",
+          "en": "The MANAGE SHARE TARGET privilege"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Share ստեղծելը և դրա account-ները կառավարելը տարբեր իրավունքներ են։",
+          "ru": "Создание share и управление его аккаунтами — разные права.",
+          "en": "Creating a share and managing its accounts are separate privileges."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-06",
+    "ref": "5.2.1#consume",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-share-consumers",
+    "text": {
+      "hy": "Consumer-ի ադմինիստրատորը share-ից ստեղծել է partner_data բազան։ Ինչպե՞ս analyst դերը դրան մուտք կստանա։",
+      "ru": "Администратор consumer создал из share базу partner_data. Как роль analyst получит к ней доступ?",
+      "en": "The consumer’s administrator created the database partner_data from a share. How does the role analyst get access to it?"
+    },
+    "options": [
+      {
+        "text": "GRANT IMPORTED PRIVILEGES ON DATABASE partner_data TO ROLE analyst;",
+        "correct": true,
+        "why": {
+          "hy": "Այս մեկ իրավունքը բացում է բազայի այն ամենը, ինչ share-ին տվել են ուղղակի։",
+          "ru": "Это одно право открывает в базе всё, что выдали share напрямую.",
+          "en": "This one privilege opens everything in the database that was granted to the share directly."
+        }
+      },
+      {
+        "text": "GRANT OWNERSHIP ON DATABASE partner_data TO ROLE analyst;",
+        "why": {
+          "hy": "Share-ից ստեղծված բազայի տիրոջ իրավունքը փոխանցել չի կարելի։",
+          "ru": "Владение базой из share передать нельзя.",
+          "en": "Ownership of a database from a share can’t be transferred."
+        }
+      },
+      {
+        "text": "ALTER SHARE partner_share ADD ACCOUNTS = analyst;",
+        "why": {
+          "hy": "Սա provider-ի հրամանն է, և այն account-ներ է ավելացնում, ոչ թե դերեր։",
+          "ru": "Это команда provider, и она добавляет аккаунты, а не роли.",
+          "en": "This is the provider’s command, and it adds accounts, not roles."
+        }
+      },
+      {
+        "text": "GRANT IMPORT SHARE ON ACCOUNT TO ROLE analyst;",
+        "why": {
+          "hy": "Այն թույլ է տալիս տեսնել ստացված share-երը և դրանցից բազա ստեղծել, ոչ թե կարդալ պատրաստը։",
+          "ru": "Оно позволяет видеть входящие shares и создавать из них базы, а не читать готовую.",
+          "en": "It lets a role see incoming shares and create databases from them, not read an existing one."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-07",
+    "ref": "5.2.1#consume",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-share-consumers",
+    "text": {
+      "hy": "Ո՞ր երկու գործողությունն են հնարավոր share-ից ստեղծված բազայի հետ։",
+      "ru": "Какие два действия возможны с базой, созданной из share?",
+      "en": "Which two actions are possible with a database created from a share?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այն clone անել թեստերի համար",
+          "ru": "Клонировать её для тестов",
+          "en": "Cloning it for tests"
+        },
+        "why": {
+          "hy": "Share-ից ստեղծված բազաները clone անել չի կարելի։",
+          "ru": "Базы из share клонировать нельзя.",
+          "en": "Databases from a share can’t be cloned."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրա աղյուսակները միացնել քոնոնց հետ",
+          "ru": "Соединять её таблицы со своими",
+          "en": "Joining its tables with your own"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումների համար այն նույնն է, ինչ ցանկացած բազա։",
+          "ru": "Для запросов это такая же база, как любая другая.",
+          "en": "For queries it is like any other database."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կարդալ աղյուսակի երեկվա վիճակը",
+          "ru": "Прочитать вчерашнее состояние таблицы",
+          "en": "Reading a table as it was yesterday"
+        },
+        "why": {
+          "hy": "Time Travel-ը ստացած տվյալների համար չի աշխատում։",
+          "ru": "Time Travel для полученных данных не работает.",
+          "en": "Time Travel doesn’t work for shared data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Քո բազայում stream ստեղծել դրա աղյուսակի վրա",
+          "ru": "Создать в своей базе stream на её таблицу",
+          "en": "Creating a stream on its table in your own database"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սա աշխատում է, եթե provider-ն աղյուսակի համար միացրել է change tracking-ը։",
+          "ru": "Это работает, если provider включил для таблицы change tracking.",
+          "en": "It works if the provider has turned on change tracking for the table."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-08",
+    "ref": "5.2.1#consume",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-gs",
+    "text": {
+      "hy": "Մեկ share-ում կան ֆինանսական և մարքեթինգի աղյուսակներ։ Consumer-ն ուզում է առաջինները բացել միայն հաշվապահների, երկրորդները՝ միայն մարքեթոլոգների համար։ Ինչպե՞ս անել դա մեկ share-ով։",
+      "ru": "В одном share есть финансовые и маркетинговые таблицы. Consumer хочет открыть первые только бухгалтерам, а вторые — только маркетологам. Как сделать это с одним share?",
+      "en": "One share contains finance and marketing tables. The consumer wants to open only the first to accountants and only the second to marketers. How can this be done with one share?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Consumer-ը share-ից երկու բազա է ստեղծում",
+          "ru": "Consumer создаёт из share две базы",
+          "en": "The consumer creates two databases from the share"
+        },
+        "why": {
+          "hy": "Մեկ share-ից կարելի է միայն մեկ բազա ստեղծել։",
+          "ru": "Из одного share можно создать только одну базу.",
+          "en": "Only one database can be created from a share."
+        }
+      },
+      {
+        "text": {
+          "hy": "Consumer-ը IMPORTED PRIVILEGES է տալիս ամեն schema-ի համար",
+          "ru": "Consumer выдаёт IMPORTED PRIVILEGES на каждую схему",
+          "en": "The consumer grants IMPORTED PRIVILEGES on each schema"
+        },
+        "why": {
+          "hy": "Այս իրավունքը տալիս են միայն ամբողջ բազայի համար։",
+          "ru": "Это право выдают только на базу целиком.",
+          "en": "This privilege is granted only on the whole database."
+        }
+      },
+      {
+        "text": {
+          "hy": "Provider-ը share-ի մեջ երկու database role է դնում",
+          "ru": "Provider добавляет в share две database roles",
+          "en": "The provider puts two database roles in the share"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Consumer-ն ամեն database role տալիս է իր account-ի համապատասխան դերին։",
+          "ru": "Consumer выдаёт каждую database role нужной роли в своём аккаунте.",
+          "en": "The consumer grants each database role to the right role in its account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Provider-ն account-ը երկու անգամ է ավելացնում",
+          "ru": "Provider дважды добавляет аккаунт в share",
+          "en": "The provider adds the account to the share twice"
+        },
+        "why": {
+          "hy": "Account-ը կրկին ավելացնելը ոչինչ չի փոխում։",
+          "ru": "Повторное добавление аккаунта ничего не меняет.",
+          "en": "Adding an account again changes nothing."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-09",
+    "ref": "5.2.1#changes",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-provider",
+    "text": {
+      "hy": "Provider-ը նոր աղյուսակ է ստեղծել այն schema-ում, որն արդեն share-ի մեջ է։ Ի՞նչ կտեսնի consumer-ը։",
+      "ru": "Provider создал новую таблицу в схеме, которая уже есть в share. Что увидит consumer?",
+      "en": "The provider created a new table in a schema that is already in the share. What does the consumer see?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Նոր աղյուսակը՝ միանգամից",
+          "ru": "Новую таблицу, причём сразу",
+          "en": "The new table, at once"
+        },
+        "why": {
+          "hy": "Միանգամից երևում են միայն արդեն բացված աղյուսակների նոր տողերը։",
+          "ru": "Сразу видны только новые строки уже открытых таблиц.",
+          "en": "At once it sees only new rows of the tables that are already shared."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր աղյուսակը, եթե բազան նորից ստեղծի",
+          "ru": "Новую таблицу, если создаст базу заново",
+          "en": "The new table, after creating the database again"
+        },
+        "why": {
+          "hy": "Աղյուսակը share-ի մեջ չէ, ուստի նոր բազան էլ այն ցույց չի տա։",
+          "ru": "Таблицы нет в share, поэтому и новая база её не покажет.",
+          "en": "The table isn’t in the share, so a new database won’t show it either."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ՝ schema-ի բոլոր հարցումներում",
+          "ru": "Ошибку во всех запросах к схеме",
+          "en": "An error in all queries to the schema"
+        },
+        "why": {
+          "hy": "Մյուս աղյուսակներն աշխատում են ինչպես առաջ։",
+          "ru": "Остальные таблицы работают как раньше.",
+          "en": "The other tables keep working as before."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի նոր բան, մինչև provider-ը share-ին չտա դրա SELECT-ը",
+          "ru": "Ничего нового, пока provider не выдаст на неё SELECT в share",
+          "en": "Nothing new until the provider grants SELECT on it to the share"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն նոր օբյեկտ share-ի մեջ ավելացնում են առանձին։",
+          "ru": "Каждый новый объект добавляют в share отдельно.",
+          "en": "Each new object is added to the share separately."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-10",
+    "ref": "5.2.1#changes",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-provider",
+    "text": {
+      "hy": "Provider-ը սխալմամբ account-ը հանել է share-ից և մեկ րոպե հետո վերադարձրել։ Consumer-ի account-ի հարցումները դեռ սխալ են տալիս։ Ի՞նչ պետք է անել։",
+      "ru": "Provider по ошибке убрал аккаунт из share и через минуту вернул его. Запросы в аккаунте consumer всё равно падают. Что нужно сделать?",
+      "en": "A provider removed an account from a share by mistake and added it back a minute later. Queries in the consumer’s account still fail. What should be done?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Consumer-ը share-ից բազան նորից է ստեղծում",
+          "ru": "Consumer заново создаёт базу из share",
+          "en": "The consumer creates the database from the share again"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հին բազան դադարել է աշխատել այն պահին, երբ account-ը հանել են։",
+          "ru": "Старая база стала недействительной, когда аккаунт убрали.",
+          "en": "The old database became invalid when the account was removed."
+        }
+      },
+      {
+        "text": {
+          "hy": "Consumer-ը կատարում է UNDROP DATABASE",
+          "ru": "Consumer выполняет UNDROP DATABASE",
+          "en": "The consumer runs UNDROP DATABASE"
+        },
+        "why": {
+          "hy": "Բազան չի ջնջվել, և դրա համար Time Travel չի աշխատում։",
+          "ru": "Базу не удаляли, и Time Travel для неё не работает.",
+          "en": "The database wasn’t dropped, and Time Travel doesn’t work for it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Provider-ը բոլոր օբյեկտները նորից է տալիս share-ին",
+          "ru": "Provider заново выдаёт share все объекты",
+          "en": "The provider grants all objects to the share again"
+        },
+        "why": {
+          "hy": "Share-ի պարունակությունը չի փոխվել։",
+          "ru": "Содержимое share не изменилось.",
+          "en": "The contents of the share didn’t change."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, մուտքը մեկ օրում կվերականգնվի",
+          "ru": "Ничего, доступ вернётся в течение суток",
+          "en": "Nothing, access comes back within a day"
+        },
+        "why": {
+          "hy": "Այն ինքնուրույն չի վերականգնվի։",
+          "ru": "Сам он не вернётся.",
+          "en": "It doesn’t come back by itself."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-11",
+    "ref": "5.2.1#changes",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-provider",
+    "text": {
+      "hy": "Ամեն գիշեր script-ը share-ի մեջ եղած աղյուսակի համար կատարում է CREATE OR REPLACE TABLE։ Առավոտյան consumer-ները այն չեն տեսնում։ Ինչո՞ւ։",
+      "ru": "Каждую ночь скрипт выполняет CREATE OR REPLACE TABLE для открытой таблицы. Утром consumers её не видят. Почему?",
+      "en": "Every night a script runs CREATE OR REPLACE TABLE for a shared table. In the morning consumers can’t see it. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Consumer-ների բազաները թարմացվում են օրը մեկ անգամ",
+          "ru": "Базы consumers обновляются раз в сутки",
+          "en": "The consumers’ databases refresh once a day"
+        },
+        "why": {
+          "hy": "Դրանք ընդհանրապես չեն թարմացվում. հարցումները կարդում են բնօրինակը։",
+          "ru": "Они вообще не обновляются: запросы читают оригинал.",
+          "en": "They aren’t refreshed at all: queries read the original."
+        }
+      },
+      {
+        "text": {
+          "hy": "Share-ի օբյեկտների սահմանաչափը լրացել է",
+          "ru": "В share закончился лимит объектов",
+          "en": "The share has reached its limit of objects"
+        },
+        "why": {
+          "hy": "Աղյուսակների թիվը չի փոխվել։",
+          "ru": "Число таблиц не изменилось.",
+          "en": "The number of tables didn’t change."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերստեղծված աղյուսակը նոր օբյեկտ է, որը share-ի մեջ չկա",
+          "ru": "Пересозданная таблица — новый объект, которого нет в share",
+          "en": "The recreated table is a new object that isn’t in the share"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Անունը նույնն է, բայց SELECT-ը պետք է նորից տալ share-ին։ Ավելի լավ է փոխել միայն տողերը։",
+          "ru": "Имя то же, но SELECT нужно снова выдать в share. Лучше заменять только строки.",
+          "en": "The name is the same, but SELECT has to be granted to the share again. It is better to replace only the rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "Քանի դեռ աղյուսակը բաց է, այն փոխել չի կարելի",
+          "ru": "Пока таблица открыта, менять её нельзя",
+          "en": "Tables can’t be changed while they are shared"
+        },
+        "why": {
+          "hy": "Provider-ը կարող է այն փոխել ինչպես միշտ։",
+          "ru": "Provider может менять её как обычно.",
+          "en": "The provider can change it as usual."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-12",
+    "ref": "5.2.1#views",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-secure-views",
+    "text": {
+      "hy": "Մեկ աղյուսակում են բոլոր գործընկերների պատվերները։ Ամեն գործընկեր պետք է տեսնի միայն իր տողերը։ Ի՞նչ ես բացում։",
+      "ru": "В одной таблице лежат заказы всех партнёров. Каждый партнёр должен видеть только свои строки. Что вы откроете?",
+      "en": "One table contains the orders of all partners. Each partner must see only its own rows. What do you share?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակը, իսկ գործընկերներին խնդրում ես ֆիլտրել",
+          "ru": "Таблицу, а партнёров попросите её фильтровать",
+          "en": "The table, and ask partners to filter it"
+        },
+        "why": {
+          "hy": "Այդ դեպքում բոլորը կկարողանան կարդալ ամեն ինչ։",
+          "ru": "Тогда все смогут прочитать всё.",
+          "en": "Then everyone can read everything."
+        }
+      },
+      {
+        "text": {
+          "hy": "Secure view՝ CURRENT_ROLE()-ով ֆիլտրով",
+          "ru": "Secure view с фильтром по CURRENT_ROLE()",
+          "en": "A secure view with a filter by CURRENT_ROLE()"
+        },
+        "why": {
+          "hy": "Consumer-ի account-ի դերերը provider-ի համար ոչինչ չեն նշանակում, և այդպիսի view-ը չի աշխատում։",
+          "ru": "Роли в аккаунте consumer для provider ничего не значат, и такая view не работает.",
+          "en": "The roles in the consumer’s account mean nothing to the provider, and such a view fails."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակի clone՝ ամեն գործընկերոջ համար",
+          "ru": "Клон таблицы для каждого партнёра",
+          "en": "A clone of the table for each partner"
+        },
+        "why": {
+          "hy": "Clone-ում բոլոր տողերը կան, իսկ նորերն այնտեղ չեն հասնում։",
+          "ru": "В клоне есть все строки, а новые туда не попадают.",
+          "en": "A clone contains all rows and doesn’t get new ones."
+        }
+      },
+      {
+        "text": {
+          "hy": "Secure view՝ CURRENT_ACCOUNT()-ով ֆիլտրով",
+          "ru": "Secure view с фильтром по CURRENT_ACCOUNT()",
+          "en": "A secure view with a filter by CURRENT_ACCOUNT()"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մեկ view-ը բոլորին բավական է. այն ստուգում է, թե որ account-ն է կատարում հարցումը։",
+          "ru": "Одной view хватит на всех: она проверяет, какой аккаунт выполняет запрос.",
+          "en": "One view is enough for all: it checks which account runs the query."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-13",
+    "ref": "5.2.1#views",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-multiple-db",
+    "text": {
+      "hy": "marts բազայի secure view-ը կարդում է raw բազայի աղյուսակներ։ Share-ն ունի marts-ի USAGE։ Էլ ի՞նչ է պետք, մինչև share-ին view-ի SELECT տալը։",
+      "ru": "Secure view в базе marts читает таблицы из базы raw. У share есть USAGE на marts. Что ещё нужно, прежде чем выдать share SELECT на эту view?",
+      "en": "A secure view in the database marts reads tables from the database raw. The share has USAGE on marts. What else is needed before granting SELECT on the view to the share?"
+    },
+    "options": [
+      {
+        "text": "GRANT USAGE ON DATABASE raw TO SHARE …",
+        "why": {
+          "hy": "Share-ին կարելի է տալ միայն մեկ բազայի USAGE։",
+          "ru": "USAGE в share можно выдать только на одну базу.",
+          "en": "A share can have USAGE on only one database."
+        }
+      },
+      {
+        "text": "GRANT REFERENCE_USAGE ON DATABASE raw TO SHARE …",
+        "correct": true,
+        "why": {
+          "hy": "Այն թույլ է տալիս view-ին կարդալ ուրիշ բազա, իսկ դրա աղյուսակները consumer-ից թաքնված են մնում։",
+          "ru": "Оно позволяет view читать другую базу, а её таблицы остаются скрытыми от consumer.",
+          "en": "It lets the view read another database, while its tables stay hidden from the consumer."
+        }
+      },
+      {
+        "text": "GRANT SELECT ON ALL TABLES IN SCHEMA raw.public TO SHARE …",
+        "why": {
+          "hy": "Այդպես կբացեիր հենց աղյուսակները, և բացի այդ, դրանք ուրիշ բազայում են։",
+          "ru": "Так вы открыли бы сами таблицы, к тому же они в другой базе.",
+          "en": "This would open the tables themselves, and they are in a different database anyway."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, secure view-ը մուտք ունի այն ամենին, ինչ կարդում է",
+          "ru": "Ничего, secure view имеет доступ ко всему, что читает",
+          "en": "Nothing, a secure view has access to everything it reads"
+        },
+        "why": {
+          "hy": "Դա բավական է միայն այն դեպքում, երբ ամեն ինչ մեկ բազայում է։",
+          "ru": "Этого достаточно, только когда всё лежит в одной базе.",
+          "en": "That is enough only when everything is in one database."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-14",
+    "ref": "5.2.1#views",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-views",
+    "text": {
+      "hy": "Կատարում ես GRANT SELECT ON VIEW sales_v TO SHARE partners և ստանում ես սխալ՝ non-secure օբյեկտի մասին։ Ո՞ր քայլը կուղղի դա ամենաքիչ ռիսկով։",
+      "ru": "Вы выполняете GRANT SELECT ON VIEW sales_v TO SHARE partners и получаете ошибку о non-secure объекте. Какой шаг исправит это с наименьшим риском?",
+      "en": "You run GRANT SELECT ON VIEW sales_v TO SHARE partners and get an error about a non-secure object. Which step fixes it with the least risk?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "View-ը դարձնել secure",
+          "ru": "Сделать view защищённой (secure)",
+          "en": "Make the view secure"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն share-ն ընդունում է միայն secure view-եր։ Դրանք թաքցնում են սահմանումն ու սկզբնական աղյուսակները։",
+          "ru": "По умолчанию share принимает только secure views. Они скрывают определение и исходные таблицы.",
+          "en": "By default a share accepts only secure views. They hide the definition and the underlying tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "View-ի փոխարեն բացել աղյուսակը",
+          "ru": "Открыть таблицу вместо view",
+          "en": "Share the table instead of the view"
+        },
+        "why": {
+          "hy": "Այդ դեպքում consumer-ը կտեսնի բոլոր տողերն ու սյուները։",
+          "ru": "Тогда consumer увидит все строки и столбцы.",
+          "en": "Then the consumer sees all rows and columns."
+        }
+      },
+      {
+        "text": {
+          "hy": "Share-ի համար դնել SECURE_OBJECTS_ONLY = FALSE",
+          "ru": "Задать для share SECURE_OBJECTS_ONLY = FALSE",
+          "en": "Set SECURE_OBJECTS_ONLY = FALSE on the share"
+        },
+        "why": {
+          "hy": "Սա կաշխատի, բայց պաշտպանությունն ավելի թույլ է, և կարգավորումը հետ փոխել չի կարելի։",
+          "ru": "Это сработает, но защита слабее, и вернуть настройку нельзя.",
+          "en": "It works, but the protection is weaker, and the setting can’t be switched back."
+        }
+      },
+      {
+        "text": {
+          "hy": "View-ը տալ ուղղակի consumer-ի դերին",
+          "ru": "Выдать view напрямую роли consumer",
+          "en": "Grant the view to the consumer’s role directly"
+        },
+        "why": {
+          "hy": "Ուրիշ account-ի դերերը քեզ հասանելի չեն։ Մուտքը միայն share-ի միջոցով է։",
+          "ru": "Роли другого аккаунта вам недоступны. Доступ идёт только через share.",
+          "en": "Roles of another account are not available to you. Access goes only through the share."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-15",
+    "ref": "5.2.1#reader",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-reader-create",
+    "text": {
+      "hy": "Snowflake-ի account չունեցող գործընկերն աշխատում է reader account-ում։ Ո՞վ է այնտեղ վճարում warehouse-ի համար։",
+      "ru": "Партнёр без аккаунта Snowflake работает в reader account. Кто там платит за warehouse?",
+      "en": "A partner without a Snowflake account works in a reader account. Who pays for the warehouse there?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Գործընկերը՝ Snowflake-ի հետ պայմանագիր կնքելով",
+          "ru": "Партнёр, подписав договор со Snowflake",
+          "en": "The partner, after signing a contract with Snowflake"
+        },
+        "why": {
+          "hy": "Reader account-ը հենց նրա համար է, որ պայմանագիր պետք չլինի։",
+          "ru": "Reader account нужен как раз для того, чтобы договор не требовался.",
+          "en": "A reader account exists so that no contract is needed."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ ոք, reader account-ներն անվճար են",
+          "ru": "Никто, reader accounts бесплатны",
+          "en": "Nobody, reader accounts are free"
+        },
+        "why": {
+          "hy": "Credit-ները ծախսվում են ինչպես ցանկացած account-ում։",
+          "ru": "Credits тратятся, как в любом аккаунте.",
+          "en": "Credits are spent as in any account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Account-ն ստեղծած provider-ը",
+          "ru": "Provider, который создал аккаунт",
+          "en": "The provider that created the account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Account-ը պատկանում է provider-ին, ուստի բոլոր ծախսերը նրան են գնում։",
+          "ru": "Аккаунт принадлежит provider, поэтому все расходы идут ему.",
+          "en": "The account belongs to the provider, so all its costs go there."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործընկերն ու provider-ը՝ հավասար",
+          "ru": "Партнёр и provider поровну",
+          "en": "The partner and the provider equally"
+        },
+        "why": {
+          "hy": "Ծախսերը չեն բաժանվում։",
+          "ru": "Расходы не делятся.",
+          "en": "Costs aren’t divided."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-16",
+    "ref": "5.2.1#reader",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-reader-create",
+    "text": {
+      "hy": "Ո՞ր երկու բանը չի կարող անել օգտատերը reader account-ում։",
+      "ru": "Какие два действия недоступны пользователю в reader account?",
+      "en": "Which two things can’t a user do in a reader account?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "COPY INTO-ով ֆայլ բեռնել աղյուսակի մեջ",
+          "ru": "Загрузить файл в таблицу через COPY INTO",
+          "en": "Load a file with COPY INTO a table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ նոր տվյալներ բեռնել չի կարելի։",
+          "ru": "Загружать новые данные там нельзя.",
+          "en": "Loading new data isn’t allowed there."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումներ անել բացված աղյուսակներին",
+          "ru": "Делать запросы к открытым таблицам",
+          "en": "Query shared tables"
+        },
+        "why": {
+          "hy": "Reader account-ը հենց դրա համար է։",
+          "ru": "Именно для этого reader account и нужен.",
+          "en": "This is what a reader account is for."
+        }
+      },
+      {
+        "text": {
+          "hy": "Share ստեղծել ուրիշ account-ի համար",
+          "ru": "Создать share для другого аккаунта",
+          "en": "Create a share for another account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "CREATE SHARE-ը հասանելի չէ. reader account-ը միայն տվյալներ է ստանում։",
+          "ru": "CREATE SHARE недоступен: reader account только получает данные.",
+          "en": "CREATE SHARE isn’t available: a reader account only receives data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse օգտագործել",
+          "ru": "Использовать warehouse",
+          "en": "Use a warehouse"
+        },
+        "why": {
+          "hy": "Warehouse-ը պետք է հարցումների համար, և դրա համար վճարում է provider-ը։",
+          "ru": "Warehouse нужен для запросов, и платит за него provider.",
+          "en": "A warehouse is needed for queries, and the provider pays for it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-17",
+    "ref": "5.2.1#reader",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-reader-config",
+    "text": {
+      "hy": "Դու reader account ես ստեղծել և վախենում ես անսպասելի ծախսերից։ Ի՞նչ ես առաջինը կարգավորում այնտեղ։",
+      "ru": "Вы создали reader account и боитесь неожиданных расходов. Что настроить в нём в первую очередь?",
+      "en": "You created a reader account and are afraid of unexpected costs. What do you set up in it first?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ, reader account-ն ունի 75 credit-ի սահմանաչափ",
+          "ru": "Ничего, у reader account есть лимит 75 credits",
+          "en": "Nothing, a reader account has a limit of 75 credits"
+        },
+        "why": {
+          "hy": "75-ը reader account-ների լռելյայն թիվն է։ Credit-ները սահմանափակված չեն։",
+          "ru": "75 — это число reader accounts по умолчанию. Credits не ограничены.",
+          "en": "75 is the default number of reader accounts. Credits aren’t limited."
+        }
+      },
+      {
+        "text": {
+          "hy": "Resource monitor՝ դրա warehouse-ների համար",
+          "ru": "Resource monitor для его warehouses",
+          "en": "A resource monitor for its warehouses"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Առանց դրա warehouse-ները կարող են քո հաշվին ցանկացած քանակի credit ծախսել։",
+          "ru": "Без него warehouses могут потратить сколько угодно credits за ваш счёт.",
+          "en": "Without it the warehouses can spend any number of credits at your cost."
+        }
+      },
+      {
+        "text": {
+          "hy": "Քոնից ցածր edition",
+          "ru": "Редакцию ниже вашей",
+          "en": "A lower edition than yours"
+        },
+        "why": {
+          "hy": "Reader account-ի edition-ը միշտ նույնն է, ինչ provider-ինը։",
+          "ru": "У reader account всегда та же редакция, что у provider.",
+          "en": "A reader account always has the same edition as the provider."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելի էժան region",
+          "ru": "Более дешёвый регион",
+          "en": "A cheaper region"
+        },
+        "why": {
+          "hy": "Region-ը միշտ նույնն է, ինչ provider-ինը։",
+          "ru": "Регион всегда тот же, что у provider.",
+          "en": "The region is always the same as the provider’s."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-18",
+    "ref": "5.2.1#reader",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-reader-create",
+    "text": {
+      "hy": "Գործընկերն օգտագործում է A provider-ի ստեղծած reader account-ը։ B ընկերությունն էլ է ուզում նրան տվյալներ բացել։ Ի՞նչն է հնարավոր։",
+      "ru": "Партнёр пользуется reader account от provider A. Компания B тоже хочет открыть ему данные. Что возможно?",
+      "en": "A partner uses a reader account from provider A. Company B also wants to share data with this partner. What is possible?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "B-ն նույն reader account-ը կավելացնի իր share-ի մեջ",
+          "ru": "B добавит тот же reader account в свой share",
+          "en": "B adds the same reader account to its share"
+        },
+        "why": {
+          "hy": "Reader account-ը տվյալներ ստանում է միայն իրեն ստեղծած provider-ից։",
+          "ru": "Reader account получает данные только от того provider, который его создал.",
+          "en": "A reader account receives data only from the provider that created it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործընկերը կխնդրի A-ին account-ն ընդհանուր դարձնել",
+          "ru": "Партнёр попросит A сделать аккаунт общим",
+          "en": "The partner asks A to make the account shared"
+        },
+        "why": {
+          "hy": "Այդպիսի կարգավորում չկա։",
+          "ru": "Такой настройки нет.",
+          "en": "There is no such setting."
+        }
+      },
+      {
+        "text": {
+          "hy": "B-ն իր տվյալները կբեռնի այդ reader account-ի մեջ",
+          "ru": "B загрузит свои данные в этот reader account",
+          "en": "B loads its data into the reader account"
+        },
+        "why": {
+          "hy": "Reader account-ի մեջ տվյալներ բեռնել չի կարելի։",
+          "ru": "В reader account нельзя загружать данные.",
+          "en": "Data can’t be loaded into a reader account."
+        }
+      },
+      {
+        "text": {
+          "hy": "B-ն գործընկերոջ համար կստեղծի իր reader account-ը",
+          "ru": "B создаст для партнёра свой reader account",
+          "en": "B creates its own reader account for the partner"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Գործընկերը երկու account կունենա։ Սովորական account-ը մեկը կբավականացներ բոլոր provider-ների համար։",
+          "ru": "У партнёра будет два аккаунта. Обычного аккаунта хватило бы одного на всех providers.",
+          "en": "The partner will have two accounts. With a full account, one would be enough for all providers."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-19",
+    "ref": "5.2.2#regions",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/secure-data-sharing-across-regions-platforms",
+    "text": {
+      "hy": "Քո account-ն ԱՄՆ-ում է, իսկ տասներկու consumer-ը՝ Եվրոպայի մեկ region-ում։ Դու replication ես օգտագործում։ Տվյալների քանի՞ պատճեն է պետք։",
+      "ru": "Ваш аккаунт в США, а двенадцать consumers — в одном регионе Европы. Вы используете репликацию. Сколько копий данных нужно?",
+      "en": "Your account is in the US, and twelve consumers are in one region in Europe. You use replication. How many copies of the data do you need?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Տասներկու՝ ամեն consumer-ին մեկը",
+          "ru": "Двенадцать, по одной на consumer",
+          "en": "Twelve, one for each consumer"
+        },
+        "why": {
+          "hy": "Region-ի ներսում consumer-ները share-ով կարդում են նույն պատճենը։",
+          "ru": "Внутри региона consumers читают одну копию через share.",
+          "en": "Inside the region consumers read the same copy through the share."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի, direct share-ն աշխատում է region-ների միջև",
+          "ru": "Ни одной, direct share работает между регионами",
+          "en": "None, a direct share works between regions"
+        },
+        "why": {
+          "hy": "Direct share-ն աշխատում է միայն մեկ region-ի ներսում։",
+          "ru": "Direct share работает только внутри одного региона.",
+          "en": "A direct share works only within one region."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ՝ այդ region-ի քո account-ում",
+          "ru": "Одна, в вашем аккаунте в том регионе",
+          "en": "One, in your own account in that region"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ ես պատճենում բազան և share-ը և share-ի մեջ ավելացնում բոլոր տասներկու account-ները։",
+          "ru": "Вы реплицируете туда базу и share и добавляете в share все двенадцать аккаунтов.",
+          "en": "You replicate the database and the share there and add all twelve accounts to the share."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու՝ հիմնական և պահեստային",
+          "ru": "Две, основная и резервная",
+          "en": "Two, primary and backup"
+        },
+        "why": {
+          "hy": "Data sharing-ի համար մեկը բավական է։",
+          "ru": "Для data sharing достаточно одной.",
+          "en": "For sharing one is enough."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-20",
+    "ref": "5.2.2#regions",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-intro",
+    "text": {
+      "hy": "Ի՞նչն է թույլ տալիս տվյալները բացել ուրիշ cloud-ի consumer-ի համար՝ առանց ինքդ replication կարգավորելու։",
+      "ru": "Что позволяет открыть данные consumer в другом облаке, не настраивая репликацию самостоятельно?",
+      "en": "What lets you give data to a consumer in another cloud without setting up replication yourself?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Direct share",
+          "ru": "Direct share",
+          "en": "A direct share"
+        },
+        "why": {
+          "hy": "Այն աշխատում է միայն մեկ cloud-ի մեկ region-ի ներսում։",
+          "ru": "Он работает только внутри одного региона одного облака.",
+          "en": "It works only within one region of one cloud."
+        }
+      },
+      {
+        "text": {
+          "hy": "Listing՝ auto-fulfillment-ով",
+          "ru": "Listing с auto-fulfillment",
+          "en": "A listing with auto-fulfillment"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowflake-ն ինքն է տվյալները պատճենում consumer-ի region։",
+          "ru": "Snowflake сам копирует данные в регион consumer.",
+          "en": "Snowflake copies the data to the consumer’s region itself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Reader account",
+          "ru": "Reader account",
+          "en": "A reader account"
+        },
+        "why": {
+          "hy": "Այն ստեղծվում է provider-ի region-ում։",
+          "ru": "Он создаётся в регионе provider.",
+          "en": "It is created in the provider’s region."
+        }
+      },
+      {
+        "text": {
+          "hy": "Database role՝ share-ի մեջ",
+          "ru": "Database role в share",
+          "en": "A database role in the share"
+        },
+        "why": {
+          "hy": "Այն բաժանում է օբյեկտների մուտքը և region-ների հետ կապ չունի։",
+          "ru": "Она разделяет доступ к объектам и с регионами не связана.",
+          "en": "It divides access to objects and has nothing to do with regions."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-21",
+    "ref": "5.2.2#critical",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/direct-share-restrictions",
+    "text": {
+      "hy": "Business Critical Edition-ով provider-ը direct share-ի մեջ ավելացնում է Standard Edition-ով consumer-ի և սխալ է ստանում։ Ի՞նչ է դա նշանակում։",
+      "ru": "Provider с Business Critical Edition добавляет в direct share consumer со Standard Edition и получает ошибку. Что это значит?",
+      "en": "A provider with Business Critical Edition adds a consumer with Standard Edition to a direct share and gets an error. What does this mean?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Data sharing-ը հասանելի չէ Standard Edition-ում",
+          "ru": "Data sharing недоступен в Standard Edition",
+          "en": "Data sharing isn’t available in Standard Edition"
+        },
+        "why": {
+          "hy": "Այն հասանելի է բոլոր edition-ներում։",
+          "ru": "Он доступен во всех редакциях.",
+          "en": "It is available in all editions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Consumer-ը պետք է բարձրացնի edition-ը, ուրիշ ելք չկա",
+          "ru": "Consumer должен перейти на редакцию выше, других вариантов нет",
+          "en": "The consumer must upgrade, there is no other way"
+        },
+        "why": {
+          "hy": "Provider-ը կարող է թույլ տալ այդ account-ն ավելացնել։",
+          "ru": "Provider может разрешить добавить этот аккаунт.",
+          "en": "The provider can allow this account to be added."
+        }
+      },
+      {
+        "text": {
+          "hy": "Account-ները տարբեր կազմակերպություններում են",
+          "ru": "Аккаунты в разных организациях",
+          "en": "The accounts are in different organizations"
+        },
+        "why": {
+          "hy": "Direct share-ն աշխատում է նաև կազմակերպությունների միջև։",
+          "ru": "Direct share работает и между организациями.",
+          "en": "A direct share works between organizations too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դա լռելյայն պաշտպանությունն է, և provider-ը կարող է այն հանել այս account-ի համար",
+          "ru": "Это защита по умолчанию, и provider может снять её для этого аккаунта",
+          "en": "It is the default protection, and the provider can lift it for this account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "ALTER SHARE … ADD ACCOUNTS-ը կատարում են SHARE_RESTRICTIONS = FALSE-ով։ Դրա համար պետք է OVERRIDE SHARE RESTRICTIONS իրավունքը։",
+          "ru": "ALTER SHARE … ADD ACCOUNTS выполняют с SHARE_RESTRICTIONS = FALSE. Для этого нужно право OVERRIDE SHARE RESTRICTIONS.",
+          "en": "ALTER SHARE … ADD ACCOUNTS is run with SHARE_RESTRICTIONS = FALSE. This needs the OVERRIDE SHARE RESTRICTIONS privilege."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-22",
+    "ref": "5.2.2#reshare",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/grant-privilege-share",
+    "text": {
+      "hy": "Consumer-ը կատարում է GRANT SELECT ON TABLE vendor_db.public.prices TO SHARE my_share, որտեղ vendor_db-ն ստեղծված է share-ից։ Ի՞նչ կլինի։",
+      "ru": "Consumer выполняет GRANT SELECT ON TABLE vendor_db.public.prices TO SHARE my_share, где vendor_db создана из share. Что произойдёт?",
+      "en": "A consumer runs GRANT SELECT ON TABLE vendor_db.public.prices TO SHARE my_share, where vendor_db was created from a share. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սխալ. ստացած օբյեկտները չի կարելի ուղղակի ավելացնել ուրիշ share-ի մեջ",
+          "ru": "Ошибка: полученные объекты нельзя напрямую добавить в другой share",
+          "en": "An error: shared objects can’t be added to another share directly"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տվյալները փոխանցելու համար քո բազայում secure view ստեղծիր և բացիր այն։",
+          "ru": "Чтобы передать данные дальше, создайте secure view в своей базе и откройте её.",
+          "en": "To pass the data on, create a secure view in your own database and share the view."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը կպատճենվի my_share-ի մեջ",
+          "ru": "Таблица скопируется в my_share",
+          "en": "The table is copied to my_share"
+        },
+        "why": {
+          "hy": "Share-ը երբեք տվյալներ չի պահում։",
+          "ru": "Share никогда не хранит данные.",
+          "en": "A share never stores data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հրամանը կսպասի մատակարարի հաստատմանը",
+          "ru": "Команда будет ждать одобрения поставщика",
+          "en": "The command waits for the vendor’s approval"
+        },
+        "why": {
+          "hy": "Հաստատման այդպիսի քայլ չկա։",
+          "ru": "Такого шага одобрения нет.",
+          "en": "There is no such approval step."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը կբացվի, եթե դերն ունի IMPORTED PRIVILEGES",
+          "ru": "Таблица откроется, если у роли есть IMPORTED PRIVILEGES",
+          "en": "The table is shared if the role has IMPORTED PRIVILEGES"
+        },
+        "why": {
+          "hy": "Այդ իրավունքը թույլ է տալիս միայն կարդալ բազան։",
+          "ru": "Это право позволяет только читать базу.",
+          "en": "This privilege lets you only read the database."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-23",
+    "ref": "5.2.2#reshare",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-share-consumers",
+    "text": {
+      "hy": "Ընկերությունը տվյալներն ստացել է direct share-ով և դրանց վրա իր բազայում secure view է ստեղծել։ Ո՞ր account-ի համար կարող է բացել այդ view-ը։",
+      "ru": "Компания получила данные через direct share и создала над ними secure view в своей базе. Какому аккаунту она может открыть эту view?",
+      "en": "A company received data by direct share and created a secure view over it in its own database. Which account can it share this view with?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Նույն region-ի գործընկերոջ account-ի",
+          "ru": "Аккаунту партнёра в том же регионе",
+          "en": "A partner’s account in the same region"
+        },
+        "why": {
+          "hy": "Գործընկերն ուրիշ կազմակերպությունից է։",
+          "ru": "Партнёр относится к другой организации.",
+          "en": "The partner belongs to another organization."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ուրիշ region-ի իր account-ի",
+          "ru": "Своему аккаунту в другом регионе",
+          "en": "Its own account in another region"
+        },
+        "why": {
+          "hy": "Direct share-ով ստացածը ուրիշ region փոխանցել չի կարելի։ Դրա համար listing է պետք։",
+          "ru": "Данные из direct share нельзя передать в другой регион. Для этого нужен listing.",
+          "en": "A direct share can’t be passed on to another region. That takes a listing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նույն region-ի իր account-ի",
+          "ru": "Своему аккаунту в том же регионе",
+          "en": "Its own account in the same region"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Direct share-ով ստացած տվյալները կարելի է փոխանցել կազմակերպության և region-ի ներսում։",
+          "ru": "Данные из direct share можно передать внутри организации и внутри региона.",
+          "en": "Data from a direct share can be passed on within the organization and within the region."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի, resharing-ը միշտ արգելված է",
+          "ru": "Никакому, resharing всегда запрещён",
+          "en": "None, resharing is always forbidden"
+        },
+        "why": {
+          "hy": "Առաջ այդպես էր։ Հիմա դա թույլատրված է այս սահմաններում։",
+          "ru": "Раньше так и было. Теперь это разрешено в этих пределах.",
+          "en": "That was true earlier. Now it is allowed within these limits."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-24",
+    "ref": "5.2.2#reshare",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/collaboration/reshare-listings",
+    "text": {
+      "hy": "Provider-ը թույլ է տվել իր listing-ի resharing-ը։ Նրա աղյուսակի row access policy-ն տվյալները փոխանցողին ցույց է տալիս միայն Եվրոպայի տողերը։ Լռելյայն կարգավորումներով ի՞նչ կտեսնի հաջորդ consumer-ը։",
+      "ru": "Provider разрешил resharing своего listing. Row access policy на его таблице показывает тому, кто передаёт данные дальше, только строки по Европе. Что при настройках по умолчанию увидит следующий consumer?",
+      "en": "A provider allowed resharing of its listing. A row access policy on its table shows the resharer only the rows for Europe. With the default settings, what does the next consumer see?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բոլոր տողերը, policy-ները գործում են միայն առաջին consumer-ի համար",
+          "ru": "Все строки, политики действуют только для первого consumer",
+          "en": "All rows, policies work only for the first consumer"
+        },
+        "why": {
+          "hy": "Provider-ի policy-ները գործում են նաև շղթայի հաջորդ օղակներում։",
+          "ru": "Политики provider действуют и дальше по цепочке.",
+          "en": "The provider’s policies keep working further down the chain."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ ավելի, քան Եվրոպայի տողերը",
+          "ru": "Не больше, чем строки по Европе",
+          "en": "At most the rows for Europe"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն policy-ները կիրառվում են ինչպես փոխանցողի համար, ուստի հաջորդն ավելին չի տեսնի։",
+          "ru": "По умолчанию политики применяются как для того, кто передаёт, поэтому дальше больше не увидят.",
+          "en": "By default the policies are applied as for the resharer, so the next consumer can’t see more."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հենց consumer-ի region-ի տողերը",
+          "ru": "Строки по региону самого consumer",
+          "en": "Rows for the consumer’s own region"
+        },
+        "why": {
+          "hy": "Դրա համար policy-ն պետք է հաշվարկվի ամեն consumer-ի համար։ Դա առանձին ռեժիմ է, որը միացնում է provider-ը։",
+          "ru": "Для этого политика должна вычисляться для каждого consumer. Это отдельный режим, который включает provider.",
+          "en": "The policy would have to be evaluated for each consumer. This is a separate mode that the provider turns on."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, policy ունեցող աղյուսակները փոխանցել չի կարելի",
+          "ru": "Ничего, таблицы с политиками нельзя передать дальше",
+          "en": "Nothing, tables with policies can’t be reshared"
+        },
+        "why": {
+          "hy": "Row access և masking policy-ները թույլատրված են։",
+          "ru": "Row access и masking policies поддерживаются.",
+          "en": "Row access and masking policies are supported."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-25",
+    "ref": "5.2.2#cleanroom",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/cleanrooms/about",
+    "text": {
+      "hy": "Ո՞րն է clean room-ի և share-ի հիմնական տարբերությունը։",
+      "ru": "В чём главное отличие clean room от share?",
+      "en": "What is the main difference between a clean room and a share?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Clean room-ում տվյալները գաղտնագրված են, share-ում՝ ոչ",
+          "ru": "В clean room данные зашифрованы, а в share — нет",
+          "en": "In a clean room the data is encrypted, in a share it isn’t"
+        },
+        "why": {
+          "hy": "Snowflake-ը տվյալները միշտ գաղտնագրում է։",
+          "ru": "Snowflake шифрует данные всегда.",
+          "en": "Snowflake always encrypts data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clean room-ը պատճենում է տվյալները, share-ը՝ ոչ",
+          "ru": "Clean room копирует данные, а share — нет",
+          "en": "A clean room copies the data, a share doesn’t"
+        },
+        "why": {
+          "hy": "Երկուսն էլ աշխատում են տվյալների ընթացիկ տարբերակի հետ։",
+          "ru": "Оба работают с текущей версией данных.",
+          "en": "Both work with the current version of the data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clean room-ն աշխատում է միայն մեկ կազմակերպության ներսում",
+          "ru": "Clean room работает только внутри одной организации",
+          "en": "A clean room works only inside one organization"
+        },
+        "why": {
+          "hy": "Այն ամենից հաճախ օգտագործում են տարբեր ընկերություններ։",
+          "ru": "Чаще всего его используют разные компании.",
+          "en": "It is most often used by different companies."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clean room-ում մյուս կողմը չի կարող կարդալ սկզբնական տողերը",
+          "ru": "В clean room другая сторона не может читать исходные строки",
+          "en": "In a clean room the other side can’t read the raw rows"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն կատարում է հաստատված վերլուծություններ և ստանում միայն արդյունքները։",
+          "ru": "Она запускает одобренные анализы и получает только результаты.",
+          "en": "It runs approved analyses and gets only their results."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-26",
+    "ref": "5.2.2#cleanroom",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cleanrooms/overview",
+    "text": {
+      "hy": "Clean room-ում A ընկերությունը տրամադրում է տվյալները, իսկ B ընկերությունը միայն template-ներ է կատարում։ Ո՞ր edition-ներն են բավական։",
+      "ru": "В clean room компания A предоставляет данные, а компания B только запускает templates. Каких редакций достаточно?",
+      "en": "In a clean room, company A provides its data, and company B only runs templates. Which editions are enough?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "A-ին պետք է Enterprise, B-ին բավական է Standard",
+          "ru": "A нужна Enterprise, B достаточно Standard",
+          "en": "A needs Enterprise, Standard is enough for B"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Data provider-ը տվյալները պաշտպանում է policy-ներով, իսկ դրանց համար պետք է Enterprise կամ բարձր։",
+          "ru": "Data provider защищает данные политиками, а для них нужна Enterprise или выше.",
+          "en": "A data provider protects its data with policies, and they need Enterprise or higher."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսին էլ բավական է Standard",
+          "ru": "Обеим достаточно Standard",
+          "en": "Standard is enough for both"
+        },
+        "why": {
+          "hy": "Standard-ով հնարավոր չէ policy-ներով տվյալներ տրամադրել։",
+          "ru": "Со Standard нельзя предоставлять данные с политиками.",
+          "en": "With Standard you can’t provide data with policies."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսին էլ պետք է Business Critical",
+          "ru": "Обеим нужна Business Critical",
+          "en": "Both need Business Critical"
+        },
+        "why": {
+          "hy": "Clean room-ների համար Business Critical չի պահանջվում։",
+          "ru": "Для clean rooms Business Critical не требуется.",
+          "en": "Business Critical isn’t required for clean rooms."
+        }
+      },
+      {
+        "text": {
+          "hy": "B-ին պետք է Enterprise, A-ին բավական է Standard",
+          "ru": "B нужна Enterprise, A достаточно Standard",
+          "en": "B needs Enterprise, Standard is enough for A"
+        },
+        "why": {
+          "hy": "Ճիշտ հակառակն է։",
+          "ru": "Наоборот.",
+          "en": "It is the other way round."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-27",
+    "ref": "5.2.2#cleanroom",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cleanrooms/overview",
+    "text": {
+      "hy": "Ո՞վ է վճարում warehouse-ի աշխատանքի համար, երբ clean room-ում template են կատարում։",
+      "ru": "Кто платит за работу warehouse, когда в clean room запускают template?",
+      "en": "Who pays for the warehouse time when a template runs in a clean room?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Clean room-ի owner-ը",
+          "ru": "Owner clean room",
+          "en": "The owner of the clean room"
+        },
+        "why": {
+          "hy": "Owner-ը ստեղծում է clean room-ը և դերեր բաշխում։",
+          "ru": "Owner создаёт clean room и назначает роли.",
+          "en": "The owner creates the clean room and assigns roles."
+        }
+      },
+      {
+        "text": {
+          "hy": "Data provider-ը",
+          "ru": "Data provider",
+          "en": "The data provider"
+        },
+        "why": {
+          "hy": "Նա տրամադրում է տվյալները և կանոններ սահմանում դրանց համար։",
+          "ru": "Он предоставляет данные и задаёт для них правила.",
+          "en": "It provides the data and sets the rules for it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Analysis runner-ը",
+          "ru": "Analysis runner",
+          "en": "The analysis runner"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Վճարում է նա, ով սկսում է հաշվարկը։",
+          "ru": "Платит тот, кто запускает вычисления.",
+          "en": "Whoever starts the calculation pays for it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բոլոր մասնակիցները՝ հավասար",
+          "ru": "Все участники поровну",
+          "en": "All participants equally"
+        },
+        "why": {
+          "hy": "Ծախսերը չեն բաժանվում։",
+          "ru": "Расходы не делятся.",
+          "en": "Costs aren’t divided."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-28",
+    "ref": "5.2.2#choose",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/guides-overview-sharing",
+    "text": {
+      "hy": "Ուզում ես տեսնել, թե consumer-ները որքան հաճախ են օգտագործում քո տվյալները, և մի մասից գումար վերցնել։ Ի՞նչ ընտրել։",
+      "ru": "Вы хотите видеть, как часто consumers используют ваши данные, и с некоторых брать плату. Что выбрать?",
+      "en": "You want to see how often consumers use your data and to charge some of them for access. What do you choose?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Direct share",
+          "ru": "Direct share",
+          "en": "A direct share"
+        },
+        "why": {
+          "hy": "Այն չունի ո՛չ օգտագործման մետրիկաներ, ո՛չ վճարում։",
+          "ru": "У него нет ни метрик использования, ни оплаты.",
+          "en": "It has neither usage metrics nor payment."
+        }
+      },
+      {
+        "text": {
+          "hy": "Listing",
+          "ru": "Listing",
+          "en": "A listing"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն ցույց է տալիս օգտագործման մետրիկաները և կարող է վճարովի լինել։",
+          "ru": "Он показывает метрики использования и может быть платным.",
+          "en": "It shows usage metrics and can be paid."
+        }
+      },
+      {
+        "text": {
+          "hy": "Reader account՝ ամեն consumer-ի համար",
+          "ru": "Reader account для каждого consumer",
+          "en": "A reader account for each consumer"
+        },
+        "why": {
+          "hy": "Այնտեղ consumer-ների հարցումների համար դու ես վճարում։",
+          "ru": "Там за запросы consumers платите вы сами.",
+          "en": "There you pay for the consumers’ queries yourself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Replication group",
+          "ru": "Replication group",
+          "en": "A replication group"
+        },
+        "why": {
+          "hy": "Այն տվյալները պատճենում է քո կազմակերպության account-ների միջև։",
+          "ru": "Она копирует данные между аккаунтами вашей организации.",
+          "en": "It copies data between accounts of your organization."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-29",
+    "ref": "5.2.2#choose",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/guides-overview-sharing",
+    "text": {
+      "hy": "Ապահովագրական ընկերությունն ու հիվանդանոցների ցանցն ուզում են իմանալ, թե քանի մարդ կա երկու բազայում էլ։ Օրենքն արգելում է հիվանդների ցուցակները որևէ մեկին ցույց տալ։ Ո՞ր տարբերակն է հարմար։",
+      "ru": "Страховая компания и сеть больниц хотят узнать, сколько людей есть в обеих базах. Показывать списки пациентов кому-либо запрещает закон. Что подойдёт?",
+      "en": "An insurer and a hospital chain want to know how many people are in both databases. The law forbids showing patient lists to anyone. What fits?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Անուններով աղյուսակի direct share",
+          "ru": "Direct share таблицы с именами",
+          "en": "A direct share of the table with names"
+        },
+        "why": {
+          "hy": "Մյուս կողմը կտեսնի ամեն տողը։",
+          "ru": "Другая сторона увидит каждую строку.",
+          "en": "The other side would see every row."
+        }
+      },
+      {
+        "text": {
+          "hy": "Listing՝ մեկ account-ի համար",
+          "ru": "Listing для одного аккаунта",
+          "en": "A listing for one account"
+        },
+        "why": {
+          "hy": "Listing-ի consumer-ն էլ կարող է տվյալներին ուղղակի հարցումներ անել։",
+          "ru": "Consumer listing тоже может напрямую делать запросы к данным.",
+          "en": "The consumer of a listing can query the data directly too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Reader account՝ ապահովագրական ընկերության համար",
+          "ru": "Reader account для страховой компании",
+          "en": "A reader account for the insurer"
+        },
+        "why": {
+          "hy": "Reader account-ը բացված տողերը կարդում է ինչպես ցանկացած consumer։",
+          "ru": "Reader account читает открытые строки, как любой consumer.",
+          "en": "A reader account reads shared rows like any consumer."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clean room՝ միայն թիվը վերադարձնող template-ով",
+          "ru": "Clean room с template, который возвращает только число",
+          "en": "A clean room with a template that returns only the count"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տվյալները տրամադրում են երկու կողմն էլ, և ոչ մեկը չի կարող կարդալ մյուսի տողերը։",
+          "ru": "Данные предоставляют обе стороны, и ни одна не может читать строки другой.",
+          "en": "Both sides provide data, and neither can read the rows of the other."
+        }
+      }
+    ]
+  }
+]

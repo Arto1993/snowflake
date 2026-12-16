@@ -1,0 +1,201 @@
+<Goals>
+- explain what a listing adds to a share
+- tell a private listing from one on the Marketplace, and free access from trial and paid
+- explain what auto-fulfillment does and who pays for it
+- tell the Internal Marketplace from a Data Exchange
+- explain what a Native App can and can't do in your account
+</Goals>
+
+<Section id="listing" title="A listing: a share presented as a product">
+
+A share opens objects to specific accounts. A **listing** attaches a title, a description and sample queries to the share. It can also do things a direct share can't:
+
+| | Direct share | Listing |
+|---|---|---|
+| Another region or cloud | No | Yes |
+| Offer to everyone | No | Yes |
+| Charge for access | No | Yes |
+| See usage statistics | No | Yes |
+
+The sharing itself works as before: in the same region nothing is copied, and the consumer only reads.
+
+Mark what you need and see what it takes:
+
+<ListingAdvisor />
+
+You can turn an existing direct share into a listing. Current consumers keep their access. But if the share has active consumers, it can't become a paid listing.
+
+</Section>
+
+<Section id="publish" title="Who sees it and what it costs">
+
+First you decide who sees the listing:
+
+- **Private listing.** Only the accounts you name see it.
+- **Snowflake Marketplace.** A public catalog for Snowflake customers. Snowflake reviews the listing before it is published.
+
+Then you decide how consumers get access:
+
+| Access | What the consumer gets |
+|---|---|
+| Free | The full product at once |
+| Limited trial | Part of the data, or everything for 1–90 days. For full access the consumer sends a request, and you decide |
+| Paid | The full product for a fee |
+
+There are two ways to charge. With **usage-based** pricing the consumer pays after a month in which it used the product. With a **flat fee** it pays for the whole term in advance.
+
+Listings are usually created in Snowsight, in Provider Studio. You can also use SQL. This is a private listing for one account:
+
+```sql
+CREATE EXTERNAL LISTING orders_listing
+  SHARE orders_share AS
+$$
+title: "Shop orders"
+description: "Orders of the online shop"
+listing_terms:
+  type: "OFFLINE"
+targets:
+  accounts: ["partner.analytics"]
+$$ PUBLISH = FALSE REVIEW = FALSE;
+
+ALTER LISTING orders_listing PUBLISH;
+```
+
+- This takes the `CREATE LISTING` privilege. At first only `ACCOUNTADMIN` has it.
+- For the Marketplace and for paid listings you also need an approved provider profile, and `ORGADMIN` has to accept the terms.
+- You can't publish on the Marketplace from a trial account or a reader account.
+- Usage statistics are in Provider Studio and in the `SNOWFLAKE.DATA_SHARING_USAGE` schema.
+
+</Section>
+
+<Section id="regions" title="Auto-fulfillment: data in the consumer's region">
+
+For a consumer in another region the data has to be copied there. With a listing, **Cross-Cloud Auto-Fulfillment** does it:
+
+1. A consumer from another region gets the listing.
+2. Snowflake copies the product to a **secure share area** in that region. You don't create an account there.
+3. After that the copy is refreshed on your schedule.
+
+You set an interval of up to 8 days or a cron schedule. You can also start a refresh yourself with `SYSTEM$TRIGGER_LISTING_REFRESH`, for example when the nightly load is finished.
+
+- The provider pays for it: for compute, for storage in each region and for data transfer between regions.
+- Data is copied only to regions where someone got the listing.
+- In the provider's region changes are visible at once. In other regions they appear after the next refresh.
+- A paid listing can reach another region only this way. For a free listing on the Marketplace you can also set up replication yourself.
+
+</Section>
+
+<Section id="consumer" title="What the consumer does">
+
+The consumer finds the listing, clicks **Get** and receives a read-only database. There is nothing to load. You can join it with your own tables right away:
+
+```sql
+-- weather comes from a Marketplace listing
+SELECT w.city, w.rain_mm, SUM(o.amount) AS sales
+FROM shop.sales.orders o
+JOIN weather.public.daily w
+  ON w.city = o.city AND w.day = o.created_at::DATE
+GROUP BY ALL;
+```
+
+- The role needs `CREATE DATABASE` and `IMPORT SHARE`. To buy a paid listing it also needs `PURCHASE DATA EXCHANGE LISTING`.
+- The consumer pays for its own warehouse, even if the listing is free.
+- A paid listing can have a trial. When it ends, nothing is charged until the consumer buys the listing.
+
+</Section>
+
+<Section id="internal" title="Inside the company and in a closed group">
+
+Not every catalog is public.
+
+**Internal Marketplace** is a catalog for the accounts of one organization. Teams publish **organizational listings** there. You can query them without creating a database. Instead of the database name you write the listing's address, the ULL:
+
+```sql
+SELECT * FROM ORGDATACLOUD$INTERNAL$SALES_DATA.public.orders;
+```
+
+**Data Exchange** is a closed hub for accounts that you invite, including other companies. The administrator decides who provides data, who consumes it and who does both. It isn't on by default: you request it from Snowflake Support.
+
+</Section>
+
+<Section id="apps" title="Native App: code together with data">
+
+With a share the consumer only reads data. If you also want to give it logic and an interface, build a **Snowflake Native App**. The provider puts data, code, a manifest and a setup script into an **application package** and attaches it to a listing. The consumer installs the app in its own account.
+
+| | Share | Native App |
+|---|---|---|
+| What you give | Data and secure functions | Data, code and an interface |
+| What the consumer gets | A read-only database | An application in its account |
+| Updates | Visible at once | New versions, installed automatically |
+
+By default the app sees only its own objects. The consumer decides about everything else:
+
+<AppPermissions />
+
+```sql
+GRANT APPLICATION ROLE scoring.app_user TO ROLE analyst;
+SHOW GRANTS TO APPLICATION scoring;
+```
+
+- To install an app, the role needs `IMPORT SHARE` and `CREATE APPLICATION`.
+- The app runs in the consumer's account, so the consumer pays for its compute.
+- `DROP APPLICATION` is permanent: there is no `UNDROP`.
+
+The Marketplace also has **Connected Apps**. They run outside Snowflake and connect to your account, so your data can leave it.
+
+</Section>
+
+<Section id="choose" title="What to choose">
+
+<Scenarios
+  title="Task and product"
+  options={{ direct: 'Direct share', private: 'Private listing', market: 'Marketplace', internal: 'Internal Marketplace', app: 'Native App' }}
+  items={[
+    { text: 'A partner in your region needs one table. You don’t need a description or statistics.', answer: 'direct', why: 'None of the things a listing adds is needed here.' },
+    { text: 'A bank in another cloud needs your exchange rates. Nobody else should see the offer.', answer: 'private', why: 'Only the named account sees it, and auto-fulfillment delivers the data to the other cloud.' },
+    { text: 'You want to sell weather data to any Snowflake customer.', answer: 'market', why: 'It is a public catalog, and a listing there can be paid.' },
+    { text: 'A company has ten accounts. The teams want one place to look for each other’s data.', answer: 'internal', why: 'This catalog is visible only inside the organization.' },
+    { text: 'A customer wants to run your risk model on its own data. The data must not leave its account.', answer: 'app', why: 'The app is installed in the customer’s account and works there.' },
+    { text: 'Anyone should be able to try part of the data. Then you decide who gets all of it.', answer: 'market', why: 'This is a limited trial listing. It is offered on the Marketplace.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- The provider pays for auto-fulfillment, not the consumer.
+- A free listing doesn't make queries free: the consumer pays for its warehouse.
+- A listing doesn't have to be public. Only the accounts you name see a private listing.
+- A Native App runs in the consumer's account, but by default it doesn't see the consumer's tables.
+- The Internal Marketplace is for one organization. A Data Exchange can include other companies.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="You can offer a private listing to an account in another cloud.">
+Auto-fulfillment copies the data to the consumer's region. A direct share can't do that.
+</Check>
+
+<Check answer={false} statement="Once a Native App is installed, its provider can query the consumer's tables.">
+The provider has no access to the consumer's account. Even the app sees only the tables the consumer opened to it.
+</Check>
+
+<Check answer={false} statement="When the trial of a paid listing ends, the consumer is charged automatically.">
+The consumer pays only after choosing to buy the listing.
+</Check>
+
+</Checks>
+
+<Docs>
+- [About listings](https://docs.snowflake.com/en/collaboration/collaboration-listings-about)
+- [About Snowflake Marketplace](https://docs.snowflake.com/en/collaboration/collaboration-marketplace-about)
+- [Use listings as a provider](https://docs.snowflake.com/en/collaboration/provider-becoming)
+- [Use listings as a consumer](https://docs.snowflake.com/en/collaboration/consumer-becoming)
+- [Pricing models](https://docs.snowflake.com/en/collaboration/provider-listings-pricing-model)
+- [Auto-fulfillment](https://docs.snowflake.com/en/collaboration/provider-listings-auto-fulfillment)
+- [Auto-fulfillment costs](https://docs.snowflake.com/en/collaboration/provider-understand-cost-auto-fulfillment)
+- [Organizational listings](https://docs.snowflake.com/en/user-guide/collaboration/listings/organizational/org-listing-about)
+- [About Data Exchange](https://docs.snowflake.com/en/user-guide/data-exchange)
+- [Native App Framework](https://docs.snowflake.com/en/developer-guide/native-apps/native-apps-about)
+- [How a Native App works in your account](https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-model)
+</Docs>

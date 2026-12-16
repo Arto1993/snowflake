@@ -1,0 +1,145 @@
+<Goals>
+- տվյալները բացել ուրիշ region-ի կամ ուրիշ cloud-ի account-ի համար
+- բացատրել, թե ինչու Business Critical account-ը լռելյայն չի կարող կիսվել բոլորի հետ
+- ստացած տվյալները փոխանցել ուրիշին և իմանալ, թե որտեղ են սահմանները
+- բացատրել, թե ինչով է clean room-ը տարբերվում share-ից
+- ընտրել խնդրին հարմար տարբերակը
+</Goals>
+
+<Section id="regions" title="Consumer-ն ուրիշ region-ում է">
+
+Direct share-ն աշխատում է միայն մեկ region-ի ներսում։ Եթե consumer-ն ուրիշ region-ում կամ cloud-ում է, տվյալները նախ պետք է այնտեղ հասնեն։ Երկու ճանապարհ կա.
+
+- **Listing։** Տվյալները նկարագրում ես որպես պրոդուկտ, և Snowflake-ն ինքն է դրանք պատճենում consumer-ի region։ Սա կոչվում է auto-fulfillment, և դրա մասին է 5.3 մոդուլը։
+- **Replication։** Դու քո account-ն ունես այդ region-ում։ Բազան և share-ը պատճենում ես այնտեղ և share-ի մեջ ավելացնում տեղի consumer-ներին։
+
+```sql
+-- in the main account
+CREATE REPLICATION GROUP partners_rg
+  OBJECT_TYPES = DATABASES, SHARES
+  ALLOWED_DATABASES = shop
+  ALLOWED_SHARES = orders_share
+  ALLOWED_ACCOUNTS = myorg.account_eu;
+
+-- in your account in Europe
+CREATE REPLICATION GROUP partners_rg
+  AS REPLICA OF myorg.account_us.partners_rg;
+ALTER REPLICATION GROUP partners_rg REFRESH;
+ALTER SHARE orders_share ADD ACCOUNTS = partner.analytics_eu;
+```
+
+Մեկ region-ի համար մեկ պատճենը բավական է, որքան էլ consumer լինի այնտեղ։
+
+</Section>
+
+<Section id="critical" title="Երբ provider-ը Business Critical է">
+
+Business Critical-ն ընտրում են զգայուն տվյալների համար։ Ուստի լռելյայն այդպիսի account-ը չի կարող direct share-ի մեջ ավելացնել ավելի ցածր edition ունեցող consumer-ի։ Ադմինիստրատորը կարող է դա թույլ տալ կոնկրետ account-ի համար.
+
+```sql
+ALTER SHARE orders_share ADD ACCOUNTS = partner.analytics
+  SHARE_RESTRICTIONS = FALSE;
+```
+
+Դրա համար պետք է `OVERRIDE SHARE RESTRICTIONS` իրավունքը, որը սկզբում միայն `ACCOUNTADMIN`-ն ունի։ Պարամետրը նորից ես նշում ամեն նոր account-ի համար։ Հակառակ ուղղությամբ սահմանափակում չկա. Standard account-ը կարող է կիսվել Business Critical-ի հետ։
+
+</Section>
+
+<Section id="reshare" title="Կարո՞ղ ես ստացած տվյալները փոխանցել ուրիշին">
+
+Հին նյութերը պատասխանում են՝ ոչ։ Հիմա **resharing**-ը հնարավոր է, բայց ոչ ուղղակի։ Եթե ստացած բազայի աղյուսակը փորձես ավելացնել քո share-ի մեջ, հրամանը սխալ կտա։ Փոխարենը քո բազայում secure view ստեղծիր և բացիր այն.
+
+```sql
+SHOW DATABASES LIKE 'shop_data';  -- column resharing_settings
+
+CREATE DATABASE reshare;
+CREATE SECURE VIEW reshare.public.orders AS
+SELECT * FROM shop_data.sales.orders;
+
+CREATE SHARE orders_reshare;
+GRANT USAGE ON DATABASE reshare TO SHARE orders_reshare;
+GRANT USAGE ON SCHEMA reshare.public TO SHARE orders_reshare;
+GRANT SELECT ON VIEW reshare.public.orders TO SHARE orders_reshare;
+ALTER SHARE orders_reshare ADD ACCOUNTS = myorg.finance;
+```
+
+Թե ում կարող ես փոխանցել տվյալները, կախված է նրանից, թե ինչպես ես դրանք ստացել.
+
+| | Ստացել ես direct share-ով | Ստացել ես listing-ով |
+|---|---|---|
+| Կարո՞ղ ես | Այո | Եթե provider-ը միացրել է |
+| Ում | Միայն քո կազմակերպության account-ներին | Նաև ուրիշներին, եթե provider-ը չի արգելել |
+| Ուրիշ region | Ոչ | Այո՝ auto-fulfillment-ով |
+
+Լռելյայն provider-ի masking և row access policy-ները կիրառվում են այնպես, ինչպես քեզ համար։ Ուստի հաջորդ consumer-ը քեզնից ավելի բան չի տեսնի։ Եթե provider-ը listing-ի համար անջատի resharing-ը, մուտքը կկորցնի ամբողջ շղթան։
+
+</Section>
+
+<Section id="cleanroom" title="Clean room՝ պատասխան առանց տողերի">
+
+Share-ի դեպքում գործընկերը տեսնում է քո տողերը։ Երբեմն դա անթույլատրելի է։ Օրինակ՝ խանութն ու բանկն ուզում են իմանալ, թե քանի ընդհանուր հաճախորդ ունեն, բայց ոչ մեկը չի կարող մյուսին ցույց տալ իր ցուցակը։
+
+Դրա համար կա **Snowflake Data Clean Room**։ Ամեն կողմ բերում է իր տվյալները, բայց չի կարող կարդալ մյուսի սկզբնական տողերը։ Կարելի է կատարել միայն հաստատված հարցումներ՝ **template**-ներ, և ստանալ արդյունքը, օրինակ՝ ընդհանուր հաճախորդների թիվը։
+
+| Դեր | Ինչ է անում |
+|---|---|
+| Owner | Ստեղծում է clean room-ը և դերեր բաշխում |
+| Data provider | Տվյալներ է բերում և որոշում, թե ով և ինչպես դրանք կօգտագործի |
+| Analysis runner | Կատարում է template-ները և վճարում հաշվարկի համար |
+
+- Մեկ մասնակիցը կարող է մի քանի դեր ունենալ, իսկ մասնակիցները կարող են երկուսից շատ լինել։
+- Տվյալները սառեցված պատճեն չեն. հարցումները միշտ տեսնում են ընթացիկ տարբերակը։
+- Data provider-ին պետք է Enterprise կամ բարձր edition։ Մյուս երկու դերին Standard-ը բավական է։
+- Արդյունքը մասնակցի account-ում պահելը կոչվում է **activation**։ Մասնակիցները պետք է դա թույլ տան։
+
+</Section>
+
+<Section id="choose" title="Որ տարբերակն ընտրել">
+
+<Scenarios
+  title="Խնդիր և տարբերակ"
+  options={{ direct: 'Direct share', reader: 'Reader account', listing: 'Listing', clean: 'Clean room', reshare: 'Resharing' }}
+  items={[
+    { text: 'Քո region-ի գործընկերը Snowflake-ի account ունի և ուզում է ամեն օր հարցումներ անել պատվերների աղյուսակին։', answer: 'direct', why: 'Region-ը նույնն է, և գործընկերն account ունի։ Ուրիշ ոչինչ պետք չէ։' },
+    { text: 'Փոքր մատակարարը Snowflake-ի հաճախորդ չէ և ուզում է միայն նայել իր վաճառքները։', answer: 'reader', why: 'Մատակարարի համար դու ես account ստեղծում և վճարում դրա warehouse-ի համար։' },
+    { text: 'Նույն տվյալները պետք են հինգ region-ի հաճախորդների, իսկ replication կարգավորել չես ուզում։', answer: 'listing', why: 'Auto-fulfillment-ով Snowflake-ն ինքն է տվյալները հասցնում պետքական region-ներ։' },
+    { text: 'Երկու ընկերություն ընդհանուր հաճախորդներ են փնտրում, բայց ոչ մեկը չի կարող մյուսին ցույց տալ իր ցուցակը։', answer: 'clean', why: 'Այնտեղ կատարվում են միայն հաստատված template-ները, իսկ սկզբնական տողերը թաքնված են։' },
+    { text: 'Մատակարարը տվյալներ է բացել գլխավոր գրասենյակի համար։ Գրասենյակն ուզում է դրանց մի մասը տալ նույն ընկերության ուրիշ account-ի։', answer: 'reshare', why: 'Ստացած բազայի վրա ստեղծված secure view-ը կարելի է բացել նույն կազմակերպության account-ների համար։' },
+    { text: 'Ուզում ես տվյալների հավաքածու առաջարկել բոլորին և մուտքի համար գումար վերցնել։', answer: 'listing', why: 'Direct share-ը հրապարակային կամ վճարովի չի լինում։ Listing-ը կարող է լինել և՛ մեկը, և՛ մյուսը։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Ուրիշ region-ի համար միայն direct share-ը բավական չէ։ Պետք է listing կամ replication։
+- Ստացած բազայի օբյեկտը քո share-ի մեջ ավելացնել չես կարող։ Բացում ես դրա վրա ստեղծված secure view-ը։
+- Direct share-ով ստացած տվյալները կարող ես փոխանցել միայն քո կազմակերպության ներսում։
+- Clean room-ում մասնակիցները չեն կարդում իրար սկզբնական տողերը։ Share-ի կամ listing-ի դեպքում՝ կարդում են։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Մեկ հեռավոր region-ի տասը consumer-ի համար բավական է բազան այնտեղ մեկ անգամ պատճենել։">
+Բոլոր տեղի consumer-ներին ավելացնում ես այդ account-ի share-ի մեջ։ Ամեն մեկի համար առանձին պատճեն պետք չէ։
+</Check>
+
+<Check answer={false} statement="Աղյուսակն ստացել ես direct share-ով։ Այն կարող ես փոխանցել ուրիշ կազմակերպության գործընկերոջը։">
+Direct share-ով ստացած տվյալները կարելի է փոխանցել միայն քո կազմակերպության account-ներին։
+</Check>
+
+<Check answer={false} statement="Clean room-ում բոլորին, ովքեր template-ներ են կատարում, պետք է Enterprise Edition։">
+Enterprise-ը պետք է նրանց, ովքեր տվյալներ են տրամադրում։ Template կատարելու համար Standard-ը բավական է։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowflake-ում տվյալներով կիսվելու ձևերը](https://docs.snowflake.com/en/guides-overview-sharing)
+- [Data sharing՝ region-ների և cloud-ների միջև](https://docs.snowflake.com/en/user-guide/secure-data-sharing-across-regions-platforms)
+- [Direct share-ի սահմանափակումները](https://docs.snowflake.com/en/user-guide/direct-share-restrictions)
+- [Direct share-ի resharing](https://docs.snowflake.com/en/user-guide/data-share-consumers)
+- [Listing-ների resharing](https://docs.snowflake.com/en/collaboration/reshare-listings)
+- [Ինչ է Data Clean Room-ը](https://docs.snowflake.com/en/user-guide/cleanrooms/about)
+- [Clean room-ի դերերն ու պահանջները](https://docs.snowflake.com/en/user-guide/cleanrooms/overview)
+</Docs>

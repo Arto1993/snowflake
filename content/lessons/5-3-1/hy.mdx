@@ -1,0 +1,201 @@
+<Goals>
+- բացատրել, թե ինչ է listing-ն ավելացնում share-ին
+- տարբերել private listing-ը Marketplace-ի listing-ից, իսկ անվճար մուտքը՝ փորձնականից և վճարովիից
+- բացատրել, թե ինչ է անում auto-fulfillment-ը, և ով է դրա համար վճարում
+- տարբերել Internal Marketplace-ը Data Exchange-ից
+- բացատրել, թե ինչ կարող է և ինչ չի կարող անել Native App-ը քո account-ում
+</Goals>
+
+<Section id="listing" title="Listing՝ share պրոդուկտի տեսքով">
+
+Share-ը օբյեկտներ է բացում կոնկրետ account-ների համար։ **Listing**-ը share-ին ավելացնում է անուն, նկարագրություն և հարցումների օրինակներ։ Բացի այդ, այն կարող է անել այն, ինչ direct share-ը չի կարող.
+
+| | Direct share | Listing |
+|---|---|---|
+| Ուրիշ region կամ cloud | Ոչ | Այո |
+| Առաջարկել բոլորին | Ոչ | Այո |
+| Գումար վերցնել մուտքի համար | Ոչ | Այո |
+| Տեսնել վիճակագրությունը | Ոչ | Այո |
+
+Բուն մուտքն աշխատում է նախկինի պես. նույն region-ում ոչինչ չի պատճենվում, իսկ consumer-ը միայն կարդում է։
+
+Նշիր, թե ինչ է քեզ պետք, և տես, թե ինչ է դրա համար պահանջվում.
+
+<ListingAdvisor />
+
+Արդեն ունեցած direct share-ը կարող ես listing դարձնել։ Ներկայիս consumer-ները մուտքը չեն կորցնի։ Բայց եթե share-ն ակտիվ consumer-ներ ունի, այն վճարովի listing դառնալ չի կարող։
+
+</Section>
+
+<Section id="publish" title="Ով է այն տեսնում և ինչ արժե">
+
+Նախ որոշում ես, թե ով կտեսնի listing-ը.
+
+- **Private listing։** Այն տեսնում են միայն քո նշած account-ները։
+- **Snowflake Marketplace։** Բաց կատալոգ Snowflake-ի հաճախորդների համար։ Հրապարակելուց առաջ Snowflake-ը ստուգում է listing-ը։
+
+Հետո որոշում ես, թե ինչպես consumer-ները մուտք կստանան.
+
+| Մուտք | Ինչ է ստանում consumer-ը |
+|---|---|
+| Free | Միանգամից ամբողջ պրոդուկտը |
+| Limited trial | Տվյալների մի մասը կամ ամեն ինչ՝ 1–90 օրով։ Լրիվ մուտքի համար consumer-ը հարցում է ուղարկում, և որոշում ես դու |
+| Paid | Ամբողջ պրոդուկտը՝ վճարով |
+
+Գումար վերցնելու երկու ձև կա։ **Usage-based**-ի դեպքում consumer-ը վճարում է այն ամսից հետո, երբ օգտվել է պրոդուկտից։ **Flat fee**-ի դեպքում նա ամբողջ ժամկետի համար վճարում է նախապես։
+
+Listing-ը սովորաբար ստեղծում են Snowsight-ում՝ Provider Studio-ի միջոցով։ Կարելի է նաև SQL-ով։ Սա private listing է մեկ account-ի համար.
+
+```sql
+CREATE EXTERNAL LISTING orders_listing
+  SHARE orders_share AS
+$$
+title: "Shop orders"
+description: "Orders of the online shop"
+listing_terms:
+  type: "OFFLINE"
+targets:
+  accounts: ["partner.analytics"]
+$$ PUBLISH = FALSE REVIEW = FALSE;
+
+ALTER LISTING orders_listing PUBLISH;
+```
+
+- Դրա համար պետք է `CREATE LISTING` իրավունքը։ Սկզբում այն միայն `ACCOUNTADMIN`-ն ունի։
+- Marketplace-ի և վճարովի listing-ների համար պետք է նաև provider-ի հաստատված պրոֆիլ, իսկ `ORGADMIN`-ը պետք է ընդունի պայմանները։
+- Trial account-ից կամ reader account-ից Marketplace-ում հրապարակել չես կարող։
+- Օգտագործման վիճակագրությունը կա Provider Studio-ում և `SNOWFLAKE.DATA_SHARING_USAGE` schema-ում։
+
+</Section>
+
+<Section id="regions" title="Auto-fulfillment՝ տվյալները consumer-ի region-ում">
+
+Ուրիշ region-ի consumer-ի համար տվյալները պետք է պատճենել այնտեղ։ Listing-ի դեպքում դա անում է **Cross-Cloud Auto-Fulfillment**-ը.
+
+1. Ուրիշ region-ի consumer-ը ստանում է listing-ը։
+2. Snowflake-ը պրոդուկտը պատճենում է այդ region-ի **secure share area**։ Այնտեղ account ստեղծելու կարիք չունես։
+3. Այնուհետև պատճենը թարմացվում է քո գրաֆիկով։
+
+Կարող ես նշել մինչև 8 օր ինտերվալ կամ cron գրաֆիկ։ Թարմացումը կարող ես նաև ինքդ սկսել `SYSTEM$TRIGGER_LISTING_REFRESH`-ով, օրինակ՝ երբ գիշերային բեռնումն ավարտվել է։
+
+- Դրա համար վճարում է provider-ը՝ հաշվարկի, ամեն region-ում պահպանման և region-ների միջև տվյալների փոխանցման համար։
+- Տվյալները պատճենվում են միայն այն region-ներ, որտեղ ինչ-որ մեկն ստացել է listing-ը։
+- Provider-ի region-ում փոփոխությունները երևում են միանգամից։ Մյուս region-ներում դրանք հայտնվում են հաջորդ թարմացումից հետո։
+- Վճարովի listing-ն ուրիշ region կարող է հասնել միայն այսպես։ Marketplace-ի անվճար listing-ի համար կարող ես նաև ինքդ replication կարգավորել։
+
+</Section>
+
+<Section id="consumer" title="Ինչ է անում consumer-ը">
+
+Consumer-ը գտնում է listing-ը, սեղմում **Get** և ստանում միայն կարդալու բազա։ Ոչինչ բեռնել պետք չէ։ Այն միանգամից կարելի է միացնել սեփական աղյուսակներին.
+
+```sql
+-- weather comes from a Marketplace listing
+SELECT w.city, w.rain_mm, SUM(o.amount) AS sales
+FROM shop.sales.orders o
+JOIN weather.public.daily w
+  ON w.city = o.city AND w.day = o.created_at::DATE
+GROUP BY ALL;
+```
+
+- Դերին պետք են `CREATE DATABASE` և `IMPORT SHARE`։ Վճարովի listing գնելու համար պետք է նաև `PURCHASE DATA EXCHANGE LISTING`։
+- Consumer-ը վճարում է իր warehouse-ի համար, նույնիսկ եթե listing-ն անվճար է։
+- Վճարովի listing-ը կարող է փորձնական շրջան ունենալ։ Երբ այն ավարտվի, գումար չի գանձվի, մինչև consumer-ը չգնի listing-ը։
+
+</Section>
+
+<Section id="internal" title="Ընկերության ներսում և փակ խմբում">
+
+Ամեն կատալոգ չէ, որ բաց է բոլորի համար։
+
+**Internal Marketplace**-ը կատալոգ է մեկ կազմակերպության account-ների համար։ Թիմերն այնտեղ հրապարակում են **organizational listing**-ներ։ Դրանց կարող ես հարցումներ անել առանց բազա ստեղծելու։ Բազայի անվան փոխարեն գրում ես listing-ի հասցեն՝ ULL-ը.
+
+```sql
+SELECT * FROM ORGDATACLOUD$INTERNAL$SALES_DATA.public.orders;
+```
+
+**Data Exchange**-ը փակ հարթակ է այն account-ների համար, որոնց դու ես հրավիրել, նաև ուրիշ ընկերություններից։ Ադմինիստրատորը որոշում է, թե ով է տվյալներ տալիս, ով է դրանք ստանում, և ով է երկուսն էլ անում։ Լռելյայն այն միացված չէ. պետք է դիմել Snowflake-ի աջակցությանը։
+
+</Section>
+
+<Section id="apps" title="Native App՝ կոդը տվյալների հետ միասին">
+
+Share-ի դեպքում consumer-ը միայն կարդում է տվյալները։ Եթե ուզում ես նաև տրամաբանություն և ինտերֆեյս տալ, ստեղծիր **Snowflake Native App**։ Provider-ը տվյալները, կոդը, manifest-ը և setup script-ը հավաքում է **application package**-ի մեջ և կցում listing-ին։ Consumer-ը հավելվածը տեղադրում է իր account-ում։
+
+| | Share | Native App |
+|---|---|---|
+| Ինչ ես տալիս | Տվյալներ և secure function-ներ | Տվյալներ, կոդ և ինտերֆեյս |
+| Ինչ է ստանում consumer-ը | Միայն կարդալու բազա | Հավելված իր account-ում |
+| Թարմացում | Երևում է միանգամից | Նոր տարբերակն ավտոմատ է տեղադրվում |
+
+Լռելյայն հավելվածը տեսնում է միայն իր օբյեկտները։ Մնացածը որոշում է consumer-ը.
+
+<AppPermissions />
+
+```sql
+GRANT APPLICATION ROLE scoring.app_user TO ROLE analyst;
+SHOW GRANTS TO APPLICATION scoring;
+```
+
+- Հավելված տեղադրելու համար դերին պետք են `IMPORT SHARE` և `CREATE APPLICATION`։
+- Հավելվածն աշխատում է consumer-ի account-ում, ուստի հաշվարկի համար վճարում է consumer-ը։
+- `DROP APPLICATION`-ը ջնջում է ընդմիշտ. այստեղ `UNDROP` չկա։
+
+Marketplace-ում կան նաև **Connected App**-եր։ Դրանք աշխատում են Snowflake-ից դուրս և միանում են քո account-ին, ուստի տվյալները կարող են դուրս գալ այնտեղից։
+
+</Section>
+
+<Section id="choose" title="Որն ընտրել">
+
+<Scenarios
+  title="Խնդիր և պրոդուկտ"
+  options={{ direct: 'Direct share', private: 'Private listing', market: 'Marketplace', internal: 'Internal Marketplace', app: 'Native App' }}
+  items={[
+    { text: 'Քո region-ի գործընկերոջը մեկ աղյուսակ է պետք։ Նկարագրություն կամ վիճակագրություն պետք չէ։', answer: 'direct', why: 'Այստեղ պետք չէ ոչինչ այն ամենից, ինչ ավելացնում է listing-ը։' },
+    { text: 'Ուրիշ cloud-ի բանկին պետք են քո փոխարժեքները։ Ուրիշ ոչ ոք չպետք է տեսնի այդ առաջարկը։', answer: 'private', why: 'Այն տեսնում է միայն նշված account-ը, իսկ auto-fulfillment-ը տվյալները հասցնում է մյուս cloud։' },
+    { text: 'Ուզում ես եղանակի տվյալներ վաճառել Snowflake-ի ցանկացած հաճախորդի։', answer: 'market', why: 'Սա բաց կատալոգ է, և listing-ն այնտեղ կարող է վճարովի լինել։' },
+    { text: 'Ընկերությունը տասը account ունի։ Թիմերին մեկ տեղ է պետք, որտեղ կփնտրեն իրար տվյալները։', answer: 'internal', why: 'Այս կատալոգը երևում է միայն կազմակերպության ներսում։' },
+    { text: 'Հաճախորդն ուզում է քո ռիսկի մոդելը կիրառել իր տվյալների վրա։ Տվյալները չպետք է դուրս գան նրա account-ից։', answer: 'app', why: 'Հավելվածը տեղադրվում է հաճախորդի account-ում և աշխատում այնտեղ։' },
+    { text: 'Տվյալների մի մասը կարող է փորձել ցանկացած մարդ։ Հետո դու ես որոշում, թե ով կստանա ամբողջը։', answer: 'market', why: 'Սա limited trial listing է։ Այն առաջարկում են Marketplace-ում։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Auto-fulfillment-ի համար վճարում է provider-ը, ոչ թե consumer-ը։
+- Անվճար listing-ը հարցումներն անվճար չի դարձնում. consumer-ը վճարում է իր warehouse-ի համար։
+- Listing-ը պարտադիր չէ, որ հրապարակային լինի։ Private listing-ը տեսնում են միայն նշված account-ները։
+- Native App-ն աշխատում է consumer-ի account-ում, բայց լռելյայն չի տեսնում նրա աղյուսակները։
+- Internal Marketplace-ը մեկ կազմակերպության համար է։ Data Exchange-ում կարող են լինել նաև ուրիշ ընկերություններ։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Private listing կարող ես առաջարկել ուրիշ cloud-ի account-ի։">
+Auto-fulfillment-ը տվյալները կպատճենի consumer-ի region։ Direct share-ը դա չի կարող։
+</Check>
+
+<Check answer={false} statement="Երբ Native App-ը տեղադրված է, դրա provider-ը կարող է հարցումներ անել consumer-ի աղյուսակներին։">
+Provider-ը մուտք չունի consumer-ի account։ Նույնիսկ հավելվածը տեսնում է միայն այն աղյուսակները, որոնք consumer-ը բացել է դրա համար։
+</Check>
+
+<Check answer={false} statement="Երբ վճարովի listing-ի փորձնական շրջանն ավարտվում է, consumer-ից ավտոմատ գումար է գանձվում։">
+Consumer-ը վճարում է միայն այն դեպքում, երբ որոշել է գնել listing-ը։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Ինչ են listing-ները](https://docs.snowflake.com/en/collaboration/collaboration-listings-about)
+- [Ինչ է Snowflake Marketplace-ը](https://docs.snowflake.com/en/collaboration/collaboration-marketplace-about)
+- [Listing-ները provider-ի համար](https://docs.snowflake.com/en/collaboration/provider-becoming)
+- [Listing-ները consumer-ի համար](https://docs.snowflake.com/en/collaboration/consumer-becoming)
+- [Վճարման մոդելները](https://docs.snowflake.com/en/collaboration/provider-listings-pricing-model)
+- [Auto-fulfillment](https://docs.snowflake.com/en/collaboration/provider-listings-auto-fulfillment)
+- [Auto-fulfillment-ի արժեքը](https://docs.snowflake.com/en/collaboration/provider-understand-cost-auto-fulfillment)
+- [Organizational listing-ներ](https://docs.snowflake.com/en/user-guide/collaboration/listings/organizational/org-listing-about)
+- [Ինչ է Data Exchange-ը](https://docs.snowflake.com/en/user-guide/data-exchange)
+- [Native App Framework](https://docs.snowflake.com/en/developer-guide/native-apps/native-apps-about)
+- [Ինչպես է Native App-ն աշխատում քո account-ում](https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-model)
+</Docs>

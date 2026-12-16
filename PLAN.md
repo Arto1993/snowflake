@@ -265,6 +265,9 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | Մուտք միայն գաղտնաբառով | [Աստիճանաբար փակվում է](https://docs.snowflake.com/en/user-guide/security-mfa-rollout). մարդկանց համար MFA-ն պարտադիր է, service user-ները գաղտնաբառ չեն օգտագործում։ Վերջին փուլը նախատեսված էր 2026 օգոստոս–հոկտեմբերին, trial և reader հաշիվներին չի վերաբերում | 2.1.3 |
 | Snowpipe-ի գինը | Հիմա [credit ամեն GB-ի համար](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing)։ Հին մոդելը (compute-ի ժամանակ և վճար ամեն 1000 ֆայլի համար) Standard և Enterprise հաշիվներում փոխվել է 2025-12-08-ին | 3.2.1 |
 | VARIANT-ի չափը | Մեկ արժեքի սահմանը մոտ [128 MB է](https://docs.snowflake.com/en/user-guide/semistructured-intro), հին աղբյուրներում՝ 16 MB | 4.4.2 |
+| Resharing | Առաջ արգելված էր։ Հիմա [direct share-ով ստացածը](https://docs.snowflake.com/en/user-guide/data-share-consumers) կարելի է secure view-ով փոխանցել կազմակերպության ներսում, listing-ինը՝ նաև դուրս, եթե provider-ը թույլ է տվել | 5.2.2 |
+| Share-ի account-ները | Ավելացնելու համար հիմա պետք է առանձին իրավունք՝ [`MANAGE SHARE TARGET`](https://docs.snowflake.com/en/user-guide/security-access-privileges-shares) | 5.2.1 |
+| Internal Marketplace | Կազմակերպության ներսում տվյալները հիմա հրապարակում են [organizational listing-ներով](https://docs.snowflake.com/en/user-guide/collaboration/listings/organizational/org-listing-about)։ Data Exchange-ը մնացել է, բայց միացվում է միայն Snowflake-ի աջակցությանը դիմելուց հետո | 5.3.1 |
 | Backup-ներ | Նախկին snapshot-ները հիմա կոչվում են [backups](https://docs.snowflake.com/en/user-guide/backups)։ Կան բոլոր edition-ներում, retention lock-ը՝ Business Critical-ից սկսած | 5.1.1 |
 | Snowpipe Streaming | Հիմնականը [high-performance ճարտարապետությունն է](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/data-load-snowpipe-streaming-overview), նախկինը կոչվում է classic | 3.2.1 |
 | Օպտիմալացում առանց ձեռքի կարգավորման | [Snowflake Optima](https://docs.snowflake.com/en/user-guide/snowflake-optima). Gen2 և adaptive warehouse-ներում ինդեքսներն ավտոմատ են ստեղծվում։ 2026 սեպտեմբերի 1-ից նոր clustering key ստացող աղյուսակներն օգտագործում են [Optima Clustering](https://docs.snowflake.com/en/user-guide/tables-auto-reclustering), որտեղ վճարում են ներբեռնված տվյալների ծավալի, ոչ թե serverless compute-ի համար։ Հները մնում են Clustering Classic-ով | 4.2.1, 4.2.2 |
@@ -302,7 +305,7 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | 3 | 2.1, 2.2, 2.3 | 10 | 4-րդ բաժնի մնացածը (77 ր) |
 | 4 | 4.1, 4.2, 4.3 | 6 | Բաժին 6 (57 ր) |
 
-**Պատրաստ մոդուլներ (7 / 19, 20 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.4 (3 դաս, 23 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց)։ Հաջորդը՝ 5.2։
+**Պատրաստ մոդուլներ (9 / 19, 23 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.4 (3 դաս, 23 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց), 5.2 (2 դաս, 29 հարց), 5.3 (1 դաս, 28 հարց)։ Քայլ 1-ն ավարտված է։ Հաջորդը՝ 1.2 (քայլ 2)։
 
 Նոր մոդուլ ավելացնելուց հետո `npm run dev`-ը պետք է վերագործարկել, այլապես նրա էջերը չեն բացվի։
 

@@ -1,0 +1,201 @@
+<Goals>
+- объяснить, что listing добавляет к share
+- отличать private listing от listing в Marketplace, а бесплатный доступ от пробного и платного
+- объяснить, что делает auto-fulfillment и кто за него платит
+- отличать Internal Marketplace от Data Exchange
+- объяснить, что Native App может и чего не может делать в вашем аккаунте
+</Goals>
+
+<Section id="listing" title="Listing: share в виде продукта">
+
+Share открывает объекты конкретным аккаунтам. **Listing** добавляет к share название, описание и примеры запросов. Кроме того, он умеет то, чего не может direct share:
+
+| | Direct share | Listing |
+|---|---|---|
+| Другой регион или облако | Нет | Да |
+| Предложить всем | Нет | Да |
+| Брать плату за доступ | Нет | Да |
+| Видеть статистику | Нет | Да |
+
+Сам доступ к данным работает как раньше: в том же регионе ничего не копируется, а consumer только читает.
+
+Отметьте, что вам нужно, и посмотрите, что для этого требуется:
+
+<ListingAdvisor />
+
+Существующий direct share можно превратить в listing. Нынешние consumers не потеряют доступ. Но если у share есть активные consumers, платным listing он стать не может.
+
+</Section>
+
+<Section id="publish" title="Кто его видит и сколько он стоит">
+
+Сначала вы решаете, кто увидит listing:
+
+- **Private listing.** Его видят только указанные вами аккаунты.
+- **Snowflake Marketplace.** Открытый каталог для клиентов Snowflake. Перед публикацией Snowflake проверяет listing.
+
+Затем вы решаете, как consumers получат доступ:
+
+| Доступ | Что получает consumer |
+|---|---|
+| Free | Сразу весь продукт |
+| Limited trial | Часть данных или всё на 1–90 дней. Для полного доступа consumer отправляет запрос, а решаете вы |
+| Paid | Весь продукт за плату |
+
+Брать плату можно двумя способами. При **usage-based** consumer платит после месяца, в котором пользовался продуктом. При **flat fee** он платит за весь срок вперёд.
+
+Обычно listing создают в Snowsight, в Provider Studio. Можно и через SQL. Вот private listing для одного аккаунта:
+
+```sql
+CREATE EXTERNAL LISTING orders_listing
+  SHARE orders_share AS
+$$
+title: "Shop orders"
+description: "Orders of the online shop"
+listing_terms:
+  type: "OFFLINE"
+targets:
+  accounts: ["partner.analytics"]
+$$ PUBLISH = FALSE REVIEW = FALSE;
+
+ALTER LISTING orders_listing PUBLISH;
+```
+
+- Для этого нужно право `CREATE LISTING`. Сначала оно есть только у `ACCOUNTADMIN`.
+- Для Marketplace и платных listings нужен ещё одобренный профиль provider, а `ORGADMIN` должен принять условия.
+- Публиковать в Marketplace из пробного аккаунта или reader account нельзя.
+- Статистика использования есть в Provider Studio и в схеме `SNOWFLAKE.DATA_SHARING_USAGE`.
+
+</Section>
+
+<Section id="regions" title="Auto-fulfillment: данные в регионе consumer">
+
+Для consumer из другого региона данные нужно туда скопировать. У listing это делает **Cross-Cloud Auto-Fulfillment**:
+
+1. Consumer из другого региона получает listing.
+2. Snowflake копирует продукт в **secure share area** в том регионе. Создавать там аккаунт не нужно.
+3. Дальше копия обновляется по вашему расписанию.
+
+Вы задаёте интервал до 8 дней или расписание cron. Можно и самому запустить обновление через `SYSTEM$TRIGGER_LISTING_REFRESH`, например когда закончилась ночная загрузка.
+
+- Платит за это provider: за вычисления, за хранение в каждом регионе и за передачу данных между регионами.
+- Данные копируются только в те регионы, где кто-то получил listing.
+- В регионе provider изменения видны сразу. В других регионах они появляются после следующего обновления.
+- Платный listing может попасть в другой регион только так. Для бесплатного listing в Marketplace можно настроить репликацию и самому.
+
+</Section>
+
+<Section id="consumer" title="Что делает consumer">
+
+Consumer находит listing, нажимает **Get** и получает базу только для чтения. Загружать ничего не нужно. Её сразу можно соединить со своими таблицами:
+
+```sql
+-- weather comes from a Marketplace listing
+SELECT w.city, w.rain_mm, SUM(o.amount) AS sales
+FROM shop.sales.orders o
+JOIN weather.public.daily w
+  ON w.city = o.city AND w.day = o.created_at::DATE
+GROUP BY ALL;
+```
+
+- Роли нужны `CREATE DATABASE` и `IMPORT SHARE`. Чтобы купить платный listing, нужно ещё `PURCHASE DATA EXCHANGE LISTING`.
+- Consumer платит за свой warehouse, даже если listing бесплатный.
+- У платного listing может быть пробный период. Когда он закончится, деньги не спишут, пока consumer не купит listing.
+
+</Section>
+
+<Section id="internal" title="Внутри компании и в закрытой группе">
+
+Не каждый каталог открыт для всех.
+
+**Internal Marketplace** — каталог для аккаунтов одной организации. Команды публикуют в нём **organizational listings**. К ним можно делать запросы, не создавая базу. Вместо имени базы пишут адрес listing, то есть ULL:
+
+```sql
+SELECT * FROM ORGDATACLOUD$INTERNAL$SALES_DATA.public.orders;
+```
+
+**Data Exchange** — закрытая площадка для аккаунтов, которые вы пригласили, в том числе из других компаний. Администратор решает, кто даёт данные, кто их получает, а кто делает и то и другое. По умолчанию она выключена: её запрашивают у поддержки Snowflake.
+
+</Section>
+
+<Section id="apps" title="Native App: код вместе с данными">
+
+Через share consumer только читает данные. Если вы хотите дать ещё логику и интерфейс, создайте **Snowflake Native App**. Provider собирает данные, код, manifest и setup script в **application package** и прикрепляет его к listing. Consumer устанавливает приложение в своём аккаунте.
+
+| | Share | Native App |
+|---|---|---|
+| Что вы даёте | Данные и secure functions | Данные, код и интерфейс |
+| Что получает consumer | Базу только для чтения | Приложение в своём аккаунте |
+| Обновления | Видны сразу | Новые версии ставятся автоматически |
+
+По умолчанию приложение видит только свои объекты. Всё остальное решает consumer:
+
+<AppPermissions />
+
+```sql
+GRANT APPLICATION ROLE scoring.app_user TO ROLE analyst;
+SHOW GRANTS TO APPLICATION scoring;
+```
+
+- Чтобы установить приложение, роли нужны `IMPORT SHARE` и `CREATE APPLICATION`.
+- Приложение работает в аккаунте consumer, поэтому за вычисления платит consumer.
+- `DROP APPLICATION` удаляет навсегда: `UNDROP` здесь нет.
+
+В Marketplace есть ещё **Connected Apps**. Они работают вне Snowflake и подключаются к вашему аккаунту, поэтому данные могут его покидать.
+
+</Section>
+
+<Section id="choose" title="Что выбрать">
+
+<Scenarios
+  title="Задача и продукт"
+  options={{ direct: 'Direct share', private: 'Private listing', market: 'Marketplace', internal: 'Internal Marketplace', app: 'Native App' }}
+  items={[
+    { text: 'Партнёру в вашем регионе нужна одна таблица. Описание и статистика не нужны.', answer: 'direct', why: 'Ничего из того, что добавляет listing, здесь не нужно.' },
+    { text: 'Банку в другом облаке нужны ваши курсы валют. Больше никто не должен видеть это предложение.', answer: 'private', why: 'Его видит только указанный аккаунт, а auto-fulfillment доставит данные в другое облако.' },
+    { text: 'Вы хотите продавать данные о погоде любому клиенту Snowflake.', answer: 'market', why: 'Это открытый каталог, и listing в нём может быть платным.' },
+    { text: 'У компании десять аккаунтов. Командам нужно одно место, где искать данные друг друга.', answer: 'internal', why: 'Этот каталог виден только внутри организации.' },
+    { text: 'Клиент хочет применить вашу модель риска к своим данным. Данные не должны покидать его аккаунт.', answer: 'app', why: 'Приложение устанавливается в аккаунте клиента и работает там.' },
+    { text: 'Попробовать часть данных может любой. Кто получит всё, потом решаете вы.', answer: 'market', why: 'Это limited trial listing. Его предлагают в Marketplace.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- За auto-fulfillment платит provider, а не consumer.
+- Бесплатный listing не делает запросы бесплатными: consumer платит за свой warehouse.
+- Listing не обязан быть открытым для всех. Private listing видят только указанные аккаунты.
+- Native App работает в аккаунте consumer, но по умолчанию не видит его таблиц.
+- Internal Marketplace — для одной организации. В Data Exchange могут быть и другие компании.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Private listing можно предложить аккаунту в другом облаке.">
+Auto-fulfillment скопирует данные в регион consumer. Direct share так не умеет.
+</Check>
+
+<Check answer={false} statement="После установки Native App его provider может делать запросы к таблицам consumer.">
+У provider нет доступа к аккаунту consumer. Даже приложение видит только те таблицы, которые consumer ему открыл.
+</Check>
+
+<Check answer={false} statement="Когда пробный период платного listing заканчивается, с consumer автоматически списывают деньги.">
+Consumer платит, только если решил купить listing.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Что такое listings](https://docs.snowflake.com/en/collaboration/collaboration-listings-about)
+- [Что такое Snowflake Marketplace](https://docs.snowflake.com/en/collaboration/collaboration-marketplace-about)
+- [Listings для provider](https://docs.snowflake.com/en/collaboration/provider-becoming)
+- [Listings для consumer](https://docs.snowflake.com/en/collaboration/consumer-becoming)
+- [Модели оплаты](https://docs.snowflake.com/en/collaboration/provider-listings-pricing-model)
+- [Auto-fulfillment](https://docs.snowflake.com/en/collaboration/provider-listings-auto-fulfillment)
+- [Стоимость auto-fulfillment](https://docs.snowflake.com/en/collaboration/provider-understand-cost-auto-fulfillment)
+- [Organizational listings](https://docs.snowflake.com/en/user-guide/collaboration/listings/organizational/org-listing-about)
+- [Что такое Data Exchange](https://docs.snowflake.com/en/user-guide/data-exchange)
+- [Native App Framework](https://docs.snowflake.com/en/developer-guide/native-apps/native-apps-about)
+- [Как Native App работает в вашем аккаунте](https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-model)
+</Docs>

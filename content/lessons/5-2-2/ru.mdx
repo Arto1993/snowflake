@@ -1,0 +1,145 @@
+<Goals>
+- открыть данные аккаунту в другом регионе или другом облаке
+- объяснить, почему аккаунт Business Critical по умолчанию не может делиться со всеми
+- передать дальше полученные данные и знать, где проходят границы
+- объяснить, чем clean room отличается от share
+- выбрать подходящий способ для задачи
+</Goals>
+
+<Section id="regions" title="Consumer в другом регионе">
+
+Direct share работает только внутри одного региона. Если consumer находится в другом регионе или облаке, данные сначала должны туда попасть. Есть два способа:
+
+- **Listing.** Вы описываете данные как продукт, а Snowflake сам копирует их в регион consumer. Это называется auto-fulfillment, о нём рассказывает модуль 5.3.
+- **Репликация.** У вас есть свой аккаунт в том регионе. Вы реплицируете в него базу и share и там добавляете местных consumers.
+
+```sql
+-- in the main account
+CREATE REPLICATION GROUP partners_rg
+  OBJECT_TYPES = DATABASES, SHARES
+  ALLOWED_DATABASES = shop
+  ALLOWED_SHARES = orders_share
+  ALLOWED_ACCOUNTS = myorg.account_eu;
+
+-- in your account in Europe
+CREATE REPLICATION GROUP partners_rg
+  AS REPLICA OF myorg.account_us.partners_rg;
+ALTER REPLICATION GROUP partners_rg REFRESH;
+ALTER SHARE orders_share ADD ACCOUNTS = partner.analytics_eu;
+```
+
+Одной копии на регион достаточно, сколько бы consumers там ни было.
+
+</Section>
+
+<Section id="critical" title="Когда у provider редакция Business Critical">
+
+Business Critical выбирают для чувствительных данных. Поэтому по умолчанию такой аккаунт не может добавить в direct share consumer с более низкой редакцией. Администратор может разрешить это для конкретного аккаунта:
+
+```sql
+ALTER SHARE orders_share ADD ACCOUNTS = partner.analytics
+  SHARE_RESTRICTIONS = FALSE;
+```
+
+Для этого нужно право `OVERRIDE SHARE RESTRICTIONS`, которое сначала есть только у `ACCOUNTADMIN`. Параметр указывают заново для каждого нового аккаунта. В обратную сторону ограничения нет: аккаунт Standard может делиться с Business Critical.
+
+</Section>
+
+<Section id="reshare" title="Можно ли передать полученные данные дальше">
+
+Старые материалы отвечают «нет». Теперь **resharing** возможен, но не напрямую. Если добавить в свой share таблицу из полученной базы, команда вернёт ошибку. Вместо этого создайте secure view в своей базе и откройте её:
+
+```sql
+SHOW DATABASES LIKE 'shop_data';  -- column resharing_settings
+
+CREATE DATABASE reshare;
+CREATE SECURE VIEW reshare.public.orders AS
+SELECT * FROM shop_data.sales.orders;
+
+CREATE SHARE orders_reshare;
+GRANT USAGE ON DATABASE reshare TO SHARE orders_reshare;
+GRANT USAGE ON SCHEMA reshare.public TO SHARE orders_reshare;
+GRANT SELECT ON VIEW reshare.public.orders TO SHARE orders_reshare;
+ALTER SHARE orders_reshare ADD ACCOUNTS = myorg.finance;
+```
+
+Кому можно передать данные, зависит от того, как вы их получили:
+
+| | Получены через direct share | Получены через listing |
+|---|---|---|
+| Можно ли | Да | Если provider включил это |
+| Кому | Только аккаунтам своей организации | И другим организациям, если provider не запретил |
+| В другой регион | Нет | Да, с auto-fulfillment |
+
+По умолчанию masking и row access policies, которые задал provider, применяются так же, как для вас. Поэтому следующий consumer не увидит больше, чем вы. Если provider выключит resharing для listing, доступ потеряет вся цепочка.
+
+</Section>
+
+<Section id="cleanroom" title="Clean room: ответ без самих строк">
+
+Через share партнёр видит ваши строки. Иногда это недопустимо. Например, магазин и банк хотят узнать, сколько у них общих клиентов, но ни один не может показать другому свой список.
+
+Для этого есть **Snowflake Data Clean Room**. Каждая сторона приносит свои данные, но не может читать исходные строки другой. Можно выполнять только одобренные запросы, **templates**, и получать результат, например число общих клиентов.
+
+| Роль | Что делает |
+|---|---|
+| Owner | Создаёт clean room и назначает роли |
+| Data provider | Приносит данные и решает, кто и как может их использовать |
+| Analysis runner | Запускает templates и платит за вычисления |
+
+- У одного участника может быть несколько ролей, а участников может быть больше двух.
+- Данные — не снимок: запросы всегда видят текущую версию.
+- Data provider нужна редакция Enterprise или выше. Для двух других ролей достаточно Standard.
+- Сохранение результата в аккаунт участника называется **activation**. Участники должны его разрешить.
+
+</Section>
+
+<Section id="choose" title="Какой способ выбрать">
+
+<Scenarios
+  title="Задача и способ"
+  options={{ direct: 'Direct share', reader: 'Reader account', listing: 'Listing', clean: 'Clean room', reshare: 'Resharing' }}
+  items={[
+    { text: 'У партнёра в вашем регионе есть аккаунт Snowflake, и он хочет каждый день делать запросы к таблице заказов.', answer: 'direct', why: 'Регион тот же, и аккаунт у партнёра есть. Больше ничего не нужно.' },
+    { text: 'Небольшой поставщик не клиент Snowflake и хочет только смотреть свои продажи.', answer: 'reader', why: 'Вы создаёте для поставщика аккаунт и платите за его warehouse.' },
+    { text: 'Одни и те же данные нужны клиентам в пяти регионах, а настраивать репликацию вы не хотите.', answer: 'listing', why: 'С auto-fulfillment Snowflake сам доставит данные в нужные регионы.' },
+    { text: 'Две компании ищут общих клиентов, но ни одна не может показать другой свой список.', answer: 'clean', why: 'Там выполняются только одобренные templates, а исходные строки скрыты.' },
+    { text: 'Поставщик данных открыл их головному офису. Офис хочет отдать часть другому аккаунту той же компании.', answer: 'reshare', why: 'Secure view над полученной базой можно открыть аккаунтам той же организации.' },
+    { text: 'Вы хотите публично предложить набор данных и брать плату за доступ.', answer: 'listing', why: 'Direct share не бывает публичным или платным. Listing может быть и тем, и другим.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Для другого региона одного direct share мало. Нужен listing или репликация.
+- Объект из полученной базы нельзя добавить в свой share. Открывают secure view над ним.
+- Данные из direct share можно передать только внутри своей организации.
+- В clean room участники не читают исходные строки друг друга. Через share или listing — читают.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Для десяти consumers в одном удалённом регионе достаточно один раз реплицировать туда базу.">
+Всех местных consumers добавляют в share в том аккаунте. Отдельная копия для каждого не нужна.
+</Check>
+
+<Check answer={false} statement="Вы получили таблицу через direct share. Её можно передать партнёру из другой организации.">
+Данные из direct share можно передать только аккаунтам своей организации.
+</Check>
+
+<Check answer={false} statement="В clean room всем, кто запускает templates, нужна Enterprise Edition.">
+Enterprise нужна тем, кто предоставляет данные. Чтобы запускать templates, достаточно Standard.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Способы делиться данными в Snowflake](https://docs.snowflake.com/en/guides-overview-sharing)
+- [Data sharing между регионами и облаками](https://docs.snowflake.com/en/user-guide/secure-data-sharing-across-regions-platforms)
+- [Ограничения direct share](https://docs.snowflake.com/en/user-guide/direct-share-restrictions)
+- [Resharing для direct share](https://docs.snowflake.com/en/user-guide/data-share-consumers)
+- [Resharing для listings](https://docs.snowflake.com/en/collaboration/reshare-listings)
+- [Что такое Data Clean Rooms](https://docs.snowflake.com/en/user-guide/cleanrooms/about)
+- [Роли и требования clean room](https://docs.snowflake.com/en/user-guide/cleanrooms/overview)
+</Docs>

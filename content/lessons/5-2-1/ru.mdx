@@ -1,0 +1,180 @@
+<Goals>
+- объяснить, как другой аккаунт читает ваши данные без копии и кто за что платит
+- создать share в правильном порядке и открыть его в аккаунте consumer
+- сказать, что увидит consumer после каждого изменения на стороне provider
+- показать каждому партнёру только его строки
+- решить, когда партнёру нужен reader account
+</Goals>
+
+<Section id="idea" title="Доступ вместо копии">
+
+Партнёр хочет делать запросы к вашим заказам. Можно каждую ночь отправлять файлы, но тогда появятся две версии данных, и кому-то придётся следить, чтобы они совпадали. **Secure Data Sharing** устроен иначе: партнёр читает саму вашу таблицу. Ничего не копируется и не перемещается.
+
+| | Provider | Consumer |
+|---|---|---|
+| Что делает | Выбирает объекты и аккаунты | Создаёт базу из share |
+| За что платит | За хранение | За свои warehouses |
+| Что может делать с данными | Всё | Только читать |
+
+Что именно открыто и кому, записано в объекте под названием **share**. У аккаунта может быть сколько угодно shares, и он может быть одновременно provider и consumer.
+
+Когда вы сами добавляете аккаунты в share, это называется **direct share**. Он работает только между аккаунтами одного региона. Что делать с другими регионами, объясняет урок 5.2.2.
+
+</Section>
+
+<Section id="create" title="Как создать share">
+
+Новый share пуст. Объекты добавляют в него через `GRANT … TO SHARE`, так же как выдают права роли: сначала база, потом схема, потом таблица.
+
+Попробуйте расставить команды по порядку. Одни выполняет provider, другие — consumer.
+
+<ShareSteps />
+
+Весь скрипт выглядит так:
+
+```sql
+-- in the provider's account
+CREATE SHARE orders_share;
+GRANT USAGE ON DATABASE shop TO SHARE orders_share;
+GRANT USAGE ON SCHEMA shop.sales TO SHARE orders_share;
+GRANT SELECT ON TABLE shop.sales.orders TO SHARE orders_share;
+SHOW GRANTS TO SHARE orders_share;  -- check before opening
+ALTER SHARE orders_share ADD ACCOUNTS = partner.analytics;
+
+-- in the consumer's account; xy12345 is the provider
+CREATE DATABASE shop_data FROM SHARE xy12345.orders_share;
+GRANT IMPORTED PRIVILEGES ON DATABASE shop_data TO ROLE analyst;
+```
+
+По умолчанию это может делать только `ACCOUNTADMIN`. Другим ролям нужны права на аккаунт:
+
+- `CREATE SHARE`, чтобы создать share
+- `MANAGE SHARE TARGET`, чтобы добавлять и удалять аккаунты
+- `IMPORT SHARE` и `CREATE DATABASE`, чтобы создать базу из share
+
+</Section>
+
+<Section id="consume" title="Что получает consumer">
+
+База из share выглядит как обычная, и её таблицы можно соединять со своими. Но она доступна только для чтения:
+
+- нельзя менять строки и создавать в ней объекты
+- нельзя клонировать её, использовать Time Travel и реплицировать
+- из каждого share можно создать только одну базу
+
+Сначала базу видит только та роль, которая её создала. `IMPORTED PRIVILEGES` открывает её другой роли, но всегда целиком.
+
+Если финансистам и маркетологам нужны разные таблицы, provider добавляет в share **database roles**. Тогда consumer выдаёт каждую из них отдельно:
+
+```sql
+GRANT DATABASE ROLE shop_data.finance TO ROLE accountant;
+```
+
+На общую таблицу можно создать stream, чтобы видеть только изменения. Его создают в своей базе, а provider должен сначала включить для таблицы change tracking.
+
+</Section>
+
+<Section id="changes" title="Когда provider что-то меняет">
+
+Consumer читает оригинал, поэтому новые строки видны сразу. Новые таблицы — нет: каждую provider должен добавить в share. Future grants для shares не работают.
+
+Меняйте что-нибудь с обеих сторон и смотрите, что вернут запросы consumer.
+
+<ShareSimulator />
+
+- Если удалить таблицу и создать её заново с тем же именем, это новый объект. Добавьте его в share ещё раз.
+- Когда вы убираете аккаунт, его база сразу перестаёт работать. Если вернуть аккаунт, consumer придётся создать базу заново.
+- `DROP SHARE` делает то же самое со всеми consumers. Чтобы скрыть одну таблицу, уберите только её:
+
+```sql
+REVOKE SELECT ON TABLE shop.sales.refunds FROM SHARE orders_share;
+```
+
+</Section>
+
+<Section id="views" title="Разные строки для разных партнёров">
+
+Отдельная таблица для каждого партнёра не нужна. Откройте одну **secure view**, которая проверяет, кто спрашивает:
+
+```sql
+CREATE SECURE VIEW shop.partners.my_orders AS
+SELECT o.id, o.amount, o.created_at
+FROM shop.sales.orders o
+JOIN shop.sales.partner_access a ON a.partner_id = o.partner_id
+WHERE a.account = CURRENT_ACCOUNT();
+```
+
+`CURRENT_ACCOUNT()` возвращает аккаунт, который выполняет запрос. Сами таблицы в share не входят, поэтому партнёры не видят ни их, ни определение view. Не используйте здесь `CURRENT_ROLE` и `CURRENT_USER`: роли и пользователи consumer вам неизвестны, и view не сработает.
+
+Перед открытием посмотрите на view глазами партнёра:
+
+```sql
+ALTER SESSION SET SIMULATED_DATA_SHARING_CONSUMER = ab67890;
+SELECT * FROM shop.partners.my_orders;
+```
+
+- По умолчанию share принимает только secure views. Для обычной view нужен share с `SECURE_OBJECTS_ONLY = FALSE`, и вернуть прежнее значение нельзя.
+- `USAGE` в одном share можно выдать только на одну базу. Если view читает и другие базы, выдайте на каждую из них `REFERENCE_USAGE`.
+
+</Section>
+
+<Section id="reader" title="Когда у партнёра нет аккаунта Snowflake">
+
+Делиться данными можно только между аккаунтами Snowflake. Для партнёра, который не клиент Snowflake, provider создаёт **reader account**:
+
+```sql
+CREATE MANAGED ACCOUNT partner_reader
+  ADMIN_NAME = partner_admin,
+  ADMIN_PASSWORD = '<password>',
+  TYPE = READER;
+```
+
+| | Обычный аккаунт | Reader account |
+|---|---|---|
+| Кому принадлежит | Партнёру | Provider |
+| Кто платит за warehouses | Партнёр | Provider |
+| Чьи shares доступны | Любого provider | Только своего provider |
+| Можно загружать и менять данные | Да | Нет |
+| Кто помогает пользователям | Поддержка Snowflake | Provider |
+
+У reader account та же редакция и тот же регион, что у provider. По умолчанию их может быть до 75.
+
+Затем аккаунт добавляют в share. Внутри него ещё нужно создать warehouse, пользователей и базу из share. Warehouse там может тратить сколько угодно credits за ваш счёт, поэтому сразу настройте resource monitor.
+
+Если партнёр хочет загружать и свои данные, ему нужен обычный аккаунт.
+
+</Section>
+
+<Traps>
+- Consumer платит за свой warehouse, но не за хранение. С reader account и за то, и за другое платит provider.
+- Новые строки доходят до consumer сами. Новые таблицы — нет: им нужен `GRANT … TO SHARE`.
+- Direct share работает только внутри одного региона.
+- Базу из share нельзя клонировать, и Time Travel для неё нет.
+- Reader account получает данные только от того provider, который его создал.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Consumer платит за хранение таблиц, к которым ему открыли доступ.">
+Данные остаются в аккаунте provider, и за хранение платит он. Consumer платит только за свои warehouses.
+</Check>
+
+<Check answer={true} statement="Если provider уберёт аккаунт из share и вернёт его, consumer придётся создать базу заново.">
+Удаление аккаунта делает базу нерабочей, и возвращение аккаунта её не восстанавливает.
+</Check>
+
+<Check answer={false} statement="Пользователь reader account может загрузить туда свой файл и соединить его с открытыми данными.">
+В reader account нельзя загружать и менять данные. Для этого нужен обычный аккаунт.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Как устроен Secure Data Sharing](https://docs.snowflake.com/en/user-guide/data-sharing-intro)
+- [Создание и настройка shares](https://docs.snowflake.com/en/user-guide/data-sharing-provider)
+- [Работа с полученными данными](https://docs.snowflake.com/en/user-guide/data-share-consumers)
+- [Права для data sharing](https://docs.snowflake.com/en/user-guide/security-access-privileges-shares)
+- [Secure-объекты в share](https://docs.snowflake.com/en/user-guide/data-sharing-secure-views)
+- [Данные из нескольких баз](https://docs.snowflake.com/en/user-guide/data-sharing-multiple-db)
+- [Reader accounts](https://docs.snowflake.com/en/user-guide/data-sharing-reader-create)
+</Docs>
