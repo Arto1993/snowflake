@@ -1,0 +1,177 @@
+<Goals>
+- объяснить, что хранит stream и когда сдвигается его offset
+- прочитать изменения в stream, в том числе `UPDATE`
+- выбрать между standard, append-only и insert-only stream
+- создать task, запустить его и связать со stream
+- собрать task graph
+</Goals>
+
+<Section id="stream" title="Stream показывает, что изменилось">
+
+Допустим, новые заказы весь день приходят в таблицу `orders`, а обработать нужно только новые. **Stream** помнит место, где вы остановились в прошлый раз, и показывает изменения, сделанные с тех пор.
+
+```sql
+CREATE STREAM orders_stream ON TABLE orders;
+
+SELECT * FROM orders_stream;
+```
+
+В результате те же столбцы, что и в таблице, и ещё три:
+
+| Столбец | Что показывает |
+|---|---|
+| `METADATA$ACTION` | `INSERT` или `DELETE` |
+| `METADATA$ISUPDATE` | `TRUE`, если строка — часть `UPDATE` |
+| `METADATA$ROW_ID` | Постоянный ID строки |
+
+Значения `UPDATE` в `METADATA$ACTION` нет. Изменённая строка видна как пара: `DELETE` со старыми значениями и `INSERT` с новыми. У обеих `METADATA$ISUPDATE = TRUE`.
+
+Копию строк stream не хранит. В нём есть только закладка, она называется **offset**, а изменения он берёт из истории таблицы. Поэтому много streams на одной таблице почти ничего не стоят.
+
+</Section>
+
+<Section id="offset" title="Когда сдвигается offset">
+
+Это главное правило: **чтение stream не сдвигает offset**. Он сдвигается, только когда stream использует команда DML и транзакция завершилась успешно, например `INSERT INTO … SELECT … FROM orders_stream`.
+
+Измените таблицу, потом прочитайте stream и обработайте его.
+
+<StreamPlayer />
+
+Попробуйте добавить строку, а потом изменить её. Standard stream покажет только один `INSERT` с последним значением: он показывает разницу между двумя моментами, а не историю каждого шага.
+
+Если одни и те же изменения нужны двум командам, выполните их в одной транзакции между `BEGIN` и `COMMIT`. Если изменения нужны двум независимым процессам, создайте для каждого свой stream.
+
+</Section>
+
+<Section id="types" title="Три типа streams">
+
+| Тип | Что показывает | Для чего |
+|---|---|---|
+| Standard, по умолчанию | `INSERT`, `UPDATE`, `DELETE` и `TRUNCATE` | Таблицы, представления, dynamic tables и directory tables |
+| Append-only | Только добавленные строки | Таблицы, представления и dynamic tables |
+| Insert-only | Только строки из новых файлов | External tables и Iceberg-таблицы с внешним управлением |
+
+Append-only stream быстрее, потому что не сопоставляет добавления с удалениями. Он подходит для сырых данных, которые только растут:
+
+```sql
+CREATE STREAM raw_stream ON TABLE raw_orders APPEND_ONLY = TRUE;
+```
+
+На materialized view создать stream нельзя.
+
+</Section>
+
+<Section id="stale" title="Когда stream устаревает">
+
+Изменения берутся из истории таблицы, а она ограничена Time Travel. Если слишком долго не обрабатывать stream, offset выйдет за пределы истории, и stream станет **stale**. Починить его нельзя, можно только создать заново.
+
+Snowflake защищает от этого. Если Time Travel таблицы короче 14 дней, история для stream хранится дольше, по умолчанию до 14 дней. Предел задаёт `MAX_DATA_EXTENSION_TIME_IN_DAYS`. Дату показывает столбец `STALE_AFTER` в `SHOW STREAMS`.
+
+`CREATE OR REPLACE TABLE` удаляет историю, поэтому все streams на этой таблице сразу становятся stale. Переименование таблицы им не вредит.
+
+</Section>
+
+<Section id="task" title="Task выполняет SQL по расписанию">
+
+**Task** — это команда с расписанием. В ней может быть одна команда SQL или вызов хранимой процедуры.
+
+```sql
+CREATE TASK load_orders
+  WAREHOUSE = etl_wh
+  SCHEDULE = 'USING CRON 15 6 * * * Asia/Yerevan'
+AS
+  COPY INTO orders
+  FROM @orders_stage
+  FILE_FORMAT = (FORMAT_NAME = 'csv_format');
+
+ALTER TASK load_orders RESUME;
+```
+
+Не забудьте последнюю строку: **новый task всегда приостановлен**. Чтобы запустить его один раз для проверки, используйте `EXECUTE TASK`.
+
+| | С warehouse | Serverless |
+|---|---|---|
+| В команде | `WAREHOUSE` указан | `WAREHOUSE` не указан |
+| Кто выбирает размер | Вы | Snowflake, до XXLARGE |
+| Оплата | Время работы warehouse | Реально использованные вычисления |
+| Привилегии владельца | `EXECUTE TASK` | `EXECUTE TASK` и `EXECUTE MANAGED TASK` |
+
+Расписание — это интервал, например `'10 MINUTES'`, или выражение `CRON` с часовым поясом. Если предыдущий запуск ещё не закончился, следующий пропускается.
+
+</Section>
+
+<Section id="together" title="Stream и task вместе">
+
+Task может сначала проверить, есть ли работа:
+
+```sql
+CREATE TASK process_orders
+  WAREHOUSE = etl_wh
+  SCHEDULE = '5 MINUTES'
+  WHEN SYSTEM$STREAM_HAS_DATA('orders_stream')
+AS
+  INSERT INTO orders_history (id, amount)
+  SELECT id, amount FROM orders_stream
+  WHERE METADATA$ACTION = 'INSERT';
+```
+
+Если stream пуст, запуск пропускается, и warehouse не включается.
+
+Без `SCHEDULE` получится **triggered task**: он запускается, когда появляются изменения, по умолчанию не чаще раза в 30 секунд. Для serverless triggered task нужен ещё `TARGET_COMPLETION_INTERVAL`.
+
+Обратите внимание на `WHERE` в примере. Обработанным считается весь stream, даже строки, которые это условие отбросило.
+
+</Section>
+
+<Section id="graph" title="Task graphs">
+
+Tasks можно связать в граф. Расписание задаётся только у первого, **root task**, а остальные называют своих предшественников:
+
+```sql
+CREATE TASK build_report
+  WAREHOUSE = etl_wh
+  AFTER load_orders, load_clients
+AS
+  CALL build_report_proc();
+```
+
+- Task с несколькими предшественниками ждёт успеха всех.
+- Tasks с общим предшественником выполняются параллельно. Циклов быть не может.
+- **Finalizer** (`FINALIZE = root_task`) выполняется в самом конце, даже если что-то завершилось ошибкой.
+- В одном графе может быть до 1000 tasks, у всех один владелец, и все лежат в одной схеме.
+
+Чтобы изменить любой task в графе, сначала приостановите root task. `SYSTEM$TASK_DEPENDENTS_ENABLE` возобновляет сразу весь граф. Прошлые запуски показывает `TASK_HISTORY`.
+
+</Section>
+
+<Traps>
+- `SELECT * FROM orders_stream` можно выполнить сто раз, и offset не сдвинется.
+- `UPDATE` в stream — это две строки, а не одна.
+- Если task ни разу не запустился, сначала проверьте, выполнен ли `ALTER TASK … RESUME`.
+- Append-only stream не видит `UPDATE` и `DELETE`.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="После SELECT * FROM orders_stream stream становится пустым.">
+Чтение не сдвигает offset. Изменения исчезнут из stream только после успешной команды DML, которая его использует.
+</Check>
+
+<Check answer={true} statement="Строку добавили после последнего offset, а потом удалили. Standard stream её не покажет.">
+Standard stream показывает итоговую разницу. Append-only stream показал бы добавленную строку.
+</Check>
+
+<Check answer={false} statement="Task начинает работать по расписанию сразу после CREATE TASK.">
+Новый task приостановлен. Нужен `ALTER TASK … RESUME`.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Introduction to streams](https://docs.snowflake.com/en/user-guide/streams-intro)
+- [CREATE STREAM](https://docs.snowflake.com/en/sql-reference/sql/create-stream)
+- [Introduction to tasks](https://docs.snowflake.com/en/user-guide/tasks-intro)
+- [Triggered tasks](https://docs.snowflake.com/en/user-guide/tasks-triggered)
+- [Task graphs](https://docs.snowflake.com/en/user-guide/tasks-graphs)
+</Docs>

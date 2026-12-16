@@ -1,0 +1,172 @@
+<Goals>
+- տարբերել `VARIANT`, `OBJECT` և `ARRAY` տիպերը
+- JSON-ից արժեք վերցնել ուղիով և փոխել դրա տիպը
+- զանգվածը տողերի վերածել `FLATTEN`-ով
+- տարբերել JSON-ի null-ը SQL-ի `NULL`-ից
+</Goals>
+
+<Section id="types" title="Երեք տիպ ներդրված տվյալների համար">
+
+Semi-structured տվյալներում դաշտերը կարող են լինել իրար մեջ, իսկ դրանց կազմը փոխվում է գրառումից գրառում։ Snowflake-ը JSON, Avro, ORC, Parquet և XML բեռնում է առանց schema-ն նախապես նկարագրելու։
+
+| Տիպ | Ինչ է պահում | Օրինակ |
+|---|---|---|
+| `VARIANT` | Ցանկացած տիպի արժեք, այդ թվում մյուս երկուսը | Ներքևի արժեքներից ցանկացածը |
+| `OBJECT` | Բանալի և արժեք զույգեր, ինչպես JSON-ի object-ը | `{"name": "Anna"}` |
+| `ARRAY` | Տարրեր՝ 0-ից սկսվող համարներով | `["white", "black"]` |
+
+Սովորաբար ամբողջ փաստաթուղթը պահում են մեկ `VARIANT` սյունում։ Մեկ արժեքը կարող է զբաղեցնել մինչև 128 ՄԲ՝ առանց սեղմման, իսկ գործնականում՝ մի քիչ պակաս։
+
+```sql
+CREATE TABLE raw_orders (src VARIANT);
+
+INSERT INTO raw_orders
+  SELECT PARSE_JSON('{"id": 1042, "customer": {"name": "Anna"}}');
+```
+
+`PARSE_JSON`-ը տեքստը դարձնում է `VARIANT` և սխալ է տալիս, եթե JSON-ը ճիշտ չէ։ `TRY_PARSE_JSON`-ը այդ դեպքում տալիս է `NULL`։
+
+</Section>
+
+<Section id="path" title="Արժեքի ուղին">
+
+Սյան անունից հետո դրվում է երկկետ, հետո՝ բանալիները կետերով։ Զանգվածի տարրը վերցնում են համարով՝ քառակուսի փակագծերում։
+
+```sql
+SELECT src:id::NUMBER            AS order_id,
+       src:customer.name::STRING AS customer,
+       src:items[0].price        AS first_price
+FROM raw_orders;
+```
+
+Բանալիները կարելի է գրել նաև փակագծերով. `src['customer']['name']`-ը նույն ուղին է։ Եթե բանալու մեջ բացատ կա կամ այն սկսվում է թվով, գրիր կրկնակի չակերտներում՝ `src:"company name"`։
+
+Փորձիր ինքդ։ Գրիր այս փաստաթղթի որևէ ուղի կամ ընտրիր օրինակներից մեկը։
+
+<PathFinder />
+
+Ուղին միշտ տալիս է `VARIANT`։ Այդ պատճառով տեքստը կրկնակի չակերտներով է, մինչև չփոխես տիպը՝ `::STRING`։ Եթե ուղիով ոչինչ չկա, ստանում ես `NULL`, ոչ թե սխալ։ Ուստի բանալու մեջ վրիպակը հեշտ է չնկատել։
+
+</Section>
+
+<Section id="flatten" title="FLATTEN. զանգվածից տողեր">
+
+Պատվերի մեջ մի քանի ապրանք կա, իսկ հաշվետվության մեջ ամեն մեկի համար տող է պետք։ `FLATTEN`-ը աղյուսակային ֆունկցիա է, որը ամեն տարրի համար տալիս է մեկ տող։ `LATERAL`-ը նրան թույլ է տալիս օգտագործել ձախ աղյուսակի սյուները։
+
+```sql
+SELECT r.src:id::NUMBER       AS order_id,
+       i.value:name::STRING   AS item,
+       i.value:price::NUMBER  AS price
+FROM raw_orders r,
+     LATERAL FLATTEN(INPUT => r.src:items) i;
+```
+
+Պատվերի համարը կկրկնվի ամեն ապրանքի համար։ Ինքը՝ `FLATTEN`-ը, միշտ տալիս է նույն վեց սյուները.
+
+| Սյուն | Ինչ կա մեջը |
+|---|---|
+| `VALUE` | Հենց տարրը, տիպը `VARIANT` է |
+| `INDEX` | Համարը զանգվածում, object-ի համար՝ `NULL` |
+| `KEY` | Բանալին object-ում, զանգվածի համար՝ `NULL` |
+| `PATH` | Տարրի ուղին |
+| `THIS` | Այն, ինչ բացվում է |
+| `SEQ` | Մուտքային գրառման համարը |
+
+Արդյունքի վրա ամենաշատն ազդում են երկու պարամետր.
+
+- `OUTER => TRUE`-ն պահում է տողը, նույնիսկ եթե զանգվածը դատարկ է կամ չկա։ Լռելյայն այդպիսի պատվերը կանհետանա։
+- `RECURSIVE => TRUE`-ն անցնում է բոլոր մակարդակներով։ Այդպես հեշտ է տեսնել անծանոթ փաստաթղթի բոլոր բանալիները։
+
+Եթե զանգվածը ուրիշ զանգվածի մեջ է, ավելացրու երկրորդ `FLATTEN`, որը կարդում է առաջինի `VALUE`-ն.
+
+```sql
+SELECT i.value:name::STRING AS item, c.value::STRING AS color
+FROM raw_orders r,
+     LATERAL FLATTEN(INPUT => r.src:items) i,
+     LATERAL FLATTEN(INPUT => i.value:colors, OUTER => TRUE) c;
+```
+
+</Section>
+
+<Section id="null" title="Երկու տեսակի null">
+
+JSON-ն իր `null`-ն ունի։ Snowflake-ը այն պահում է որպես առանձին արժեք, որպեսզի չկորի տարբերությունը «բանալին կա, բայց դատարկ է» և «բանալի չկա» դեպքերի միջև։ Վերևի փաստաթղթում `coupon`-ը `null` է, իսկ `discount` ընդհանրապես չկա։
+
+| Արտահայտություն | Արդյունք | `IS NULL` |
+|---|---|---|
+| `src:coupon` | JSON null | `FALSE` |
+| `src:discount` | SQL `NULL` | `TRUE` |
+| `src:coupon::STRING` | SQL `NULL` | `TRUE` |
+
+Տեքստի վերածելիս JSON null-ը դառնում է սովորական `NULL`։ Հենց JSON null-ը ստուգելու համար կա `IS_NULL_VALUE`։
+
+Եթե ֆայլերի null-ները հատուկ իմաստ չունեն, հեռացրու դրանք բեռնելիս՝ file format-ի `STRIP_NULL_VALUES = TRUE` պարամետրով։
+
+</Section>
+
+<Section id="store" title="Պահել VARIANT-ում, թե բաժանել սյուների">
+
+`VARIANT` բեռնելիս Snowflake-ը որքան կարող է շատ դաշտեր հանում է առանձին թաքնված սյուների մեջ, լռելյայն՝ մինչև 200։ Այդպիսի դաշտի հարցումը կարդում է միայն դրա սյունը։ Ուստի միատեսակ տվյալների վրա, որտեղ տեքստ և թվեր են, `VARIANT`-ը գրեթե չի զիջում սովորական սյուներին։
+
+Դաշտը առանձին սյուն չի դառնում, եթե.
+
+- գոնե մեկ տողում դրա արժեքը JSON null է
+- տարբեր տողերում արժեքները տարբեր տիպի են, օրինակ՝ `1` և `"1"`
+
+Այդ դեպքում պետք է կարդալ ամբողջ փաստաթուղթը։ Այդպիսի դաշտերը ավելի լավ է տեղափոխել սովորական սյուներ։ Նույնը վերաբերում է.
+
+- ամսաթվերին և ժամերին. JSON-ում այդպիսի տիպ չկա, և դրանք պահվում են որպես տեքստ
+- տեքստով գրված թվերին
+- զանգվածներին, որոնցով հաճախ ես զտում
+
+Եթե դեռ չգիտես, թե ինչպես են օգտագործվելու տվյալները, Snowflake-ը խորհուրդ է տալիս սկսել `VARIANT` սյունից։
+
+</Section>
+
+<Section id="build" title="Տողերից հետ դեպի JSON">
+
+Երբեմն պետք է հակառակը՝ աղյուսակից հավաքել փաստաթուղթ։ `OBJECT_CONSTRUCT`-ը ստեղծում է object, իսկ `ARRAY_AGG`-ը խմբի արժեքները հավաքում է զանգվածի մեջ։
+
+```sql
+SELECT OBJECT_CONSTRUCT(
+         'client', client_id,
+         'orders', ARRAY_AGG(id) WITHIN GROUP (ORDER BY id)
+       ) AS doc
+FROM orders
+GROUP BY client_id;
+```
+
+`OBJECT_CONSTRUCT`-ը բաց է թողնում այն զույգերը, որտեղ արժեքը `NULL` է։ Եթե դրանք պետք են, օգտագործիր `OBJECT_CONSTRUCT_KEEP_NULL`։ `TYPEOF`-ը ցույց է տալիս `VARIANT`-ի ներսի արժեքի տիպը։
+
+</Section>
+
+<Traps>
+- Սյան անվան մեջ տառերի մեծ կամ փոքր լինելը կարևոր չէ, բանալիներում կարևոր է։ `SRC:customer.name`-ը աշխատում է, իսկ `src:Customer.name`-ը տալիս է `NULL`։
+- Հին նյութերում `VARIANT`-ի սահմանը 16 ՄԲ է։ Հիմա 128 ՄԲ է։
+- Առանց `OUTER => TRUE`-ի դատարկ զանգվածով տողերն անհետանում են արդյունքից։
+- `src:coupon IS NULL`-ը JSON null չի գտնում։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="src:customer.name-ը, եթե տիպը չփոխես, տալիս է արժեքը կրկնակի չակերտներով։">
+Ուղին տալիս է `VARIANT`, և դրա մեջ տեքստը երևում է չակերտներով։ `::STRING`-ը հանում է դրանք։
+</Check>
+
+<Check answer={false} statement="Եթե փաստաթղթում այդ անունով բանալի չկա, հարցումը կանգնում է սխալով։">
+Արդյունքը SQL `NULL` է։ Սխալ է լինում միայն այն դեպքում, երբ արժեքը հնարավոր չէ վերածել նշված տիպի։
+</Check>
+
+<Check answer={false} statement="Ուրիշ զանգվածի մեջ գտնվող զանգվածը կարելի է բացել միայն RECURSIVE => TRUE-ով։">
+Սովորաբար ավելի հասկանալի է երկու `FLATTEN`. երկրորդը կարդում է առաջինի `VALUE`-ն։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Հարցումներ semi-structured տվյալներին](https://docs.snowflake.com/en/user-guide/querying-semistructured)
+- [Semi-structured տվյալների տիպերը](https://docs.snowflake.com/en/sql-reference/data-types-semistructured)
+- [FLATTEN](https://docs.snowflake.com/en/sql-reference/functions/flatten)
+- [VARIANT-ում պահելու առանձնահատկությունները](https://docs.snowflake.com/en/user-guide/semistructured-considerations)
+- [Ուսումնական օրինակ. JSON-ի հիմունքները](https://docs.snowflake.com/en/user-guide/tutorials/json-basics-tutorial)
+</Docs>

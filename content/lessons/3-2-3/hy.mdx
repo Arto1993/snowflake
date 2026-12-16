@@ -1,0 +1,133 @@
+<Goals>
+- բացատրել, թե ինչպես է dynamic table-ը փոխարինում stream-ին և task-ին
+- տալ target lag, այդ թվում՝ աղյուսակների շղթայի համար
+- տարբերել թարմացման ռեժիմները
+- ընտրել dynamic table-ի, stream-երի ու task-երի և materialized view-ի միջև
+</Goals>
+
+<Section id="what" title="Նկարագրում ես արդյունքը, ոչ թե քայլերը">
+
+Նախորդ դասում տվյալների հոսքը կառուցում էիր stream-ից, task-ից և արդյունքի աղյուսակից։ **Dynamic table**-ը մեկ օբյեկտ է այս ամենի փոխարեն։ Դու գրում ես հարցում, իսկ Snowflake-ը դրա արդյունքը թարմ է պահում։
+
+```sql
+CREATE DYNAMIC TABLE daily_sales
+  TARGET_LAG = '10 minutes'
+  WAREHOUSE = transform_wh
+AS
+  SELECT o.order_date, c.region, SUM(o.amount) AS total
+  FROM orders o
+  JOIN clients c ON c.id = o.client_id
+  GROUP BY o.order_date, c.region;
+```
+
+Պետք է միայն երեք բան՝ հարցումը, թույլատրելի ուշացումը և warehouse թարմացումների համար։ Սկզբնական աղյուսակները Snowflake-ը որոշում է հարցումից և ինքն է նկատում դրանց փոփոխությունները։
+
+Արդյունքը պահվում է սովորական աղյուսակի պես, ուստի արագ է կարդացվում։ Բայց դրա տողերն ինքդ փոխել չես կարող. `INSERT`-ը, `UPDATE`-ը և `DELETE`-ը, որպես կանոն, սխալ կտան։
+
+</Section>
+
+<Section id="lag" title="Target lag">
+
+`TARGET_LAG = '10 minutes'` նշանակում է «տվյալները սկզբնական աղյուսակներից պետք է հետ մնան ոչ ավելի, քան 10 րոպե»։ Դա չի նշանակում «թարմացնել 10 րոպեն մեկ»։
+
+- Նվազագույնը 60 վայրկյան է։
+- Սա նպատակ է, ոչ թե երաշխիք։ Եթե warehouse-ը շատ փոքր է, ուշացումն ավելի մեծ կլինի։
+- Եթե սկզբնական աղյուսակները չեն փոխվել, warehouse-ը չի միանում։
+
+Dynamic table-ները կարող են կարդալ իրար, և Snowflake-ը դրանք թարմացնում է ճիշտ հերթականությամբ։ Միջանկյալ աղյուսակներին սովորաբար տալիս են `TARGET_LAG = DOWNSTREAM`, այսինքն՝ թարմացվել միայն այն ժամանակ, երբ դա պետք է հաջորդ աղյուսակին։
+
+Այստեղ `clean_orders`-ը կարդում է `orders`-ից, իսկ `daily_sales`-ը՝ `clean_orders`-ից։ Ամեն մեկի համար ընտրիր ուշացումը։
+
+<LagBuilder />
+
+Աղյուսակը կարելի է թարմացնել՝ հերթին չսպասելով.
+
+```sql
+ALTER DYNAMIC TABLE daily_sales REFRESH;
+```
+
+</Section>
+
+<Section id="modes" title="Թարմացման ռեժիմները">
+
+| `REFRESH_MODE` | Ինչ է լինում թարմացնելիս |
+|---|---|
+| `INCREMENTAL` | Հաշվվում են միայն փոփոխությունները |
+| `FULL` | Ամբողջ հարցումը նորից է կատարվում |
+| `ADAPTIVE` | Ինչպես `INCREMENTAL`-ը, բայց շատ մեծ փոփոխություններից հետո աղյուսակը նորից է կառուցվում |
+| `AUTO`, լռելյայն | Snowflake-ը մեկ անգամ՝ աղյուսակը ստեղծելիս, ընտրում է `ADAPTIVE` կամ `FULL` |
+
+Incremental թարմացումը շահավետ է, երբ փոխվում է տվյալների փոքր մասը՝ մոտ մինչև 5%-ը։ Այն ամեն հարցում չի աջակցում. `EXCEPT`-ի, `INTERSECT`-ի և ճշգրիտ մեդիանի (`PERCENTILE_CONT`) համար պետք են բոլոր տողերը, ուստի հնարավոր է միայն `FULL`։
+
+Եթե այդպիսի հարցման համար ընտրես `INCREMENTAL`, աղյուսակը չի ստեղծվի։ Թե որ ռեժիմն է ընտրել `AUTO`-ն, ցույց է տալիս `SHOW DYNAMIC TABLES`-ը։
+
+</Section>
+
+<Section id="cost" title="Ինչի համար ես վճարում">
+
+| Մաս | Երբ |
+|---|---|
+| Warehouse | Ամեն թարմացման ժամանակ, որը փոփոխություններ է գտել |
+| Cloud services | Ստուգելու համար, թե փոփոխություններ կան, նույնիսկ եթե չկան |
+| Պահում | Արդյունքի և դրա Time Travel պատմության համար |
+
+Որքան փոքր է ուշացումը, այնքան հաճախ են թարմացումները։ Եթե հաշվետվությունը բացում են ժամը մեկ, մեկ րոպե ուշացումն իզուր ծախս է։
+
+Անցած թարմացումները ցույց է տալիս `DYNAMIC_TABLE_REFRESH_HISTORY`-ն, իսկ դրանք կանգնեցնել կարելի է `ALTER DYNAMIC TABLE … SUSPEND`-ով։
+
+</Section>
+
+<Section id="choose" title="Որն ընտրել">
+
+| | Dynamic table | Stream-եր և task-եր | Materialized view |
+|---|---|---|---|
+| Ինչ ես գրում | Հարցում | Ամեն քայլը | Հարցում |
+| Մի քանի աղյուսակ (JOIN) | Այո | Այո | Ոչ |
+| Procedure և external function | Ոչ | Այո | Ոչ |
+| Ուշացում | 1 րոպեից | Կախված է task-ից | Չկա |
+| Հաշվարկ | Քո warehouse-ը | Warehouse կամ serverless | Serverless |
+
+<Scenarios
+  title="Ո՞րն է ավելի հարմար"
+  options={{ dynamic: 'Dynamic table', tasks: 'Stream-եր և task-եր', view: 'Materialized view' }}
+  items={[
+    { text: 'Պատվերները միացնել հաճախորդների հետ և հաշվել օրական գումարները։ 15 րոպե ուշացումն ընդունելի է։', answer: 'dynamic', why: 'Սա JOIN-ով սովորական հարցում է։ Ուշացումը տրվում է մեկ պարամետրով։' },
+    { text: 'Նոր տողեր գալուց հետո կանչել stored procedure, որը տվյալներ է ուղարկում արտաքին ծառայության։', answer: 'tasks', why: 'Dynamic table-ի հարցումը չի կարող կանչել procedure-ներ և external function-ներ։' },
+    { text: 'Արագացնել մեկ մեծ աղյուսակի գումարների հաճախակի հարցումը։ Արդյունքը միշտ պետք է թարմ լինի։', answer: 'view', why: 'Մեկ աղյուսակ և ոչ մի ուշացում։ Բացի դրանից, optimizer-ն ինքը կարող է օգտագործել materialized view-ն։' },
+    { text: 'Հաշվարկը կատարել ամեն օր ուղիղ 06:00-ին։', answer: 'tasks', why: 'Task-ն ունի CRON ժամանակացույց։ Target lag-ը ճշգրիտ ժամ չի տալիս։' },
+    { text: 'Կառուցել երեք աղյուսակի շղթա՝ հում տվյալներ, մաքուր տվյալներ, հաշվետվություն։ MERGE գրել չես ուզում։', answer: 'dynamic', why: 'Snowflake-ն ինքը կգտնի կախվածությունները և շղթան կթարմացնի ճիշտ հերթականությամբ։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Target lag-ը ժամանակացույց չէ, և dynamic table-ները `CRON` չեն աջակցում։
+- Եթե շղթայի վերջին աղյուսակն ունի `DOWNSTREAM`, դրա թարմացումը ոչ ոք չի գործարկի։
+- Աղյուսակը չի կարող ավելի թարմ լինել, քան այն dynamic table-ը, որից կարդում է։
+- Dynamic table-ին warehouse է պետք, իսկ materialized view-ն թարմացնում է serverless հաշվարկը։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="TARGET_LAG = '30 seconds' կարելի է տալ։">
+Նվազագույնը 60 վայրկյան է։ Եթե տողերն ավելի արագ են պետք, օգտագործիր stream-եր և task-եր կամ Snowpipe Streaming։
+</Check>
+
+<Check answer={true} statement="Dynamic table-ների շղթայի թարմացման հերթականությունը Snowflake-ն ինքն է որոշում։">
+Այն տեսնում է կախվածությունները հարցումներում։ Դրանք հայտարարել պետք չէ, ինչպես task-երի `AFTER`-ը։
+</Check>
+
+<Check answer={false} statement="Dynamic table-ի սխալ տողը կարելի է ուղղել UPDATE-ով։">
+Դրա պարունակությունը ստացվում է հարցումից։ Ուղղիր տողը սկզբնական աղյուսակում կամ փոխիր հարցումը։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Dynamic tables](https://docs.snowflake.com/en/user-guide/dynamic-tables/overview)
+- [Target lag](https://docs.snowflake.com/en/user-guide/dynamic-tables/target-lag)
+- [Refresh modes](https://docs.snowflake.com/en/user-guide/dynamic-tables/refresh-modes)
+- [Decision guide](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
+- [Understanding costs](https://docs.snowflake.com/en/user-guide/dynamic-tables/cost)
+</Docs>

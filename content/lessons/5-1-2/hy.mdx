@@ -1,0 +1,188 @@
+<Goals>
+- բացատրել, թե որ հնարավորությունն է օգնում, երբ ամբողջ region-ը չի աշխատում
+- ընտրել replication group-ի և failover group-ի միջև՝ ըստ edition-ի և խնդրի
+- կարգավորել replication-ը և գնահատել, թե որքան կարող է հետ մնալ պատճենը
+- աշխատանքը տեղափոխել ուրիշ account, հետո վերադառնալ
+</Goals>
+
+<Section id="parts" title="Երբ ամբողջ region-ը չի աշխատում">
+
+Time Travel-ը և Fail-safe-ը պաշտպանում են մեկ account-ի ներսում արված սխալներից։ Եթե կանգնի այդ account-ի cloud region-ը, դրա հետ կկանգնեն և՛ մեկը, և՛ մյուսը։ Այս դեպքի համար պատճենը պահում են ուրիշ account-ում՝ ուրիշ region-ում կամ նույնիսկ ուրիշ cloud-ում։
+
+| Հնարավորություն | Ինչ է անում | Edition |
+|---|---|---|
+| Replication | Թարմ է պահում միայն կարդալու պատճենը | Բոլորը՝ բազաների և share-երի համար |
+| Failover | Պատճենը դարձնում է գլխավոր և բացում գրելու համար | Business Critical և բարձր |
+| Client Redirect | Մարդկանց ու ծրագրերին ուղարկում է մյուս account | Business Critical և բարձր |
+
+Երկու account-ն էլ պետք է նույն կազմակերպությանը պատկանեն։ Բնօրինակներով account-ը կոչվում է **source**, իսկ պատճեններով account-ը՝ **target**։ Համապատասխանաբար՝ օբյեկտները կոչվում են **primary** և **secondary**։
+
+</Section>
+
+<Section id="groups" title="Replication group և failover group">
+
+Օբյեկտները մեկ առ մեկ չեն պատճենում։ Դրանք հավաքում են խմբի մեջ, և ամբողջ խումբը թարմացվում է նույն պահի վիճակով։ Խմբերը երկու տեսակի են։
+
+| | Replication group | Failover group |
+|---|---|---|
+| Edition | Բոլորը | Business Critical և բարձր |
+| Պատճենը | Միայն կարդալու | Միայն կարդալու, մինչև այն գլխավոր դարձնես |
+| Կարո՞ղ է գլխավոր դառնալ | Ոչ | Այո |
+
+Բազան կարող է լինել միայն մեկ failover group-ում։ Միաժամանակ failover group-ում և replication group-ում լինել չի կարող։
+
+Replication group-ը պետք է գալիս նաև առանց վթարի։ Օրինակ՝ Եվրոպայի վերլուծաբանները կարդում են ԱՄՆ-ի բազայի տեղական պատճենը։
+
+Հին նյութերում կհանդիպես `ALTER DATABASE … ENABLE REPLICATION TO ACCOUNTS` հրամանին։ Դա առանձին բազաների replication-ն է։ Այն դեռ աշխատում է, բայց Snowflake-ը խորհուրդ է տալիս խմբերը։
+
+</Section>
+
+<Section id="objects" title="Ինչ է մտնում պատճենի մեջ">
+
+| Ինչ | Edition |
+|---|---|
+| Բազաներ և share-եր | Բոլորը |
+| Օգտատերեր, դերեր և warehouse-ներ | Business Critical և բարձր |
+| Resource monitor-ներ և account-ի պարամետրեր | Business Critical և բարձր |
+| Integration-ներ և network policy-ներ | Business Critical և բարձր |
+
+Ամեն ինչ չէ, որ պատճենվում է.
+
+- Temporary, external, hybrid և event table-ները բաց են թողնվում։
+- Time Travel-ի և Fail-safe-ի պատմությունը մնում է աղբյուրում։ Պատճենն իր պատմությունը հավաքում է թարմացումից թարմացում։
+- Հարցումների և մուտքերի պատմությունը նույնպես ամեն account-ում առանձին է։
+- External stage-ի ֆայլերը չեն պատճենվում, միայն ինքը stage-ը։
+- Ուրիշ provider-ներից ստացած share-երը replication անել չես կարող։
+
+Իրավունքները տեղափոխվում են միայն դերերի հետ միասին։ Եթե միայն բազան ես պատճենում, դրա իրավունքները target account-ում ինքդ տուր։
+
+Secondary օբյեկտները միայն կարդալու համար են։ Բայց target account-ում կարող ես քո սեփական բազաները ստեղծել։ Warehouse-ները գալիս են կանգնած վիճակում և credit չեն ծախսում, մինչև դրանք չմիացնես։
+
+</Section>
+
+<Section id="setup" title="Կարգավորում և թարմացում">
+
+Նախ կազմակերպության ադմինիստրատորը միացնում է replication-ը երկու account-ի համար։ Հետո source account-ում ստեղծում ես խումբը, իսկ target account-ում՝ դրա պատճենը.
+
+```sql
+-- in the source account
+CREATE FAILOVER GROUP shop_fg
+  OBJECT_TYPES = DATABASES, USERS, ROLES, WAREHOUSES
+  ALLOWED_DATABASES = shop
+  ALLOWED_ACCOUNTS = myorg.account_eu
+  REPLICATION_SCHEDULE = '30 MINUTE';
+
+-- in the target account
+CREATE FAILOVER GROUP shop_fg
+  AS REPLICA OF myorg.account_us.shop_fg;
+```
+
+Եթե ժամանակացույց կա, առաջին թարմացումն ինքն է սկսվում։ Կարող ես թարմացնել նաև ձեռքով՝ target account-ում.
+
+```sql
+ALTER FAILOVER GROUP shop_fg REFRESH;
+```
+
+Ամեն թարմացման ժամանակ պատճենվում են միայն փոփոխությունները։ Պատճենը միշտ մի քիչ հետ է մնում, վատագույն դեպքում՝ **երկու ինտերվալով**։ Եթե թարմացնում ես 30 րոպեն մեկ, կարող ես կորցնել մինչև 60 րոպեի տվյալներ։
+
+Replication-ի համար վճարում է **target** account-ը՝ region-ների միջև տվյալների փոխանցման, հաշվարկների և պատճենի պահպանման համար։ Ծախսը նվազեցնելու համար պատճենիր ավելի քիչ բազա կամ թարմացրու ավելի հազվադեպ։
+
+</Section>
+
+<Section id="failover" title="Failover և failback">
+
+Snowflake-ն ինքնուրույն ոչինչ չի փոխարկում։ Որոշում է ադմինիստրատորը և հրամանը կատարում **target account-ում**.
+
+```sql
+ALTER FAILOVER GROUP shop_fg PRIMARY;
+```
+
+Դրանից հետո պատճենը բաց է գրելու համար, իսկ նախկին գլխավոր խումբը դառնում է միայն կարդալու պատճեն։
+
+- Եթե այդ պահին թարմացում է ընթանում, հրամանը սխալ է տալիս։ Սպասիր վերջանալուն կամ չեղարկիր այն։
+- Բոլոր secondary խմբերի՝ ժամանակացույցով թարմացումները կանգնում են։ Դրանք նորից միացրու ամեն target account-ում՝ `ALTER FAILOVER GROUP shop_fg RESUME`։
+- Secondary բազայում task-երը չեն աշխատում։ Failover-ից հետո միացված task-երն սկսում են աշխատել։
+
+Հետ վերադառնալը կոչվում է **failback**։ Երբ region-ը նորից աշխատում է, նախկին account-ում թարմացրու խումբը, հետո այնտեղ կատարիր `PRIMARY`-ով նույն հրամանը։
+
+Failover-ը միայն վթարների համար չէ։ Այն օգտագործում են վարժանքների և ուրիշ region կամ cloud տեղափոխվելու համար։
+
+</Section>
+
+<Section id="redirect" title="Client Redirect">
+
+Failover-ից հետո տվյալներն ուրիշ account-ում են, բայց ծրագրերը դեռ միանում են հին հասցեով։ Որ ամեն տեղ կարգավորումներ չփոխես, նախապես ստեղծիր **connection**։ Դրա հասցեում account-ի անուն չկա.
+
+```text
+myorg-shop.snowflakecomputing.com
+```
+
+```sql
+-- in the source account
+CREATE CONNECTION shop;
+ALTER CONNECTION shop ENABLE FAILOVER TO ACCOUNTS myorg.account_eu;
+
+-- in the target account
+CREATE CONNECTION shop AS REPLICA OF myorg.account_us.shop;
+
+-- during an outage, in the target account
+ALTER CONNECTION shop PRIMARY;
+```
+
+Ծրագրերը միշտ այս հասցեն են օգտագործում, իսկ Snowflake-ը բացում է այն account-ը, որտեղ connection-ը հիմա primary է։ Account-ները պետք է տարբեր region-ներում լինեն։
+
+Client Redirect-ը տեղափոխում է միայն միացումները, ոչ թե տվյալները։ Ուստի հերթականությունը կարող ես ընտրել.
+
+- **Նախ կարդալը։** Հաճախորդներին միանգամից ուղարկիր կարդալու պատճենին, իսկ failover-ն արա հետո, եթե վթարը երկարի։
+- **Նախ գրելը։** Արա failover, բեռնիր պակասող տվյալները, և միայն հետո ուղարկիր հաճախորդներին։
+
+</Section>
+
+<Section id="choose" title="Որ հնարավորությունն է պետք">
+
+<Scenarios
+  title="Խնդիր և հնարավորություն"
+  options={{ replication: 'Replication', failover: 'Failover', redirect: 'Client Redirect', travel: 'Time Travel', backup: 'Backup' }}
+  items={[
+    { text: 'Standard Edition ունեցող ընկերությունն ուզում է, որ Եվրոպայի վերլուծաբանները կարդան ԱՄՆ-ի բազայի պատճենը։', answer: 'replication', why: 'Replication group-ն աշխատում է բոլոր edition-ներում, և միայն կարդալու պատճենը բավական է։' },
+    { text: 'Region-ն արդեն մեկ օր չի աշխատում, և նոր պատվերները պետք է գրել երկրորդ account-ում։', answer: 'failover', why: 'Secondary խումբը միայն կարդալու համար է, մինչև primary չդառնա։' },
+    { text: 'Քառասուն dashboard պետք է բացեն երկրորդ account-ը՝ առանց կարգավորումները փոխելու։', answer: 'redirect', why: 'Դրանք օգտագործում են connection-ի հասցեն, իսկ ադմինիստրատորը փոխում է դրա հետևի account-ը։' },
+    { text: 'Մեկ ժամ առաջ սխալ UPDATE է կատարվել, և վերջին թարմացումն այն արդեն տարել է երկրորդ account։', answer: 'travel', why: 'Replication-ը պատճենում է նաև սխալները։ UPDATE-ից առաջվա վիճակը կա Time Travel-ի պատմության մեջ։' },
+    { text: 'Վճարումների աղյուսակի պատճենները պետք է պահել հինգ տարի, և ոչ ոք չպետք է դրանք ջնջի։', answer: 'backup', why: 'Retention lock ունեցող backup-ը մինչև ժամկետի վերջը չի կարող ջնջել նույնիսկ ACCOUNTADMIN-ը։' },
+    { text: 'Ընկերությունը տեղափոխվում է ուրիշ cloud, և նոր account-ը պետք է դառնա գլխավորը։', answer: 'failover', why: 'Տվյալները նախապես պատճենում են, հետո նոր account-ի խումբը դառնում է primary։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Բազաների և share-երի replication-ը կա բոլոր edition-ներում։ Failover-ի և Client Redirect-ի համար պետք է Business Critical կամ բարձր։
+- `PRIMARY`-ով հրամանը կատարում են այն account-ում, որը դառնալու է գլխավոր։
+- Replication-ի համար վճարում է target account-ը, ոչ թե source-ը։
+- Replication-ը backup չէ։ Սխալ `DELETE`-ը պատճենին կհասնի հաջորդ թարմացման հետ։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Եթե պատճենը թարմացնում ես 30 րոպեն մեկ, այն երբեք 30 րոպեից ավելի հետ չի մնա։">
+Վատագույն դեպքում այն հետ է մնում երկու ինտերվալով, այսինքն՝ 60 րոպեով։
+</Check>
+
+<Check answer={true} statement="Բազան կարելի է պատճենել ուրիշ region նույնիսկ Standard Edition-ում։">
+Բազաների և share-երի replication-ն աշխատում է բոլոր edition-ներում։ Business Critical-ը պետք է միայն failover-ի համար։
+</Check>
+
+<Check answer={false} statement="Երբ հիմնական region-ը դադարում է աշխատել, Snowflake-ն ինքն է secondary failover group-ը դարձնում գլխավոր։">
+Ադմինիստրատորը պետք է հրամանը կատարի target account-ում։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Աշխատանքի անընդհատությունը և վթարից վերականգնումը](https://docs.snowflake.com/en/user-guide/replication-intro)
+- [Replication-ի և failover-ի ներածություն](https://docs.snowflake.com/en/user-guide/account-replication-intro)
+- [Replication-ի կարգավորումը](https://docs.snowflake.com/en/user-guide/account-replication-config)
+- [Account-ի օբյեկտների failover](https://docs.snowflake.com/en/user-guide/account-replication-failover-failback)
+- [Replication-ի գինը](https://docs.snowflake.com/en/user-guide/account-replication-cost)
+- [Client Redirect](https://docs.snowflake.com/en/user-guide/client-redirect)
+</Docs>

@@ -1,0 +1,133 @@
+<Goals>
+- объяснить, как dynamic table заменяет stream и task
+- задать target lag, в том числе для цепочки таблиц
+- различать режимы обновления
+- выбрать между dynamic table, streams с tasks и materialized view
+</Goals>
+
+<Section id="what" title="Вы описываете результат, а не шаги">
+
+В прошлом уроке вы собирали конвейер из stream, task и целевой таблицы. **Dynamic table** — это один объект вместо всего этого. Вы пишете запрос, а Snowflake поддерживает его результат в актуальном состоянии.
+
+```sql
+CREATE DYNAMIC TABLE daily_sales
+  TARGET_LAG = '10 minutes'
+  WAREHOUSE = transform_wh
+AS
+  SELECT o.order_date, c.region, SUM(o.amount) AS total
+  FROM orders o
+  JOIN clients c ON c.id = o.client_id
+  GROUP BY o.order_date, c.region;
+```
+
+Нужны только три вещи: запрос, допустимое отставание и warehouse для обновлений. Исходные таблицы Snowflake определяет по запросу и сам замечает изменения в них.
+
+Результат хранится как обычная таблица, поэтому читается быстро. Но менять строки в ней самому нельзя: `INSERT`, `UPDATE` и `DELETE`, как правило, завершатся ошибкой.
+
+</Section>
+
+<Section id="lag" title="Target lag">
+
+`TARGET_LAG = '10 minutes'` значит «данные должны отставать от источников не больше чем на 10 минут». Это не значит «обновлять каждые 10 минут».
+
+- Минимум — 60 секунд.
+- Это цель, а не гарантия. Если warehouse слишком мал, отставание будет больше.
+- Если источники не изменились, warehouse не включается.
+
+Dynamic tables могут читать друг друга, и Snowflake обновляет их в правильном порядке. У промежуточных таблиц обычно задают `TARGET_LAG = DOWNSTREAM`: обновляться, только когда это нужно следующей таблице.
+
+Здесь `clean_orders` читает из `orders`, а `daily_sales` — из `clean_orders`. Выберите отставание для каждой.
+
+<LagBuilder />
+
+Таблицу можно обновить, не дожидаясь её очереди:
+
+```sql
+ALTER DYNAMIC TABLE daily_sales REFRESH;
+```
+
+</Section>
+
+<Section id="modes" title="Режимы обновления">
+
+| `REFRESH_MODE` | Что происходит при обновлении |
+|---|---|
+| `INCREMENTAL` | Вычисляются только изменения |
+| `FULL` | Весь запрос выполняется заново |
+| `ADAPTIVE` | Как `INCREMENTAL`, но после очень больших изменений таблица строится заново |
+| `AUTO`, по умолчанию | Snowflake один раз, при создании таблицы, выбирает `ADAPTIVE` или `FULL` |
+
+Инкрементальное обновление выгодно, когда меняется небольшая часть данных, примерно до 5%. Его поддерживает не каждый запрос: для `EXCEPT`, `INTERSECT` и точной медианы (`PERCENTILE_CONT`) нужны все строки, поэтому возможен только `FULL`.
+
+Если для такого запроса выбрать `INCREMENTAL`, таблица не создастся. Какой режим выбрал `AUTO`, показывает `SHOW DYNAMIC TABLES`.
+
+</Section>
+
+<Section id="cost" title="За что вы платите">
+
+| Часть | Когда |
+|---|---|
+| Warehouse | При каждом обновлении, которое нашло изменения в источниках |
+| Cloud services | За проверку, есть ли изменения, даже если их нет |
+| Хранение | За результат и его историю Time Travel |
+
+Чем меньше отставание, тем чаще идут обновления. Если отчёт открывают раз в час, отставание в одну минуту — пустая трата.
+
+Прошлые обновления показывает `DYNAMIC_TABLE_REFRESH_HISTORY`, а приостановить их можно через `ALTER DYNAMIC TABLE … SUSPEND`.
+
+</Section>
+
+<Section id="choose" title="Что выбрать">
+
+| | Dynamic table | Streams и tasks | Materialized view |
+|---|---|---|---|
+| Что вы пишете | Запрос | Каждый шаг | Запрос |
+| Несколько таблиц (JOIN) | Да | Да | Нет |
+| Процедуры и внешние функции | Нет | Да | Нет |
+| Свежесть | От 1 минуты | Зависит от task | Всегда актуально |
+| На чём работает | Ваш warehouse | Warehouse или serverless | Serverless |
+
+<Scenarios
+  title="Что подойдёт лучше?"
+  options={{ dynamic: 'Dynamic table', tasks: 'Streams и tasks', view: 'Materialized view' }}
+  items={[
+    { text: 'Соединить заказы с клиентами и посчитать итоги по дням. Отставание в 15 минут устраивает.', answer: 'dynamic', why: 'Это обычный запрос с JOIN. Отставание задаётся одним параметром.' },
+    { text: 'Когда приходят новые строки, вызвать хранимую процедуру, которая отправляет данные во внешний сервис.', answer: 'tasks', why: 'Определение dynamic table не может вызывать процедуры и внешние функции.' },
+    { text: 'Ускорить частый запрос с итогами по одной большой таблице. Результат должен быть всегда актуальным.', answer: 'view', why: 'Одна таблица и никакого отставания. К тому же оптимизатор может сам использовать materialized view.' },
+    { text: 'Запускать расчёт каждый день ровно в 06:00.', answer: 'tasks', why: 'У task есть расписание CRON. Target lag точного времени не задаёт.' },
+    { text: 'Построить цепочку из трёх таблиц: сырые данные, чистые данные, отчёт. Писать MERGE вы не хотите.', answer: 'dynamic', why: 'Snowflake сам найдёт зависимости и обновит цепочку в правильном порядке.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Target lag — не расписание, и `CRON` dynamic tables не поддерживают.
+- Если у последней таблицы в цепочке стоит `DOWNSTREAM`, её обновление никто не запустит.
+- Таблица не может быть свежее dynamic table, из которой она читает.
+- Dynamic table нужен warehouse, а materialized view обновляют вычисления serverless.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="TARGET_LAG = '30 seconds' допустим.">
+Минимум — 60 секунд. Если строки нужны быстрее, используйте streams и tasks или Snowpipe Streaming.
+</Check>
+
+<Check answer={true} statement="Порядок обновления цепочки dynamic tables Snowflake определяет сам.">
+Он видит зависимости в запросах. Объявлять их, как `AFTER` у tasks, не нужно.
+</Check>
+
+<Check answer={false} statement="Плохую строку в dynamic table можно исправить через UPDATE.">
+Её содержимое получается из запроса. Исправьте строку в исходной таблице или измените запрос.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Dynamic tables](https://docs.snowflake.com/en/user-guide/dynamic-tables/overview)
+- [Target lag](https://docs.snowflake.com/en/user-guide/dynamic-tables/target-lag)
+- [Refresh modes](https://docs.snowflake.com/en/user-guide/dynamic-tables/refresh-modes)
+- [Decision guide](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
+- [Understanding costs](https://docs.snowflake.com/en/user-guide/dynamic-tables/cost)
+</Docs>

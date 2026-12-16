@@ -1,0 +1,142 @@
+<Goals>
+- объяснить, что делает driver, и выбрать его для своей программы
+- различать три библиотеки Snowflake для Python
+- описать, как работают connectors для Kafka и Spark
+- отправить SQL без driver, через SQL API
+</Goals>
+
+<Section id="drivers" title="Driver связывает программу со Snowflake">
+
+**Driver** — это библиотека, которая работает внутри вашей программы. Программа передаёт ей SQL. Driver входит в Snowflake, отправляет запрос по зашифрованному соединению и возвращает строки. Сам запрос, как всегда, выполняется на warehouse.
+
+| Driver | Кому нужен |
+|---|---|
+| JDBC | Программам на Java и инструментам с поддержкой JDBC |
+| ODBC | Программам и инструментам с поддержкой ODBC |
+| Connector for Python | Программам на Python |
+| Go, .NET, Node.js, PHP PDO | Программам на этих языках |
+
+JDBC и ODBC — общие стандарты для баз данных. Если BI-инструмент поддерживает один из них, он подключится к Snowflake, даже когда отдельной кнопки для Snowflake в нём нет.
+
+Многие drivers умеют выполнять и `PUT` с `GET`, которые не работают в worksheet в Snowsight.
+
+</Section>
+
+<Section id="python" title="Три библиотеки для Python">
+
+| Библиотека | Для чего | Что вы пишете |
+|---|---|---|
+| Connector for Python | Выполнять запросы и получать строки | SQL |
+| Snowpark | Преобразовывать данные внутри Snowflake | Операции с DataFrame |
+| Snowflake Python APIs | Создавать и менять warehouses, таблицы, tasks и другие объекты | Python, без SQL |
+
+Connector — самая простая из трёх. JDBC и ODBC ему не нужны.
+
+```python
+import snowflake.connector
+
+conn = snowflake.connector.connect(connection_name="dev")
+rows = conn.cursor().execute("SELECT id, amount FROM orders").fetchall()
+```
+
+Connector работает и с pandas: `fetch_pandas_all()` читает результат в DataFrame, а `write_pandas()` записывает DataFrame в таблицу.
+
+DataFrame есть и в pandas, и в Snowpark, но данные обрабатываются в разных местах. pandas забирает строки в память вашего компьютера. Snowpark превращает операции в SQL и выполняет их в Snowflake, причём только когда вы запросите результат. Snowpark есть также для Java и Scala.
+
+</Section>
+
+<Section id="sqlapi" title="Без driver: SQL API">
+
+Иногда установить driver нельзя. Тогда программа может отправлять обычные HTTP-запросы в **SQL API**. В нём три операции:
+
+- отправить команду SQL
+- проверить её состояние и получить результат
+- отменить её
+
+Программа входит через OAuth, key pair или workload identity federation. `PUT` и `GET` через SQL API не работают.
+
+Не путайте его со **Snowflake REST APIs**. Они управляют объектами, например warehouses, таблицами и tasks, и писать SQL для них не нужно.
+
+</Section>
+
+<Section id="kafka" title="Из Kafka в таблицу">
+
+Apache Kafka передаёт сообщения между системами: одни программы пишут их в **topic**, другие читают оттуда. **Snowflake Connector for Kafka** читает topics и записывает сообщения в таблицы.
+
+- Он работает вне Snowflake, в кластере Kafka Connect.
+- Он работает в одну сторону: только загружает данные в Snowflake.
+- Каждое сообщение становится строкой, и обычно один topic наполняет одну таблицу.
+- Если таблицы нет, connector создаёт её сам.
+
+Текущая версия, v4, использует Snowpipe Streaming. Строки можно запросить через 5–10 секунд, каждая доставляется ровно один раз, и порядок сохраняется. Поля сообщения JSON попадают в столбцы с теми же именами.
+
+Старые версии работают иначе, и они ещё встречаются. Там вы выбираете между Snowpipe и Snowpipe Streaming, а всё сообщение по умолчанию попадает в один столбец `VARIANT` — `RECORD_CONTENT`. Topic и другие сведения записываются в `RECORD_METADATA`.
+
+</Section>
+
+<Section id="spark" title="Spark: в обе стороны">
+
+**Snowflake Connector for Spark** позволяет кластеру Spark читать таблицы Snowflake в DataFrame и записывать DataFrame обратно в таблицу.
+
+Данные connector передаёт через stage. Он сам создаёт временный internal stage и удаляет его в конце сессии. Вместо него можно взять своё облачное хранилище. Оно понадобится, если передача занимает 36 часов или больше.
+
+Чтобы передавать меньше данных, connector использует **query pushdown**: фильтры, соединения и агрегации превращаются в SQL и выполняются в Snowflake, а Spark получает результат. Передать можно не всё. Например, Spark UDF выполняются в Spark.
+
+| Что у вас есть | Что подойдёт |
+|---|---|
+| Кластер Spark, которому нужны данные из Snowflake | Connector for Spark |
+| Код на Spark, но держать кластер вы не хотите | Snowpark Connect for Spark: код выполняется на warehouse |
+| Новый код, и Spark нет | Snowpark |
+
+</Section>
+
+<Section id="choose" title="Что выбрать">
+
+Есть ещё **Openflow** — управляемый сервис на основе Apache NiFi. Он подключается ко многим источникам, например к SharePoint и Google Drive, и загружает не только таблицы, но и документы, изображения и аудио.
+
+<Scenarios
+  title="Как бы вы подключились?"
+  options={{ driver: 'JDBC, ODBC', api: 'SQL API', python: 'Connector for Python', kafka: 'Kafka', snowpark: 'Snowpark', spark: 'Spark' }}
+  items={[
+    { text: 'BI-инструмент должен показывать данные из Snowflake. Отдельной поддержки Snowflake в нём нет, но со стандартными базами данных он работает.', answer: 'driver', why: 'JDBC и ODBC — как раз те стандарты, которыми пользуются такие инструменты.' },
+    { text: 'Скрипт на Python каждую ночь выполняет три запроса SQL и записывает результат в файл.', answer: 'python', why: 'SQL у вас уже есть. Connector выполнит его и вернёт строки.' },
+    { text: 'Разработчик на Python преобразует таблицу в 2 TB. Данные не должны покидать Snowflake, а вместо SQL удобнее DataFrame.', answer: 'snowpark', why: 'Snowpark выполняет операции в Snowflake. С pandas эти 2 TB должны были бы поместиться в память компьютера.' },
+    { text: 'Интернет-магазин пишет каждый заказ в topic Kafka. Заказы должны появляться в таблице за несколько секунд.', answer: 'kafka', why: 'Connector читает topic и загружает строки через Snowpipe Streaming.' },
+    { text: 'У команды data science есть кластер Spark. Ей нужна таблица из Snowflake, а прогнозы должны вернуться обратно.', answer: 'spark', why: 'Connector for Spark и читает, и записывает.' },
+    { text: 'Маленький сервис умеет только отправлять HTTP-запросы, и установить на него ничего нельзя.', answer: 'api', why: 'SQL API — это REST API, driver ему не нужен.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Driver не заменяет warehouse. Запрос через JDBC стоит столько же, сколько запрос из Snowsight.
+- Connector for Kafka только загружает данные в Snowflake. Connector for Spark работает в обе стороны.
+- Connector for Kafka — не объект в Snowflake. Он работает в Kafka Connect, на вашей стороне.
+- Snowpark обрабатывает данные в Snowflake, а pandas — там, где запущена ваша программа.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Connector for Kafka может отправлять строки из таблицы Snowflake в topic Kafka.">
+Он работает только в одну сторону: из topic в таблицу.
+</Check>
+
+<Check answer={true} statement="Когда Snowpark преобразует таблицу, её строки не копируются на ваш компьютер.">
+Операции превращаются в SQL и выполняются в Snowflake. Строки приходят к вам, только когда вы запрашиваете результат, например через `collect()`.
+</Check>
+
+<Check answer={false} statement="Чтобы подключиться к Snowflake, программе на Python нужен ODBC driver.">
+Connector for Python работает самостоятельно, без JDBC и ODBC.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Drivers](https://docs.snowflake.com/en/developer-guide/drivers)
+- [Connector for Python](https://docs.snowflake.com/en/developer-guide/python-connector/python-connector)
+- [Snowpark API](https://docs.snowflake.com/en/developer-guide/snowpark/index)
+- [SQL API](https://docs.snowflake.com/en/developer-guide/sql-api/index)
+- [Connector for Kafka](https://docs.snowflake.com/en/user-guide/kafka-connector/index)
+- [Connector for Spark](https://docs.snowflake.com/en/user-guide/spark-connector-overview)
+</Docs>

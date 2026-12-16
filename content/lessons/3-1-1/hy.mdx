@@ -1,0 +1,147 @@
+<Goals>
+- նկարագրել ֆայլի ճանապարհը համակարգչից մինչև աղյուսակ
+- ընտրել user, table, named և external stage-երի միջև
+- ֆայլը նկարագրել file format-ով և իմանալ, թե որ կարգավորումն է գերակա
+- պատրաստել ճիշտ չափի ֆայլեր
+</Goals>
+
+<Section id="path" title="Ֆայլի ճանապարհը">
+
+Մեծաքանակ բեռնումը երկու քայլ ունի։ Նախ ֆայլը գնում է **stage**՝ տեղ, որտեղ ֆայլերը սպասում են բեռնման։ Հետո `COPY INTO`-ն այն կարդում է այնտեղից և տողերը գրում աղյուսակի մեջ։
+
+```sql
+PUT file:///tmp/orders.csv @orders_stage;
+
+COPY INTO orders
+  FROM @orders_stage
+  FILE_FORMAT = (TYPE = CSV SKIP_HEADER = 1);
+```
+
+`COPY INTO`-ն կատարվում է warehouse-ի վրա, որովհետև տվյալներ է կարդում և գրում։
+
+Քիչ ֆայլերի դեպքում կարելի է առանց SQL-ի. Snowsight-ը միանգամից բեռնում է մինչև 250 ֆայլ, ամեն մեկը մինչև 250 MB։ Մի քանի տողի համար `INSERT`-ն էլ է բավական։ Մեծ ծավալը դրանով տող առ տող մի բեռնիր։
+
+</Section>
+
+<Section id="stages" title="Stage-ի չորս տեսակ">
+
+| Stage | Ինչպես գրել | Որտեղ են ֆայլերը | Ինչի համար է հարմար |
+|---|---|---|---|
+| User stage | `@~` | Snowflake-ում | Մեկ օգտատիրոջ ֆայլեր՝ ցանկացած աղյուսակի համար |
+| Table stage | `@%orders` | Snowflake-ում | Ֆայլեր մեկ աղյուսակի համար |
+| Named internal stage | `@orders_stage` | Snowflake-ում | Մի քանի օգտատեր և մի քանի աղյուսակ |
+| External stage | `@s3_stage` | S3-ում, Google Cloud Storage-ում կամ Azure-ում | Ֆայլեր, որոնք արդեն քո cloud-ում են |
+
+User և table stage-երը ստեղծել պետք չէ, ամեն օգտատեր և ամեն աղյուսակ արդեն ունի իրենը։ Դրանք փոխել կամ ջնջել չի կարելի, և դրանց վրա իրավունքներ տալ նույնպես չի կարելի։ Table stage-ի հետ աշխատելու համար պետք է այն դերը, որն աղյուսակի տերն է։
+
+Named stage-ն առանձին օբյեկտ է։ Դրա վրա կարելի է իրավունքներ տալ և մեջը file format պահել։ Ժամանակավոր stage-ը ջնջվում է session-ի վերջում։ Եթե այն internal է, ջնջվում են նաև ֆայլերը։
+
+External stage-ը պահում է ֆայլերի հասցեն և դրանց հասնելու ձևը։ Ամենաապահով ձևը storage integration-ն է, որովհետև այդ դեպքում SQL-ում բանալիներ չկան։
+
+```sql
+CREATE STAGE s3_stage
+  URL = 's3://my-bucket/orders/'
+  STORAGE_INTEGRATION = s3_int;
+```
+
+Stage-ի cloud-ը պարտադիր չէ, որ համընկնի account-ի cloud-ի հետ։ AWS-ի account-ը կարող է ֆայլեր բեռնել Azure-ից, բայց տվյալների փոխանցման համար գուցե հավելյալ վճարես։
+
+<Scenarios
+  title="Ո՞ր stage-ն է հարմար"
+  options={{ user: 'User stage', table: 'Table stage', named: 'Named internal stage', external: 'External stage' }}
+  items={[
+    { text: 'Հինգ ինժեների ֆայլերը գնում են մի քանի աղյուսակ, և հասանելիությունը պետք է կառավարել դերերով։', answer: 'named', why: 'Միայն named stage-ն է օբյեկտ, որի վրա կարելի է իրավունքներ տալ։' },
+    { text: 'Ուրիշ համակարգ ամեն օր նոր ֆայլեր է գրում ընկերության S3 bucket-ի մեջ։', answer: 'external', why: 'Ֆայլերն արդեն cloud-ում են, նախ Snowflake պատճենել պետք չէ։' },
+    { text: 'Վերլուծաբանը վերբեռնում է իր սեփական ֆայլերը և բեռնում երեք տարբեր աղյուսակների մեջ։', answer: 'user', why: 'User stage-ն աշխատում է ցանկացած աղյուսակի հետ, բայց ֆայլերը տեսնում է միայն իր օգտատերը։' },
+    { text: 'Մեկ աղյուսակի տերը ֆայլեր է վերբեռնում միայն այդ աղյուսակի համար և նոր օբյեկտներ ստեղծել չի ուզում։', answer: 'table', why: 'Աղյուսակն արդեն ունի իր stage-ը, և տերը հասանելիություն ունի դրան։' },
+  ]}
+/>
+
+</Section>
+
+<Section id="commands" title="Stage-ի ֆայլերի հետ աշխատելը">
+
+| Հրաման | Ինչ է անում |
+|---|---|
+| `PUT` | Ֆայլերը համակարգչից վերբեռնում է internal stage և լռելյայն սեղմում gzip-ով |
+| `LIST` | Ցույց է տալիս stage-ի ֆայլերը |
+| `GET` | Ֆայլերը internal stage-ից ներբեռնում է համակարգիչ |
+| `REMOVE` | Ջնջում է ֆայլերը stage-ից |
+
+`PUT`-ը և `GET`-ը աշխատում են միայն internal stage-երի հետ, և դրանք Snowsight-ի worksheet-ում կատարել չի կարելի։ Պետք է Snowflake CLI կամ driver։ External stage-ի համար օգտագործիր քո cloud-ի գործիքները։
+
+Ֆայլերի մեջ կարելի է նայել նախքան բեռնելը։ `$1`-ը ֆայլի առաջին սյունակն է.
+
+```sql
+SELECT $1, $2, METADATA$FILENAME, METADATA$FILE_ROW_NUMBER
+FROM @orders_stage (FILE_FORMAT => 'csv_format');
+```
+
+</Section>
+
+<Section id="formats" title="File format-ներ">
+
+Snowflake-ը բեռնում է վեց տեսակի ֆայլ՝ CSV, JSON, Avro, ORC, Parquet և XML։ Ֆայլը կարդալու կանոնները կարելի է պահել որպես օբյեկտ.
+
+```sql
+CREATE FILE FORMAT csv_format
+  TYPE = CSV
+  SKIP_HEADER = 1
+  FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+  NULL_IF = ('NULL', '');
+```
+
+| Կարգավորում | Ինչ է որոշում |
+|---|---|
+| `FIELD_DELIMITER` | Սյունակների միջև եղած նիշը, լռելյայն՝ ստորակետ |
+| `SKIP_HEADER` | Քանի տող բաց թողնել ֆայլի սկզբում |
+| `FIELD_OPTIONALLY_ENCLOSED_BY` | Արժեքների շուրջ եղած չակերտները |
+| `NULL_IF` | Որ տեքստերն են դառնում `NULL` |
+| `STRIP_OUTER_ARRAY` | JSON-ի համար. հանում է արտաքին փակագծերը, և ամեն տարր դառնում է առանձին տող |
+
+Format-ը կարելի է տալ երեք տեղում։ Գերակա է `COPY INTO`-ն, հետո՝ stage-ը, հետո՝ աղյուսակը։ Կարգավորումները **չեն գումարվում**. եթե `COPY INTO`-ն ունի իր `FILE_FORMAT`-ը, stage-ի բոլոր կարգավորումներն անտեսվում են, նույնիսկ նրանք, որոնք `COPY INTO`-ում նշված չեն։
+
+</Section>
+
+<Section id="sizes" title="Ֆայլերի չափը">
+
+Աշխատիր պատրաստել մոտ **100–250 MB սեղմված** ֆայլեր։ Warehouse-ը միաժամանակ մի քանի ֆայլ է բեռնում, ուստի տասը միջին ֆայլն ավելի արագ կբեռնվի, քան մեկ հսկան։
+
+- Մեծ ֆայլերը բաժանիր, իսկ շատ փոքրերը միավորիր, որովհետև ամեն ֆայլ լրացուցիչ աշխատանք է պահանջում։
+- Խուսափիր 100 GB և ավելի մեծ ֆայլերից։
+- Ֆայլերը դասավորիր ըստ ամսաթվի պանակներով, օրինակ՝ `orders/2026/12/16/`։ Այդ դեպքում մեկ `COPY INTO`-ն կկարդա միայն պետքական մասը։
+
+Եթե ֆայլերը քիչ են, ավելի մեծ warehouse-ը չի օգնի։ Մեկ ֆայլը սովորաբար ավելի արագ չի բեռնվում նրանից, որ կողքին ավելի շատ սերվեր կա։
+
+</Section>
+
+<Traps>
+- `@~`-ն օգտատիրոջ stage-ն է, `@%orders`-ը՝ աղյուսակի stage-ը, իսկ `@orders`-ը named stage է։
+- `PUT`-ը ֆայլեր չի վերբեռնում external stage։
+- Stage-ում եղած ֆայլը դեռ աղյուսակի մեջ բեռնված չէ։ Առանց `COPY INTO`-ի աղյուսակը դատարկ կմնա։
+- Տարբեր տեղերում տված file format-ի կարգավորումները չեն միավորվում։ Ամենագերակա տեղը փոխարինում է մնացած բոլորին։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Դերին կարելի է տալ table stage-ի READ իրավունքը։">
+Table stage-ն առանձին օբյեկտ չէ, ուստի սեփական իրավունքներ չունի։ Դա կարող է օգտագործել միայն այն դերը, որն աղյուսակի տերն է։
+</Check>
+
+<Check answer={true} statement="AWS-ում գտնվող Snowflake account-ը կարող է ֆայլեր բեռնել Azure Blob Storage-ից։">
+Ֆայլեր կարելի է բեռնել երեք cloud-ից ցանկացածից, որտեղ էլ լինի account-ը։ Փոխանցման համար գուցե հավելյալ վճարես։
+</Check>
+
+<Check answer={false} statement="Stage-ում դրված է SKIP_HEADER = 1, իսկ COPY INTO-ում գրված է FILE_FORMAT = (TYPE = CSV FIELD_DELIMITER = '|')։ Վերնագիրը բաց կթողնվի։">
+`COPY INTO`-ի format-ն ամբողջությամբ փոխարինում է stage-ի format-ին։ `SKIP_HEADER`-ը պետք է կրկնել դրա մեջ։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Overview of data loading](https://docs.snowflake.com/en/user-guide/data-load-overview)
+- [Choosing an internal stage](https://docs.snowflake.com/en/user-guide/data-load-local-file-system-create-stage)
+- [Preparing to load data](https://docs.snowflake.com/en/user-guide/data-load-prepare)
+- [Preparing your data files](https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare)
+- [PUT](https://docs.snowflake.com/en/sql-reference/sql/put)
+</Docs>

@@ -1,0 +1,125 @@
+<Goals>
+- выгрузить таблицу или результат запроса в файлы
+- выбрать между CSV, JSON и Parquet
+- управлять числом файлов, их размером и именами
+- не перепутать `NULL` и пустую строку
+</Goals>
+
+<Section id="path" title="Тот же путь в обратную сторону">
+
+Выгрузка тоже состоит из двух шагов. `COPY INTO` записывает файлы в stage, а `GET` скачивает их на компьютер. На этот раз stage стоит после `INTO`:
+
+```sql
+COPY INTO @orders_stage/export/
+  FROM (SELECT id, amount FROM orders WHERE amount > 100)
+  FILE_FORMAT = (TYPE = CSV)
+  HEADER = TRUE;
+
+GET @orders_stage/export/ file:///tmp/export/;
+```
+
+Вместо запроса можно просто указать имя таблицы. А запрос здесь может быть сколь угодно сложным, с `JOIN`, `WHERE` и `GROUP BY`. Строгие ограничения действуют только для запросов при загрузке.
+
+`GET` работает только с internal stages. Из external stage файлы скачивают инструментами облака.
+
+</Section>
+
+<Section id="formats" title="Три формата">
+
+Загружать Snowflake умеет шесть типов файлов, а выгружать — только три.
+
+| Формат | Сжатие по умолчанию | Что нужно знать |
+|---|---|---|
+| CSV | gzip | Без `HEADER = TRUE` строки с заголовками не будет |
+| JSON | gzip | Только из столбца `VARIANT`, по одному объекту на строку |
+| Parquet | Snappy | Без `HEADER = TRUE` столбцы называются `col1`, `col2` и так далее |
+
+Чтобы выгрузить обычную таблицу в JSON, сначала превратите каждую строку в объект:
+
+```sql
+COPY INTO @orders_stage/json/
+  FROM (SELECT OBJECT_CONSTRUCT(*) FROM orders)
+  FILE_FORMAT = (TYPE = JSON);
+```
+
+Дробные числа типа `FLOAT` могут потерять точность в CSV и JSON. Parquet сохраняет их без изменений.
+
+</Section>
+
+<Section id="files" title="Сколько файлов и как они называются">
+
+По умолчанию warehouse пишет несколько файлов параллельно и называет их, например, `data_0_0_0.csv.gz`.
+
+| Параметр | Что делает | По умолчанию |
+|---|---|---|
+| `SINGLE` | Записывает один файл вместо нескольких | `FALSE` |
+| `MAX_FILE_SIZE` | Желаемый размер одного файла в байтах, до 5 GB | 16 MB |
+| `PARTITION BY` | Раскладывает строки по папкам по значению выражения, например по дате | Выключено |
+| `OVERWRITE` | Заменяет файлы с тем же именем | `FALSE` |
+| `INCLUDE_QUERY_ID` | Добавляет к именам уникальный ID запроса | `FALSE` |
+
+`PARTITION BY` нельзя сочетать с `SINGLE = TRUE` и `OVERWRITE = TRUE`. С ним ID запроса добавляется к именам всегда.
+
+Соберите выгрузку и посмотрите на команду и имена файлов.
+
+<UnloadBuilder />
+
+`MAX_FILE_SIZE` — это цель, а не жёсткий предел: файл может быть меньше или чуть больше. Если нужен один большой файл, увеличьте это значение вместе с `SINGLE = TRUE`.
+
+</Section>
+
+<Section id="nulls" title="NULL и пустая строка">
+
+В CSV легко перепутать `NULL` и пустую строку. Помогают три параметра file format.
+
+| Параметр | Что делает при выгрузке |
+|---|---|
+| `FIELD_OPTIONALLY_ENCLOSED_BY = '"'` | Берёт строки в кавычки, и пустая строка превращается в `""` |
+| `NULL_IF = ('NULL')` | Записывает вместо `NULL` первое значение из списка |
+| `EMPTY_FIELD_AS_NULL = FALSE` | Разрешает записать пустую строку без кавычек |
+
+Проще всего использовать кавычки. Когда будете загружать файлы обратно, возьмите тот же file format.
+
+</Section>
+
+<Section id="check" title="Проверить и ограничить">
+
+`VALIDATION_MODE = RETURN_ROWS` показывает строки, которые были бы выгружены, и не пишет файлов. Других режимов проверки у выгрузки нет.
+
+Через выгрузку данные могут уйти из компании, поэтому администратор может ограничить её параметрами аккаунта:
+
+- `PREVENT_UNLOAD_TO_INTERNAL_STAGES` запрещает выгрузку в internal stages
+- `PREVENT_UNLOAD_TO_INLINE_URL` запрещает писать по адресу облака, указанному прямо в команде
+
+</Section>
+
+<Traps>
+- Avro, ORC и XML можно загрузить, но нельзя выгрузить.
+- По умолчанию файлов будет несколько. Для одного файла нужен `SINGLE = TRUE`.
+- `OVERWRITE = TRUE` не очищает папку. Файлы с другими именами останутся.
+- Режимы проверки разные: `RETURN_ERRORS` при загрузке, `RETURN_ROWS` при выгрузке.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Таблицу можно выгрузить в файлы Avro.">
+Выгрузка поддерживает только CSV, JSON и Parquet. Avro можно только загрузить.
+</Check>
+
+<Check answer={true} statement="COPY INTO, который выгружает данные, может принимать запрос с JOIN и GROUP BY.">
+При выгрузке разрешён любой запрос. `JOIN` и `GROUP BY` запрещены только при загрузке.
+</Check>
+
+<Check answer={false} statement="OVERWRITE = TRUE удаляет все старые файлы в папке перед выгрузкой.">
+Он заменяет только файлы с такими же именами. Если в прошлый раз файлов было больше, лишние останутся.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Overview of data unloading](https://docs.snowflake.com/en/user-guide/data-unload-overview)
+- [COPY INTO location](https://docs.snowflake.com/en/sql-reference/sql/copy-into-location)
+- [Data unloading considerations](https://docs.snowflake.com/en/user-guide/data-unload-considerations)
+- [File formats to unload data](https://docs.snowflake.com/en/user-guide/data-unload-prepare)
+- [GET](https://docs.snowflake.com/en/sql-reference/sql/get)
+</Docs>

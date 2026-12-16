@@ -1,0 +1,173 @@
+<Goals>
+- calculate subtotals with `ROLLUP`, `CUBE` and `GROUPING SETS`
+- tell a window function from an aggregate function and set its frame
+- filter the result of a window function with `QUALIFY`
+- choose an estimation function and a sampling method
+</Goals>
+
+<Section id="aggregate" title="Many rows in, one row out">
+
+An **aggregate function** takes a group of rows and returns one value: `SUM`, `AVG`, `COUNT`, `MAX`. `GROUP BY` sets the groups, and `HAVING` filters them after the calculation.
+
+```sql
+SELECT region, order_date, SUM(amount) AS total
+FROM orders
+GROUP BY ALL
+HAVING SUM(amount) > 1000;
+```
+
+`GROUP BY ALL` groups by every column of the `SELECT` list that has no aggregate function. Here that is `region` and `order_date`.
+
+Most aggregate functions skip `NULL`. The average of 1, 5 and `NULL` is 3, not 2.
+
+</Section>
+
+<Section id="rollup" title="Subtotals in one query">
+
+A report often needs totals by city, by country and overall. Instead of several queries joined with `UNION ALL`, use an extension of `GROUP BY`.
+
+| Extension | Which totals it gives | Grouping sets for N columns |
+|---|---|---|
+| `GROUPING SETS ((a), (b))` | Only those you list | As many as you list |
+| `ROLLUP (a, b)` | Levels of a hierarchy: `(a, b)`, `(a)`, overall | N + 1 |
+| `CUBE (a, b)` | All combinations: `(a, b)`, `(a)`, `(b)`, overall | 2 to the power of N |
+
+```sql
+SELECT country, city, SUM(amount) AS total, GROUPING(city) AS is_subtotal
+FROM orders
+GROUP BY ROLLUP (country, city);
+```
+
+In `ROLLUP` the order of columns matters: the largest level goes first. In total rows the columns that were not grouped are `NULL`. `GROUPING(city)` returns 1 for such a row, so you won't confuse it with a real `NULL` in the data.
+
+</Section>
+
+<Section id="window" title="Window functions keep every row">
+
+A **window function** also looks at a group of rows, but returns a value for each of them. You recognize it by the word `OVER`.
+
+```sql
+SELECT region, day, amount,
+       SUM(amount) OVER (PARTITION BY region) AS region_total,
+       LAG(amount) OVER (PARTITION BY region ORDER BY day) AS previous
+FROM sales;
+```
+
+There are three parts inside `OVER`, and all are optional for `SUM`:
+
+- `PARTITION BY` splits rows into groups. The calculation starts over in each.
+- `ORDER BY` sets the order inside the group. It doesn't sort the result of the query.
+- The frame limits which rows of the group take part.
+
+`LAG` takes a value from a previous row, and `LEAD` from a following one. You don't need to join the table to itself.
+
+</Section>
+
+<Section id="frame" title="The window frame">
+
+The frame is counted from the current row. `ROWS` counts physical rows. `RANGE` looks at the value in `ORDER BY`, so rows with the same value always enter the frame together.
+
+Choose a frame, then a row. The table has two rows for day 2 in the East region: compare `ROWS` with the default frame on them.
+
+<FrameViewer />
+
+If you write `ORDER BY` without a frame, `SUM`, `COUNT`, `MIN` and `MAX` use `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. `FIRST_VALUE` and `LAST_VALUE` use the whole partition. Snowflake recommends writing the frame explicitly.
+
+</Section>
+
+<Section id="rank" title="Ranking and QUALIFY">
+
+Three functions number the rows. They differ only when values are equal:
+
+| amount | `ROW_NUMBER` | `RANK` | `DENSE_RANK` |
+|---|---|---|---|
+| 100 | 1 | 1 | 1 |
+| 80 | 2 | 2 | 2 |
+| 80 | 3 | 2 | 2 |
+| 50 | 4 | 4 | 3 |
+
+You can't use a window function in `WHERE`: it is calculated later. For this Snowflake has `QUALIFY`. It does for window functions what `HAVING` does for aggregates.
+
+```sql
+SELECT *
+FROM orders
+QUALIFY ROW_NUMBER() OVER (PARTITION BY client_id ORDER BY order_date DESC) = 1;
+```
+
+This query keeps the latest order of each client. The same way you remove duplicates after a repeated load. Without `QUALIFY` you would need a subquery.
+
+Clauses are evaluated in this order: `FROM` → `WHERE` → `GROUP BY` → `HAVING` → window functions → `QUALIFY` → `DISTINCT` → `ORDER BY` → `LIMIT`.
+
+</Section>
+
+<Section id="estimate" title="When an approximate answer is enough">
+
+An exact `COUNT(DISTINCT …)` on billions of rows takes a lot of memory and time. Estimation functions give a close answer much cheaper.
+
+| Question | Function | Algorithm |
+|---|---|---|
+| How many distinct values? | `APPROX_COUNT_DISTINCT`, or `HLL` | HyperLogLog |
+| Which values are the most frequent? | `APPROX_TOP_K` | Space-Saving |
+| What is the median or the 95th percentile? | `APPROX_PERCENTILE` | t-Digest |
+| How similar are two sets? | `MINHASH` and `APPROXIMATE_SIMILARITY` | MinHash |
+
+The average error of `APPROX_COUNT_DISTINCT` is about 1.6%. On the same data the function always returns the same result.
+
+You can save an intermediate state for each day with `HLL_ACCUMULATE`, then combine days with `HLL_COMBINE` and get the number with `HLL_ESTIMATE`. You can't add up daily distinct counts: one client would be counted several times.
+
+</Section>
+
+<Section id="sample" title="A sample of the table">
+
+`SAMPLE`, also written `TABLESAMPLE`, returns random rows. It is handy for testing a query or exploring data.
+
+| | `BERNOULLI`, or `ROW` | `SYSTEM`, or `BLOCK` |
+|---|---|---|
+| What is chosen | Each row separately | Whole blocks, usually micro-partitions |
+| Speed | Slower | Often faster |
+| On a small table | Even | Can be biased |
+| Fixed number of rows | Yes, up to 1,000,000 | No |
+
+```sql
+SELECT * FROM orders SAMPLE (10);
+SELECT * FROM orders SAMPLE SYSTEM (3) SEED (82);
+SELECT * FROM orders SAMPLE (500 ROWS);
+```
+
+The number in parentheses is a percentage, unless it is followed by `ROWS`. The method is `BERNOULLI` by default. With `SEED` the same sample is repeated while the table doesn't change.
+
+`LIMIT` also returns some of the rows, but not random ones: Snowflake takes those it gets fastest.
+
+</Section>
+
+<Traps>
+- `ROLLUP (a, b)` gives no totals by `b` alone. For those you need `CUBE` or `GROUPING SETS`.
+- With `ORDER BY` inside `OVER`, `SUM` becomes a running total, not the total of the group.
+- `SAMPLE (10)` is 10 percent, and `SAMPLE (10 ROWS)` is ten rows.
+- `RANK` leaves gaps after equal values, `DENSE_RANK` doesn't.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="A window function returns one row for each partition.">
+It returns a value for every input row. One row for each group is the result of an aggregate function with `GROUP BY`.
+</Check>
+
+<Check answer={true} statement="CUBE over three columns calculates eight grouping sets.">
+Two to the power of three is eight. `ROLLUP` over the same columns would give four.
+</Check>
+
+<Check answer={false} statement="SAMPLE SYSTEM (100 ROWS) returns exactly 100 rows.">
+This is an error. A fixed number of rows works only with `BERNOULLI`.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Window functions](https://docs.snowflake.com/en/user-guide/functions-window-using)
+- [Window function syntax and frames](https://docs.snowflake.com/en/sql-reference/functions-window-syntax)
+- [GROUP BY and its extensions](https://docs.snowflake.com/en/sql-reference/constructs/group-by)
+- [QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
+- [Estimating the number of distinct values](https://docs.snowflake.com/en/user-guide/querying-approximate-cardinality)
+- [SAMPLE](https://docs.snowflake.com/en/sql-reference/constructs/sample)
+</Docs>

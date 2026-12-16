@@ -1,0 +1,177 @@
+<Goals>
+- բացատրել, թե ինչ է պահում stream-ը և երբ է տեղաշարժվում դրա offset-ը
+- կարդալ stream-ի փոփոխությունները, այդ թվում՝ `UPDATE`-ը
+- ընտրել standard, append-only և insert-only stream-երի միջև
+- ստեղծել task, գործարկել այն և կապել stream-ի հետ
+- կառուցել task graph
+</Goals>
+
+<Section id="stream" title="Stream-ը ցույց է տալիս, թե ինչ է փոխվել">
+
+Ենթադրենք՝ նոր պատվերներն ամբողջ օրը գալիս են `orders` աղյուսակ, իսկ դու պետք է մշակես միայն նորերը։ **Stream**-ը հիշում է այն տեղը, որտեղ նախորդ անգամ կանգ ես առել, և ցույց է տալիս դրանից հետո եղած փոփոխությունները։
+
+```sql
+CREATE STREAM orders_stream ON TABLE orders;
+
+SELECT * FROM orders_stream;
+```
+
+Արդյունքում նույն սյունակներն են, ինչ աղյուսակում, և ևս երեքը.
+
+| Սյունակ | Ինչ է ցույց տալիս |
+|---|---|
+| `METADATA$ACTION` | `INSERT` կամ `DELETE` |
+| `METADATA$ISUPDATE` | `TRUE`, եթե տողը `UPDATE`-ի մաս է |
+| `METADATA$ROW_ID` | Տողի մշտական ID-ն |
+
+`METADATA$ACTION`-ում `UPDATE` արժեք չկա։ Փոփոխված տողը երևում է որպես զույգ՝ `DELETE` հին արժեքներով և `INSERT` նորերով։ Երկուսն էլ ունեն `METADATA$ISUPDATE = TRUE`։
+
+Stream-ը տողերի պատճեն չի պահում։ Դրա մեջ կա միայն էջանիշ, որը կոչվում է **offset**, իսկ փոփոխությունները վերցնում է աղյուսակի պատմությունից։ Դրա համար մեկ աղյուսակի վրա շատ stream-եր ունենալը գրեթե ոչինչ չի արժենում։
+
+</Section>
+
+<Section id="offset" title="Երբ է տեղաշարժվում offset-ը">
+
+Սա գլխավոր կանոնն է. **stream-ը կարդալը offset-ը չի տեղաշարժում**։ Այն տեղաշարժվում է միայն այն դեպքում, երբ stream-ն օգտագործում է DML հրաման, և transaction-ը հաջող է ավարտվում, օրինակ՝ `INSERT INTO … SELECT … FROM orders_stream`։
+
+Փոխիր աղյուսակը, հետո կարդա stream-ը և մշակիր այն։
+
+<StreamPlayer />
+
+Փորձիր տող ավելացնել և հետո փոխել այն։ Standard stream-ը ցույց կտա միայն մեկ `INSERT`՝ վերջնական արժեքով, որովհետև ցույց է տալիս երկու պահերի տարբերությունը, ոչ թե ամեն քայլի պատմությունը։
+
+Եթե նույն փոփոխությունները պետք են երկու հրամանի, դրանք կատարիր մեկ transaction-ում՝ `BEGIN`-ի և `COMMIT`-ի միջև։ Եթե փոփոխությունները պետք են երկու անկախ պրոցեսի, ամեն մեկի համար ստեղծիր առանձին stream։
+
+</Section>
+
+<Section id="types" title="Stream-ի երեք տեսակ">
+
+| Տեսակ | Ինչ է ցույց տալիս | Ինչի համար է |
+|---|---|---|
+| Standard, լռելյայն | `INSERT`, `UPDATE`, `DELETE` և `TRUNCATE` | Աղյուսակներ, view-եր, dynamic table-ներ և directory table-ներ |
+| Append-only | Միայն ավելացված տողերը | Աղյուսակներ, view-եր և dynamic table-ներ |
+| Insert-only | Միայն նոր ֆայլերի տողերը | External table-ներ և դրսից կառավարվող Iceberg աղյուսակներ |
+
+Append-only stream-ն ավելի արագ է, որովհետև ավելացումները չի համադրում ջնջումների հետ։ Այն հարմար է հում տվյալների համար, որոնք միայն ավելանում են.
+
+```sql
+CREATE STREAM raw_stream ON TABLE raw_orders APPEND_ONLY = TRUE;
+```
+
+Materialized view-ի վրա stream ստեղծել չի կարելի։
+
+</Section>
+
+<Section id="stale" title="Երբ է stream-ը հնանում">
+
+Փոփոխությունները վերցվում են աղյուսակի պատմությունից, իսկ այն սահմանափակված է Time Travel-ով։ Եթե stream-ը շատ երկար չմշակես, offset-ը դուրս կգա պատմության սահմանից, և stream-ը կդառնա **stale**։ Այն ուղղել չի լինի, կարելի է միայն նորից ստեղծել։
+
+Snowflake-ը պաշտպանում է դրանից։ Եթե աղյուսակի Time Travel-ը 14 օրից կարճ է, stream-ի համար պատմությունն ավելի երկար է պահվում, լռելյայն՝ մինչև 14 օր։ Սահմանը որոշում է `MAX_DATA_EXTENSION_TIME_IN_DAYS`-ը։ Ամսաթիվը ցույց է տալիս `SHOW STREAMS`-ի `STALE_AFTER` սյունակը։
+
+`CREATE OR REPLACE TABLE`-ը ջնջում է պատմությունը, ուստի այդ աղյուսակի բոլոր stream-երը միանգամից դառնում են stale։ Աղյուսակը վերանվանելը դրանց չի վնասում։
+
+</Section>
+
+<Section id="task" title="Task-ը SQL է կատարում ժամանակացույցով">
+
+**Task**-ը ժամանակացույց ունեցող հրաման է։ Այն կարող է լինել մեկ SQL հրաման կամ stored procedure-ի կանչ։
+
+```sql
+CREATE TASK load_orders
+  WAREHOUSE = etl_wh
+  SCHEDULE = 'USING CRON 15 6 * * * Asia/Yerevan'
+AS
+  COPY INTO orders
+  FROM @orders_stage
+  FILE_FORMAT = (FORMAT_NAME = 'csv_format');
+
+ALTER TASK load_orders RESUME;
+```
+
+Վերջին տողը չմոռանաս. **նոր task-ը միշտ կանգնեցված է**։ Փորձելու համար մեկ անգամ գործարկիր `EXECUTE TASK`-ով։
+
+| | Warehouse-ով | Serverless |
+|---|---|---|
+| Հրամանում | `WAREHOUSE` կա | `WAREHOUSE` չկա |
+| Ով է ընտրում չափը | Դու | Snowflake-ը, մինչև XXLARGE |
+| Վճար | Warehouse-ի աշխատած ժամանակը | Իրոք օգտագործված հաշվարկը |
+| Տիրոջ իրավունքները | `EXECUTE TASK` | `EXECUTE TASK` և `EXECUTE MANAGED TASK` |
+
+Ժամանակացույցը կա՛մ ինտերվալ է, օրինակ՝ `'10 MINUTES'`, կա՛մ ժամային գոտիով `CRON` արտահայտություն։ Եթե նախորդ գործարկումը դեռ չի ավարտվել, հաջորդը բաց է թողնվում։
+
+</Section>
+
+<Section id="together" title="Stream և task միասին">
+
+Task-ը կարող է նախ ստուգել, թե արդյոք անելիք կա.
+
+```sql
+CREATE TASK process_orders
+  WAREHOUSE = etl_wh
+  SCHEDULE = '5 MINUTES'
+  WHEN SYSTEM$STREAM_HAS_DATA('orders_stream')
+AS
+  INSERT INTO orders_history (id, amount)
+  SELECT id, amount FROM orders_stream
+  WHERE METADATA$ACTION = 'INSERT';
+```
+
+Եթե stream-ը դատարկ է, գործարկումը բաց է թողնվում, և warehouse-ը չի միանում։
+
+Առանց `SCHEDULE`-ի կստացվի **triggered task**. այն գործարկվում է, երբ փոփոխություններ են հայտնվում, լռելյայն՝ ոչ ավելի հաճախ, քան 30 վայրկյանը մեկ։ Serverless triggered task-ին պետք է նաև `TARGET_COMPLETION_INTERVAL`։
+
+Ուշադրություն դարձրու օրինակի `WHERE`-ին։ Մշակված է համարվում ամբողջ stream-ը, նույնիսկ այն տողերը, որոնք այդ պայմանը դեն է նետել։
+
+</Section>
+
+<Section id="graph" title="Task graph-ներ">
+
+Task-երը կարելի է կապել գրաֆով։ Ժամանակացույց ունի միայն առաջինը՝ **root task**-ը, իսկ մյուսները նշում են իրենց նախորդներին.
+
+```sql
+CREATE TASK build_report
+  WAREHOUSE = etl_wh
+  AFTER load_orders, load_clients
+AS
+  CALL build_report_proc();
+```
+
+- Մի քանի նախորդ ունեցող task-ը սպասում է, որ բոլորը հաջող ավարտվեն։
+- Նույն նախորդն ունեցող task-երը կատարվում են զուգահեռ։ Ցիկլեր լինել չեն կարող։
+- **Finalizer**-ը (`FINALIZE = root_task`) կատարվում է ամենավերջում, նույնիսկ եթե մի բան սխալով է ավարտվել։
+- Մեկ գրաֆում կարող է լինել մինչև 1000 task. բոլորն ունեն նույն տերը և նույն schema-ում են։
+
+Գրաֆի որևէ task փոխելու համար նախ կանգնեցրու root task-ը։ `SYSTEM$TASK_DEPENDENTS_ENABLE`-ը միանգամից վերագործարկում է ամբողջ գրաֆը։ Նախորդ գործարկումները ցույց է տալիս `TASK_HISTORY`-ն։
+
+</Section>
+
+<Traps>
+- `SELECT * FROM orders_stream` կարող ես հարյուր անգամ կատարել, offset-ը չի տեղաշարժվի։
+- `UPDATE`-ը stream-ում երկու տող է, ոչ թե մեկ։
+- Եթե task-ը ոչ մի անգամ չի գործարկվել, նախ ստուգիր, թե կատարվե՞լ է `ALTER TASK … RESUME`-ը։
+- Append-only stream-ը չի տեսնում `UPDATE` և `DELETE`։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="SELECT * FROM orders_stream-ից հետո stream-ը դատարկ է։">
+Կարդալը offset-ը չի տեղաշարժում։ Փոփոխությունները stream-ից կվերանան միայն այն օգտագործող հաջող DML հրամանից հետո։
+</Check>
+
+<Check answer={true} statement="Վերջին offset-ից հետո տող են ավելացրել, ապա ջնջել այն։ Standard stream-ն այդ տողը ցույց չի տա։">
+Standard stream-ը ցույց է տալիս վերջնական տարբերությունը։ Append-only stream-ը ցույց կտար ավելացված տողը։
+</Check>
+
+<Check answer={false} statement="Task-ը սկսում է աշխատել ժամանակացույցով CREATE TASK-ից անմիջապես հետո։">
+Նոր task-ը կանգնեցված է։ Պետք է `ALTER TASK … RESUME`։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Introduction to streams](https://docs.snowflake.com/en/user-guide/streams-intro)
+- [CREATE STREAM](https://docs.snowflake.com/en/sql-reference/sql/create-stream)
+- [Introduction to tasks](https://docs.snowflake.com/en/user-guide/tasks-intro)
+- [Triggered tasks](https://docs.snowflake.com/en/user-guide/tasks-triggered)
+- [Task graphs](https://docs.snowflake.com/en/user-guide/tasks-graphs)
+</Docs>

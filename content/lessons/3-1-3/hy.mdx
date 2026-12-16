@@ -1,0 +1,118 @@
+<Goals>
+- սովորական հարցումով ստանալ stage-ի ֆայլերի ցանկը
+- այդ ցանկը պահել թարմ վիճակում
+- ընտրել internal stage-ի գաղտնագրման տեսակը
+- stage պատրաստել PDF-ների, նկարների և ուրիշ փաստաթղթերի համար
+</Goals>
+
+<Section id="what" title="Ֆայլերի կատալոգ">
+
+Stage-ում կարող են լինել ոչ միայն CSV-ներ, այլև PDF-ներ, նկարներ և աուդիո։ Դրանք տողերի ու սյունակների մեջ չես բեռնի, բայց պետք է կարողանաս գտնել և մշակել։ Դրա համար կա **directory table**՝ stage-ի ֆայլերի ցանկ, որը կարդում ես աղյուսակի պես։
+
+```sql
+CREATE STAGE docs_stage
+  DIRECTORY = (ENABLE = TRUE)
+  ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE');
+
+SELECT relative_path, size, file_url
+FROM DIRECTORY(@docs_stage)
+WHERE relative_path LIKE '%.pdf';
+```
+
+Այն պահում է միայն տեղեկություն ֆայլերի մասին՝ ճանապարհը, չափը, վերջին փոփոխության ժամանակը, ստուգիչ գումարը և հղումը։ Բուն ֆայլերը մնում են stage-ում։
+
+Directory table-ը stage-ի վրա դրված շերտ է, ոչ թե առանձին օբյեկտ։ Դրա համար նրա վրա իրավունքներ տալ չի կարելի. այն կարդալու համար դերին պետք է internal stage-ի `READ` իրավունքը։ Directory table կարող են ունենալ թե՛ internal, թե՛ external named stage-երը։ Այն միացնում են stage-ը ստեղծելիս կամ հետո՝ `ALTER STAGE`-ով։
+
+| | `LIST` | Directory table |
+|---|---|---|
+| Պետք է միացնել | Ոչ | Այո |
+| Ցույց է տալիս նոր ֆայլը | Անմիջապես | Թարմացնելուց հետո |
+| Կարելի է միացնել աղյուսակների հետ և օգտագործել view-ում | Ոչ | Այո |
+
+</Section>
+
+<Section id="refresh" title="Ցանկի թարմացումը">
+
+Directory table-ը նոր ֆայլերն ինքը չի նկատում։ Այն պետք է թարմացնել.
+
+```sql
+ALTER STAGE docs_stage REFRESH;
+```
+
+| Ձև | Որ stage-երի համար | Ինչպես է աշխատում |
+|---|---|---|
+| Ձեռքով | Բոլորի | `ALTER STAGE … REFRESH`՝ ֆայլերը փոխելուց հետո |
+| Ավտոմատ | External | `AUTO_REFRESH = TRUE` և քո cloud-ի ծանուցումները |
+| Ավտոմատ | Internal | `AUTO_REFRESH = TRUE`, առայժմ preview վիճակում և միայն AWS-ի account-ների համար |
+
+External stage-ի ցանկը նաև մեկ անգամ լրացվում է ստեղծելիս, եթե դա չանջատես։
+
+Երկու ձևն էլ քիչ արժեն, բայց հաշվում տարբեր տեղերում են երևում. ավտոմատ թարմացումները՝ Snowpipe-ի ծախսերում, իսկ ձեռքով արվածները՝ cloud services-ում։
+
+</Section>
+
+<Section id="encryption" title="Գաղտնագրման երկու տեսակ">
+
+Internal stage-երի ֆայլերը միշտ գաղտնագրված են։ Տեսակից կախված է, թե որտեղ է դա արվում։
+
+| | `SNOWFLAKE_FULL` (լռելյայն) | `SNOWFLAKE_SSE` |
+|---|---|---|
+| Որտեղ է դա արվում | Քո համակարգչում՝ մինչև վերբեռնելը, և ևս մեկ անգամ սերվերում | Միայն սերվերում՝ հասնելու պահին |
+| Ֆայլը բացվում է հղումով | Ոչ, այն չի կարդացվում | Այո |
+| Աշխատում է Tri-Secret Secure-ի հետ | Այո | Ոչ |
+
+`SNOWFLAKE_FULL`-ի դեպքում ֆայլը տեղ է հասնում արդեն գաղտնագրված։ Ով այն ներբեռնի հղումով, փաստաթղթի փոխարեն կստանա գաղտնագրված բայթեր։ Դրա համար փաստաթղթերին պետք է `SNOWFLAKE_SSE`, այսինքն՝ սերվերի կողմի գաղտնագրում։
+
+Տեսակն ընտրում են մեկ անգամ՝ stage-ը ստեղծելիս։ Հետո փոխել չի կարելի. պետք կլինի նոր stage, և ֆայլերը նորից պիտի վերբեռնես։
+
+Նշիր, թե ինչ է քեզ պետք, և տես, թե որ stage-ն է հարմար։
+
+<StageBuilder />
+
+</Section>
+
+<Section id="use" title="Ինչ անել ցանկի հետ">
+
+Directory table-ը կարելի է միացնել սովորական աղյուսակի հետ, որը նկարագրում է նույն ֆայլերը.
+
+```sql
+CREATE VIEW contracts AS
+SELECT d.file_url, i.client, i.signed_on
+FROM DIRECTORY(@docs_stage) d
+JOIN contract_info i ON i.file_url = d.file_url;
+```
+
+Հիմա պայմանագիրը կարելի է գտնել հաճախորդի անունով և անմիջապես ստանալ ֆայլի հղումը։ Snowflake-ում հղումների երեք տեսակ կա՝ տարբեր ժամկետներով և հասանելիության կանոններով։ Դրանց մասին 4.4.3 դասն է։
+
+</Section>
+
+<Traps>
+- `PUT`-ով վերբեռնված ֆայլը directory table-ում չի երևա, քանի դեռ այն չես թարմացրել։ `LIST`-ը ֆայլն անմիջապես ցույց կտա։
+- Directory table-ի վրա իրավունքներ տալ չի կարելի։ Դրանք տալիս են stage-ի վրա։
+- `SNOWFLAKE_SSE` չի նշանակում «առանց գաղտնագրման»։ Ֆայլերը գաղտնագրվում են, միայն թե ոչ քո համակարգչում։
+- Եթե հարցի մեջ նշված է Tri-Secret Secure, internal stage-ին պետք է `SNOWFLAKE_FULL`։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Directory table-ը պահում է stage-ի ֆայլերի պարունակությունը։">
+Այն պահում է միայն տեղեկություն դրանց մասին՝ ճանապարհը, չափը, փոփոխության ժամանակը, ստուգիչ գումարը և հղումը։
+</Check>
+
+<Check answer={true} statement="PDF-ը PUT-ով վերբեռնել են internal stage, ավտոմատ թարմացումն անջատված է։ Քանի դեռ stage-ը չեն թարմացրել, SELECT … FROM DIRECTORY-ն այդ ֆայլը ցույց չի տա։">
+Պետք է `ALTER STAGE … REFRESH`։ Դրանից հետո ֆայլը կհայտնվի ցանկում։
+</Check>
+
+<Check answer={false} statement="Գոյություն ունեցող stage-ի գաղտնագրումը կարելի է ALTER STAGE-ով SNOWFLAKE_FULL-ից դարձնել SNOWFLAKE_SSE։">
+Տեսակը տրվում է միայն stage-ը ստեղծելիս։ Պետք է նոր stage ստեղծել և ֆայլերը նորից վերբեռնել։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Directory tables](https://docs.snowflake.com/en/user-guide/data-load-dirtables)
+- [Managing directory tables](https://docs.snowflake.com/en/user-guide/data-load-dirtables-manage)
+- [Automated refreshes](https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto)
+- [Introduction to unstructured data](https://docs.snowflake.com/en/user-guide/unstructured-intro)
+- [CREATE STAGE](https://docs.snowflake.com/en/sql-reference/sql/create-stage)
+</Docs>

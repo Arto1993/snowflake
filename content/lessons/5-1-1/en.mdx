@@ -1,0 +1,205 @@
+<Goals>
+- name the stages that deleted data goes through, and who can bring it back at each one
+- set how long history is kept, at the right level
+- read old data, bring back a dropped table and undo a wrong change
+- explain why a clone takes no space at first, and what it doesn't copy
+</Goals>
+
+<Section id="stages" title="What happens to deleted data">
+
+You run `DELETE` with the wrong filter, and the rows are gone. But Snowflake never changes a micro-partition in place. It writes a new one and keeps the old one for a while. This old data goes through two stages.
+
+| | Time Travel | Fail-safe |
+|---|---|---|
+| Who gets the data | You, with SQL | Only Snowflake Support |
+| How long | 0 to 90 days, you choose | Always 7 days |
+| Which tables | All types | Permanent only |
+| Cost | Storage | Storage |
+
+**Fail-safe** starts when Time Travel ends. You can't query it, change its length or turn it off. Recovery takes from several hours to several days and isn't guaranteed, so treat it as the last resort.
+
+Choose a table and move the days. Watch who can still bring the data back.
+
+<RetentionTimeline />
+
+The clock starts when a row is changed or deleted, not when the table is created. Every change has its own end date.
+
+</Section>
+
+<Section id="retention" title="How long history is kept">
+
+The parameter `DATA_RETENTION_TIME_IN_DAYS` sets the length of Time Travel. The default is 1 day.
+
+| Table type | Standard Edition | Enterprise and higher |
+|---|---|---|
+| Permanent | 0–1 day | 0–90 days |
+| Transient | 0–1 day | 0–1 day |
+| Temporary | 0–1 day, until the session ends | 0–1 day, until the session ends |
+
+You can set it for the account, a database, a schema or a table. A lower level takes the value from above, unless it has its own.
+
+```sql
+ALTER DATABASE shop SET DATA_RETENTION_TIME_IN_DAYS = 30;
+ALTER TABLE shop.sales.orders SET DATA_RETENTION_TIME_IN_DAYS = 90;
+
+SHOW TABLES LIKE 'orders' IN SCHEMA shop.sales;  -- column retention_time
+```
+
+- `0` turns Time Travel off for the object. A dropped table with 0 days can't be restored by you.
+- The administrator can set a lower limit for the whole account: `MIN_DATA_RETENTION_TIME_IN_DAYS`. The larger of the two values is used.
+- When a database is dropped, its tables are kept as long as the database, even if they have their own value. To keep a table longer, drop it separately first.
+
+A longer period costs more, because you pay for storing the old data. The cost depends on how much changes. For a large table that is rewritten many times a day, history can take many times more space than the table itself.
+
+</Section>
+
+<Section id="past" title="Reading the past">
+
+Add `AT` or `BEFORE` right after the table name. There are three ways to name the moment:
+
+```sql
+-- one hour ago, in seconds
+SELECT * FROM orders AT(OFFSET => -60 * 60);
+
+-- at an exact time
+SELECT * FROM orders
+  AT(TIMESTAMP => '2026-12-15 09:00:00'::TIMESTAMP_LTZ);
+
+-- just before a query made its changes
+SELECT * FROM orders
+  BEFORE(STATEMENT => '8e5d0ca9-005e-44e6-b858-a8f5b37c5726');
+```
+
+`AT` includes the changes made at that moment, and `BEFORE` doesn't. After a wrong `DELETE` or `UPDATE`, `BEFORE(STATEMENT => …)` is the most convenient: take the query ID from the query history.
+
+If the moment is outside the retention period or before the table was created, the query fails. And the result has the columns that the table has today, even if they were added later.
+
+</Section>
+
+<Section id="undrop" title="Bringing data back">
+
+A dropped table, schema or database comes back with one command, as long as Time Travel lasts:
+
+```sql
+DROP TABLE orders;
+UNDROP TABLE orders;
+
+SHOW TABLES HISTORY LIKE 'orders';  -- column dropped_on
+```
+
+`UNDROP` restores the last dropped version. If a table with this name already exists, the command fails. Rename the new table first:
+
+```sql
+ALTER TABLE orders RENAME TO orders_new;
+UNDROP TABLE orders;
+```
+
+This also helps after `CREATE OR REPLACE TABLE`, because it drops the old table and creates a new one.
+
+When only rows are damaged, `UNDROP` doesn't help, because the table was never dropped. Create a copy from before the mistake, check it and swap the two names:
+
+```sql
+CREATE TABLE orders_fixed CLONE orders
+  BEFORE(STATEMENT => '8e5d0ca9-005e-44e6-b858-a8f5b37c5726')
+  COPY GRANTS;
+
+ALTER TABLE orders_fixed SWAP WITH orders;
+```
+
+`COPY GRANTS` is important here. Without it, the new `orders` would lose the privileges of other roles. Also check which rows were added after the mistake: the clone doesn’t have them.
+
+</Section>
+
+<Section id="clone" title="Cloning without copying">
+
+`CLONE` creates a copy of a table, a schema or a whole database. Snowflake doesn't copy the data. The clone points to the same micro-partitions, so this is called **zero-copy cloning**.
+
+```sql
+CREATE DATABASE shop_dev CLONE shop;
+```
+
+A clone is an independent object. You can change it, and the source won't notice. You start paying for storage when one of them changes, and only for the new micro-partitions.
+
+Try it. Each square is a micro-partition.
+
+<CloneStorage />
+
+This is why a test environment from a large database costs almost nothing at first. A clone can also be cloned, without a limit.
+
+A clone of a permanent table can be permanent, transient or temporary. From a transient or temporary table you can't make a permanent clone.
+
+</Section>
+
+<Section id="copied" title="What a clone doesn't copy">
+
+The structure and the data are the same, but the clone doesn't behave exactly like its source.
+
+| Object or property | In the clone |
+|---|---|
+| Privileges on the table | Not copied, unless you add `COPY GRANTS` |
+| Load history | Empty: `COPY INTO` can load the same files again |
+| Automatic Clustering | Suspended |
+| Tasks and alerts | Suspended |
+| Pipes | Only for external stages, and stopped |
+| External tables | Not cloned |
+| Named internal stages | Only with `INCLUDE INTERNAL STAGES` |
+
+A database or a schema has its own rule for privileges. The objects inside keep their privileges, but the new database itself doesn't. So users who worked with `shop` need `USAGE` on `shop_dev`.
+
+Check views and tasks with full names inside, such as `shop.sales.orders`. In the clone they still read the source database.
+
+</Section>
+
+<Section id="backups" title="When Time Travel is not enough">
+
+Time Travel ends after 90 days at most, and an administrator can shorten it at any moment. For longer and stricter storage there are **backups**, earlier called snapshots.
+
+```sql
+CREATE BACKUP POLICY daily_backup
+  SCHEDULE = '24 HOUR'
+  EXPIRE_AFTER_DAYS = 365;
+
+CREATE BACKUP SET orders_backups
+  FOR TABLE orders
+  WITH BACKUP POLICY daily_backup;
+```
+
+A backup is also made without copying the data, but unlike a clone it can't be changed. To restore it, you create a new object from it. Backups of transient tables aren't supported.
+
+Backups are available in all editions. In Business Critical and higher you can add a **retention lock**. Then nobody can delete the backup before its time, not even `ACCOUNTADMIN`. This protects from ransomware and helps to meet legal requirements.
+
+</Section>
+
+<Traps>
+- You can't read Fail-safe with SQL, and you can't change its 7 days.
+- 90 days is only for permanent tables in Enterprise and higher. A transient table has 1 day at most in any edition.
+- `OFFSET` is in seconds and negative: one hour ago is `-3600`.
+- `UNDROP` doesn't undo `DELETE` or `TRUNCATE`. For that you need `AT` or `BEFORE`.
+- A clone of one table doesn't get its privileges without `COPY GRANTS`.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="A dropped transient table can be recovered from Fail-safe for 7 days.">
+Transient and temporary tables have no Fail-safe. After Time Travel the data is gone for good.
+</Check>
+
+<Check answer={true} statement="If you delete rows in the source after cloning, the clone still has them.">
+The clone keeps pointing to the old micro-partitions. The source and the clone don't affect each other.
+</Check>
+
+<Check answer={false} statement="After you reduce the retention period of a schema from 90 days to 1, tables dropped earlier also keep only 1 day.">
+The change applies only to existing objects. A dropped table keeps the period that it had when it was dropped.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Understanding and using Time Travel](https://docs.snowflake.com/en/user-guide/data-time-travel)
+- [Fail-safe](https://docs.snowflake.com/en/user-guide/data-failsafe)
+- [Storage costs for Time Travel and Fail-safe](https://docs.snowflake.com/en/user-guide/data-cdp-storage-costs)
+- [AT and BEFORE](https://docs.snowflake.com/en/sql-reference/constructs/at-before)
+- [CREATE … CLONE](https://docs.snowflake.com/en/sql-reference/sql/create-clone)
+- [Cloning considerations](https://docs.snowflake.com/en/user-guide/object-clone)
+- [Backups](https://docs.snowflake.com/en/user-guide/backups)
+</Docs>

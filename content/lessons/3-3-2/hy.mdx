@@ -1,0 +1,187 @@
+<Goals>
+- բացատրել, թե ինչի համար են integration-ները և ով է դրանք ստեղծում
+- cloud storage-ը միացնել storage integration-ով
+- տարբերել external function-ը և external access-ը
+- միացնել Git repository և կատարել դրա ֆայլերը
+</Goals>
+
+<Section id="what" title="Մուտք՝ առանց կոդում բանալիներ գրելու">
+
+Snowflake-ը հաճախ պետք է դիմի ուրիշ ծառայության. ֆայլեր կարդա S3-ից, կանչի վեբ ծառայություն, նամակ ուղարկի։ **Integration**-ը օբյեկտ է, որի մեջ գրված է, թե ինչպես միանալ այդ ծառայությանը։ Ադմինիստրատորն այն կարգավորում է մեկ անգամ, իսկ մյուսները նշում են միայն անունը։ Բանալիները չեն հայտնվում հարցումներում և stage-երում։
+
+| Integration | Ինչի հետ է կապում Snowflake-ը |
+|---|---|
+| Storage | Ֆայլեր S3-ում, Google Cloud Storage-ում և Azure-ում |
+| API | HTTPS ծառայություններ՝ external function-ներ և Git |
+| External access | Ինտերնետի հասցեներ, որոնց դիմում են քո UDF-ներն ու procedure-ները |
+| Notification | Հաղորդագրությունների հերթեր, email և webhook-ներ |
+| Security | Մուտքի համակարգեր՝ SSO, OAuth, SCIM |
+| Catalog | Iceberg աղյուսակների արտաքին կատալոգներ |
+
+Integration-ը պատկանում է ամբողջ account-ին, ոչ թե schema-ի։ Լռելյայն այն կարող է ստեղծել միայն `ACCOUNTADMIN`-ը։ Ուրիշ դերին պետք է `CREATE INTEGRATION` իրավունքը կամ ավելի նեղ մեկը, օրինակ՝ `CREATE STORAGE INTEGRATION`։ Պատրաստի integration-ից օգտվելու համար դերին պետք է դրա `USAGE` իրավունքը։
+
+</Section>
+
+<Section id="storage" title="Storage integration">
+
+Աշխատանքի կեսն արվում է cloud-ում, ուստի քայլերը հերթափոխվում են։ AWS-ում դա այսպես է.
+
+1. AWS-ում ստեղծիր դեր, որը մուտք ունի bucket։
+2. Snowflake-ում ստեղծիր integration՝ այդ դերի հասցեով։
+3. Կատարիր `DESC INTEGRATION`։ Այն ցույց կտա Snowflake-ի օգտատիրոջը AWS-ում և external ID-ն։
+4. AWS-ում երկուսն էլ ավելացրու դերի trust policy-ի մեջ։
+5. Snowflake-ում ստեղծիր stage այդ integration-ով։
+
+```sql
+CREATE STORAGE INTEGRATION s3_int
+  TYPE = EXTERNAL_STAGE
+  STORAGE_PROVIDER = 'S3'
+  ENABLED = TRUE
+  STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::001234567890:role/snowflake-orders'
+  STORAGE_ALLOWED_LOCATIONS = ('s3://shop-data/orders/');
+
+DESC INTEGRATION s3_int;
+
+GRANT USAGE ON INTEGRATION s3_int TO ROLE data_engineer;
+
+CREATE STAGE orders_stage
+  URL = 's3://shop-data/orders/'
+  STORAGE_INTEGRATION = s3_int;
+```
+
+Մեկ integration-ը բավական է շատ stage-երի համար։ Կարգավորումը կարելի է ստուգել `SYSTEM$VALIDATE_STORAGE_INTEGRATION` ֆունկցիայով։
+
+Բանալիները կարելի է գրել նաև հենց stage-ի մեջ՝ `CREDENTIALS`-ով։ Բայց Snowflake-ը խորհուրդ է տալիս integration։
+
+</Section>
+
+<Section id="locations" title="Որ հասցեներն են թույլատրված">
+
+Integration-ը սահմանափակում է, թե ինչ հասցե կարող է ունենալ stage-ը։ `STORAGE_ALLOWED_LOCATIONS`-ը պարտադիր է, և դրա մեջ `'*'`-ը նշանակում է ցանկացած հասցե։ `STORAGE_BLOCKED_LOCATIONS`-ը պարտադիր չէ և փակում է թույլատրվածի մի մասը։
+
+<LocationChecker />
+
+Երկու բան ազդում է արդեն գոյություն ունեցող stage-երի վրա.
+
+- `ENABLED = FALSE`-ն անջատում է integration-ը։ Եղած stage-երը կորցնում են մուտքը դեպի ֆայլերը։
+- `CREATE OR REPLACE STORAGE INTEGRATION`-ը խզում է կապը դրա բոլոր stage-երի հետ, նույնիսկ եթե անունը նույնն է։ Կապը վերականգնիր `ALTER STAGE … SET STORAGE_INTEGRATION = …`-ով։
+
+Ուստի integration-ը փոխիր `ALTER STORAGE INTEGRATION`-ով։
+
+</Section>
+
+<Section id="api" title="Snowflake-ից դուրս կոդ կանչել">
+
+SQL-ից արտաքին ծառայության դիմելու երկու ձև կա։ Տարբերությունն այն է, թե որտեղ է կատարվում կոդը։
+
+| | External function | External access |
+|---|---|---|
+| Որտեղ է կոդը | Դրսում, օրինակ՝ AWS Lambda-ում | Snowflake-ում՝ UDF-ի կամ procedure-ի մեջ |
+| Ինչ է պետք | API integration | External access integration |
+| Հարցման ճանապարհը | Proxy-ով, օրինակ՝ Amazon API Gateway | Ուղիղ հասցեին |
+| Ինչն է սահմանափակում | `API_ALLOWED_PREFIXES` | Network rule-եր |
+
+```sql
+CREATE EXTERNAL FUNCTION detect_language(review VARCHAR)
+  RETURNS VARCHAR
+  API_INTEGRATION = gateway_int
+  AS 'https://abc123.execute-api.us-east-1.amazonaws.com/prod/detect';
+
+SELECT id, detect_language(review) FROM reviews;
+```
+
+External function-ը կոդ չունի, միայն հասցե։ Այն միշտ scalar է՝ մեկ արժեք ամեն տողի համար։ Տվյալները դուրս են գալիս Snowflake-ից, ուստի մտածիր, թե ով է դրանք ստանում։ Այդպիսի ֆունկցիան և այն օգտագործող view-ն Secure Data Sharing-ով տալ հնարավոր չէ։
+
+External access-ի դեպքում գաղտնաբառերն ու token-ները պահվում են առանձին օբյեկտում՝ **secret**-ում։ Կոդը secret-ը ստանում է անունով։
+
+</Section>
+
+<Section id="git" title="Git-ը Snowflake-ում">
+
+Git-ը integration-ի իր տեսակը չունի։ Այն օգտագործում է API integration՝ `git_https_api` provider-ով։
+
+```sql
+CREATE SECRET git_secret
+  TYPE = PASSWORD
+  USERNAME = 'anna'
+  PASSWORD = '<token>';
+
+CREATE API INTEGRATION git_int
+  API_PROVIDER = git_https_api
+  API_ALLOWED_PREFIXES = ('https://github.com/shop/')
+  ALLOWED_AUTHENTICATION_SECRETS = (git_secret)
+  ENABLED = TRUE;
+
+CREATE GIT REPOSITORY pipelines
+  API_INTEGRATION = git_int
+  GIT_CREDENTIALS = git_secret
+  ORIGIN = 'https://github.com/shop/pipelines.git';
+```
+
+Հանրային repository-ին secret պետք չէ։ `CREATE GIT REPOSITORY`-ն ստեղծում է **clone**՝ բոլոր branch-երի, tag-երի և commit-ների պատճենը։ Դրա ֆայլերի հետ աշխատում ես այնպես, ինչպես stage-ի ֆայլերի հետ.
+
+```sql
+ALTER GIT REPOSITORY pipelines FETCH;
+
+LIST @pipelines/branches/main;
+
+EXECUTE IMMEDIATE FROM @pipelines/branches/main/deploy/tables.sql;
+```
+
+Clone-ն ինքն իրեն չի թարմացվում։ GitHub push անելուց հետո կատարիր `FETCH`։
+
+| | Git repository clone | Git workspace |
+|---|---|---|
+| Որտեղ է | Schema-ում, տերը դերն է | Snowsight-ում, տերը օգտատերն է |
+| Խմբագրել, commit, push | Ոչ, միայն կարդալ | Այո |
+| Ինչի համար է | Ֆայլեր, որոնք պետք են task-երին և procedure-ներին | Ծրագիր գրելու |
+
+</Section>
+
+<Section id="choose" title="Որ integration-ն է պետք">
+
+<Scenarios
+  title="Խնդիր և integration"
+  options={{ storage: 'Storage', api: 'API', access: 'External access', notification: 'Notification', security: 'Security' }}
+  items={[
+    { text: 'Parquet ֆայլեր բեռնել Azure-ի փակ container-ից՝ stage-ի մեջ token չգրելով։', answer: 'storage', why: 'Stage-ը հղվում է integration-ին, իսկ Azure-ը մուտք է տալիս հենց Snowflake-ին։' },
+    { text: 'Snowflake-ի Python UDF-ը պետք է փոխարժեքները վերցնի կայքից։', answer: 'access', why: 'Կոդն աշխատում է Snowflake-ում և ինքն է դուրս գալիս ինտերնետ, ուստի պետք է external access integration։' },
+    { text: 'SELECT-ից կանչել AWS Lambda-ի ֆունկցիան Amazon API Gateway-ով։', answer: 'api', why: 'Սա external function է, և դրան միշտ պետք է API integration։' },
+    { text: 'Կատարել SQL ֆայլեր ընկերության GitHub repository-ից։', answer: 'api', why: 'Git-ն օգտագործում է API integration՝ git_https_api provider-ով։' },
+    { text: 'Նամակ ուղարկել, եթե գիշերային բեռնումն ավարտվել է սխալով։', answer: 'notification', why: 'Email-ը, webhook-ները և cloud-ի հերթերը միանում են notification integration-ով։' },
+    { text: 'Թույլ տալ աշխատակիցներին Snowflake մտնել ընկերության հաշվով։', answer: 'security', why: 'SAML-ով SSO-ն կարգավորվում է security integration-ով։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `CREATE STORAGE INTEGRATION`-ից հետո դեռ ոչինչ չի աշխատում։ Cloud-ի ադմինիստրատորը պետք է մուտք տա Snowflake-ին։
+- `CREATE OR REPLACE STORAGE INTEGRATION`-ը կտրում է եղած stage-երի կապը, նույնիսկ եթե անունը նույնն է։
+- External function-ին պետք է API integration։ Ինքնուրույն ինտերնետ մտնող UDF-ին պետք է external access integration։
+- Git repository clone-ից commit և push անել չի կարելի։ Դա կարող է միայն Git workspace-ը։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Ամեն external stage-ի համար պետք է առանձին storage integration։">
+Մեկ integration-ը կարող է սպասարկել շատ stage-եր, եթե դրանց հասցեները թույլատրված են։
+</Check>
+
+<Check answer={true} statement="GitHub push անելուց հետո task-ն օգտագործում է ֆայլի հին տարբերակը, մինչև որևէ մեկը կատարի FETCH։">
+Clone-ում վերջին `FETCH`-ի պահի ֆայլերն են։ Այն repository-ին չի հետևում։
+</Check>
+
+<Check answer={false} statement="External function-ի կոդը պահվում է Snowflake-ում։">
+Snowflake-ը պահում է միայն հասցեն և API integration-ի անունը։ Կոդը կատարվում է դրսում։
+</Check>
+
+</Checks>
+
+<Docs>
+- [CREATE INTEGRATION](https://docs.snowflake.com/en/sql-reference/sql/create-integration)
+- [Storage integration for Amazon S3](https://docs.snowflake.com/en/user-guide/data-load-s3-config-storage-integration)
+- [Introduction to external functions](https://docs.snowflake.com/en/sql-reference/external-functions-introduction)
+- [External network access](https://docs.snowflake.com/en/developer-guide/external-network-access/external-network-access-overview)
+- [Using a Git repository in Snowflake](https://docs.snowflake.com/en/developer-guide/git/git-overview)
+</Docs>

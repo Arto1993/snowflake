@@ -2,11 +2,21 @@ import type { MDXComponents } from 'mdx/types';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Check } from '@/components/interactive/Check';
+import { CloneStorage } from '@/components/interactive/CloneStorage';
 import { ClusterTimeline } from '@/components/interactive/ClusterTimeline';
 import { CreditCalculator } from '@/components/interactive/CreditCalculator';
 import { EditionPicker } from '@/components/interactive/EditionPicker';
+import { FrameViewer } from '@/components/interactive/FrameViewer';
+import { LagBuilder } from '@/components/interactive/LagBuilder';
 import { LayerMap } from '@/components/interactive/LayerMap';
+import { LoadSimulator } from '@/components/interactive/LoadSimulator';
+import { LocationChecker } from '@/components/interactive/LocationChecker';
+import { PathFinder } from '@/components/interactive/PathFinder';
+import { RetentionTimeline } from '@/components/interactive/RetentionTimeline';
 import { Scenarios } from '@/components/interactive/Scenarios';
+import { StageBuilder } from '@/components/interactive/StageBuilder';
+import { StreamPlayer } from '@/components/interactive/StreamPlayer';
+import { UnloadBuilder } from '@/components/interactive/UnloadBuilder';
 import { WarehouseBuilder } from '@/components/interactive/WarehouseBuilder';
 
 /** `id` is what questions and review links point at, so keep it stable. */
@@ -72,6 +82,16 @@ const components: MDXComponents = {
   WarehouseBuilder,
   LayerMap,
   EditionPicker,
+  LoadSimulator,
+  StageBuilder,
+  UnloadBuilder,
+  StreamPlayer,
+  LagBuilder,
+  LocationChecker,
+  FrameViewer,
+  PathFinder,
+  RetentionTimeline,
+  CloneStorage,
   // Wide tables scroll on their own instead of stretching the page.
   table: (props) => (
     <div className="my-5 overflow-x-auto">

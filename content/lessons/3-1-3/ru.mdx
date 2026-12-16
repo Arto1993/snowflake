@@ -1,0 +1,118 @@
+<Goals>
+- получить список файлов в stage обычным запросом
+- поддерживать этот список в актуальном состоянии
+- выбрать тип шифрования для internal stage
+- подготовить stage для PDF, изображений и других документов
+</Goals>
+
+<Section id="what" title="Каталог файлов">
+
+В stage могут лежать не только CSV, но и PDF, изображения и аудио. Загрузить их в строки и столбцы нельзя, но их всё равно нужно находить и обрабатывать. Для этого есть **directory table** — список файлов в stage, который читается как таблица.
+
+```sql
+CREATE STAGE docs_stage
+  DIRECTORY = (ENABLE = TRUE)
+  ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE');
+
+SELECT relative_path, size, file_url
+FROM DIRECTORY(@docs_stage)
+WHERE relative_path LIKE '%.pdf';
+```
+
+В нём хранятся только сведения о файлах: путь, размер, время последнего изменения, контрольная сумма и ссылка. Сами файлы остаются в stage.
+
+Directory table — это надстройка над stage, а не отдельный объект. Поэтому выдать на неё привилегии нельзя: чтобы её читать, роли нужна привилегия `READ` на internal stage. Она может быть и у internal, и у external named stage. Включить её можно при создании stage или позже через `ALTER STAGE`.
+
+| | `LIST` | Directory table |
+|---|---|---|
+| Нужно включать | Нет | Да |
+| Показывает новый файл | Сразу | После обновления |
+| Можно соединить с таблицами и использовать в представлении | Нет | Да |
+
+</Section>
+
+<Section id="refresh" title="Обновление списка">
+
+Сама directory table новых файлов не замечает. Её нужно обновить:
+
+```sql
+ALTER STAGE docs_stage REFRESH;
+```
+
+| Способ | Для каких stages | Как работает |
+|---|---|---|
+| Вручную | Для всех | `ALTER STAGE … REFRESH` после изменения файлов |
+| Автоматически | External | `AUTO_REFRESH = TRUE` и уведомления о событиях из вашего облака |
+| Автоматически | Internal | `AUTO_REFRESH = TRUE`, пока в preview и только для аккаунтов на AWS |
+
+У external stage список ещё и заполняется один раз при создании, если вы это не отключите.
+
+Оба способа стоят немного, но в счёте выглядят по-разному: автоматические обновления попадают в расходы Snowpipe, а ручные — в cloud services.
+
+</Section>
+
+<Section id="encryption" title="Два типа шифрования">
+
+Файлы в internal stages зашифрованы всегда. От типа зависит, где это происходит.
+
+| | `SNOWFLAKE_FULL` (по умолчанию) | `SNOWFLAKE_SSE` |
+|---|---|---|
+| Где это делается | На вашем компьютере до отправки и ещё раз на сервере | Только на сервере, при поступлении |
+| Файл открывается по ссылке | Нет, содержимое не читается | Да |
+| Работает с Tri-Secret Secure | Да | Нет |
+
+При `SNOWFLAKE_FULL` файл приходит уже зашифрованным. Кто скачает его по ссылке, получит зашифрованные байты вместо документа. Поэтому для документов нужен `SNOWFLAKE_SSE`, то есть шифрование на стороне сервера.
+
+Тип выбирают один раз, при создании stage. Изменить его потом нельзя: понадобится новый stage, и файлы придётся отправить заново.
+
+Отметьте, что вам нужно, и посмотрите, какой stage подойдёт.
+
+<StageBuilder />
+
+</Section>
+
+<Section id="use" title="Что делать со списком">
+
+Directory table можно соединить с обычной таблицей, которая описывает те же файлы:
+
+```sql
+CREATE VIEW contracts AS
+SELECT d.file_url, i.client, i.signed_on
+FROM DIRECTORY(@docs_stage) d
+JOIN contract_info i ON i.file_url = d.file_url;
+```
+
+Теперь договор можно найти по клиенту и сразу получить ссылку на файл. В Snowflake есть три вида ссылок с разным сроком действия и правилами доступа. О них урок 4.4.3.
+
+</Section>
+
+<Traps>
+- Файл, отправленный через `PUT`, не появится в directory table, пока её не обновить. `LIST` покажет его сразу.
+- Выдать привилегии на directory table нельзя. Их выдают на stage.
+- `SNOWFLAKE_SSE` не значит «без шифрования». Файлы шифруются, только не на вашем компьютере.
+- Если в вопросе упомянут Tri-Secret Secure, для internal stage нужен `SNOWFLAKE_FULL`.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Directory table хранит содержимое файлов из stage.">
+Она хранит только сведения о них: путь, размер, время изменения, контрольную сумму и ссылку.
+</Check>
+
+<Check answer={true} statement="PDF отправили через PUT в internal stage, автоматическое обновление выключено. Пока stage не обновят, SELECT … FROM DIRECTORY этот файл не покажет.">
+Нужен `ALTER STAGE … REFRESH`. После него файл появится в списке.
+</Check>
+
+<Check answer={false} statement="Шифрование существующего stage можно поменять с SNOWFLAKE_FULL на SNOWFLAKE_SSE через ALTER STAGE.">
+Тип задаётся только при создании stage. Нужно создать новый stage и отправить файлы заново.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Directory tables](https://docs.snowflake.com/en/user-guide/data-load-dirtables)
+- [Managing directory tables](https://docs.snowflake.com/en/user-guide/data-load-dirtables-manage)
+- [Automated refreshes](https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto)
+- [Introduction to unstructured data](https://docs.snowflake.com/en/user-guide/unstructured-intro)
+- [CREATE STAGE](https://docs.snowflake.com/en/sql-reference/sql/create-stage)
+</Docs>

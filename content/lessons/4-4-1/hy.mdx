@@ -1,0 +1,173 @@
+<Goals>
+- հաշվել միջանկյալ գումարներ `ROLLUP`-ով, `CUBE`-ով և `GROUPING SETS`-ով
+- տարբերել window ֆունկցիան aggregate-ից և տալ դրա frame-ը
+- window ֆունկցիայի արդյունքը զտել `QUALIFY`-ով
+- ընտրել մոտավոր հաշվարկի ֆունկցիա և նմուշ վերցնելու եղանակ
+</Goals>
+
+<Section id="aggregate" title="Շատ տող մուտքում, մեկ տող ելքում">
+
+**Aggregate ֆունկցիան** վերցնում է տողերի խումբ և տալիս է մեկ արժեք՝ `SUM`, `AVG`, `COUNT`, `MAX`։ Խմբերը տալիս է `GROUP BY`-ը, իսկ `HAVING`-ը դրանք զտում է հաշվարկից հետո։
+
+```sql
+SELECT region, order_date, SUM(amount) AS total
+FROM orders
+GROUP BY ALL
+HAVING SUM(amount) > 1000;
+```
+
+`GROUP BY ALL`-ը խմբավորում է `SELECT`-ի բոլոր այն սյուներով, որտեղ aggregate ֆունկցիա չկա։ Այստեղ դրանք `region`-ն ու `order_date`-ն են։
+
+Aggregate ֆունկցիաների մեծ մասը բաց է թողնում `NULL`-ը։ 1-ի, 5-ի և `NULL`-ի միջինը 3 է, ոչ թե 2։
+
+</Section>
+
+<Section id="rollup" title="Միջանկյալ գումարներ մեկ հարցումով">
+
+Հաշվետվության մեջ հաճախ պետք են գումարներ ըստ քաղաքի, ըստ երկրի և ընդհանուրը։ Մի քանի հարցում `UNION ALL`-ով միացնելու փոխարեն օգտագործիր `GROUP BY`-ի ընդլայնումները։
+
+| Ձև | Ինչ գումարներ է տալիս | Քանի խումբ N սյունով |
+|---|---|---|
+| `GROUPING SETS ((a), (b))` | Միայն քո նշածները | Որքան նշես |
+| `ROLLUP (a, b)` | Ըստ մակարդակի՝ `(a, b)`, `(a)`, ընդհանուր | N + 1 |
+| `CUBE (a, b)` | Բոլոր տարբերակները՝ `(a, b)`, `(a)`, `(b)`, ընդհանուր | 2-ի N աստիճան |
+
+```sql
+SELECT country, city, SUM(amount) AS total, GROUPING(city) AS is_subtotal
+FROM orders
+GROUP BY ROLLUP (country, city);
+```
+
+`ROLLUP`-ում սյուների հերթականությունը կարևոր է. ամենամեծ մակարդակը գրվում է առաջինը։ Գումարների տողերում չխմբավորված սյուները `NULL` են։ Այդպիսի տողի համար `GROUPING(city)`-ն տալիս է 1, և այն չես շփոթի տվյալների իսկական `NULL`-ի հետ։
+
+</Section>
+
+<Section id="window" title="Window ֆունկցիան պահում է բոլոր տողերը">
+
+**Window ֆունկցիան** նույնպես նայում է տողերի խմբին, բայց արժեք է տալիս խմբի ամեն տողի համար։ Այն կճանաչես `OVER` բառով։
+
+```sql
+SELECT region, day, amount,
+       SUM(amount) OVER (PARTITION BY region) AS region_total,
+       LAG(amount) OVER (PARTITION BY region ORDER BY day) AS previous
+FROM sales;
+```
+
+`OVER`-ի մեջ երեք մաս կա, և `SUM`-ի համար ոչ մեկը պարտադիր չէ.
+
+- `PARTITION BY`-ը տողերը բաժանում է խմբերի։ Ամեն խմբում հաշվարկը սկսվում է նորից։
+- `ORDER BY`-ը տալիս է հերթականությունը խմբի ներսում։ Հարցման արդյունքը այն չի դասավորում։
+- Frame-ը սահմանափակում է, թե խմբի որ տողերն են մասնակցում։
+
+`LAG`-ը արժեքը վերցնում է նախորդ տողից, `LEAD`-ը՝ հաջորդից։ Աղյուսակն ինքն իր հետ միացնել պետք չէ։
+
+</Section>
+
+<Section id="frame" title="Window frame">
+
+Frame-ը հաշվվում է ընթացիկ տողից։ `ROWS`-ը հաշվում է ֆիզիկական տողերը։ `RANGE`-ը նայում է `ORDER BY`-ի արժեքին, ուստի նույն արժեքով տողերը միշտ միասին են մտնում frame-ի մեջ։
+
+Ընտրիր frame, հետո՝ տող։ East տարածքում 2-րդ օրը երկու տող ունի. դրանց վրա համեմատիր `ROWS`-ը և լռելյայն frame-ը։
+
+<FrameViewer />
+
+Եթե գրես `ORDER BY` առանց frame-ի, `SUM`-ը, `COUNT`-ը, `MIN`-ը և `MAX`-ը կվերցնեն `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`։ `FIRST_VALUE`-ն ու `LAST_VALUE`-ն վերցնում են ամբողջ խումբը։ Snowflake-ը խորհուրդ է տալիս frame-ը միշտ գրել։
+
+</Section>
+
+<Section id="rank" title="Դասակարգում և QUALIFY">
+
+Տողերը համարակալում են երեք ֆունկցիա։ Տարբերությունը երևում է միայն հավասար արժեքների դեպքում.
+
+| amount | `ROW_NUMBER` | `RANK` | `DENSE_RANK` |
+|---|---|---|---|
+| 100 | 1 | 1 | 1 |
+| 80 | 2 | 2 | 2 |
+| 80 | 3 | 2 | 2 |
+| 50 | 4 | 4 | 3 |
+
+`WHERE`-ում window ֆունկցիա գրել չի կարելի, որովհետև այն ավելի ուշ է հաշվվում։ Դրա համար Snowflake-ն ունի `QUALIFY`։ Window ֆունկցիաների համար այն նույնն է, ինչ `HAVING`-ը aggregate-ների համար։
+
+```sql
+SELECT *
+FROM orders
+QUALIFY ROW_NUMBER() OVER (PARTITION BY client_id ORDER BY order_date DESC) = 1;
+```
+
+Այս հարցումը թողնում է ամեն հաճախորդի վերջին պատվերը։ Նույն ձևով հեռացնում են կրկնօրինակները կրկնակի բեռնումից հետո։ Առանց `QUALIFY`-ի ենթահարցում պետք կլիներ։
+
+Հաշվարկի հերթականությունն է՝ `FROM` → `WHERE` → `GROUP BY` → `HAVING` → window ֆունկցիաներ → `QUALIFY` → `DISTINCT` → `ORDER BY` → `LIMIT`։
+
+</Section>
+
+<Section id="estimate" title="Երբ մոտավոր պատասխանը բավական է">
+
+Միլիարդավոր տողերի վրա ճշգրիտ `COUNT(DISTINCT …)`-ը շատ հիշողություն և ժամանակ է պահանջում։ Մոտավոր հաշվարկի ֆունկցիաները մոտ պատասխան են տալիս շատ ավելի էժան։
+
+| Հարց | Ֆունկցիա | Ալգորիթմ |
+|---|---|---|
+| Քանի՞ տարբեր արժեք կա | `APPROX_COUNT_DISTINCT` կամ `HLL` | HyperLogLog |
+| Ո՞ր արժեքներն են ամենահաճախը | `APPROX_TOP_K` | Space-Saving |
+| Որքա՞ն է մեդիանան կամ 95-րդ percentile-ը | `APPROX_PERCENTILE` | t-Digest |
+| Որքանո՞վ են նման երկու բազմություններ | `MINHASH` և `APPROXIMATE_SIMILARITY` | MinHash |
+
+`APPROX_COUNT_DISTINCT`-ի միջին սխալը մոտ 1,6% է։ Նույն տվյալների վրա ֆունկցիան միշտ նույն արդյունքն է տալիս։
+
+Կարող ես ամեն օրվա միջանկյալ վիճակը պահել `HLL_ACCUMULATE`-ով, հետո օրերը միավորել `HLL_COMBINE`-ով և թիվը ստանալ `HLL_ESTIMATE`-ով։ Օրական թվերն իրար գումարել չի կարելի, որովհետև նույն հաճախորդը մի քանի անգամ կհաշվվի։
+
+</Section>
+
+<Section id="sample" title="Նմուշ աղյուսակից">
+
+`SAMPLE`-ը կամ `TABLESAMPLE`-ը տալիս է պատահական տողեր։ Հարմար է հարցումը փորձելու կամ տվյալներին ծանոթանալու համար։
+
+| | `BERNOULLI` կամ `ROW` | `SYSTEM` կամ `BLOCK` |
+|---|---|---|
+| Ինչ է ընտրվում | Ամեն տողն առանձին | Ամբողջ բլոկներ, սովորաբար micro-partition-ներ |
+| Արագություն | Ավելի դանդաղ | Հաճախ ավելի արագ |
+| Փոքր աղյուսակի վրա | Հավասարաչափ | Կարող է շեղվել |
+| Տողերի ճիշտ քանակ | Այո, մինչև 1 000 000 | Ոչ |
+
+```sql
+SELECT * FROM orders SAMPLE (10);
+SELECT * FROM orders SAMPLE SYSTEM (3) SEED (82);
+SELECT * FROM orders SAMPLE (500 ROWS);
+```
+
+Փակագծերի թիվը տոկոս է, եթե դրանից հետո `ROWS` բառը չկա։ Լռելյայն եղանակը `BERNOULLI`-ն է։ `SEED`-ով նմուշը նույնն է մնում, քանի դեռ աղյուսակը չի փոխվել։
+
+`LIMIT`-ը նույնպես տալիս է տողերի մի մասը, բայց ոչ պատահական. Snowflake-ը վերցնում է նրանք, որոնք ավելի արագ կստանա։
+
+</Section>
+
+<Traps>
+- `ROLLUP (a, b)`-ն միայն `b`-ով գումարներ չի տալիս։ Դրանց համար պետք է `CUBE` կամ `GROUPING SETS`։
+- `OVER`-ի մեջ `ORDER BY` գրելիս `SUM`-ը դառնում է աճող գումար, ոչ թե խմբի ընդհանուրը։
+- `SAMPLE (10)`-ը 10 տոկոս է, իսկ `SAMPLE (10 ROWS)`-ը՝ տասը տող։
+- `RANK`-ը հավասար արժեքներից հետո համարներ է բաց թողնում, `DENSE_RANK`-ը՝ ոչ։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Window ֆունկցիան ամեն խմբի համար տալիս է մեկ տող։">
+Այն արժեք է տալիս ամեն մուտքային տողի համար։ Խմբից մեկ տող տալիս է aggregate ֆունկցիան `GROUP BY`-ի հետ։
+</Check>
+
+<Check answer={true} statement="Երեք սյունով CUBE-ը հաշվում է ութ խմբավորում։">
+Երկուսի երրորդ աստիճանը ութ է։ Նույն սյուներով `ROLLUP`-ը կտար չորսը։
+</Check>
+
+<Check answer={false} statement="SAMPLE SYSTEM (100 ROWS)-ը տալիս է ճիշտ 100 տող։">
+Սա սխալ է տալիս։ Տողերի ճիշտ քանակ կարելի է նշել միայն `BERNOULLI`-ով։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Window ֆունկցիաներ](https://docs.snowflake.com/en/user-guide/functions-window-using)
+- [Window ֆունկցիաների շարահյուսությունը և frame-ը](https://docs.snowflake.com/en/sql-reference/functions-window-syntax)
+- [GROUP BY-ը և դրա ընդլայնումները](https://docs.snowflake.com/en/sql-reference/constructs/group-by)
+- [QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
+- [Տարբեր արժեքների քանակի մոտավոր հաշվարկ](https://docs.snowflake.com/en/user-guide/querying-approximate-cardinality)
+- [SAMPLE](https://docs.snowflake.com/en/sql-reference/constructs/sample)
+</Docs>

@@ -1,0 +1,125 @@
+<Goals>
+- աղյուսակը կամ հարցման արդյունքը արտահանել ֆայլերի մեջ
+- ընտրել CSV-ի, JSON-ի և Parquet-ի միջև
+- կառավարել ֆայլերի քանակը, չափը և անունները
+- չշփոթել `NULL`-ը և դատարկ տեքստը
+</Goals>
+
+<Section id="path" title="Նույն ճանապարհը՝ հակառակ ուղղությամբ">
+
+Արտահանումն էլ երկու քայլ ունի։ `COPY INTO`-ն ֆայլերը գրում է stage, իսկ `GET`-ը դրանք ներբեռնում է համակարգիչ։ Այս անգամ stage-ը գրվում է `INTO`-ից հետո.
+
+```sql
+COPY INTO @orders_stage/export/
+  FROM (SELECT id, amount FROM orders WHERE amount > 100)
+  FILE_FORMAT = (TYPE = CSV)
+  HEADER = TRUE;
+
+GET @orders_stage/export/ file:///tmp/export/;
+```
+
+Հարցման փոխարեն կարելի է ուղղակի գրել աղյուսակի անունը։ Իսկ հարցումն այստեղ կարող է որքան ուզես բարդ լինել՝ `JOIN`-ով, `WHERE`-ով և `GROUP BY`-ով։ Խիստ սահմանափակումները վերաբերում են միայն բեռնման հարցումներին։
+
+`GET`-ն աշխատում է միայն internal stage-երի հետ։ External stage-ից ֆայլերը ներբեռնում են cloud-ի գործիքներով։
+
+</Section>
+
+<Section id="formats" title="Երեք ձևաչափ">
+
+Snowflake-ը բեռնում է վեց տեսակի ֆայլ, իսկ արտահանում՝ միայն երեք։
+
+| Ձևաչափ | Լռելյայն սեղմումը | Ինչ պետք է իմանալ |
+|---|---|---|
+| CSV | gzip | Առանց `HEADER = TRUE`-ի սյունակների անունների տող չի լինի |
+| JSON | gzip | Միայն `VARIANT` սյունակից, ամեն տողում մեկ օբյեկտ |
+| Parquet | Snappy | Առանց `HEADER = TRUE`-ի սյունակները կոչվում են `col1`, `col2` և այլն |
+
+Սովորական աղյուսակը JSON-ով արտահանելու համար նախ ամեն տողը դարձրու օբյեկտ.
+
+```sql
+COPY INTO @orders_stage/json/
+  FROM (SELECT OBJECT_CONSTRUCT(*) FROM orders)
+  FILE_FORMAT = (TYPE = JSON);
+```
+
+`FLOAT` տիպի կոտորակային թվերը CSV-ում և JSON-ում կարող են ճշտություն կորցնել։ Parquet-ը դրանք պահում է առանց փոփոխության։
+
+</Section>
+
+<Section id="files" title="Քանի ֆայլ և ինչ անուններով">
+
+Լռելյայն warehouse-ը զուգահեռ մի քանի ֆայլ է գրում և անվանում օրինակ այսպես՝ `data_0_0_0.csv.gz`։
+
+| Կարգավորում | Ինչ է անում | Լռելյայն |
+|---|---|---|
+| `SINGLE` | Մի քանի ֆայլի փոխարեն գրում է մեկը | `FALSE` |
+| `MAX_FILE_SIZE` | Մեկ ֆայլի ցանկալի չափը բայթերով, մինչև 5 GB | 16 MB |
+| `PARTITION BY` | Տողերը բաժանում է պանակների՝ ըստ ամսաթվի կամ ուրիշ արժեքի | Անջատված |
+| `OVERWRITE` | Փոխարինում է նույն անունով ֆայլերը | `FALSE` |
+| `INCLUDE_QUERY_ID` | Անուններին ավելացնում է հարցման եզակի ID-ն | `FALSE` |
+
+`PARTITION BY`-ը չի կարելի համատեղել `SINGLE = TRUE`-ի և `OVERWRITE = TRUE`-ի հետ։ Դրա դեպքում հարցման ID-ն անուններին միշտ ավելացվում է։
+
+Հավաքիր արտահանումը և տես հրամանն ու ֆայլերի անունները։
+
+<UnloadBuilder />
+
+`MAX_FILE_SIZE`-ը նպատակ է, ոչ թե խիստ սահման. ֆայլը կարող է ավելի փոքր կամ մի քիչ ավելի մեծ լինել։ Եթե մեկ մեծ ֆայլ է պետք, այս արժեքը մեծացրու `SINGLE = TRUE`-ի հետ միասին։
+
+</Section>
+
+<Section id="nulls" title="NULL և դատարկ տեքստ">
+
+CSV-ում `NULL`-ը և դատարկ տեքստը հեշտ է շփոթել։ Օգնում են file format-ի երեք կարգավորում։
+
+| Կարգավորում | Ինչ է անում արտահանելիս |
+|---|---|
+| `FIELD_OPTIONALLY_ENCLOSED_BY = '"'` | Տեքստերը դնում է չակերտների մեջ, և դատարկ տեքստը դառնում է `""` |
+| `NULL_IF = ('NULL')` | `NULL`-ի փոխարեն գրում է ցանկի առաջին արժեքը |
+| `EMPTY_FIELD_AS_NULL = FALSE` | Թույլ է տալիս դատարկ տեքստը գրել առանց չակերտների |
+
+Ամենապարզը չակերտներն են։ Ֆայլերը հետ բեռնելիս օգտագործիր նույն file format-ը։
+
+</Section>
+
+<Section id="check" title="Ստուգել և սահմանափակել">
+
+`VALIDATION_MODE = RETURN_ROWS`-ը ցույց է տալիս այն տողերը, որոնք կարտահանվեին, և ֆայլեր չի գրում։ Արտահանման համար ստուգման ուրիշ ռեժիմ չկա։
+
+Արտահանումով տվյալները կարող են դուրս գալ ընկերությունից, ուստի ադմինիստրատորը կարող է այն սահմանափակել account-ի պարամետրերով.
+
+- `PREVENT_UNLOAD_TO_INTERNAL_STAGES`-ն արգելում է արտահանումը internal stage-եր
+- `PREVENT_UNLOAD_TO_INLINE_URL`-ն արգելում է գրել cloud-ի այն հասցեով, որը տրված է հենց հրամանի մեջ
+
+</Section>
+
+<Traps>
+- Avro-ն, ORC-ը և XML-ը կարելի է բեռնել, բայց ոչ արտահանել։
+- Լռելյայն մի քանի ֆայլ կլինի։ Մեկ ֆայլի համար պետք է `SINGLE = TRUE`։
+- `OVERWRITE = TRUE`-ն պանակը չի դատարկում։ Ուրիշ անուններով ֆայլերը կմնան։
+- Ստուգման արժեքները տարբեր են. բեռնելիս՝ `RETURN_ERRORS`, արտահանելիս՝ `RETURN_ROWS`։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Աղյուսակը կարելի է արտահանել Avro ֆայլերով։">
+Արտահանել կարելի է միայն CSV, JSON և Parquet։ Avro-ն կարելի է միայն բեռնել։
+</Check>
+
+<Check answer={true} statement="Տվյալներ արտահանող COPY INTO-ն կարող է ունենալ JOIN-ով և GROUP BY-ով հարցում։">
+Արտահանելիս թույլատրված է ցանկացած հարցում։ `JOIN`-ը և `GROUP BY`-ն արգելված են միայն բեռնելիս։
+</Check>
+
+<Check answer={false} statement="OVERWRITE = TRUE-ն արտահանելուց առաջ ջնջում է պանակի բոլոր հին ֆայլերը։">
+Այն փոխարինում է միայն նույն անուններով ֆայլերը։ Եթե նախորդ անգամ ավելի շատ ֆայլ էր ստեղծվել, ավելորդները կմնան։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Overview of data unloading](https://docs.snowflake.com/en/user-guide/data-unload-overview)
+- [COPY INTO location](https://docs.snowflake.com/en/sql-reference/sql/copy-into-location)
+- [Data unloading considerations](https://docs.snowflake.com/en/user-guide/data-unload-considerations)
+- [File formats to unload data](https://docs.snowflake.com/en/user-guide/data-unload-prepare)
+- [GET](https://docs.snowflake.com/en/sql-reference/sql/get)
+</Docs>

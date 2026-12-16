@@ -1,0 +1,118 @@
+<Goals>
+- get a list of the files in a stage with a normal query
+- keep that list up to date
+- choose the encryption type for an internal stage
+- prepare a stage for PDFs, images and other documents
+</Goals>
+
+<Section id="what" title="A catalog of files">
+
+A stage can hold not only CSV files but also PDFs, images and audio. They can't be loaded into rows and columns, but you still need to find them and work with them. For this there is the **directory table**: a list of the files in a stage, which you read like a table.
+
+```sql
+CREATE STAGE docs_stage
+  DIRECTORY = (ENABLE = TRUE)
+  ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE');
+
+SELECT relative_path, size, file_url
+FROM DIRECTORY(@docs_stage)
+WHERE relative_path LIKE '%.pdf';
+```
+
+It keeps only data about the files: path, size, time of the last change, checksum and a link. The files themselves stay in the stage.
+
+A directory table is a layer on top of a stage, not a separate object. So you can't grant privileges on it: to read it, a role needs `READ` on the internal stage. Both internal and external named stages can have one. It can be turned on when the stage is created or later with `ALTER STAGE`.
+
+| | `LIST` | Directory table |
+|---|---|---|
+| Has to be turned on | No | Yes |
+| Shows a new file | At once | After a refresh |
+| Can be joined with tables and used in a view | No | Yes |
+
+</Section>
+
+<Section id="refresh" title="Refreshing the list">
+
+The directory table does not notice new files by itself. You have to refresh it:
+
+```sql
+ALTER STAGE docs_stage REFRESH;
+```
+
+| Way | Which stages | How it works |
+|---|---|---|
+| Manual | All | `ALTER STAGE … REFRESH` after files change |
+| Automatic | External | `AUTO_REFRESH = TRUE` and event notifications from your cloud |
+| Automatic | Internal | `AUTO_REFRESH = TRUE`, for now in preview and only for accounts on AWS |
+
+For an external stage, the list is also filled once when the stage is created, unless you turn this off.
+
+Both ways cost a little, but they look different on the bill: automatic refreshes appear as Snowpipe charges, and manual ones as cloud services.
+
+</Section>
+
+<Section id="encryption" title="Two types of encryption">
+
+Files in internal stages are always encrypted. The type decides where that happens.
+
+| | `SNOWFLAKE_FULL` (default) | `SNOWFLAKE_SSE` |
+|---|---|---|
+| Where files are encrypted | On your computer before upload, and again on the server | Only on the server, when they arrive |
+| A file opens through a link | No, the content is unreadable | Yes |
+| Works with Tri-Secret Secure | Yes | No |
+
+With `SNOWFLAKE_FULL`, the file is already encrypted when it arrives. Someone who downloads it through a link gets encrypted bytes instead of a document. That is why documents need `SNOWFLAKE_SSE`, which means server-side encryption.
+
+The type is chosen once, when the stage is created. You can't change it later: you need a new stage, and the files have to be uploaded again.
+
+Mark what you need and see which stage fits.
+
+<StageBuilder />
+
+</Section>
+
+<Section id="use" title="What to do with the list">
+
+A directory table can be joined with a regular table that describes the same files:
+
+```sql
+CREATE VIEW contracts AS
+SELECT d.file_url, i.client, i.signed_on
+FROM DIRECTORY(@docs_stage) d
+JOIN contract_info i ON i.file_url = d.file_url;
+```
+
+Now people search for a contract by client and get a link to the file. Snowflake has three kinds of links, with different lifetimes and access rules. They are covered in lesson 4.4.3.
+
+</Section>
+
+<Traps>
+- A file uploaded with `PUT` does not appear in the directory table until it is refreshed. `LIST` shows it right away.
+- You can't grant privileges on a directory table. Grant them on the stage.
+- `SNOWFLAKE_SSE` does not mean "without encryption". The files are encrypted, only not on your computer.
+- If a question mentions Tri-Secret Secure, the internal stage needs `SNOWFLAKE_FULL`.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="A directory table stores the content of the files in a stage.">
+It stores only data about them: path, size, time of change, checksum and link.
+</Check>
+
+<Check answer={true} statement="A PDF was uploaded with PUT to an internal stage, and automatic refresh is off. Until the stage is refreshed, SELECT … FROM DIRECTORY will not show the file.">
+You need `ALTER STAGE … REFRESH`. After that the file appears in the list.
+</Check>
+
+<Check answer={false} statement="The encryption of an existing stage can be changed from SNOWFLAKE_FULL to SNOWFLAKE_SSE with ALTER STAGE.">
+The type is set only when the stage is created. You have to create a new stage and upload the files again.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Directory tables](https://docs.snowflake.com/en/user-guide/data-load-dirtables)
+- [Managing directory tables](https://docs.snowflake.com/en/user-guide/data-load-dirtables-manage)
+- [Automated refreshes](https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto)
+- [Introduction to unstructured data](https://docs.snowflake.com/en/user-guide/unstructured-intro)
+- [CREATE STAGE](https://docs.snowflake.com/en/sql-reference/sql/create-stage)
+</Docs>

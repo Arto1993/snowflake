@@ -61,6 +61,8 @@
   }
   h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
   p { text-wrap: pretty; }
+  /* SQL must look the way it is typed: without this, => and >= turn into one symbol. */
+  code, pre, .font-mono { font-variant-ligatures: none; }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   button:not(:disabled) { cursor: pointer; }
 }
@@ -86,6 +88,7 @@
   .prose > *, .prose > section > * { max-width: 44rem; }
   .prose p:not([class]) { @apply my-4; }
   .prose ul:not([class]) { @apply my-4 flex list-disc flex-col gap-2 pl-5; }
+  .prose ol:not([class]) { @apply my-4 flex list-decimal flex-col gap-2 pl-6; }
   .prose a:not([class]) { @apply text-primary underline underline-offset-4 hover:no-underline; }
   .prose :not(pre) > code { @apply rounded-sm bg-tint px-1 py-0.5 font-mono text-[0.9em]; }
   .prose table { @apply w-full border-collapse text-left; }

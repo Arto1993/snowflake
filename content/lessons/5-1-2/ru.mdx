@@ -1,0 +1,188 @@
+<Goals>
+- объяснить, какая возможность помогает, когда перестаёт работать целый регион
+- выбрать между replication group и failover group по редакции и задаче
+- настроить репликацию и оценить, насколько может отставать копия
+- переключить работу на другой аккаунт и потом вернуться
+</Goals>
+
+<Section id="parts" title="Когда не работает целый регион">
+
+Time Travel и Fail-safe защищают от ошибок внутри одного аккаунта. Если остановится облачный регион этого аккаунта, вместе с ним остановятся и они. На этот случай копию держат в другом аккаунте: в другом регионе или даже в другом облаке.
+
+| Возможность | Что делает | Редакция |
+|---|---|---|
+| Replication | Поддерживает копию только для чтения | Все, для баз и shares |
+| Failover | Делает копию главной и открывает её для записи | Business Critical и выше |
+| Client Redirect | Направляет людей и программы в другой аккаунт | Business Critical и выше |
+
+Оба аккаунта должны принадлежать одной организации. Аккаунт с оригиналами называется **source**, а аккаунт с копиями — **target**. Соответственно, объекты называются **primary** и **secondary**.
+
+</Section>
+
+<Section id="groups" title="Replication group и failover group">
+
+Объекты не копируют по одному. Их собирают в группу, и вся группа обновляется по состоянию на один и тот же момент. Групп бывает два вида.
+
+| | Replication group | Failover group |
+|---|---|---|
+| Редакция | Все | Business Critical и выше |
+| Копия | Только для чтения | Только для чтения, пока вы не сделаете её главной |
+| Может стать главной | Нет | Да |
+
+База может входить только в одну failover group. Быть одновременно в failover group и в replication group она не может.
+
+Replication group полезна и без аварий. Например, аналитики в Европе читают местную копию базы из США.
+
+В старых материалах встречается `ALTER DATABASE … ENABLE REPLICATION TO ACCOUNTS`. Это репликация отдельных баз. Она ещё работает, но Snowflake рекомендует группы.
+
+</Section>
+
+<Section id="objects" title="Что попадает в копию">
+
+| Что | Редакция |
+|---|---|
+| Базы и shares | Все |
+| Пользователи, роли и warehouses | Business Critical и выше |
+| Resource monitors и параметры аккаунта | Business Critical и выше |
+| Integrations и network policies | Business Critical и выше |
+
+Копируется не всё:
+
+- Temporary, external, hybrid и event tables пропускаются.
+- История Time Travel и Fail-safe остаётся в источнике. Копия накапливает свою историю от обновления к обновлению.
+- История запросов и входов тоже у каждого аккаунта своя.
+- Файлы в external stages не копируются, только сам stage.
+- Shares, которые вы получили от других провайдеров, реплицировать нельзя.
+
+Права передаются только вместе с ролями. Если вы реплицируете только базу, выдайте доступ к ней в target-аккаунте сами.
+
+Secondary-объекты доступны только для чтения. Но свои базы в target-аккаунте создавать можно. Warehouses приходят остановленными и не тратят credits, пока вы их не запустите.
+
+</Section>
+
+<Section id="setup" title="Настройка и обновление">
+
+Сначала администратор организации включает репликацию для обоих аккаунтов. Потом вы создаёте группу в source-аккаунте и её реплику в target-аккаунте:
+
+```sql
+-- in the source account
+CREATE FAILOVER GROUP shop_fg
+  OBJECT_TYPES = DATABASES, USERS, ROLES, WAREHOUSES
+  ALLOWED_DATABASES = shop
+  ALLOWED_ACCOUNTS = myorg.account_eu
+  REPLICATION_SCHEDULE = '30 MINUTE';
+
+-- in the target account
+CREATE FAILOVER GROUP shop_fg
+  AS REPLICA OF myorg.account_us.shop_fg;
+```
+
+Если расписание задано, первое обновление запустится само. Обновить можно и вручную, в target-аккаунте:
+
+```sql
+ALTER FAILOVER GROUP shop_fg REFRESH;
+```
+
+При каждом обновлении копируются только изменения. Копия всегда немного отстаёт, в худшем случае на **два интервала**. При расписании в 30 минут вы можете потерять данные за 60 минут.
+
+За репликацию платит **target**-аккаунт: за передачу данных между регионами, за вычисления и за хранение копии. Чтобы платить меньше, реплицируйте меньше баз или обновляйте их реже.
+
+</Section>
+
+<Section id="failover" title="Failover и failback">
+
+Сам Snowflake ничего не переключает. Решение принимает администратор и выполняет команду **в target-аккаунте**:
+
+```sql
+ALTER FAILOVER GROUP shop_fg PRIMARY;
+```
+
+После этого копия открыта для записи, а прежняя главная группа становится копией только для чтения.
+
+- Если идёт обновление, команда вернёт ошибку. Дождитесь его окончания или отмените его.
+- Обновления по расписанию у всех secondary-групп останавливаются. Включите их снова командой `ALTER FAILOVER GROUP shop_fg RESUME` в каждом target-аккаунте.
+- В secondary-базе tasks не запускаются. После failover те, что были включены, начинают работать.
+
+Возвращение называется **failback**. Когда регион снова работает, обновите группу в прежнем аккаунте и выполните там ту же команду с `PRIMARY`.
+
+Failover нужен не только при авариях. Его используют для учений и для переезда в другой регион или облако.
+
+</Section>
+
+<Section id="redirect" title="Client Redirect">
+
+После failover данные в другом аккаунте, но программы по-прежнему подключаются по старому адресу. Чтобы не менять настройки везде, заранее создайте **connection**. В его адресе нет имени аккаунта:
+
+```text
+myorg-shop.snowflakecomputing.com
+```
+
+```sql
+-- in the source account
+CREATE CONNECTION shop;
+ALTER CONNECTION shop ENABLE FAILOVER TO ACCOUNTS myorg.account_eu;
+
+-- in the target account
+CREATE CONNECTION shop AS REPLICA OF myorg.account_us.shop;
+
+-- during an outage, in the target account
+ALTER CONNECTION shop PRIMARY;
+```
+
+Программы всегда используют этот адрес, а Snowflake открывает тот аккаунт, где connection сейчас primary. Аккаунты должны быть в разных регионах.
+
+Client Redirect переводит только подключения, а не данные. Поэтому порядок можно выбрать:
+
+- **Сначала чтение.** Сразу направьте клиентов на копию для чтения, а failover сделайте позже, если авария затянется.
+- **Сначала запись.** Сделайте failover, догрузите недостающие данные и только потом направьте клиентов.
+
+</Section>
+
+<Section id="choose" title="Какая возможность нужна">
+
+<Scenarios
+  title="Задача и возможность"
+  options={{ replication: 'Replication', failover: 'Failover', redirect: 'Client Redirect', travel: 'Time Travel', backup: 'Backup' }}
+  items={[
+    { text: 'Компания со Standard Edition хочет, чтобы аналитики в Европе читали копию базы из США.', answer: 'replication', why: 'Replication group работает во всех редакциях, и копии для чтения достаточно.' },
+    { text: 'Регион не работает уже день, и новые заказы нужно записывать во втором аккаунте.', answer: 'failover', why: 'Secondary-группа доступна только для чтения, пока не станет primary.' },
+    { text: 'Сорок дашбордов должны открыть второй аккаунт без изменения настроек.', answer: 'redirect', why: 'Они используют адрес connection, а администратор переключает аккаунт, который за ним стоит.' },
+    { text: 'Час назад выполнили ошибочный UPDATE, и последнее обновление уже перенесло его во второй аккаунт.', answer: 'travel', why: 'Репликация копирует и ошибки. Состояние до UPDATE есть в истории Time Travel.' },
+    { text: 'Копии таблицы платежей нужно хранить пять лет, и никто не должен их удалить.', answer: 'backup', why: 'Backup с retention lock до конца срока не может удалить даже ACCOUNTADMIN.' },
+    { text: 'Компания переезжает в другое облако, и новый аккаунт должен стать главным.', answer: 'failover', why: 'Данные реплицируют заранее, а потом группа в новом аккаунте становится primary.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Репликация баз и shares есть во всех редакциях. Для failover и Client Redirect нужна Business Critical или выше.
+- Команду с `PRIMARY` выполняют в том аккаунте, который станет главным.
+- За репликацию платит target-аккаунт, а не source.
+- Репликация — это не backup. Ошибочный `DELETE` попадёт в копию при следующем обновлении.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Если обновлять копию каждые 30 минут, она никогда не отстаёт больше чем на 30 минут.">
+В худшем случае она отстаёт на два интервала, то есть на 60 минут.
+</Check>
+
+<Check answer={true} statement="Базу можно реплицировать в другой регион даже в Standard Edition.">
+Репликация баз и shares работает во всех редакциях. Business Critical нужна только для failover.
+</Check>
+
+<Check answer={false} statement="Когда основной регион перестаёт работать, Snowflake сам делает secondary failover group главной.">
+Администратор должен выполнить команду в target-аккаунте.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Непрерывность работы и аварийное восстановление](https://docs.snowflake.com/en/user-guide/replication-intro)
+- [Введение в репликацию и failover](https://docs.snowflake.com/en/user-guide/account-replication-intro)
+- [Настройка репликации](https://docs.snowflake.com/en/user-guide/account-replication-config)
+- [Failover объектов аккаунта](https://docs.snowflake.com/en/user-guide/account-replication-failover-failback)
+- [Стоимость репликации](https://docs.snowflake.com/en/user-guide/account-replication-cost)
+- [Client Redirect](https://docs.snowflake.com/en/user-guide/client-redirect)
+</Docs>

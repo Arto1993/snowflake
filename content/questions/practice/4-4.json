@@ -1,0 +1,1975 @@
+[
+  {
+    "id": "4.4-01",
+    "ref": "4.4.1#aggregate",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions-aggregation",
+    "text": {
+      "hy": "discount սյունում կա 10, 20 և NULL։ Ի՞նչ կտա AVG(discount)-ը։",
+      "ru": "В столбце discount значения 10, 20 и NULL. Что вернёт AVG(discount)?",
+      "en": "The column discount contains 10, 20 and NULL. What does AVG(discount) return?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "10",
+          "ru": "10",
+          "en": "10"
+        },
+        "why": {
+          "hy": "Այդպես կլիներ, եթե գումարը բաժանվեր երեք տողի, բայց NULL-ով տողը չի հաշվվում։",
+          "ru": "Так вышло бы при делении суммы на три строки, но строка с NULL не считается.",
+          "en": "This would be the sum divided by three rows, but the row with NULL isn’t counted."
+        }
+      },
+      {
+        "text": {
+          "hy": "NULL",
+          "ru": "NULL",
+          "en": "NULL"
+        },
+        "why": {
+          "hy": "AVG-ն NULL է տալիս միայն այն դեպքում, երբ բոլոր արժեքները NULL են։",
+          "ru": "AVG возвращает NULL, только если все значения — NULL.",
+          "en": "AVG returns NULL only when all values are NULL."
+        }
+      },
+      {
+        "text": {
+          "hy": "15",
+          "ru": "15",
+          "en": "15"
+        },
+        "correct": true,
+        "why": {
+          "hy": "NULL-ը բաց է թողնվում և՛ գումարի, և՛ քանակի մեջ. 30-ը բաժանվում է 2-ի։",
+          "ru": "NULL пропускается и в сумме, и в количестве: 30 делится на 2.",
+          "en": "NULL is skipped both in the sum and in the count: 30 divided by 2."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ",
+          "ru": "Ошибка",
+          "en": "An error"
+        },
+        "why": {
+          "hy": "Aggregate ֆունկցիաներն աշխատում են NULL պարունակող սյուների հետ։",
+          "ru": "Агрегатные функции работают со столбцами, где есть NULL.",
+          "en": "Aggregate functions work with columns that contain NULL."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-02",
+    "ref": "4.4.1#rollup",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/constructs/group-by-rollup",
+    "text": {
+      "hy": "Հաշվետվության մեջ գրված է GROUP BY ROLLUP (country, city)։ Ո՞ր գումարները չեն լինի արդյունքում։",
+      "ru": "В отчёте используется GROUP BY ROLLUP (country, city). Каких итогов не будет в результате?",
+      "en": "A report uses GROUP BY ROLLUP (country, city). Which totals will not be in the result?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ըստ երկրի",
+          "ru": "По каждой стране",
+          "en": "For each country"
+        },
+        "why": {
+          "hy": "Սա մանրամասն տողերին հաջորդող մակարդակն է։",
+          "ru": "Это уровень сразу после подробных строк.",
+          "en": "This is the level after the detailed rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ըստ քաղաքի անվան՝ անկախ երկրից",
+          "ru": "По каждому названию города независимо от страны",
+          "en": "For each city name, regardless of country"
+        },
+        "correct": true,
+        "why": {
+          "hy": "ROLLUP-ը սյուները հանում է աջից ձախ, ուստի city-ն մենակ երբեք չի մնում։ Դրա համար պետք է CUBE կամ GROUPING SETS։",
+          "ru": "ROLLUP убирает столбцы справа налево, поэтому city один не остаётся. Для этого нужен CUBE или GROUPING SETS.",
+          "en": "ROLLUP removes columns from right to left, so city never stays alone. For this you need CUBE or GROUPING SETS."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բոլոր երկրների միասին",
+          "ru": "По всем странам вместе",
+          "en": "For all countries together"
+        },
+        "why": {
+          "hy": "ROLLUP-ի վերջին մակարդակը միշտ ընդհանուր գումարն է։",
+          "ru": "Последний уровень ROLLUP — всегда общий итог.",
+          "en": "The last level of ROLLUP is always the grand total."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ըստ երկրի և քաղաքի զույգի",
+          "ru": "По каждой паре «страна и город»",
+          "en": "For each pair of country and city"
+        },
+        "why": {
+          "hy": "Սրանք սովորական խմբերն են, դրանք միշտ կան։",
+          "ru": "Это обычные группы, они есть всегда.",
+          "en": "These are the ordinary groups, they are always there."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-03",
+    "ref": "4.4.1#rollup",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/constructs/group-by-cube",
+    "text": {
+      "hy": "Քանի՞ խմբավորում կհաշվի GROUP BY CUBE (year, region, product)-ը։",
+      "ru": "Сколько группировок посчитает GROUP BY CUBE (year, region, product)?",
+      "en": "How many grouping sets does GROUP BY CUBE (year, region, product) calculate?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "3",
+          "ru": "3",
+          "en": "3"
+        },
+        "why": {
+          "hy": "Ամեն սյան համար մեկ խմբավորում կտար GROUPING SETS (year, region, product)-ը։",
+          "ru": "По одной группировке на столбец даёт GROUPING SETS (year, region, product).",
+          "en": "One set for each column would be GROUPING SETS (year, region, product)."
+        }
+      },
+      {
+        "text": {
+          "hy": "4",
+          "ru": "4",
+          "en": "4"
+        },
+        "why": {
+          "hy": "Այդքան տալիս է ROLLUP-ը՝ N + 1։",
+          "ru": "Столько даёт ROLLUP: N + 1.",
+          "en": "That is the number for ROLLUP: N + 1."
+        }
+      },
+      {
+        "text": {
+          "hy": "6",
+          "ru": "6",
+          "en": "6"
+        },
+        "why": {
+          "hy": "CUBE-ը ներառում է նաև բոլոր սյուներով խումբը և ընդհանուր գումարը։",
+          "ru": "CUBE включает ещё группировку по всем столбцам и общий итог.",
+          "en": "CUBE also includes the group with all columns and the grand total."
+        }
+      },
+      {
+        "text": {
+          "hy": "8",
+          "ru": "8",
+          "en": "8"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Երեք սյան բոլոր համադրությունները՝ 2-ի 3 աստիճան։",
+          "ru": "Все сочетания трёх столбцов: 2 в степени 3.",
+          "en": "All combinations of three columns: 2 to the power of 3."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-04",
+    "ref": "4.4.1#window",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/functions-window-using",
+    "text": {
+      "hy": "Հաշվետվության մեջ պետք են բոլոր պատվերները, և ամեն մեկի կողքին՝ դրա տարածքի բոլոր պատվերների գումարը։ Ո՞ր արտահայտությունը կտա այդ գումարը։",
+      "ru": "В отчёте нужны все заказы, и рядом с каждым — сумма всех заказов его региона. Какое выражение даст эту сумму?",
+      "en": "A report must show every order and, next to it, the total of all orders in its region. Which expression gives this total?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "SUM(amount) OVER (PARTITION BY region)",
+          "ru": "SUM(amount) OVER (PARTITION BY region)",
+          "en": "SUM(amount) OVER (PARTITION BY region)"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Window ֆունկցիան հաշվում է տարածքի գումարը և պահում բոլոր պատվերները։",
+          "ru": "Оконная функция считает сумму по региону и сохраняет каждый заказ.",
+          "en": "A window function calculates the total of the region and keeps every order."
+        }
+      },
+      {
+        "text": {
+          "hy": "SUM(amount) և GROUP BY region",
+          "ru": "SUM(amount) и GROUP BY region",
+          "en": "SUM(amount) with GROUP BY region"
+        },
+        "why": {
+          "hy": "Ամեն տարածքից կմնար միայն մեկ տող։",
+          "ru": "Останется только одна строка на регион.",
+          "en": "Only one row per region would remain."
+        }
+      },
+      {
+        "text": {
+          "hy": "SUM(amount) OVER (ORDER BY region)",
+          "ru": "SUM(amount) OVER (ORDER BY region)",
+          "en": "SUM(amount) OVER (ORDER BY region)"
+        },
+        "why": {
+          "hy": "Սա տարածքներով աճող գումար է, ոչ թե մեկ տարածքի գումարը։",
+          "ru": "Это нарастающий итог по регионам, а не сумма одного региона.",
+          "en": "This is a running total over regions, not the total of one region."
+        }
+      },
+      {
+        "text": {
+          "hy": "SUM(amount) և GROUP BY ROLLUP (region)",
+          "ru": "SUM(amount) и GROUP BY ROLLUP (region)",
+          "en": "SUM(amount) with GROUP BY ROLLUP (region)"
+        },
+        "why": {
+          "hy": "Այն նույնպես միավորում է տողերը և ավելացնում ընդհանուր գումար։",
+          "ru": "Он тоже сворачивает строки и добавляет общий итог.",
+          "en": "It also collapses the rows and adds a grand total."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-05",
+    "ref": "4.4.1#window",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/lag",
+    "text": {
+      "hy": "Ամեն ամսվա համար պետք է նախորդ ամսվա հետ տարբերությունը՝ առանց աղյուսակն ինքն իր հետ միացնելու։ Ո՞ր ֆունկցիան կօգնի։",
+      "ru": "Для каждого месяца нужна разница с предыдущим, без соединения таблицы с самой собой. Какая функция поможет?",
+      "en": "For each month you need the difference from the previous month, without joining the table to itself. Which function helps?"
+    },
+    "options": [
+      {
+        "text": "RANK",
+        "why": {
+          "hy": "Այն տալիս է տողի տեղը, ոչ թե ուրիշ տողի արժեքը։",
+          "ru": "Она возвращает место строки, а не значение из другой строки.",
+          "en": "It returns the place of a row, not a value from another row."
+        }
+      },
+      {
+        "text": "LEAD",
+        "why": {
+          "hy": "Այն արժեքը վերցնում է հաջորդ տողից։",
+          "ru": "Она берёт значение из следующей строки.",
+          "en": "It takes a value from the following row."
+        }
+      },
+      {
+        "text": "LAG",
+        "correct": true,
+        "why": {
+          "hy": "Այն արժեքը վերցնում է նախորդ տողից՝ քո նշած հերթականությամբ։",
+          "ru": "Она возвращает значение из предыдущей строки в заданном порядке.",
+          "en": "It returns a value from the previous row in the order you set."
+        }
+      },
+      {
+        "text": "FIRST_VALUE",
+        "why": {
+          "hy": "Այն միշտ տալիս է frame-ի առաջին տողի արժեքը։",
+          "ru": "Она всегда возвращает значение первой строки рамки.",
+          "en": "It always returns the value of the first row of the frame."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-06",
+    "ref": "4.4.1#frame",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions-window-syntax",
+    "text": {
+      "hy": "SUM(amount) OVER (ORDER BY day)-ը նույն օրվա երկու տողի համար նույն աճող գումարն է տալիս։ Ինչո՞ւ։",
+      "ru": "SUM(amount) OVER (ORDER BY day) возвращает одинаковый нарастающий итог для двух строк одного дня. Почему?",
+      "en": "SUM(amount) OVER (ORDER BY day) returns the same running total for two rows of the same day. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Առանց PARTITION BY-ի բոլոր տողերը մեկ արժեք ունեն",
+          "ru": "Без PARTITION BY у всех строк одно значение",
+          "en": "Without PARTITION BY all rows get one value"
+        },
+        "why": {
+          "hy": "ORDER BY-ով գումարն, այնուամենայնիվ, աճում է օրից օր։",
+          "ru": "С ORDER BY итог всё равно растёт от дня к дню.",
+          "en": "With ORDER BY the total still grows from day to day."
+        }
+      },
+      {
+        "text": {
+          "hy": "Լռելյայն frame-ը RANGE է, և հավասար արժեքները միասին են մտնում դրա մեջ",
+          "ru": "Рамка по умолчанию — RANGE, и равные значения попадают в неё вместе",
+          "en": "The default frame is RANGE, and equal values enter it together"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մեկ առ մեկ հաշվելու համար գրիր ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW։",
+          "ru": "Чтобы считать по одной строке, напишите ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW.",
+          "en": "To count row by row, write ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW."
+        }
+      },
+      {
+        "text": {
+          "hy": "SUM-ը հեռացնում է կրկնվող տողերը",
+          "ru": "SUM убирает повторяющиеся строки",
+          "en": "SUM removes duplicate rows"
+        },
+        "why": {
+          "hy": "SUM-ը գումարում է բոլոր տողերը, եթե DISTINCT չես գրել։",
+          "ru": "SUM складывает все строки, если не написать DISTINCT.",
+          "en": "SUM adds up all rows unless you write DISTINCT."
+        }
+      },
+      {
+        "text": {
+          "hy": "Լռելյայն frame-ը ամբողջ խումբն է",
+          "ru": "Рамка по умолчанию — вся группа",
+          "en": "The default frame is the whole partition"
+        },
+        "why": {
+          "hy": "Այդ դեպքում բոլոր օրերի գումարը նույնը կլիներ։ ORDER BY-ով SUM-ի frame-ն ավարտվում է ընթացիկ տողով։",
+          "ru": "Тогда итог был бы одинаковым для всех дней. Для SUM с ORDER BY рамка заканчивается текущей строкой.",
+          "en": "Then all days would have the same total. For SUM with ORDER BY the frame ends at the current row."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-07",
+    "ref": "4.4.1#rank",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/dense_rank",
+    "text": {
+      "hy": "Գներն են 100, 80, 80 և 50։ 50-ով տողը պետք է ստանա 3 համարը։ Ո՞ր ֆունկցիան կօգտագործես ORDER BY price DESC-ի հետ։",
+      "ru": "Цены: 100, 80, 80 и 50. Строка с ценой 50 должна получить номер 3. Какую функцию взять с ORDER BY price DESC?",
+      "en": "Prices are 100, 80, 80 and 50. The row with 50 must get number 3. Which function do you use with ORDER BY price DESC?"
+    },
+    "options": [
+      {
+        "text": "ROW_NUMBER",
+        "why": {
+          "hy": "Այն բոլոր տողերը հերթով է համարակալում, և այս տողը կստանա 4։",
+          "ru": "Она нумерует все строки подряд, и эта строка получит 4.",
+          "en": "It numbers all rows in turn, so this row gets 4."
+        }
+      },
+      {
+        "text": "RANK",
+        "why": {
+          "hy": "Երկու հավասար գինը զբաղեցնում են 2 և 3 տեղերը, ուստի հաջորդը 4 է։",
+          "ru": "Две равные цены занимают места 2 и 3, поэтому следующая — 4.",
+          "en": "Two equal prices take places 2 and 3, so the next one is 4."
+        }
+      },
+      {
+        "text": "NTILE",
+        "why": {
+          "hy": "Այն տողերը բաժանում է նշված քանակով խմբերի։",
+          "ru": "Она делит строки на заданное число групп.",
+          "en": "It divides rows into a given number of groups."
+        }
+      },
+      {
+        "text": "DENSE_RANK",
+        "correct": true,
+        "why": {
+          "hy": "Հավասար գները կիսում են 2 համարը, և դրանցից հետո բաց չկա։",
+          "ru": "Равные цены делят номер 2, и после них нет пропуска.",
+          "en": "Equal prices share number 2, and there is no gap after them."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-08",
+    "ref": "4.4.1#rank",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/constructs/qualify",
+    "text": {
+      "hy": "Կրկնակի բեռնումից հետո events աղյուսակում ամեն իրադարձության մի քանի տարբերակ կա։ Ո՞ր հարցումը կտա միայն վերջինը։",
+      "ru": "После повторной загрузки в таблице events по несколько версий каждого события. Какой запрос вернёт только последнюю?",
+      "en": "After a repeated load, the table events contains several versions of each event. Which query returns only the latest version?"
+    },
+    "options": [
+      {
+        "text": "SELECT * FROM events WHERE ROW_NUMBER() OVER (PARTITION BY id ORDER BY loaded_at DESC) = 1;",
+        "why": {
+          "hy": "WHERE-ում window ֆունկցիա գրել չի կարելի. այն ավելի ուշ է հաշվվում։",
+          "ru": "В WHERE оконную функцию использовать нельзя: она вычисляется позже.",
+          "en": "A window function can’t be used in WHERE: it is calculated later."
+        }
+      },
+      {
+        "text": "SELECT * FROM events QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY loaded_at DESC) = 1;",
+        "correct": true,
+        "why": {
+          "hy": "QUALIFY-ը զտում է window ֆունկցիայի արդյունքով, և ենթահարցում պետք չէ։",
+          "ru": "QUALIFY фильтрует по результату оконной функции, и подзапрос не нужен.",
+          "en": "QUALIFY filters by the result of the window function, and no subquery is needed."
+        }
+      },
+      {
+        "text": "SELECT DISTINCT * FROM events ORDER BY loaded_at DESC;",
+        "why": {
+          "hy": "Տարբերակների loaded_at-ը տարբեր է, ուստի DISTINCT-ը կթողնի բոլորը։",
+          "ru": "Версии отличаются loaded_at, поэтому DISTINCT оставит все.",
+          "en": "The versions differ in loaded_at, so DISTINCT keeps all of them."
+        }
+      },
+      {
+        "text": "SELECT * FROM events HAVING MAX(loaded_at);",
+        "why": {
+          "hy": "HAVING-ը զտում է խմբերը GROUP BY-ից հետո, ոչ թե տող է ընտրում։",
+          "ru": "HAVING фильтрует группы после GROUP BY, а не выбирает строку.",
+          "en": "HAVING filters groups after GROUP BY and doesn’t choose a row."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-09",
+    "ref": "4.4.1#estimate",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-approximate-cardinality",
+    "text": {
+      "hy": "Dashboard-ը ցույց է տալիս եզակի այցելուների քանակը միլիարդավոր տողերից։ Մոտ 2% սխալն ընդունելի է, բայց հարցումը պետք է քիչ հիշողություն օգտագործի։ Ի՞նչ կընտրես։",
+      "ru": "На дашборде показано число уникальных посетителей по миллиардам строк. Погрешность около 2% допустима, но запрос должен занимать меньше памяти. Что выбрать?",
+      "en": "A dashboard shows the number of unique visitors over billions of rows. An error of about 2% is acceptable, but the query must use less memory. What do you choose?"
+    },
+    "options": [
+      {
+        "text": "COUNT(DISTINCT visitor_id)",
+        "why": {
+          "hy": "Այն ճշգրիտ է, բայց այսքան տվյալի վրա շատ հիշողություն է պահանջում։",
+          "ru": "Он точный, но на таком объёме требует много памяти.",
+          "en": "It is exact, but on such a volume it needs a lot of memory."
+        }
+      },
+      {
+        "text": "APPROX_TOP_K(visitor_id)",
+        "why": {
+          "hy": "Այն տալիս է ամենահաճախ արժեքները, ոչ թե դրանց քանակը։",
+          "ru": "Она возвращает самые частые значения, а не их количество.",
+          "en": "It returns the most frequent values, not their number."
+        }
+      },
+      {
+        "text": "APPROX_COUNT_DISTINCT(visitor_id)",
+        "correct": true,
+        "why": {
+          "hy": "Այն օգտագործում է HyperLogLog, որի միջին սխալը մոտ 1,6% է։",
+          "ru": "Она использует HyperLogLog со средней погрешностью около 1,6%.",
+          "en": "It uses HyperLogLog with an average error of about 1.6%."
+        }
+      },
+      {
+        "text": "APPROX_PERCENTILE(visitor_id, 0.98)",
+        "why": {
+          "hy": "Այն գնահատում է թվերի percentile-ը։",
+          "ru": "Она оценивает перцентиль чисел.",
+          "en": "It estimates a percentile of numbers."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-10",
+    "ref": "4.4.1#estimate",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-approximate-cardinality",
+    "text": {
+      "hy": "Ամեն գիշեր հաշվում ես օրվա եզակի հաճախորդներին։ Ամսվա վերջում պետք են ամսվա եզակի հաճախորդները՝ առանց բոլոր տողերը նորից կարդալու։ Ի՞նչ պահել ամեն գիշեր։",
+      "ru": "Каждую ночь вы считаете уникальных клиентов за день. В конце месяца нужны уникальные клиенты за месяц, но без повторного чтения всех строк. Что сохранять каждую ночь?",
+      "en": "Every night you calculate unique clients for the day. At the end of the month you need unique clients for the month, without reading all rows again. What do you store each night?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "HLL_ACCUMULATE-ի վիճակը, որ հետո միավորես",
+          "ru": "Состояние из HLL_ACCUMULATE, чтобы потом объединить",
+          "en": "The state from HLL_ACCUMULATE, to combine it later"
+        },
+        "correct": true,
+        "why": {
+          "hy": "HLL_COMBINE-ը միավորում է օրական վիճակները, իսկ HLL_ESTIMATE-ը տալիս է թիվը։",
+          "ru": "HLL_COMBINE объединяет дневные состояния, а HLL_ESTIMATE даёт число.",
+          "en": "HLL_COMBINE merges the daily states, and HLL_ESTIMATE gives the number."
+        }
+      },
+      {
+        "text": {
+          "hy": "COUNT(DISTINCT client_id)-ի արդյունքը, որ գումարես օրերը",
+          "ru": "Результат COUNT(DISTINCT client_id), чтобы сложить дни",
+          "en": "The result of COUNT(DISTINCT client_id), to add up the days"
+        },
+        "why": {
+          "hy": "Տասը օր եկած հաճախորդը կհաշվվի տասը անգամ։",
+          "ru": "Клиент, приходивший десять дней, посчитается десять раз.",
+          "en": "A client who came on ten days would be counted ten times."
+        }
+      },
+      {
+        "text": {
+          "hy": "APPROX_COUNT_DISTINCT-ի արդյունքը, որ գումարես օրերը",
+          "ru": "Результат APPROX_COUNT_DISTINCT, чтобы сложить дни",
+          "en": "The result of APPROX_COUNT_DISTINCT, to add up the days"
+        },
+        "why": {
+          "hy": "Սա էլ պատրաստի թիվ է, իսկ թվերը գումարելիս նույն հաճախորդները կրկնվում են։",
+          "ru": "Это тоже готовое число, а при сложении чисел клиенты повторяются.",
+          "en": "This is also a ready number, and adding numbers counts the same clients again."
+        }
+      },
+      {
+        "text": {
+          "hy": "MINHASH-ի վիճակը, որ համեմատես օրերը",
+          "ru": "Состояние MINHASH, чтобы сравнить дни",
+          "en": "A MINHASH state, to compare the days"
+        },
+        "why": {
+          "hy": "Այն գնահատում է բազմությունների նմանությունը, ոչ թե արժեքների քանակը։",
+          "ru": "Он оценивает сходство наборов, а не количество значений.",
+          "en": "It estimates how similar two sets are, not how many values they have."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-11",
+    "ref": "4.4.1#sample",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/constructs/sample",
+    "text": {
+      "hy": "SAMPLE SYSTEM-ի մասին ո՞ր երկու պնդումն է ճիշտ։",
+      "ru": "Какие два утверждения о SAMPLE SYSTEM верны?",
+      "en": "Which two statements about SAMPLE SYSTEM are true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սա լռելյայն եղանակն է",
+          "ru": "Это способ по умолчанию",
+          "en": "It is the default method"
+        },
+        "why": {
+          "hy": "Լռելյայն BERNOULLI-ն է։",
+          "ru": "По умолчанию используется BERNOULLI.",
+          "en": "The default is BERNOULLI."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ընտրում է տողերի ամբողջ բլոկներ",
+          "ru": "Он выбирает целые блоки строк",
+          "en": "It chooses whole blocks of rows"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սովորաբար բլոկը մեկ micro-partition է։",
+          "ru": "Обычно блок — это одна micro-partition.",
+          "en": "Usually a block is one micro-partition."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն կարող է տալ ճիշտ 1000 տող, եթե խնդրես",
+          "ru": "Он может вернуть ровно 1000 строк по запросу",
+          "en": "It can return exactly 1,000 rows on request"
+        },
+        "why": {
+          "hy": "Տողերի ճիշտ քանակ նշվում է միայն BERNOULLI-ով։",
+          "ru": "Точное число строк задаётся только с BERNOULLI.",
+          "en": "A fixed number of rows works only with BERNOULLI."
+        }
+      },
+      {
+        "text": {
+          "hy": "Փոքր աղյուսակի վրա նմուշը կարող է շեղված լինել",
+          "ru": "На маленькой таблице выборка может быть перекошена",
+          "en": "On a small table the sample can be biased"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բլոկները քիչ են, և ամեն մեկը շատ է ազդում արդյունքի վրա։",
+          "ru": "Блоков мало, и каждый сильно влияет на результат.",
+          "en": "There are few blocks, so each one strongly affects the result."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սովորաբար այն BERNOULLI-ից դանդաղ է",
+          "ru": "Обычно он медленнее BERNOULLI",
+          "en": "It is usually slower than BERNOULLI"
+        },
+        "why": {
+          "hy": "Հաճախ այն ավելի արագ է, որովհետև ամեն տողն առանձին չի ընտրում։",
+          "ru": "Часто он быстрее, потому что не выбирает каждую строку отдельно.",
+          "en": "It is often faster, because it doesn’t choose each row separately."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-12",
+    "ref": "4.4.2#types",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/data-types-semistructured",
+    "text": {
+      "hy": "Որքա՞ն է մեկ VARIANT արժեքի առավելագույն չափը՝ առանց սեղմման։",
+      "ru": "Каков максимальный размер одного значения VARIANT без сжатия?",
+      "en": "What is the maximum size of one VARIANT value, uncompressed?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "16 ՄԲ",
+          "ru": "16 МБ",
+          "en": "16 MB"
+        },
+        "why": {
+          "hy": "Սա հին սահմանն է, այն դեռ հանդիպում է հին նյութերում։",
+          "ru": "Это прежний предел, он ещё встречается в старых материалах.",
+          "en": "This is the old limit, you can still find it in old materials."
+        }
+      },
+      {
+        "text": {
+          "hy": "50 ՄԲ",
+          "ru": "50 МБ",
+          "en": "50 MB"
+        },
+        "why": {
+          "hy": "50-ից 500 ՄԲ-ը micro-partition-ի չափն է մինչև սեղմումը։",
+          "ru": "От 50 до 500 МБ — это размер micro-partition до сжатия.",
+          "en": "From 50 to 500 MB is the size of a micro-partition before compression."
+        }
+      },
+      {
+        "text": {
+          "hy": "128 ՄԲ",
+          "ru": "128 МБ",
+          "en": "128 MB"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Գործնականում մի քիչ պակաս, որովհետև մի մասը գնում է ներքին կարիքների վրա։",
+          "ru": "На практике чуть меньше, потому что часть уходит на служебные данные.",
+          "en": "In practice a little less, because part of it goes to overhead."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սահման չկա",
+          "ru": "Предела нет",
+          "en": "There is no limit"
+        },
+        "why": {
+          "hy": "Սահման կա, և ավելի մեծ փաստաթղթերը պետք է բաժանել մինչև բեռնելը։",
+          "ru": "Предел есть, и более крупные документы нужно разделить до загрузки.",
+          "en": "There is a limit, and larger documents have to be split before loading."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-13",
+    "ref": "4.4.2#types",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/try_parse_json",
+    "text": {
+      "hy": "Տեքստային սյունում JSON կա, բայց որոշ տողեր վնասված են։ Հարցումը չպետք է կանգնի, իսկ վնասված տողերը պետք է տան NULL։ Ո՞ր ֆունկցիան կօգտագործես։",
+      "ru": "В текстовом столбце лежит JSON, но часть строк повреждена. Запрос не должен остановиться, а повреждённые строки должны дать NULL. Какую функцию взять?",
+      "en": "A text column contains JSON, but some rows are damaged. The query must not stop, and damaged rows must give NULL. Which function do you use?"
+    },
+    "options": [
+      {
+        "text": "PARSE_JSON",
+        "why": {
+          "hy": "Այն կկանգնեցնի հարցումն առաջին սխալ տողի վրա։",
+          "ru": "Она остановит запрос на первой некорректной строке.",
+          "en": "It stops the query at the first invalid row."
+        }
+      },
+      {
+        "text": "TRY_PARSE_JSON",
+        "correct": true,
+        "why": {
+          "hy": "Այն անում է նույնը, ինչ PARSE_JSON-ը, բայց սխալի փոխարեն տալիս է NULL։",
+          "ru": "Она делает то же, что PARSE_JSON, но вместо ошибки возвращает NULL.",
+          "en": "It does the same as PARSE_JSON but returns NULL instead of an error."
+        }
+      },
+      {
+        "text": "TO_VARIANT",
+        "why": {
+          "hy": "Այն տեքստը դնում է VARIANT-ի մեջ որպես տող, բայց չի վերլուծում։",
+          "ru": "Она помещает текст в VARIANT как строку, но не разбирает его.",
+          "en": "It wraps the text in a VARIANT as a string and doesn’t parse it."
+        }
+      },
+      {
+        "text": "IS_NULL_VALUE",
+        "why": {
+          "hy": "Այն ստուգում է՝ արդյոք արժեքը JSON null է։",
+          "ru": "Она проверяет, является ли значение JSON null.",
+          "en": "It checks whether a value is a JSON null."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-14",
+    "ref": "4.4.2#path",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-semistructured",
+    "text": {
+      "hy": "VARIANT տիպի src սյունում կա {\"customer\": {\"name\": \"Anna\"}}։ Ի՞նչ կտա SELECT SRC:Customer.name-ը։",
+      "ru": "В столбце src типа VARIANT лежит {\"customer\": {\"name\": \"Anna\"}}. Что вернёт SELECT SRC:Customer.name?",
+      "en": "A VARIANT column src holds {\"customer\": {\"name\": \"Anna\"}}. What does SELECT SRC:Customer.name return?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "NULL",
+          "ru": "NULL",
+          "en": "NULL"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բանալիներում մեծատառը կարևոր է, իսկ Customer բանալի փաստաթղթում չկա։",
+          "ru": "В ключах важен регистр, а ключа Customer в документе нет.",
+          "en": "Keys are case-sensitive, and there is no key Customer in the document."
+        }
+      },
+      {
+        "text": {
+          "hy": "\"Anna\"՝ կրկնակի չակերտներով",
+          "ru": "\"Anna\" в двойных кавычках",
+          "en": "\"Anna\" in double quotes"
+        },
+        "why": {
+          "hy": "Այդպես կտար src:customer.name-ը։",
+          "ru": "Так вернул бы src:customer.name.",
+          "en": "This would be the result of src:customer.name."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ՝ այդպիսի սյուն չկա",
+          "ru": "Ошибка: нет такого столбца",
+          "en": "An error about a missing column"
+        },
+        "why": {
+          "hy": "Սյան անվան մեջ մեծատառը կարևոր չէ, ուստի SRC-ն կգտնվի։",
+          "ru": "Регистр в имени столбца не важен, поэтому SRC найдётся.",
+          "en": "The column name isn’t case-sensitive, so SRC is found."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ՝ այդպիսի բանալի չկա",
+          "ru": "Ошибка: нет такого ключа",
+          "en": "An error about a missing key"
+        },
+        "why": {
+          "hy": "Չեղած բանալին տալիս է NULL, ոչ թե սխալ։",
+          "ru": "Отсутствующий ключ даёт NULL, а не ошибку.",
+          "en": "A missing key gives NULL, not an error."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-15",
+    "ref": "4.4.2#path",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-semistructured",
+    "text": {
+      "hy": "SELECT src:city FROM visits հարցումը ցույց է տալիս \"Yerevan\"՝ կրկնակի չակերտներով։ Ինչպե՞ս ստանալ տեքստն առանց չակերտների։",
+      "ru": "SELECT src:city FROM visits показывает \"Yerevan\" в двойных кавычках. Как получить текст без кавычек?",
+      "en": "SELECT src:city FROM visits shows \"Yerevan\" in double quotes. How do you get the text without quotes?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բանալին գրել չակերտներում՝ src:\"city\"",
+          "ru": "Взять ключ в кавычки: src:\"city\"",
+          "en": "Write the key in quotes: src:\"city\""
+        },
+        "why": {
+          "hy": "Բանալու չակերտները բացատով անունների համար են։ Արդյունքը կմնա VARIANT։",
+          "ru": "Кавычки вокруг ключа нужны для имён с пробелами. Результат останется VARIANT.",
+          "en": "Quotes around a key are for names with spaces. The result stays a VARIANT."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլը նորից բեռնել STRIP_OUTER_ARRAY-ով",
+          "ru": "Загрузить файл заново со STRIP_OUTER_ARRAY",
+          "en": "Load the file again with STRIP_OUTER_ARRAY"
+        },
+        "why": {
+          "hy": "Այդ պարամետրը արտաքին զանգվածը բաժանում է տողերի։",
+          "ru": "Этот параметр разбивает внешний массив на строки.",
+          "en": "This option splits an outer array into rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտագործել փակագծեր՝ src['city']",
+          "ru": "Использовать скобки: src['city']",
+          "en": "Use brackets: src['city']"
+        },
+        "why": {
+          "hy": "Դա նույն ուղին է և նույն VARIANT-ը։",
+          "ru": "Это тот же путь и тот же VARIANT.",
+          "en": "It is the same path and the same VARIANT."
+        }
+      },
+      {
+        "text": {
+          "hy": "Փոխել տիպը՝ src:city::STRING",
+          "ru": "Преобразовать тип: src:city::STRING",
+          "en": "Convert the type: src:city::STRING"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Չակերտները ցույց են տալիս, որ արժեքը դեռ VARIANT է։ Տիպը փոխելուց հետո սովորական տեքստ է։",
+          "ru": "Кавычки показывают, что значение ещё VARIANT. После преобразования это обычный текст.",
+          "en": "The quotes show that the value is still a VARIANT. After the conversion it is ordinary text."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-16",
+    "ref": "4.4.2#flatten",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/flatten",
+    "text": {
+      "hy": "raw_orders-ի ամեն տողում մեկ պատվեր է՝ items զանգվածով։ Պետք է մեկ տող ամեն ապրանքի համար՝ պատվերի համարի հետ միասին։ Ի՞նչ օգտագործել։",
+      "ru": "В каждой строке raw_orders лежит заказ с массивом items. Нужна строка на каждый товар вместе с номером заказа. Что использовать?",
+      "en": "Each row of raw_orders holds an order with an array items. You need one row per item, together with the order number. What do you use?"
+    },
+    "options": [
+      {
+        "text": "PIVOT",
+        "why": {
+          "hy": "Այն սյան արժեքները դարձնում է առանձին սյուներ։",
+          "ru": "Он превращает значения столбца в отдельные столбцы.",
+          "en": "It turns values of a column into separate columns."
+        }
+      },
+      {
+        "text": "LATERAL FLATTEN",
+        "correct": true,
+        "why": {
+          "hy": "FLATTEN-ը տալիս է մեկ տող ամեն տարրի համար, իսկ LATERAL-ը կապում է այն պատվերի հետ։",
+          "ru": "FLATTEN возвращает строку на каждый элемент, а LATERAL связывает её с заказом.",
+          "en": "FLATTEN returns a row for each element, and LATERAL connects it with the order."
+        }
+      },
+      {
+        "text": "ARRAY_AGG",
+        "why": {
+          "hy": "Այն հակառակն է անում՝ տողերը հավաքում է զանգվածի մեջ։",
+          "ru": "Она делает обратное: собирает строки в массив.",
+          "en": "It does the opposite: collects rows into an array."
+        }
+      },
+      {
+        "text": "GET_PATH",
+        "why": {
+          "hy": "Այն ուղիով տալիս է մեկ արժեք, ոչ թե տողեր։",
+          "ru": "Она возвращает одно значение по пути, а не набор строк.",
+          "en": "It returns one value by its path, not a set of rows."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-17",
+    "ref": "4.4.2#flatten",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/flatten",
+    "text": {
+      "hy": "items-ը FLATTEN անելուց հետո հաշվետվությունից անհետացան դատարկ զանգվածով պատվերները։ Ինչպե՞ս պահել դրանք։",
+      "ru": "После разворачивания items из отчёта пропали заказы с пустым массивом. Как их сохранить?",
+      "en": "After flattening items, orders with an empty array disappeared from the report. How do you keep them?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ավելացնել RECURSIVE => TRUE",
+          "ru": "Добавить RECURSIVE => TRUE",
+          "en": "Add RECURSIVE => TRUE"
+        },
+        "why": {
+          "hy": "Այն անցնում է ներքին մակարդակներով, բայց դատարկ զանգվածը, այնուամենայնիվ, բաց է թողնում։",
+          "ru": "Он проходит по вложенным уровням, но пустой массив всё равно пропускает.",
+          "en": "It goes deeper into nested levels but still skips an empty array."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելացնել MODE => 'ARRAY'",
+          "ru": "Добавить MODE => 'ARRAY'",
+          "en": "Add MODE => 'ARRAY'"
+        },
+        "why": {
+          "hy": "Այն միայն սահմանափակում է, որ բացվեն զանգվածները։",
+          "ru": "Он лишь ограничивает разворачивание массивами.",
+          "en": "It only limits what is flattened to arrays."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելացնել OUTER => TRUE",
+          "ru": "Добавить OUTER => TRUE",
+          "en": "Add OUTER => TRUE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդ դեպքում դատարկ զանգվածը տալիս է մեկ տող, որտեղ VALUE-ն NULL է։",
+          "ru": "Тогда пустой массив даёт одну строку с NULL в VALUE.",
+          "en": "Then an empty array gives one row with NULL in VALUE."
+        }
+      },
+      {
+        "text": {
+          "hy": "LATERAL-ը փոխարինել CROSS JOIN-ով",
+          "ru": "Заменить LATERAL на CROSS JOIN",
+          "en": "Replace LATERAL with CROSS JOIN"
+        },
+        "why": {
+          "hy": "Եթե աջ կողմում տող չկա, պատվերը նորից կանհետանա։",
+          "ru": "Если справа нет строк, заказ всё равно пропадёт.",
+          "en": "With no rows on the right side, the order would still disappear."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-18",
+    "ref": "4.4.2#flatten",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-semistructured",
+    "text": {
+      "hy": "Ստացել ես անծանոթ JSON՝ շատ ներդրված մակարդակներով, և ուզում ես տեսնել դրա բոլոր բանալիներն ու ուղիները։ Ի՞նչը կօգնի։",
+      "ru": "Вы получили незнакомый JSON со многими уровнями вложенности и хотите увидеть список всех ключей и путей. Что поможет?",
+      "en": "You received unfamiliar JSON with many nested levels and want a list of all its keys and paths. What helps?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "FLATTEN՝ RECURSIVE => TRUE-ով",
+          "ru": "FLATTEN с RECURSIVE => TRUE",
+          "en": "FLATTEN with RECURSIVE => TRUE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն բացում է բոլոր մակարդակները, իսկ KEY և PATH սյուները ցույց են տալիս արժեքի տեղը։",
+          "ru": "Он раскрывает все уровни, а столбцы KEY и PATH показывают, где находится значение.",
+          "en": "It expands every nested level, and the columns KEY and PATH show where each value is."
+        }
+      },
+      {
+        "text": {
+          "hy": "TYPEOF՝ սյան վրա",
+          "ru": "TYPEOF для столбца",
+          "en": "TYPEOF on the column"
+        },
+        "why": {
+          "hy": "Այն կտա ամբողջ արժեքի մեկ տիպը, օրինակ՝ OBJECT։",
+          "ru": "Она вернёт один тип всего значения, например OBJECT.",
+          "en": "It returns one type for the whole value, for example OBJECT."
+        }
+      },
+      {
+        "text": {
+          "hy": "FLATTEN՝ OUTER => TRUE-ով",
+          "ru": "FLATTEN с OUTER => TRUE",
+          "en": "FLATTEN with OUTER => TRUE"
+        },
+        "why": {
+          "hy": "Այն պահում է դատարկ արժեքները, բայց բացում է միայն մեկ մակարդակ։",
+          "ru": "Он сохраняет пустые значения, но раскрывает только один уровень.",
+          "en": "It keeps empty values but expands only one level."
+        }
+      },
+      {
+        "text": {
+          "hy": "DESCRIBE TABLE",
+          "ru": "DESCRIBE TABLE",
+          "en": "DESCRIBE TABLE"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս աղյուսակի սյուները։ JSON-ն այնտեղ ընդամենը մեկ VARIANT սյուն է։",
+          "ru": "Она показывает столбцы таблицы. JSON там — просто один столбец VARIANT.",
+          "en": "It shows the columns of the table. The JSON is only one VARIANT column there."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-19",
+    "ref": "4.4.2#null",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/semistructured-considerations",
+    "text": {
+      "hy": "coupon բանալին կա բոլոր փաստաթղթերում, բայց որոշներում դրա արժեքը null է։ WHERE src:coupon IS NULL-ը ոչինչ չի տալիս։ Ո՞ր պայմանը կտա միայն այդ փաստաթղթերը։",
+      "ru": "Ключ coupon есть в каждом документе, но в некоторых его значение — null. WHERE src:coupon IS NULL ничего не возвращает. Какое условие вернёт только эти документы?",
+      "en": "Every document has the key coupon, but in some of them its value is null. WHERE src:coupon IS NULL returns nothing. Which condition returns only these documents?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "WHERE src:coupon = ''",
+          "ru": "WHERE src:coupon = ''",
+          "en": "WHERE src:coupon = ''"
+        },
+        "why": {
+          "hy": "JSON null-ը դատարկ տեքստ չէ։",
+          "ru": "JSON null — это не пустая строка.",
+          "en": "A JSON null is not an empty string."
+        }
+      },
+      {
+        "text": {
+          "hy": "WHERE src:Coupon IS NULL",
+          "ru": "WHERE src:Coupon IS NULL",
+          "en": "WHERE src:Coupon IS NULL"
+        },
+        "why": {
+          "hy": "Coupon բանալի ընդհանրապես չկա, ուստի պայմանը ճիշտ է ցանկացած փաստաթղթի համար։",
+          "ru": "Ключа Coupon нет вообще, поэтому условие верно для любого документа.",
+          "en": "There is no key Coupon at all, so this is true for every document."
+        }
+      },
+      {
+        "text": {
+          "hy": "WHERE src:coupon = NULL",
+          "ru": "WHERE src:coupon = NULL",
+          "en": "WHERE src:coupon = NULL"
+        },
+        "why": {
+          "hy": "NULL-ի հետ համեմատությունը երբեք TRUE չի տալիս։",
+          "ru": "Сравнение с NULL никогда не даёт TRUE.",
+          "en": "A comparison with NULL never returns TRUE."
+        }
+      },
+      {
+        "text": {
+          "hy": "WHERE src:coupon::STRING IS NULL",
+          "ru": "WHERE src:coupon::STRING IS NULL",
+          "en": "WHERE src:coupon::STRING IS NULL"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տեքստի վերածելիս JSON null-ը դառնում է SQL NULL։",
+          "ru": "Преобразование в строку превращает JSON null в SQL NULL.",
+          "en": "Converting to a string turns a JSON null into a SQL NULL."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-20",
+    "ref": "4.4.2#store",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/semistructured-considerations",
+    "text": {
+      "hy": "VARIANT սյան price դաշտի հարցումները կարդում են ամբողջ փաստաթղթերը, ոչ թե մեկ թաքնված սյուն։ Ո՞ր երկու պատճառն է հնարավոր։",
+      "ru": "Запросы к полю price внутри столбца VARIANT читают документы целиком, а не один скрытый столбец. Какие две причины возможны?",
+      "en": "Queries on the field price inside a VARIANT column read whole documents instead of one hidden column. Which two things can cause this?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Որոշ փաստաթղթերում price-ը թիվ է, մյուսներում՝ տեքստ",
+          "ru": "В одних документах price — число, в других — текст",
+          "en": "In some documents price is a number, and in others it is text"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տարբեր տիպեր ունեցող դաշտը առանձին սյուն չի դառնում։",
+          "ru": "Поле со значениями разных типов не выносится в столбец.",
+          "en": "A field with different types isn’t extracted into a column."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որոշ փաստաթղթեր price բանալի չունեն",
+          "ru": "В части документов нет ключа price",
+          "en": "Some documents have no key price"
+        },
+        "why": {
+          "hy": "Բացակայող արժեքը դրան չի խանգարում։",
+          "ru": "Отсутствующее значение этому не мешает.",
+          "en": "A missing value doesn’t prevent extraction."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որոշ փաստաթղթերում կա \"price\": null",
+          "ru": "В части документов есть \"price\": null",
+          "en": "Some documents contain \"price\": null"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Գոնե մեկ տողում JSON null-ը խանգարում է դրան։ Բեռնելիս օգնում է STRIP_NULL_VALUES-ը։",
+          "ru": "JSON null хотя бы в одной строке этому мешает. При загрузке помогает STRIP_NULL_VALUES.",
+          "en": "A JSON null in at least one row prevents extraction. STRIP_NULL_VALUES helps while loading."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլերը բեռնվել են JSON-ից, ոչ թե Parquet-ից",
+          "ru": "Файлы загружены из JSON, а не из Parquet",
+          "en": "The files were loaded from JSON, not from Parquet"
+        },
+        "why": {
+          "hy": "JSON-ի դաշտերը նույնպես դառնում են առանձին սյուներ։",
+          "ru": "Поля из JSON тоже выносятся в столбцы.",
+          "en": "Fields from JSON are extracted too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գինը կարդացվում է ::NUMBER-ով",
+          "ru": "Цена читается с преобразованием ::NUMBER",
+          "en": "The price is read with the ::NUMBER conversion"
+        },
+        "why": {
+          "hy": "Տիպը փոխվում է կարդալուց հետո և պահելու վրա չի ազդում։",
+          "ru": "Преобразование происходит после чтения и на хранение не влияет.",
+          "en": "The conversion happens after reading and doesn’t affect storage."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-21",
+    "ref": "4.4.2#build",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/object_construct",
+    "text": {
+      "hy": "API-ը ամեն հաճախորդի համար սպասում է մեկ JSON object՝ հաճախորդի համարը և նրա պատվերների համարների զանգվածը։ Ի՞նչ օգտագործել GROUP BY client_id-ով հարցման մեջ։",
+      "ru": "API ждёт по одному объекту JSON на клиента: номер клиента и массив номеров его заказов. Что использовать в запросе с GROUP BY client_id?",
+      "en": "An API expects one JSON object per client: the client number and an array of their order numbers. What do you use in a query with GROUP BY client_id?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "PARSE_JSON և FLATTEN",
+          "ru": "PARSE_JSON и FLATTEN",
+          "en": "PARSE_JSON and FLATTEN"
+        },
+        "why": {
+          "hy": "Դրանք աշխատում են հակառակ ուղղությամբ՝ JSON-ից տողեր։",
+          "ru": "Они работают в обратную сторону: из JSON в строки.",
+          "en": "They work in the other direction: from JSON to rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "TYPEOF և GET",
+          "ru": "TYPEOF и GET",
+          "en": "TYPEOF and GET"
+        },
+        "why": {
+          "hy": "Դրանք կարդում են պատրաստի արժեքներ, ոչ թե նորերն են հավաքում։",
+          "ru": "Они читают готовые значения, а не собирают новые.",
+          "en": "They read ready values and don’t build new ones."
+        }
+      },
+      {
+        "text": {
+          "hy": "OBJECT_CONSTRUCT և ARRAY_AGG",
+          "ru": "OBJECT_CONSTRUCT и ARRAY_AGG",
+          "en": "OBJECT_CONSTRUCT and ARRAY_AGG"
+        },
+        "correct": true,
+        "why": {
+          "hy": "ARRAY_AGG-ը հավաքում է խմբի համարները, իսկ OBJECT_CONSTRUCT-ը ստեղծում է object-ը։",
+          "ru": "ARRAY_AGG собирает номера группы, а OBJECT_CONSTRUCT создаёт объект.",
+          "en": "ARRAY_AGG collects the numbers of the group, and OBJECT_CONSTRUCT makes the object."
+        }
+      },
+      {
+        "text": {
+          "hy": "LISTAGG և TO_VARIANT",
+          "ru": "LISTAGG и TO_VARIANT",
+          "en": "LISTAGG and TO_VARIANT"
+        },
+        "why": {
+          "hy": "LISTAGG-ը տալիս է բաժանարարներով մեկ տեքստ, ոչ թե զանգված։",
+          "ru": "LISTAGG возвращает одну строку с разделителями, а не массив.",
+          "en": "LISTAGG returns one string with separators, not an array."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-22",
+    "ref": "4.4.3#urls",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/get_presigned_url",
+    "text": {
+      "hy": "Գործընկերը Snowflake account չունի, և նա պետք է երկու ժամվա ընթացքում ներբեռնի մեկ ֆայլ քո stage-ից։ Ո՞ր ֆունկցիան կտա հարմար հղում։",
+      "ru": "У партнёра нет аккаунта Snowflake, и ему нужно скачать один файл из вашего stage в течение двух часов. Какая функция даст подходящую ссылку?",
+      "en": "A partner has no Snowflake account and needs to download one file from your stage within two hours. Which function gives a suitable link?"
+    },
+    "options": [
+      {
+        "text": "BUILD_SCOPED_FILE_URL",
+        "why": {
+          "hy": "Scoped URL-ն աշխատում է միայն ստացողի մոտ։",
+          "ru": "Scoped URL работает только у того, кто его получил.",
+          "en": "Only the user who got a scoped URL can use it."
+        }
+      },
+      {
+        "text": "BUILD_STAGE_FILE_URL",
+        "why": {
+          "hy": "File URL-ին պետք է մուտք և stage-ի իրավունք։",
+          "ru": "File URL требует входа и прав на stage.",
+          "en": "A file URL requires signing in and a privilege on the stage."
+        }
+      },
+      {
+        "text": "GET_STAGE_LOCATION",
+        "why": {
+          "hy": "Այն տալիս է stage-ի հասցեն, որը մուտք չի տալիս։",
+          "ru": "Она возвращает адрес stage, а доступа он не даёт.",
+          "en": "It returns the address of the stage, which gives no access."
+        }
+      },
+      {
+        "text": "GET_PRESIGNED_URL",
+        "correct": true,
+        "why": {
+          "hy": "Ֆայլը կբացի ցանկացած մարդ, ով ունի հղումը։ Ժամկետը նշիր 7200 վայրկյան։",
+          "ru": "Файл откроет любой, у кого есть ссылка. Срок задайте 7200 секунд.",
+          "en": "Anyone with the link can open the file. Set 7200 seconds as the lifetime."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-23",
+    "ref": "4.4.3#urls",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/unstructured-intro",
+    "text": {
+      "hy": "Աննան view-ից ստացել է scoped URL և ուղարկել նույն դերն ունեցող գործընկերոջը։ Նա ֆայլը չի կարող բացել։ Ինչո՞ւ։",
+      "ru": "Анна получила из view scoped URL и отправила его коллеге с той же ролью. Коллега не может открыть файл. Почему?",
+      "en": "Anna got a scoped URL from a view and sent it to a colleague with the same role. The colleague can’t open the file. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Scoped URL-ն աշխատում է միայն մեկ անգամ",
+          "ru": "Scoped URL срабатывает только один раз",
+          "en": "A scoped URL works only once"
+        },
+        "why": {
+          "hy": "Այն կարելի է բացել շատ անգամ, մինչև ժամկետը լրանա։",
+          "ru": "Его можно открывать много раз, пока не истёк срок.",
+          "en": "It can be opened many times until it expires."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հղումից կարող է օգտվել միայն նա, ով այն ստացել է",
+          "ru": "Ссылкой может пользоваться только тот, кто её получил",
+          "en": "Only the user who got the link can use it"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Գործընկերը պետք է ինքը հարցում անի view-ին և ստանա իր հղումը։",
+          "ru": "Коллеге нужно самому выполнить запрос к view и получить свою ссылку.",
+          "en": "The colleague should query the view and get their own link."
+        }
+      },
+      {
+        "text": {
+          "hy": "View-ի մուտք ունեցող դերը ֆայլեր բացել չի կարող",
+          "ru": "Роль с доступом к view не может открывать файлы",
+          "en": "A role with access to a view can’t open files"
+        },
+        "why": {
+          "hy": "Կարող է. այդպիսի view-երը հենց դրա համար են։",
+          "ru": "Может: для этого такие view и создают.",
+          "en": "It can: this is what such views are made for."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հղումը պետք է բացել նույն warehouse-ից",
+          "ru": "Ссылку нужно открывать из того же warehouse",
+          "en": "The link has to be opened from the same warehouse"
+        },
+        "why": {
+          "hy": "Հղումը բացելը warehouse-ից կախված չէ։",
+          "ru": "Открытие ссылки не зависит от warehouse.",
+          "en": "Opening a link doesn’t depend on a warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-24",
+    "ref": "4.4.3#share",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/build_scoped_file_url",
+    "text": {
+      "hy": "auditor դերը պետք է բացի միայն reports/ պանակի ֆայլերը և stage-ի իրավունք չստանա։ Ի՞նչ կանես։",
+      "ru": "Роль auditor должна открывать только файлы из папки reports/ и не получать прав на stage. Что сделать?",
+      "en": "The role auditor must open only the files from the folder reports/ and must not get privileges on the stage. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ստեղծել view՝ BUILD_SCOPED_FILE_URL-ով այդ պանակի համար, և տալ դրա SELECT-ը",
+          "ru": "Создать view с BUILD_SCOPED_FILE_URL для этой папки и дать на неё SELECT",
+          "en": "Create a view with BUILD_SCOPED_FILE_URL for this folder and grant SELECT on it"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Stage-ի իրավունքն ունի view-ի տերը, իսկ կարդացողին բավական է SELECT-ը։",
+          "ru": "Права на stage есть у владельца view, а читателю хватает SELECT.",
+          "en": "The owner of the view has the privilege on the stage, and the reader needs only SELECT."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տալ reports/ պանակի READ իրավունքը",
+          "ru": "Дать READ на папку reports/",
+          "en": "Grant READ on the folder reports/"
+        },
+        "why": {
+          "hy": "Իրավունքը տրվում է ամբողջ stage-ի վրա, ոչ թե պանակի։",
+          "ru": "Права даются на весь stage, а не на папку.",
+          "en": "A privilege is given on the whole stage, not on a folder."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տալ directory table-ի SELECT իրավունքը",
+          "ru": "Дать SELECT на directory table",
+          "en": "Grant SELECT on the directory table"
+        },
+        "why": {
+          "hy": "Directory table-ը առանձին օբյեկտ չէ և սեփական իրավունքներ չունի։",
+          "ru": "Directory table — не отдельный объект, и своих прав у неё нет.",
+          "en": "A directory table isn’t a separate object and has no privileges of its own."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տալ BUILD_STAGE_FILE_URL-ի հղումների ցուցակը",
+          "ru": "Передать список ссылок из BUILD_STAGE_FILE_URL",
+          "en": "Give them a list of links from BUILD_STAGE_FILE_URL"
+        },
+        "why": {
+          "hy": "File URL բացելու համար դերին պետք է stage-ի իրավունք։",
+          "ru": "Чтобы открыть file URL, роли нужны права на stage.",
+          "en": "To open a file URL, the role needs a privilege on the stage."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-25",
+    "ref": "4.4.3#share",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/unstructured-data-sharing",
+    "text": {
+      "hy": "Ֆայլերը secure view-ով տալիս ես ուրիշ Snowflake account-ի։ Ո՞ր երկու տեսակի հղումները կարող են օգտագործել ստացողները։",
+      "ru": "Вы передаёте файлы другому аккаунту Snowflake через secure view. Какие два вида ссылок смогут использовать получатели?",
+      "en": "You share files with another Snowflake account through a secure view. Which two kinds of links can consumers use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "File URL",
+          "ru": "File URL",
+          "en": "File URL"
+        },
+        "why": {
+          "hy": "Դրան պետք է քո stage-ի իրավունքը, իսկ ուրիշ account-ը այն ունենալ չի կարող։",
+          "ru": "Он требует прав на ваш stage, а у другого аккаунта их быть не может.",
+          "en": "It requires a privilege on your stage, and another account can’t have it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Scoped URL",
+          "ru": "Scoped URL",
+          "en": "Scoped URL"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն ստեղծվում է, երբ ստացողը հարցում է անում view-ին, և աշխատում է այդ օգտատիրոջ մոտ։",
+          "ru": "Он создаётся, когда получатель обращается к view, и работает у этого пользователя.",
+          "en": "It is created when the consumer queries the view, and works for that user."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլի ուղին stage-ում",
+          "ru": "Путь к файлу в stage",
+          "en": "The path to the file in the stage"
+        },
+        "why": {
+          "hy": "Ուղին ընդամենը տեքստ է։ Այն մուտք չի տալիս։",
+          "ru": "Путь — это просто текст. Доступа он не даёт.",
+          "en": "A path is just text. It gives no access."
+        }
+      },
+      {
+        "text": {
+          "hy": "Pre-signed URL",
+          "ru": "Pre-signed URL",
+          "en": "Pre-signed URL"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն աշխատում է, բայց ֆայլը կբացի ցանկացած մարդ, ով ունի հղումը, ուստի կարճ ժամկետ նշիր։",
+          "ru": "Он работает, но файл откроет любой, у кого есть ссылка, поэтому задайте короткий срок.",
+          "en": "It works, but anyone who has the link can open the file, so set a short lifetime."
+        }
+      },
+      {
+        "text": {
+          "hy": "Directory table-ի FILE_URL սյունը",
+          "ru": "Столбец FILE_URL из directory table",
+          "en": "The FILE_URL column of the directory table"
+        },
+        "why": {
+          "hy": "Սա նույնպես file URL է։",
+          "ru": "Это тоже file URL.",
+          "en": "This is also a file URL."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-26",
+    "ref": "4.4.3#file",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/data-types-unstructured",
+    "text": {
+      "hy": "Stage-ի ֆայլը փոխարինել են ավելի մեծով։ FILE սյան վրա FL_GET_SIZE-ը դեռ հին չափն է տալիս։ Ինչո՞ւ։",
+      "ru": "Файл в stage заменили на более крупный. FL_GET_SIZE для столбца FILE по-прежнему возвращает старый размер. Почему?",
+      "en": "A file in the stage was replaced by a larger one. FL_GET_SIZE on the FILE column still returns the old size. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սյունում պահվում է հին ֆայլի պատճենը",
+          "ru": "В столбце хранится копия старого файла",
+          "en": "The column stores a copy of the old file"
+        },
+        "why": {
+          "hy": "FILE արժեքը պահում է միայն հղում և մետատվյալներ։",
+          "ru": "Значение FILE хранит только ссылку и метаданные.",
+          "en": "A FILE value stores only a reference and metadata."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պետք է վերագործարկել warehouse-ը",
+          "ru": "Нужно перезапустить warehouse",
+          "en": "The warehouse has to be restarted"
+        },
+        "why": {
+          "hy": "Հին արժեքը պահվում է աղյուսակում, ոչ թե warehouse-ի cache-ում։",
+          "ru": "Старое значение хранится в таблице, а не в кеше warehouse.",
+          "en": "The old value is stored in the table, not in the warehouse cache."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արժեքը ֆայլին չի հետևում։ Պետք է նորից կանչել TO_FILE",
+          "ru": "Значение не следит за файлом. Нужно снова вызвать TO_FILE",
+          "en": "The value doesn’t follow the file. Call TO_FILE again"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մետատվյալները պահվել են արժեքը ստեղծելիս։ Նոր TO_FILE-ը դրանք նորից կկարդա։",
+          "ru": "Метаданные сохранены в момент создания значения. Новый вызов TO_FILE прочитает их заново.",
+          "en": "The metadata was saved when the value was created. A new TO_FILE call reads it again."
+        }
+      },
+      {
+        "text": {
+          "hy": "FL_GET_SIZE-ը տալիս է սեղմված չափը",
+          "ru": "FL_GET_SIZE возвращает размер после сжатия",
+          "en": "FL_GET_SIZE returns the compressed size"
+        },
+        "why": {
+          "hy": "Այն տալիս է ֆայլի չափը բայթերով՝ արժեքը ստեղծելու պահի դրությամբ։",
+          "ru": "Она возвращает размер файла в байтах на момент создания значения.",
+          "en": "It returns the size of the file in bytes, as it was when the value was created."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-27",
+    "ref": "4.4.3#process",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/parse-document",
+    "text": {
+      "hy": "Stage-ում հազարավոր PDF պայմանագրեր կան։ Պետք է դրանց տեքստը՝ աղյուսակների և վերնագրերի հետ, առանց սեփական կոդ գրելու։ Ի՞նչ օգտագործել։",
+      "ru": "В stage лежат тысячи договоров в PDF. Нужен их текст вместе с таблицами и заголовками, без собственного кода. Что использовать?",
+      "en": "Thousands of PDF contracts are in a stage. You need their text together with tables and headings, without writing your own code. What do you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "COPY INTO՝ PDF-ի file format-ով",
+          "ru": "COPY INTO с file format для PDF",
+          "en": "COPY INTO with a PDF file format"
+        },
+        "why": {
+          "hy": "Այդպիսի ֆորմատ չկա։ COPY INTO-ն բեռնում է CSV, JSON, Parquet, Avro, ORC և XML։",
+          "ru": "Такого формата нет. COPY INTO загружает CSV, JSON, Parquet, Avro, ORC и XML.",
+          "en": "There is no such format. COPY INTO loads CSV, JSON, Parquet, Avro, ORC and XML."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_TRANSCRIBE",
+          "ru": "AI_TRANSCRIBE",
+          "en": "AI_TRANSCRIBE"
+        },
+        "why": {
+          "hy": "Այն ձայնագրությունների խոսքը դարձնում է տեքստ։",
+          "ru": "Она превращает речь из записей в текст.",
+          "en": "It turns speech from recordings into text."
+        }
+      },
+      {
+        "text": {
+          "hy": "Directory table-ը",
+          "ru": "Directory table",
+          "en": "The directory table"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս ֆայլերի ցուցակը, ոչ թե պարունակությունը։",
+          "ru": "Она показывает список файлов, а не содержимое.",
+          "en": "It shows the list of files, not their content."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_PARSE_DOCUMENT՝ LAYOUT ռեժիմով",
+          "ru": "AI_PARSE_DOCUMENT в режиме LAYOUT",
+          "en": "AI_PARSE_DOCUMENT in LAYOUT mode"
+        },
+        "correct": true,
+        "why": {
+          "hy": "LAYOUT-ը պահում է փաստաթղթի կառուցվածքը։ OCR-ը կտար միայն տեքստ։",
+          "ru": "LAYOUT сохраняет структуру документа. OCR вернул бы только текст.",
+          "en": "LAYOUT keeps the structure of the document. OCR would return only text."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-28",
+    "ref": "4.4.4#scan",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions",
+    "text": {
+      "hy": "Աղյուսակը դասավորված է ամսաթվով։ WHERE d = (SELECT MAX(d) FROM days)-ը կարդում է բոլոր micro-partition-ները, իսկ WHERE d = '2026-12-01'-ը՝ մի քանիսը։ Ինչո՞ւ։",
+      "ru": "Таблица упорядочена по дате. WHERE d = (SELECT MAX(d) FROM days) читает все micro-partitions, а WHERE d = '2026-12-01' — несколько. Почему?",
+      "en": "A table is ordered by date. WHERE d = (SELECT MAX(d) FROM days) reads all micro-partitions, and WHERE d = '2026-12-01' reads a few. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "MAX-ն աշխատում է միայն դասավորված աղյուսակների հետ",
+          "ru": "MAX работает только с отсортированными таблицами",
+          "en": "MAX works only on sorted tables"
+        },
+        "why": {
+          "hy": "MAX-ն աշխատում է ցանկացած աղյուսակի հետ։",
+          "ru": "MAX работает с любой таблицей.",
+          "en": "MAX works with any table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ը ենթահարցումով պայմանը pruning-ի համար չի օգտագործում",
+          "ru": "Snowflake не использует условие с подзапросом для pruning",
+          "en": "Snowflake doesn’t use a condition with a subquery for pruning"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դա այդպես է, նույնիսկ եթե ենթահարցումը մեկ հաստատուն է տալիս։",
+          "ru": "Это верно, даже если подзапрос возвращает одну константу.",
+          "en": "This is true even if the subquery returns one constant."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկրորդ հարցումն արդյունքը վերցնում է cache-ից",
+          "ru": "Второй запрос берёт результат из кеша",
+          "en": "The second query takes the result from cache"
+        },
+        "why": {
+          "hy": "Այդ դեպքում այն ընդհանրապես micro-partition չէր կարդա։",
+          "ru": "Тогда он не читал бы micro-partitions совсем.",
+          "en": "Then it would read no partitions at all."
+        }
+      },
+      {
+        "text": {
+          "hy": "Pruning-ն աշխատում է միայն տեքստի հետ",
+          "ru": "Pruning работает только с текстом",
+          "en": "Pruning works only with text"
+        },
+        "why": {
+          "hy": "Snowflake-ը ամենափոքր և ամենամեծ արժեքները պահում է նաև ամսաթվերի և թվերի համար։",
+          "ru": "Минимум и максимум Snowflake хранит и для дат, и для чисел.",
+          "en": "Snowflake keeps minimum and maximum values for dates and numbers too."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-29",
+    "ref": "4.4.4#join",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-joins",
+    "text": {
+      "hy": "orders-ում ամեն պատվեր մեկ տող է, իսկ payments-ում՝ մի քանի։ Դրանք միացնելուց հետո SUM(orders.amount)-ը շատ մեծ է։ Ո՞րն է ճիշտ լուծումը։",
+      "ru": "В orders одна строка на заказ, а в payments — несколько. После соединения SUM(orders.amount) завышена. Как правильно исправить?",
+      "en": "orders has one row per order, and payments has several rows per order. After joining them, SUM(orders.amount) is too large. What is the right fix?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Օգտագործել SUM(DISTINCT orders.amount)",
+          "ru": "Использовать SUM(DISTINCT orders.amount)",
+          "en": "Use SUM(DISTINCT orders.amount)"
+        },
+        "why": {
+          "hy": "Նույն գումարով երկու տարբեր պատվեր կհաշվվեն որպես մեկը։",
+          "ru": "Два разных заказа с одинаковой суммой посчитаются как один.",
+          "en": "Two different orders with the same amount would be counted as one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Join-ը փոխարինել UNION ALL-ով",
+          "ru": "Заменить соединение на UNION ALL",
+          "en": "Replace the join with UNION ALL"
+        },
+        "why": {
+          "hy": "UNION ALL-ը տողերը դնում է իրար տակ և պատվերները վճարումների հետ չի կապում։",
+          "ru": "UNION ALL ставит строки друг под другом и не сопоставляет заказы с платежами.",
+          "en": "UNION ALL puts rows one under another and doesn’t match orders with payments."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերցնել ավելի մեծ warehouse",
+          "ru": "Взять warehouse побольше",
+          "en": "Take a larger warehouse"
+        },
+        "why": {
+          "hy": "Արդյունքը նույնքան սխալ կլինի, միայն ավելի արագ։",
+          "ru": "Результат останется неверным, просто придёт быстрее.",
+          "en": "The result would be wrong just as before, only faster."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նախ գումարել վճարումներն ըստ պատվերի, հետո միացնել",
+          "ru": "Сначала сложить платежи по заказам, потом соединить",
+          "en": "First add up payments by order, then join"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Երբ երկու կողմում էլ ամեն պատվեր մեկ տող է, join-ը տողերը չի բազմացնում։",
+          "ru": "Когда с обеих сторон по одной строке на заказ, соединение строки не размножает.",
+          "en": "With one row per order on both sides, the join no longer multiplies rows."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-30",
+    "ref": "4.4.4#join",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/merge",
+    "text": {
+      "hy": "MERGE-ը կանգնում է սխալով. թիրախի մեկ տողին համապատասխանում են աղբյուրի մի քանի տող, և բոլորն այն թարմացնում են։ Ի՞նչ անել։",
+      "ru": "MERGE завершается ошибкой: одной строке цели соответствуют несколько строк источника, и все её обновляют. Что делать?",
+      "en": "A MERGE stops with an error: several source rows match one target row, and all of them update it. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղբյուրում թողնել մեկ տող ամեն բանալու համար, օրինակ՝ QUALIFY-ով",
+          "ru": "Оставить в источнике одну строку на ключ, например через QUALIFY",
+          "en": "Leave one row per key in the source, for example with QUALIFY"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդ դեպքում պարզ է, թե որ արժեքը գրել, և արդյունքը միշտ նույնն է։",
+          "ru": "Тогда понятно, какое значение записать, и результат всегда одинаков.",
+          "en": "Then it is clear which value to write, and the result is always the same."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դնել ERROR_ON_NONDETERMINISTIC_MERGE = FALSE, այդ դեպքում կհաղթի վերջին տողը",
+          "ru": "Задать ERROR_ON_NONDETERMINISTIC_MERGE = FALSE, тогда победит последняя строка",
+          "en": "Set ERROR_ON_NONDETERMINISTIC_MERGE = FALSE, then the latest row wins"
+        },
+        "why": {
+          "hy": "Սխալը կվերանա, բայց Snowflake-ը կվերցնի տողերից որևէ մեկը, ոչ թե վերջինը։",
+          "ru": "Ошибка исчезнет, но Snowflake возьмёт любую из строк, а не последнюю.",
+          "en": "The error would disappear, but Snowflake would take any of the rows, not the latest."
+        }
+      },
+      {
+        "text": {
+          "hy": "MERGE-ի վերջում ավելացնել ORDER BY",
+          "ru": "Добавить ORDER BY в конце MERGE",
+          "en": "Add ORDER BY at the end of MERGE"
+        },
+        "why": {
+          "hy": "MERGE-ն այդպիսի մաս չունի։",
+          "ru": "У MERGE нет такой части.",
+          "en": "MERGE has no such clause."
+        }
+      },
+      {
+        "text": {
+          "hy": "MERGE-ը կատարել երկու անգամ",
+          "ru": "Запустить MERGE дважды",
+          "en": "Run the MERGE twice"
+        },
+        "why": {
+          "hy": "Աղբյուրը չի փոխվում, ուստի սխալը կկրկնվի։",
+          "ru": "Источник не меняется, поэтому ошибка повторится.",
+          "en": "The source doesn’t change, so the error repeats."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-31",
+    "ref": "4.4.4#extra",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Հարցումը հունվարի և փետրվարի վաճառքները միացնում է UNION-ով։ Ամեն տող եզակի համար ունի, ուստի կրկնօրինակներ չկան։ Ինչպե՞ս արագացնել այն՝ առանց արդյունքը փոխելու։",
+      "ru": "Запрос объединяет продажи за январь и за февраль через UNION. У каждой строки уникальный номер, поэтому дубликатов нет. Как ускорить его, не меняя результат?",
+      "en": "A query combines sales for January and sales for February with UNION. Every row has a unique number, so there are no duplicates. How do you make it faster without changing the result?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երկու մասում էլ ավելացնել DISTINCT",
+          "ru": "Добавить DISTINCT в обе части",
+          "en": "Add DISTINCT to both parts"
+        },
+        "why": {
+          "hy": "Դա չեղած կրկնօրինակների ևս մեկ որոնում է։",
+          "ru": "Это ещё один поиск дубликатов, которых нет.",
+          "en": "This is one more search for duplicates that don’t exist."
+        }
+      },
+      {
+        "text": {
+          "hy": "UNION-ը փոխարինել INTERSECT-ով",
+          "ru": "Заменить UNION на INTERSECT",
+          "en": "Replace UNION with INTERSECT"
+        },
+        "why": {
+          "hy": "INTERSECT-ը տալիս է միայն ընդհանուր տողերը, այսինքն՝ դատարկ արդյունք։",
+          "ru": "INTERSECT вернёт только общие строки, то есть пустой результат.",
+          "en": "INTERSECT returns only common rows, so the result would be empty."
+        }
+      },
+      {
+        "text": {
+          "hy": "UNION-ը փոխարինել UNION ALL-ով",
+          "ru": "Заменить UNION на UNION ALL",
+          "en": "Replace UNION with UNION ALL"
+        },
+        "correct": true,
+        "why": {
+          "hy": "UNION ALL-ը կրկնօրինակներ չի փնտրում, իսկ այստեղ այդ որոնումն անօգուտ է։",
+          "ru": "UNION ALL не ищет дубликаты, а здесь этот поиск бесполезен.",
+          "en": "UNION ALL skips the search for duplicates, which is useless here."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելացնել LIMIT",
+          "ru": "Добавить LIMIT",
+          "en": "Add LIMIT"
+        },
+        "why": {
+          "hy": "Տողերի մի մասը կկորչի։",
+          "ru": "Часть строк потеряется.",
+          "en": "Some of the rows would be lost."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-32",
+    "ref": "4.4.4#steps",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/queries-cte",
+    "text": {
+      "hy": "Ծանր միջանկյալ արդյունքը պետք է մեկ session-ի հինգ առանձին հարցման, իսկ վաղն այն պետք չի լինի։ Ի՞նչն է ամենից հարմար։",
+      "ru": "Тяжёлый промежуточный результат нужен пяти отдельным запросам в одной сессии, а завтра он уже не понадобится. Что подходит лучше всего?",
+      "en": "A heavy intermediate result is needed by five separate queries in one session, and tomorrow it won’t be needed. What suits best?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "CTE առաջին հարցման մեջ",
+          "ru": "CTE в первом запросе",
+          "en": "A CTE in the first query"
+        },
+        "why": {
+          "hy": "CTE-ն ապրում է միայն իր հարցման մեջ։ Մյուս չորսն այն չեն տեսնի։",
+          "ru": "CTE живёт только внутри своего запроса. Остальные четыре его не увидят.",
+          "en": "A CTE lives only inside its own query. The other four won’t see it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ժամանակավոր աղյուսակ",
+          "ru": "Временная таблица",
+          "en": "A temporary table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Արդյունքը հաշվվում է մեկ անգամ, իսկ աղյուսակը կվերանա session-ի հետ։",
+          "ru": "Результат считается один раз, а таблица исчезнет вместе с сессией.",
+          "en": "The result is calculated once, and the table disappears when the session ends."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սովորական view",
+          "ru": "Обычная view",
+          "en": "An ordinary view"
+        },
+        "why": {
+          "hy": "View-ն պահում է միայն հարցումը, և ծանր հաշվարկը կարող է ամեն անգամ նորից կատարվել։",
+          "ru": "View хранит только запрос, и тяжёлый расчёт может выполняться каждый раз.",
+          "en": "A view stores only the query, so the heavy calculation may run again each time."
+        }
+      },
+      {
+        "text": {
+          "hy": "Dynamic table՝ մեկ րոպե ուշացումով",
+          "ru": "Dynamic table с отставанием в одну минуту",
+          "en": "A dynamic table with a lag of one minute"
+        },
+        "why": {
+          "hy": "Այն կշարունակի թարմացվել և գումար արժենալ, նույնիսկ երբ արդեն պետք չէ։",
+          "ru": "Она продолжит обновляться и стоить денег, даже когда уже не нужна.",
+          "en": "It would keep refreshing and costing money even after it is no longer needed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-33",
+    "ref": "4.4.4#explain",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/explain",
+    "text": {
+      "hy": "Նախքան հարցումը կատարելը ուզում ես տեսնել, թե այն քանի micro-partition կարող է կարդալ։ Բոլոր warehouse-ները կանգնած են, և չես ուզում դրանք միացնել։ Ի՞նչը կօգնի։",
+      "ru": "До запуска запроса вы хотите узнать, сколько micro-partitions он может прочитать. Все warehouses остановлены, и запускать их вы не хотите. Что поможет?",
+      "en": "Before running a query, you want to see how many micro-partitions it may read. All warehouses are suspended, and you don’t want to start them. What helps?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Query Profile-ը",
+          "ru": "Query Profile",
+          "en": "Query Profile"
+        },
+        "why": {
+          "hy": "Այն հասանելի է միայն հարցումը սկսվելուց հետո։",
+          "ru": "Он доступен, только когда запрос уже запущен.",
+          "en": "It is available only after the query has started."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նույն հարցումը LIMIT 1-ով",
+          "ru": "Тот же запрос с LIMIT 1",
+          "en": "The same query with LIMIT 1"
+        },
+        "why": {
+          "hy": "Հարցումն իսկապես կկատարվի, և դրան warehouse է պետք։",
+          "ru": "Запрос действительно выполнится, и ему нужен warehouse.",
+          "en": "The query would really run, so it needs a warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "SAMPLE (1) հարցման մեջ",
+          "ru": "SAMPLE (1) в запросе",
+          "en": "SAMPLE (1) in the query"
+        },
+        "why": {
+          "hy": "Սա էլ իսկական կատարում է warehouse-ի վրա, միայն ուրիշ արդյունքով։",
+          "ru": "Это тоже настоящий запуск на warehouse, только с другим результатом.",
+          "en": "This is also a real run on a warehouse, with a different result."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXPLAIN-ը",
+          "ru": "EXPLAIN",
+          "en": "EXPLAIN"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն կոմպիլացնում է հարցումը՝ առանց կատարելու, և ցույց է տալիս partitionsAssigned-ը։",
+          "ru": "Он компилирует запрос, не выполняя его, и показывает partitionsAssigned.",
+          "en": "It compiles the query without running it and shows partitionsAssigned."
+        }
+      }
+    ]
+  }
+]

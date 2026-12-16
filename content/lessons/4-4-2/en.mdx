@@ -1,0 +1,172 @@
+<Goals>
+- tell apart `VARIANT`, `OBJECT` and `ARRAY`
+- get a value from JSON by its path and convert its type
+- turn an array into rows with `FLATTEN`
+- tell a JSON null from a SQL `NULL`
+</Goals>
+
+<Section id="types" title="Three types for nested data">
+
+In semi-structured data the fields can be nested, and their set can change from record to record. Snowflake loads JSON, Avro, ORC, Parquet and XML without describing the schema first.
+
+| Type | What it holds | Example |
+|---|---|---|
+| `VARIANT` | A value of any type, including the other two | Any of the values below |
+| `OBJECT` | Key and value pairs, like an object in JSON | `{"name": "Anna"}` |
+| `ARRAY` | Elements numbered from 0 | `["white", "black"]` |
+
+Usually the whole document is stored in one `VARIANT` column. One value can take up to 128 MB uncompressed, in practice a little less.
+
+```sql
+CREATE TABLE raw_orders (src VARIANT);
+
+INSERT INTO raw_orders
+  SELECT PARSE_JSON('{"id": 1042, "customer": {"name": "Anna"}}');
+```
+
+`PARSE_JSON` turns text into a `VARIANT` and stops with an error if the text is not valid JSON. `TRY_PARSE_JSON` returns `NULL` instead.
+
+</Section>
+
+<Section id="path" title="The path to a value">
+
+A colon goes after the column name, then keys separated by dots. An array element is taken by its number in square brackets.
+
+```sql
+SELECT src:id::NUMBER            AS order_id,
+       src:customer.name::STRING AS customer,
+       src:items[0].price        AS first_price
+FROM raw_orders;
+```
+
+Keys can also be written in brackets: `src['customer']['name']` is the same path. If a key contains a space or starts with a digit, put it in double quotes: `src:"company name"`.
+
+Try it yourself. Enter a path to this document or take one of the examples.
+
+<PathFinder />
+
+A path always returns a `VARIANT`. So text comes in double quotes until you convert it: `::STRING`. If there is nothing at the path, you get `NULL`, not an error. That is why a typo in a key is easy to miss.
+
+</Section>
+
+<Section id="flatten" title="FLATTEN: an array into rows">
+
+An order has several items, and a report needs a row for each. `FLATTEN` is a table function that returns one row for every element. `LATERAL` lets it use the columns of the table to its left.
+
+```sql
+SELECT r.src:id::NUMBER       AS order_id,
+       i.value:name::STRING   AS item,
+       i.value:price::NUMBER  AS price
+FROM raw_orders r,
+     LATERAL FLATTEN(INPUT => r.src:items) i;
+```
+
+The order number is repeated for each item. `FLATTEN` itself always returns the same six columns:
+
+| Column | What is in it |
+|---|---|
+| `VALUE` | The element itself, as a `VARIANT` |
+| `INDEX` | The number in the array, for an object `NULL` |
+| `KEY` | The key in the object, for an array `NULL` |
+| `PATH` | The path to the element |
+| `THIS` | What is being flattened |
+| `SEQ` | The number of the input record |
+
+Two parameters change the result the most:
+
+- `OUTER => TRUE` keeps the row even if the array is empty or missing. By default such an order disappears.
+- `RECURSIVE => TRUE` goes into all nested levels. It helps to see every key of an unfamiliar document.
+
+For an array inside an array, add a second `FLATTEN` that reads `VALUE` of the first:
+
+```sql
+SELECT i.value:name::STRING AS item, c.value::STRING AS color
+FROM raw_orders r,
+     LATERAL FLATTEN(INPUT => r.src:items) i,
+     LATERAL FLATTEN(INPUT => i.value:colors, OUTER => TRUE) c;
+```
+
+</Section>
+
+<Section id="null" title="Two kinds of null">
+
+JSON has its own `null`. Snowflake keeps it as a separate value, so as not to lose the difference between “the key is there and empty” and “there is no key”. In the document above `coupon` is `null`, and there is no `discount` at all.
+
+| Expression | Result | `IS NULL` |
+|---|---|---|
+| `src:coupon` | JSON null | `FALSE` |
+| `src:discount` | SQL `NULL` | `TRUE` |
+| `src:coupon::STRING` | SQL `NULL` | `TRUE` |
+
+Converting to a string turns a JSON null into an ordinary `NULL`. To check for a JSON null directly, use `IS_NULL_VALUE`.
+
+If nulls in the files mean nothing special, remove them while loading with the file format option `STRIP_NULL_VALUES = TRUE`.
+
+</Section>
+
+<Section id="store" title="Keep in VARIANT or split into columns">
+
+When loading into `VARIANT`, Snowflake extracts as many fields as it can into separate hidden columns, 200 by default. A query on such a field reads only its column. So on regular data with strings and numbers, `VARIANT` is almost as fast as ordinary columns.
+
+A field is not extracted if:
+
+- it has a JSON null in at least one row
+- its values have different types in different rows, for example `1` and `"1"`
+
+Then the whole document has to be read. Move such fields into ordinary columns. The same goes for:
+
+- dates and timestamps: JSON has no such type, so they are stored as text
+- numbers written as text
+- arrays you often filter by
+
+If you don't know yet how the data will be used, Snowflake recommends starting with a `VARIANT` column.
+
+</Section>
+
+<Section id="build" title="From rows back to JSON">
+
+Sometimes you need the reverse: build a document from a table. `OBJECT_CONSTRUCT` makes an object, and `ARRAY_AGG` collects the values of a group into an array.
+
+```sql
+SELECT OBJECT_CONSTRUCT(
+         'client', client_id,
+         'orders', ARRAY_AGG(id) WITHIN GROUP (ORDER BY id)
+       ) AS doc
+FROM orders
+GROUP BY client_id;
+```
+
+`OBJECT_CONSTRUCT` skips pairs where the value is `NULL`. If you need them, use `OBJECT_CONSTRUCT_KEEP_NULL`. `TYPEOF` shows the type of a value inside a `VARIANT`.
+
+</Section>
+
+<Traps>
+- The column name in a path is not case-sensitive, but the keys are. `SRC:customer.name` works, `src:Customer.name` returns `NULL`.
+- Old materials give a limit of 16 MB for `VARIANT`. Now it is 128 MB.
+- Without `OUTER => TRUE` rows with an empty array disappear from the result.
+- `src:coupon IS NULL` doesn't find a JSON null.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="src:customer.name without a conversion returns a value in double quotes.">
+A path returns a `VARIANT`, and text inside it is shown in quotes. `::STRING` removes them.
+</Check>
+
+<Check answer={false} statement="If there is no key with this name in the document, the query stops with an error.">
+The result is a SQL `NULL`. An error appears only when a value can't be converted to the type you asked for.
+</Check>
+
+<Check answer={false} statement="To flatten an array nested in another array, RECURSIVE => TRUE is the only way.">
+Two `FLATTEN` calls are usually clearer: the second reads `VALUE` of the first.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Querying semi-structured data](https://docs.snowflake.com/en/user-guide/querying-semistructured)
+- [Semi-structured data types](https://docs.snowflake.com/en/sql-reference/data-types-semistructured)
+- [FLATTEN](https://docs.snowflake.com/en/sql-reference/functions/flatten)
+- [Considerations for data stored in VARIANT](https://docs.snowflake.com/en/user-guide/semistructured-considerations)
+- [JSON basics tutorial](https://docs.snowflake.com/en/user-guide/tutorials/json-basics-tutorial)
+</Docs>

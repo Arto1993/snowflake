@@ -1,0 +1,1775 @@
+[
+  {
+    "id": "5.1-01",
+    "ref": "5.1.1#stages",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-failsafe",
+    "text": {
+      "hy": "Աղյուսակի տվյալներն արդեն Fail-safe-ում են։ Ո՞վ կարող է դրանք վերականգնել։",
+      "ru": "Данные таблицы уже в Fail-safe. Кто может их восстановить?",
+      "en": "A table’s data is already in Fail-safe. Who can recover it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "ACCOUNTADMIN դերով օգտատերը՝ UNDROP-ով",
+          "ru": "Пользователь с ролью ACCOUNTADMIN через UNDROP",
+          "en": "A user with the ACCOUNTADMIN role, with UNDROP"
+        },
+        "why": {
+          "hy": "UNDROP-ն աշխատում է միայն Time Travel-ի ընթացքում՝ ցանկացած դերի համար։",
+          "ru": "UNDROP работает только во время Time Travel, с любой ролью.",
+          "en": "UNDROP works only during Time Travel, for any role."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն Snowflake-ի աջակցությունը",
+          "ru": "Только поддержка Snowflake",
+          "en": "Only Snowflake Support"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դու դիմում ես բացում, և վերականգնումը կարող է տևել մի քանի ժամից մի քանի օր։",
+          "ru": "Вы открываете обращение, и восстановление может занять от нескольких часов до нескольких дней.",
+          "en": "You open a case, and recovery can take from several hours to several days."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակի տերը՝ AT-ով կամ BEFORE-ով",
+          "ru": "Владелец таблицы через AT или BEFORE",
+          "en": "The table owner, with AT or BEFORE"
+        },
+        "why": {
+          "hy": "Դրանք կարդում են միայն Time Travel-ի պատմությունը։",
+          "ru": "Они читают только историю Time Travel.",
+          "en": "These clauses read only the Time Travel history."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կազմակերպության ադմինիստրատորը",
+          "ru": "Администратор организации",
+          "en": "The organization administrator"
+        },
+        "why": {
+          "hy": "Հաճախորդի կողմից ոչ մի դեր Fail-safe-ի մուտք չունի։",
+          "ru": "Ни у одной роли на стороне клиента нет доступа к Fail-safe.",
+          "en": "No role on the customer’s side has access to Fail-safe."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-02",
+    "ref": "5.1.1#stages",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-cdp-storage-costs",
+    "text": {
+      "hy": "Permanent աղյուսակի Time Travel-ի ժամկետը 30 օր է։ Աղյուսակը ջնջել են։ Քանի՞ օր հետո դրա տվյալներն ընդմիշտ կվերանան։",
+      "ru": "У permanent-таблицы срок Time Travel — 30 дней. Таблицу удалили. Через сколько дней её данные исчезнут навсегда?",
+      "en": "A permanent table has a Time Travel period of 30 days. The table is dropped. How many days later is its data gone for good?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "7",
+          "ru": "7",
+          "en": "7"
+        },
+        "why": {
+          "hy": "Fail-safe-ը Time Travel-ին չի փոխարինում, այն սկսվում է դրանից հետո։",
+          "ru": "Fail-safe не заменяет Time Travel, а начинается после него.",
+          "en": "Fail-safe doesn’t replace Time Travel. It starts when Time Travel ends."
+        }
+      },
+      {
+        "text": {
+          "hy": "30",
+          "ru": "30",
+          "en": "30"
+        },
+        "why": {
+          "hy": "Դա միայն Time Travel-ն է։ Permanent աղյուսակը նաև Fail-safe ունի։",
+          "ru": "Это только Time Travel. У permanent-таблицы есть ещё Fail-safe.",
+          "en": "That is only Time Travel. A permanent table also has Fail-safe."
+        }
+      },
+      {
+        "text": {
+          "hy": "37",
+          "ru": "37",
+          "en": "37"
+        },
+        "correct": true,
+        "why": {
+          "hy": "30 օր Time Travel, հետո 7 օր Fail-safe։",
+          "ru": "30 дней Time Travel, а затем 7 дней Fail-safe.",
+          "en": "30 days of Time Travel and then 7 days of Fail-safe."
+        }
+      },
+      {
+        "text": {
+          "hy": "97",
+          "ru": "97",
+          "en": "97"
+        },
+        "why": {
+          "hy": "Այդքան կլիներ, եթե Time Travel-ը լիներ առավելագույնը՝ 90 օր։",
+          "ru": "Столько было бы при максимальном Time Travel в 90 дней.",
+          "en": "That would be with the maximum Time Travel of 90 days."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-03",
+    "ref": "5.1.1#stages",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-temp-transient",
+    "text": {
+      "hy": "ETL-ի մեծ աշխատանքային աղյուսակն օգտագործում են մի քանի session-ներ։ Այն ամեն ժամ լրիվ վերագրվում է, և տվյալները հեշտ է նորից հավաքել։ Ո՞ր աղյուսակի պատմությունը պահելն է ամենաէժանը։",
+      "ru": "Большую рабочую таблицу ETL используют несколько сессий. Её полностью переписывают каждый час, а данные легко собрать заново. У какой таблицы хранение истории самое дешёвое?",
+      "en": "Several sessions use a large ETL work table. It is fully rewritten every hour, and its data is easy to rebuild. Which table has the lowest cost of storing history?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Transient՝ 0 օր ժամկետով",
+          "ru": "Transient со сроком хранения 0 дней",
+          "en": "Transient with a retention period of 0 days"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն Time Travel-ի պատմություն չի պահում և Fail-safe չունի, բայց բոլոր session-ները տեսնում են այն։",
+          "ru": "Она не хранит историю Time Travel и не имеет Fail-safe, но её видят все сессии.",
+          "en": "It keeps no Time Travel history and has no Fail-safe, but all sessions see it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Permanent՝ 0 օր ժամկետով",
+          "ru": "Permanent со сроком хранения 0 дней",
+          "en": "Permanent with a retention period of 0 days"
+        },
+        "why": {
+          "hy": "Հին տվյալները, միևնույն է, 7 օր կմնան Fail-safe-ում, և դրանց համար կվճարես։",
+          "ru": "Старые данные всё равно проведут 7 дней в Fail-safe, и за них придётся платить.",
+          "en": "The old data would still spend 7 days in Fail-safe, and you would pay for it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Temporary",
+          "ru": "Temporary",
+          "en": "Temporary"
+        },
+        "why": {
+          "hy": "Այն տեսնում է միայն այն session-ը, որն ստեղծել է։",
+          "ru": "Её видит только та сессия, которая её создала.",
+          "en": "Only the session that created it can see it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Permanent՝ 1 օր ժամկետով",
+          "ru": "Permanent со сроком хранения 1 день",
+          "en": "Permanent with a retention period of 1 day"
+        },
+        "why": {
+          "hy": "Սա լռելյայն տարբերակն է և այստեղ ամենաթանկը՝ մեկ օր պատմություն և 7 օր Fail-safe։",
+          "ru": "Это вариант по умолчанию и самый дорогой здесь: день истории и 7 дней Fail-safe.",
+          "en": "This is the default, and it costs the most here: one day of history and 7 days of Fail-safe."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-04",
+    "ref": "5.1.1#retention",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-time-travel",
+    "text": {
+      "hy": "Ո՞ր աղյուսակի համար կարող ես գրել DATA_RETENTION_TIME_IN_DAYS = 90։",
+      "ru": "Для какой таблицы можно задать DATA_RETENTION_TIME_IN_DAYS = 90?",
+      "en": "For which table can you set DATA_RETENTION_TIME_IN_DAYS = 90?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Permanent աղյուսակ Standard Edition-ում",
+          "ru": "Permanent-таблица в Standard Edition",
+          "en": "A permanent table in Standard Edition"
+        },
+        "why": {
+          "hy": "Standard Edition-ում առավելագույնը 1 օր է։",
+          "ru": "В Standard Edition максимум — 1 день.",
+          "en": "In Standard Edition the maximum is 1 day."
+        }
+      },
+      {
+        "text": {
+          "hy": "Transient աղյուսակ Enterprise Edition-ում",
+          "ru": "Transient-таблица в Enterprise Edition",
+          "en": "A transient table in Enterprise Edition"
+        },
+        "why": {
+          "hy": "Transient աղյուսակի առավելագույնը ցանկացած edition-ում 1 օր է։",
+          "ru": "У transient-таблицы максимум 1 день в любой редакции.",
+          "en": "A transient table has at most 1 day in any edition."
+        }
+      },
+      {
+        "text": {
+          "hy": "Temporary աղյուսակ Business Critical Edition-ում",
+          "ru": "Temporary-таблица в Business Critical Edition",
+          "en": "A temporary table in Business Critical Edition"
+        },
+        "why": {
+          "hy": "Temporary աղյուսակի առավելագույնը 1 օր է, և միայն մինչև session-ի վերջը։",
+          "ru": "У temporary-таблицы максимум 1 день и только до конца сессии.",
+          "en": "A temporary table has at most 1 day, and only until its session ends."
+        }
+      },
+      {
+        "text": {
+          "hy": "Permanent աղյուսակ Enterprise Edition-ում",
+          "ru": "Permanent-таблица в Enterprise Edition",
+          "en": "A permanent table in Enterprise Edition"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Երկու պայմանն էլ կատարված է՝ permanent աղյուսակ և Enterprise կամ բարձր edition։",
+          "ru": "Выполнены оба условия: permanent-таблица и редакция Enterprise или выше.",
+          "en": "Both conditions are met: a permanent table and Enterprise or higher."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-05",
+    "ref": "5.1.1#retention",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-time-travel",
+    "text": {
+      "hy": "Enterprise Edition-ով account-ում MIN_DATA_RETENTION_TIME_IN_DAYS = 5 է։ Permanent աղյուսակի DATA_RETENTION_TIME_IN_DAYS-ը 1 է։ Քանի՞ օր է տևում դրա Time Travel-ը։",
+      "ru": "В аккаунте с Enterprise Edition задано MIN_DATA_RETENTION_TIME_IN_DAYS = 5. У permanent-таблицы DATA_RETENTION_TIME_IN_DAYS = 1. Сколько дней длится её Time Travel?",
+      "en": "An account in Enterprise Edition has MIN_DATA_RETENTION_TIME_IN_DAYS = 5. A permanent table has DATA_RETENTION_TIME_IN_DAYS = 1. How many days does its Time Travel last?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "1",
+          "ru": "1",
+          "en": "1"
+        },
+        "why": {
+          "hy": "Աղյուսակի արժեքը կգործեր միայն այն դեպքում, եթե նվազագույնից մեծ լիներ։",
+          "ru": "Значение таблицы победило бы, только если бы было больше минимума.",
+          "en": "The value of the table would win only if it were larger than the minimum."
+        }
+      },
+      {
+        "text": {
+          "hy": "5",
+          "ru": "5",
+          "en": "5"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Գործում է երկու արժեքից մեծը։",
+          "ru": "Действует большее из двух значений.",
+          "en": "The larger of the two values is used."
+        }
+      },
+      {
+        "text": {
+          "hy": "6",
+          "ru": "6",
+          "en": "6"
+        },
+        "why": {
+          "hy": "Արժեքները համեմատվում են, ոչ թե գումարվում։",
+          "ru": "Значения сравниваются, а не складываются.",
+          "en": "The values are compared, not added."
+        }
+      },
+      {
+        "text": {
+          "hy": "12",
+          "ru": "12",
+          "en": "12"
+        },
+        "why": {
+          "hy": "Սա 5 օրն է՝ գումարած Fail-safe-ը։ Բայց Fail-safe-ը Time Travel-ի մաս չէ։",
+          "ru": "Это 5 дней плюс Fail-safe. Но Fail-safe не входит в Time Travel.",
+          "en": "5 days plus Fail-safe. But Fail-safe is not part of Time Travel."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-06",
+    "ref": "5.1.1#retention",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-time-travel",
+    "text": {
+      "hy": "Permanent աղյուսակը 90 օրվա ժամկետը ստացել էր իր schema-ից։ Երեկ աղյուսակը ջնջել են, իսկ այսօր schema-ի ժամկետը դարձրել են 1 օր։ Դեռ որքա՞ն ժամանակ կարող ես աղյուսակի համար UNDROP կատարել։",
+      "ru": "Permanent-таблица получила срок хранения 90 дней от своей схемы. Вчера таблицу удалили, а сегодня срок схемы сократили до 1 дня. Сколько ещё можно выполнить UNDROP для таблицы?",
+      "en": "A permanent table got its 90-day retention period from its schema. The table was dropped yesterday, and today the period of the schema was reduced to 1 day. How long can you still run UNDROP for the table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մինչև ջնջելուց հետո անցնի 90 օր",
+          "ru": "Пока не пройдёт 90 дней после удаления",
+          "en": "Until 90 days pass from the drop"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Փոփոխությունը չի ազդում արդեն ջնջված օբյեկտների վրա։",
+          "ru": "Изменение не затрагивает уже удалённые объекты.",
+          "en": "The change doesn’t affect objects that are already dropped."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այսօրվանից ևս մեկ օր",
+          "ru": "Ещё один день с сегодняшнего дня",
+          "en": "One more day from today"
+        },
+        "why": {
+          "hy": "Նոր արժեքը գործում է միայն այն օբյեկտների վրա, որոնք հիմա կան schema-ում։",
+          "ru": "Новое значение действует только на объекты, которые сейчас есть в схеме.",
+          "en": "The new value works only for the objects that exist in the schema now."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդեն հնարավոր չէ",
+          "ru": "Уже нельзя",
+          "en": "It is already impossible"
+        },
+        "why": {
+          "hy": "Ջնջված աղյուսակը պահում է իր հին ժամկետը։",
+          "ru": "У удалённой таблицы остаётся прежний срок.",
+          "en": "The dropped table keeps its old period."
+        }
+      },
+      {
+        "text": {
+          "hy": "7 օր, քանի դեռ Fail-safe-ում է",
+          "ru": "7 дней, пока она в Fail-safe",
+          "en": "For 7 days, while it is in Fail-safe"
+        },
+        "why": {
+          "hy": "Fail-safe-ում UNDROP-ն ընդհանրապես չի աշխատում։",
+          "ru": "В Fail-safe UNDROP вообще не работает.",
+          "en": "UNDROP doesn’t work in Fail-safe at all."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-07",
+    "ref": "5.1.1#past",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/constructs/at-before",
+    "text": {
+      "hy": "Ո՞ր հարցումը ցույց կտա orders աղյուսակը 15 րոպե առաջվա վիճակով։",
+      "ru": "Какой запрос покажет таблицу orders такой, какой она была 15 минут назад?",
+      "en": "Which query shows the table orders as it was 15 minutes ago?"
+    },
+    "options": [
+      {
+        "text": "SELECT * FROM orders AT(OFFSET => -15);",
+        "why": {
+          "hy": "OFFSET-ը վայրկյաններով է, ուստի սա 15 վայրկյան առաջն է։",
+          "ru": "OFFSET задаётся в секундах, поэтому это 15 секунд назад.",
+          "en": "OFFSET is in seconds, so this is 15 seconds ago."
+        }
+      },
+      {
+        "text": "SELECT * FROM orders AT(OFFSET => 900);",
+        "why": {
+          "hy": "Դեպի անցյալ շեղումը գրվում է մինուս նշանով։",
+          "ru": "Смещение в прошлое пишется со знаком минус.",
+          "en": "An offset into the past is written with a minus sign."
+        }
+      },
+      {
+        "text": "SELECT * FROM orders AT(OFFSET => -60*15);",
+        "correct": true,
+        "why": {
+          "hy": "60 վայրկյանը 15 րոպեով՝ մինուս նշանով։ Այստեղ կարելի է արտահայտություն գրել։",
+          "ru": "60 секунд на 15 минут со знаком минус. Выражение здесь допустимо.",
+          "en": "60 seconds times 15 minutes, with a minus sign. An expression is allowed."
+        }
+      },
+      {
+        "text": "SHOW TABLES HISTORY LIKE 'orders';",
+        "why": {
+          "hy": "Այն ցույց է տալիս տարբերակների ցանկը, այդ թվում՝ ջնջված աղյուսակները, բայց ոչ տողերը։",
+          "ru": "Он покажет список версий, включая удалённые таблицы, но не строки.",
+          "en": "It shows the list of versions, including dropped tables, but not the rows."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-08",
+    "ref": "5.1.1#past",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/constructs/at-before",
+    "text": {
+      "hy": "UPDATE-ը փչացրել է աղյուսակի գները։ Դու ունես դրա հարցման ID-ն։ Ինչպե՞ս տեսնել տողերն այնպես, ինչպես դրանք եղել են այդ UPDATE-ից անմիջապես առաջ։",
+      "ru": "UPDATE испортил цены в таблице. У вас есть ID этого запроса. Как увидеть строки такими, какими они были прямо перед этим UPDATE?",
+      "en": "An UPDATE spoiled the prices in a table. You have its query ID. How do you see the rows as they were just before this UPDATE?"
+    },
+    "options": [
+      {
+        "text": "AT(STATEMENT => '<id>')",
+        "why": {
+          "hy": "AT-ը ներառում է այդ հարցման փոփոխությունները, և դու կտեսնես փչացած գները։",
+          "ru": "AT включает изменения этого запроса, и вы увидите испорченные цены.",
+          "en": "AT includes the changes of this statement, so you would see the spoiled prices."
+        }
+      },
+      {
+        "text": "AT(OFFSET => 0)",
+        "why": {
+          "hy": "Սա աղյուսակի հիմիկվա վիճակն է։",
+          "ru": "Это текущее состояние таблицы.",
+          "en": "This is the current state of the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի կերպ. տողերը փոխվել են, ոչ թե ջնջվել",
+          "ru": "Никак: строки изменены, а не удалены",
+          "en": "Nothing will help, because the rows were changed, not deleted"
+        },
+        "why": {
+          "hy": "Time Travel-ը հին տարբերակները պահում է նաև UPDATE-ից հետո։",
+          "ru": "Time Travel хранит старые версии и после UPDATE.",
+          "en": "Time Travel keeps old versions after an UPDATE too."
+        }
+      },
+      {
+        "text": "BEFORE(STATEMENT => '<id>')",
+        "correct": true,
+        "why": {
+          "hy": "BEFORE-ը ցույց է տալիս աղյուսակն առանց այդ հարցման փոփոխությունների։",
+          "ru": "BEFORE показывает таблицу без изменений этого запроса.",
+          "en": "BEFORE shows the table without the changes of this statement."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-09",
+    "ref": "5.1.1#undrop",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-time-travel",
+    "text": {
+      "hy": "Մեկ ժամ առաջ սխալ DELETE-ը ջնջել է permanent աղյուսակի տողերի կեսը։ Time Travel-ը 1 օր է։ Ինչպե՞ս վերադարձնել աղյուսակի նախկին վիճակը։",
+      "ru": "Час назад ошибочный DELETE удалил половину строк permanent-таблицы. Time Travel — 1 день. Как вернуть таблице прежнее состояние?",
+      "en": "An hour ago a wrong DELETE removed half of the rows of a permanent table. Time Travel is 1 day. How do you get the table back to its previous state?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կատարել UNDROP TABLE",
+          "ru": "Выполнить UNDROP TABLE",
+          "en": "Run UNDROP TABLE"
+        },
+        "why": {
+          "hy": "Աղյուսակը չի ջնջվել, ուստի այդ հրամանով վերականգնելու բան չկա։",
+          "ru": "Таблицу не удаляли, поэтому этой командой восстанавливать нечего.",
+          "en": "The table wasn’t dropped, so there is nothing to restore with this command."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clone անել BEFORE-ով և անունները տեղերով փոխել",
+          "ru": "Клонировать таблицу с BEFORE и поменять имена местами",
+          "en": "Clone the table with BEFORE and swap the names"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Clone-ում կան DELETE-ից առաջվա տողերը, իսկ SWAP WITH-ը այն դնում է բնօրինակի տեղը։",
+          "ru": "В клоне есть строки на момент до DELETE, а SWAP WITH ставит его на место оригинала.",
+          "en": "The clone has the rows from before the DELETE, and SWAP WITH puts it in place of the original."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clone անել աղյուսակի հիմիկվա վիճակը",
+          "ru": "Клонировать таблицу в текущем состоянии",
+          "en": "Clone the table as it is now"
+        },
+        "why": {
+          "hy": "Առանց AT-ի կամ BEFORE-ի clone-ում նույնպես կլինի տողերի միայն կեսը։",
+          "ru": "Без AT или BEFORE в клоне тоже будет только половина строк.",
+          "en": "Without AT or BEFORE, the clone would also have only half of the rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "Խնդրել Snowflake-ի աջակցությանը վերականգնել Fail-safe-ից",
+          "ru": "Попросить поддержку Snowflake восстановить её из Fail-safe",
+          "en": "Ask Snowflake Support to recover it from Fail-safe"
+        },
+        "why": {
+          "hy": "Տվյալները դեռ Time Travel-ում են, և դու ինքդ դրանք մեկ րոպեում կվերադարձնես։",
+          "ru": "Данные ещё в Time Travel, и вы сами вернёте их за минуту.",
+          "en": "The data is still in Time Travel, and you can restore it yourself in a minute."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-10",
+    "ref": "5.1.1#undrop",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-table",
+    "text": {
+      "hy": "Մեկ ժամ առաջ script-ը կատարել է CREATE OR REPLACE TABLE orders, և հին տողերը կորել են։ Պահպանման ժամկետը 1 օր էր։ Ո՞ր երկու քայլը կվերադարձնեն հին աղյուսակն իր անունով։",
+      "ru": "Час назад скрипт выполнил CREATE OR REPLACE TABLE orders, и старые строки пропали. Срок хранения был 1 день. Какие два шага вернут старую таблицу под её именем?",
+      "en": "An hour ago a script ran CREATE OR REPLACE TABLE orders and lost the old rows. The retention period was 1 day. Which two steps bring the old table back under its name?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Վերանվանել նոր orders աղյուսակը",
+          "ru": "Переименовать новую таблицу orders",
+          "en": "Rename the new table orders"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Քանի դեռ այդ անունով աղյուսակ կա, UNDROP-ը սխալ է տալիս։",
+          "ru": "Пока таблица с таким именем есть, UNDROP возвращает ошибку.",
+          "en": "While a table with this name exists, UNDROP returns an error."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր աղյուսակը կարդալ AT(OFFSET => -7200)-ով",
+          "ru": "Прочитать новую таблицу через AT(OFFSET => -7200)",
+          "en": "Read the new table with AT(OFFSET => -7200)"
+        },
+        "why": {
+          "hy": "Երկու ժամ առաջ նոր աղյուսակը դեռ չկար, ուստի հարցումը սխալ կտա։",
+          "ru": "Два часа назад новой таблицы ещё не было, поэтому запрос завершится ошибкой.",
+          "en": "The new table didn’t exist two hours ago, so the query fails."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կատարել UNDROP TABLE orders",
+          "ru": "Выполнить UNDROP TABLE orders",
+          "en": "Run UNDROP TABLE orders"
+        },
+        "correct": true,
+        "why": {
+          "hy": "OR REPLACE-ը ջնջում է հին աղյուսակը, ուստի այն կարելի է վերադարձնել ինչպես ցանկացած ջնջված աղյուսակ։",
+          "ru": "OR REPLACE удаляет старую таблицу, поэтому её можно вернуть, как любую удалённую.",
+          "en": "OR REPLACE drops the old table, so it can be restored like any dropped one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեծացնել նոր աղյուսակի պահպանման ժամկետը",
+          "ru": "Увеличить срок хранения новой таблицы",
+          "en": "Increase the retention period of the new table"
+        },
+        "why": {
+          "hy": "Արդեն ջնջված տարբերակի վրա դա չի ազդում։",
+          "ru": "На уже удалённую версию это не влияет.",
+          "en": "This changes nothing for the version that was already dropped."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-11",
+    "ref": "5.1.1#clone",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-storage-considerations",
+    "text": {
+      "hy": "10 ՏԲ-անոց աղյուսակից clone են ստեղծել։ Դրանից անմիջապես հետո որքա՞ն լրացուցիչ տեղ է այն զբաղեցնում։",
+      "ru": "Клонировали таблицу на 10 ТБ. Сколько ещё места в хранилище займёт клон сразу после этого?",
+      "en": "A 10 TB table is cloned. How much more storage does Snowflake use right after that?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "10 ՏԲ",
+          "ru": "10 ТБ",
+          "en": "10 TB"
+        },
+        "why": {
+          "hy": "Այդքան կզբաղեցներ CREATE TABLE … AS SELECT-ով արված սովորական պատճենը։",
+          "ru": "Столько заняла бы обычная копия через CREATE TABLE … AS SELECT.",
+          "en": "An ordinary copy with CREATE TABLE … AS SELECT would take that much."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մոտ 1 ՏԲ՝ մետատվյալների համար",
+          "ru": "Около 1 ТБ под метаданные",
+          "en": "About 1 TB for metadata"
+        },
+        "why": {
+          "hy": "Մետատվյալներն աղյուսակների պահոցում տեղ չեն զբաղեցնում։",
+          "ru": "Метаданные не занимают место в хранилище таблиц.",
+          "en": "Metadata doesn’t take table storage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կախված է warehouse-ի չափից",
+          "ru": "Зависит от размера warehouse",
+          "en": "It depends on the size of the warehouse"
+        },
+        "why": {
+          "hy": "Warehouse-ը պահվող ծավալի վրա չի ազդում։",
+          "ru": "Warehouse не влияет на объём хранения.",
+          "en": "The warehouse has nothing to do with how much is stored."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գրեթե ոչ մի",
+          "ru": "Почти нисколько",
+          "en": "Almost nothing"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Clone-ը հղվում է նույն micro-partition-ներին։ Նորերը կհայտնվեն միայն փոփոխությունների ժամանակ։",
+          "ru": "Клон ссылается на те же micro-partitions. Новые появятся только при изменениях.",
+          "en": "The clone points to the same micro-partitions. New ones appear only when something changes."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-12",
+    "ref": "5.1.1#clone",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-storage-considerations",
+    "text": {
+      "hy": "Աղյուսակը clone անելուց հետո clone-ում կատարված UPDATE-ը դիպել է micro-partition-ների 5%-ին։ Ի՞նչ լրացուցիչ ակտիվ պահպանման համար ես վճարում։",
+      "ru": "После клонирования таблицы UPDATE в клоне затронул 5% его micro-partitions. За какое дополнительное активное хранение вы платите?",
+      "en": "After cloning a table, an UPDATE in the clone touched 5% of its micro-partitions. What extra active storage do you pay for?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Միայն clone-ի նոր micro-partition-ների",
+          "ru": "Только за новые micro-partitions клона",
+          "en": "Only for the new micro-partitions of the clone"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մնացած 95%-ը դեռ ընդհանուր է աղբյուրի հետ։",
+          "ru": "Остальные 95% по-прежнему общие с источником.",
+          "en": "The other 95% are still shared with the source."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամբողջ clone-ի, որովհետև այն այլևս նույնը չէ",
+          "ru": "За весь клон, потому что он уже не идентичен",
+          "en": "For the whole clone, because it is no longer identical"
+        },
+        "why": {
+          "hy": "Ընդհանուր են լինում առանձին micro-partition-ները, ոչ թե ամբողջ աղյուսակը։",
+          "ru": "Общими бывают отдельные micro-partitions, а не таблица целиком.",
+          "en": "Sharing works for each micro-partition separately, not for the whole table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի, մինչև աղբյուրը չփոխվի",
+          "ru": "Ни за какое, пока не изменится источник",
+          "en": "For nothing, until the source changes"
+        },
+        "why": {
+          "hy": "Նոր micro-partition-ներ գրվում են երկու աղյուսակից ցանկացածը փոխելիս։",
+          "ru": "Новые micro-partitions появляются при изменении любой из двух таблиц.",
+          "en": "A change in either of the two tables writes new micro-partitions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու աղյուսակի նոր micro-partition-ների",
+          "ru": "За новые micro-partitions в обеих таблицах",
+          "en": "For new micro-partitions in both tables"
+        },
+        "why": {
+          "hy": "Clone-ի փոփոխությունն աղբյուրի վրա չի ազդում։",
+          "ru": "Изменение в клоне не затрагивает источник.",
+          "en": "A change in the clone doesn’t affect the source."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-13",
+    "ref": "5.1.1#clone",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-temp-transient",
+    "text": {
+      "hy": "Ո՞ր clone-ը չես կարող ստեղծել։",
+      "ru": "Какой клон создать нельзя?",
+      "en": "Which clone can’t be created?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Permanent աղյուսակի transient clone",
+          "ru": "Transient-клон permanent-таблицы",
+          "en": "A transient clone of a permanent table"
+        },
+        "why": {
+          "hy": "Սա թույլատրված է և հաճախ օգտագործվում է թեստային պատճենների համար։",
+          "ru": "Это разрешено и часто используется для тестовых копий.",
+          "en": "This is allowed and is often used for test copies."
+        }
+      },
+      {
+        "text": {
+          "hy": "Transient աղյուսակի permanent clone",
+          "ru": "Permanent-клон transient-таблицы",
+          "en": "A permanent clone of a transient table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Transient աղյուսակից կարելի է ստանալ միայն transient կամ temporary clone։",
+          "ru": "Из transient-таблицы можно сделать только transient- или temporary-клон.",
+          "en": "A transient table can only be cloned to a transient or temporary one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clone-ի clone",
+          "ru": "Клон клона",
+          "en": "A clone of a clone"
+        },
+        "why": {
+          "hy": "Clone-ները կարելի է clone անել՝ առանց սահմանափակման։",
+          "ru": "Клоны можно клонировать без ограничений.",
+          "en": "Clones can be cloned without a limit."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ ժամ առաջվա աղյուսակի clone",
+          "ru": "Клон таблицы в состоянии час назад",
+          "en": "A clone of a table as it was an hour ago"
+        },
+        "why": {
+          "hy": "AT-ով կամ BEFORE-ով clone-ը ստեղծվում է Time Travel-ի պատմությունից։",
+          "ru": "С AT или BEFORE клон создаётся из истории Time Travel.",
+          "en": "With AT or BEFORE, a clone is taken from the Time Travel history."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-14",
+    "ref": "5.1.1#copied",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/object-clone",
+    "text": {
+      "hy": "analyst դերն ունի shop բազայի ու դրա schema-ների USAGE և աղյուսակների SELECT իրավունք։ Ադմինիստրատորը կատարում է CREATE DATABASE shop_dev CLONE shop։ Էլ ի՞նչ է պետք analyst-ին clone-ի աղյուսակները կարդալու համար։",
+      "ru": "У роли analyst есть USAGE на базу shop и её схемы и SELECT на таблицы. Администратор выполняет CREATE DATABASE shop_dev CLONE shop. Что ещё нужно роли analyst, чтобы читать таблицы клона?",
+      "en": "The role analyst has USAGE on the database shop and its schemas and SELECT on the tables. An administrator runs CREATE DATABASE shop_dev CLONE shop. What else does analyst need to read the tables of the clone?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ, բոլոր իրավունքները պատճենվում են",
+          "ru": "Ничего, клонируются все права",
+          "en": "Nothing, all privileges are cloned"
+        },
+        "why": {
+          "hy": "Հենց բազայի իրավունքները չեն պատճենվում։",
+          "ru": "Права на саму базу не клонируются.",
+          "en": "Privileges on the database itself are not cloned."
+        }
+      },
+      {
+        "text": {
+          "hy": "shop_dev-ի ամեն աղյուսակի SELECT իրավունք",
+          "ru": "SELECT на каждую таблицу shop_dev",
+          "en": "SELECT on every table of shop_dev"
+        },
+        "why": {
+          "hy": "Երբ ամբողջ բազան ես clone անում, ներսի օբյեկտները պահում են իրենց իրավունքները։",
+          "ru": "Когда клонируют всю базу, объекты внутри сохраняют свои права.",
+          "en": "The objects inside keep their privileges when the whole database is cloned."
+        }
+      },
+      {
+        "text": {
+          "hy": "shop_dev բազայի USAGE իրավունք",
+          "ru": "USAGE на базу shop_dev",
+          "en": "USAGE on the database shop_dev"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ներսի schema-ներն ու աղյուսակներն արդեն ունեն պետքական իրավունքները, իսկ նոր բազան՝ ոչ։",
+          "ru": "У схем и таблиц внутри нужные права уже есть, а у новой базы — нет.",
+          "en": "The schemas and tables inside already have the needed privileges, but the new database doesn’t."
+        }
+      },
+      {
+        "text": {
+          "hy": "shop բազայի տիրոջ իրավունք",
+          "ru": "Владение базой shop",
+          "en": "Ownership of shop"
+        },
+        "why": {
+          "hy": "Clone-ը կարդալու համար աղբյուրի նկատմամբ իրավունք պետք չէ։",
+          "ru": "Для чтения клона права на источник не нужны.",
+          "en": "Reading the clone doesn’t require any rights to the source."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-15",
+    "ref": "5.1.1#copied",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/object-clone",
+    "text": {
+      "hy": "Թեստերի համար clone են արել աղյուսակներով և task-երով schema։ Աղբյուրի task-երն ամեն գիշեր աշխատում են, իսկ clone-ում ոչինչ տեղի չի ունենում։ Ինչո՞ւ։",
+      "ru": "Для тестов клонировали схему с таблицами и tasks. Tasks источника запускаются каждую ночь, а в клоне ничего не происходит. Почему?",
+      "en": "A schema with tables and tasks was cloned for testing. The tasks of the source run every night, but in the clone nothing happens. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Clone-ը միայն կարդալու համար է",
+          "ru": "Клон доступен только для чтения",
+          "en": "A clone is read-only"
+        },
+        "why": {
+          "hy": "Clone-ը սովորական օբյեկտ է, և այն կարելի է փոխել։ Միայն կարդալու համար են replication-ից հետո secondary օբյեկտները։",
+          "ru": "Клон — обычный объект, его можно менять. Только для чтения доступны secondary-объекты после репликации.",
+          "en": "A clone is an ordinary writable object. Read-only are secondary objects after replication."
+        }
+      },
+      {
+        "text": {
+          "hy": "Task-երը երբեք չեն պատճենվում",
+          "ru": "Tasks никогда не клонируются",
+          "en": "Tasks are never cloned"
+        },
+        "why": {
+          "hy": "Դրանք պատճենվում են schema-ի հետ միասին։",
+          "ru": "Они клонируются вместе со схемой.",
+          "en": "They are cloned together with the schema."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը նույնպես պետք է clone անել",
+          "ru": "Нужно клонировать и warehouse",
+          "en": "The warehouse has to be cloned too"
+        },
+        "why": {
+          "hy": "Warehouse-ը պատկանում է account-ին, և clone-ը կարող է նույնն օգտագործել։",
+          "ru": "Warehouse принадлежит аккаунту, и клон может использовать тот же.",
+          "en": "A warehouse belongs to the account, and the clone can use the same one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clone արված task-երը կանգնած են",
+          "ru": "Клонированные tasks остановлены",
+          "en": "Cloned tasks are suspended"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պետքական ամեն task-ը միացնում ես ALTER TASK … RESUME-ով։",
+          "ru": "Каждую нужную task включают через ALTER TASK … RESUME.",
+          "en": "You turn on each needed task with ALTER TASK … RESUME."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-16",
+    "ref": "5.1.1#copied",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-clone",
+    "text": {
+      "hy": "Երեկ COPY INTO-ն orders-ի մեջ տասը ֆայլ է բեռնել։ Այսօր աղյուսակը clone են արել և clone-ի համար կատարում են նույն COPY INTO-ն նույն ֆայլերով։ Ի՞նչ կլինի։",
+      "ru": "Вчера COPY INTO загрузил в orders десять файлов. Сегодня таблицу клонировали и для клона запускают тот же COPY INTO с теми же файлами. Что произойдёт?",
+      "en": "Yesterday COPY INTO loaded ten files into orders. Today the table was cloned, and the same COPY INTO is run for the clone with the same files. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆայլերը նորից կբեռնվեն, և տողերը կկրկնվեն",
+          "ru": "Файлы загрузятся снова, и строки задвоятся",
+          "en": "The files are loaded again, and rows are duplicated"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Clone-ում տողերը կան, բայց բեռնումների պատմությունը չկա, ուստի COPY INTO-ի համար ֆայլերը նոր են։",
+          "ru": "В клоне есть строки, но нет истории загрузок, поэтому COPY INTO считает файлы новыми.",
+          "en": "The clone has the rows but not the load history, so COPY INTO considers the files new."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլերը բաց կթողնվեն, որովհետև արդեն բեռնված են",
+          "ru": "Файлы будут пропущены, потому что уже загружены",
+          "en": "The files are skipped, because they were already loaded"
+        },
+        "why": {
+          "hy": "Այդպես կլիներ աղբյուրում։ Բեռնումների պատմությունը clone-ին չի անցնում։",
+          "ru": "Так было бы в источнике. История загрузок в клон не копируется.",
+          "en": "So it would be in the source. The load history is not copied to the clone."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հրամանը սխալ կտա, որովհետև clone-ի մեջ բեռնել չի կարելի",
+          "ru": "Команда завершится ошибкой, потому что клон нельзя загружать",
+          "en": "The command fails, because a clone can’t be loaded"
+        },
+        "why": {
+          "hy": "Clone-ն ընդունում է նոր տվյալներ, ինչպես ցանկացած աղյուսակ։",
+          "ru": "Клон принимает новые данные, как любая другая таблица.",
+          "en": "A clone accepts new data like any other table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տողերը կգրվեն երկու աղյուսակում",
+          "ru": "Строки попадут в обе таблицы",
+          "en": "The rows go to both tables"
+        },
+        "why": {
+          "hy": "Աղբյուրն ու clone-ն անկախ են։",
+          "ru": "Источник и клон независимы.",
+          "en": "The source and the clone are independent."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-17",
+    "ref": "5.1.1#backups",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/backups",
+    "text": {
+      "hy": "Կարգավորող մարմինը պահանջում է վճարումների աղյուսակի պատճենները պահել յոթ տարի, և դրանք ջնջել չպետք է կարողանան նույնիսկ ադմինիստրատորները։ Ի՞նչ օգտագործել։",
+      "ru": "Регулятор требует хранить копии таблицы платежей семь лет, и удалить их не должны мочь даже администраторы. Что использовать?",
+      "en": "A regulator requires copies of the payments table to be kept for seven years, and even administrators must not be able to delete them. What do you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Time Travel՝ ամենաերկար ժամկետով",
+          "ru": "Time Travel с самым большим сроком",
+          "en": "Time Travel with the longest period"
+        },
+        "why": {
+          "hy": "Առավելագույնը 90 օր է, և ադմինիստրատորը կարող է այն կրճատել։",
+          "ru": "Максимум — 90 дней, и администратор может его сократить.",
+          "en": "The maximum is 90 days, and an administrator can reduce it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Backup-ներ՝ retention lock-ով",
+          "ru": "Backups с retention lock",
+          "en": "Backups with a retention lock"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդպիսի backup-ը մինչև ժամկետի վերջը ոչ ոք չի ջնջի։ Պետք է Business Critical կամ բարձր edition։",
+          "ru": "Такой backup никто не удалит до конца срока. Нужна редакция Business Critical или выше.",
+          "en": "Nobody can delete such a backup before its time. This needs Business Critical or higher."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակի clone ամեն ամիս",
+          "ru": "Ежемесячный клон таблицы",
+          "en": "A clone of the table every month"
+        },
+        "why": {
+          "hy": "Clone-ի տերը կարող է այն փոխել կամ ջնջել։",
+          "ru": "Клон может изменить или удалить его владелец.",
+          "en": "A clone can be changed or dropped by its owner."
+        }
+      },
+      {
+        "text": {
+          "hy": "Fail-safe, որը երկարացրել է Snowflake-ի աջակցությունը",
+          "ru": "Fail-safe, продлённый поддержкой Snowflake",
+          "en": "Fail-safe, extended by Snowflake Support"
+        },
+        "why": {
+          "hy": "Fail-safe-ը միշտ 7 օր է, և այն երկարացնել չի կարելի։",
+          "ru": "Fail-safe всегда длится 7 дней, продлить его нельзя.",
+          "en": "Fail-safe is always 7 days and can’t be extended."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-18",
+    "ref": "5.1.2#parts",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/account-replication-intro",
+    "text": {
+      "hy": "Ի՞նչն է հասանելի Standard Edition-ում։",
+      "ru": "Что доступно в Standard Edition?",
+      "en": "What is available in Standard Edition?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Failover ուրիշ account",
+          "ru": "Failover на другой аккаунт",
+          "en": "Failover to another account"
+        },
+        "why": {
+          "hy": "Failover-ի համար պետք է Business Critical կամ բարձր։",
+          "ru": "Для failover нужна Business Critical или выше.",
+          "en": "Failover needs Business Critical or higher."
+        }
+      },
+      {
+        "text": {
+          "hy": "Client Redirect",
+          "ru": "Client Redirect",
+          "en": "Client Redirect"
+        },
+        "why": {
+          "hy": "Դրան նույնպես պետք է Business Critical կամ բարձր։",
+          "ru": "Ему тоже нужна Business Critical или выше.",
+          "en": "It also needs Business Critical or higher."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բազայի replication ուրիշ account",
+          "ru": "Репликация базы в другой аккаунт",
+          "en": "Replication of a database to another account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բազաների և share-երի replication-ը կա բոլոր edition-ներում։",
+          "ru": "Базы и shares можно реплицировать во всех редакциях.",
+          "en": "Databases and shares can be replicated in all editions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտատերերի և դերերի replication",
+          "ru": "Репликация пользователей и ролей",
+          "en": "Replication of users and roles"
+        },
+        "why": {
+          "hy": "Account-ի մյուս օբյեկտների համար, բացի բազաներից և share-երից, պետք է Business Critical կամ բարձր։",
+          "ru": "Для объектов аккаунта, кроме баз и shares, нужна Business Critical или выше.",
+          "en": "Account objects other than databases and shares need Business Critical or higher."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-19",
+    "ref": "5.1.2#groups",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/account-replication-intro",
+    "text": {
+      "hy": "Enterprise Edition ունեցող ընկերությունն ուզում է, որ հիմնական region-ի կանգնելու դեպքում կարողանա տվյալներ գրել երկրորդ account-ում։ Ի՞նչ է պետք դրա համար։",
+      "ru": "Компания с Enterprise Edition хочет иметь возможность записывать данные во втором аккаунте, если основной регион остановится. Что ей нужно?",
+      "en": "A company with Enterprise Edition wants to be able to write data in a second account if the main region stops. What does it need?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Replication group՝ րոպեն մեկ թարմացումով",
+          "ru": "Replication group с расписанием раз в минуту",
+          "en": "A replication group with a one-minute schedule"
+        },
+        "why": {
+          "hy": "Պատճենը թարմ կլինի, բայց դարձյալ միայն կարդալու համար։",
+          "ru": "Копия будет свежей, но по-прежнему только для чтения.",
+          "en": "The copy would be fresh but still read-only."
+        }
+      },
+      {
+        "text": {
+          "hy": "Failover group, այն արդեն կա Enterprise-ում",
+          "ru": "Failover group, она уже доступна в Enterprise",
+          "en": "A failover group, which is already available in Enterprise"
+        },
+        "why": {
+          "hy": "Failover group-երը հասանելի են Business Critical-ից սկսած։",
+          "ru": "Failover groups доступны начиная с Business Critical.",
+          "en": "Failover groups start from Business Critical."
+        }
+      },
+      {
+        "text": {
+          "hy": "Replication group, որը վթարի ժամանակ կդարձնեն գլխավոր",
+          "ru": "Replication group, которую сделают главной во время аварии",
+          "en": "A replication group, promoted during the outage"
+        },
+        "why": {
+          "hy": "Replication group-ը գլխավոր դարձնել չի լինի։",
+          "ru": "Replication group нельзя сделать главной.",
+          "en": "A replication group can’t be promoted."
+        }
+      },
+      {
+        "text": {
+          "hy": "Business Critical Edition և failover group",
+          "ru": "Business Critical Edition и failover group",
+          "en": "Business Critical Edition and a failover group"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Միայն failover group-ը կարող է դառնալ primary և բացվել գրելու համար։",
+          "ru": "Только failover group может стать primary и открыться для записи.",
+          "en": "Only a failover group can become primary and open for writing."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-20",
+    "ref": "5.1.2#groups",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/account-replication-considerations",
+    "text": {
+      "hy": "shop բազան failover group-ում է, որը պատճենվում է B account։ Պետք է պատճեն նաև C account-ում։ Ի՞նչ անել։",
+      "ru": "База shop входит в failover group, которая реплицируется в аккаунт B. Нужна ещё копия в аккаунте C. Что сделать?",
+      "en": "The database shop is in a failover group that is replicated to account B. You also want a copy in account C. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "C-ն ավելացնել նույն խմբի թույլատրված account-ներին",
+          "ru": "Добавить C в разрешённые аккаунты той же группы",
+          "en": "Add C to the allowed accounts of the same group"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մեկ խումբը կարելի է պատճենել մի քանի account։",
+          "ru": "Одну группу можно реплицировать в несколько аккаунтов.",
+          "en": "One group can be replicated to several accounts."
+        }
+      },
+      {
+        "text": {
+          "hy": "C-ի համար ստեղծել shop-ով երկրորդ failover group",
+          "ru": "Создать для C вторую failover group с shop",
+          "en": "Create a second failover group with shop for C"
+        },
+        "why": {
+          "hy": "Օբյեկտը կարող է լինել միայն մեկ failover group-ում։",
+          "ru": "Объект может входить только в одну failover group.",
+          "en": "An object can be in only one failover group."
+        }
+      },
+      {
+        "text": {
+          "hy": "C-ի համար ստեղծել shop-ով replication group",
+          "ru": "Создать для C replication group с shop",
+          "en": "Create a replication group with shop for C"
+        },
+        "why": {
+          "hy": "Օբյեկտը չի կարող միաժամանակ լինել failover group-ում և replication group-ում։",
+          "ru": "Объект не может быть одновременно в failover group и в replication group.",
+          "en": "An object can’t be in a failover group and a replication group at the same time."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, բազան կարող է միայն մեկ պատճեն ունենալ",
+          "ru": "Ничего, у базы может быть только одна копия",
+          "en": "Nothing, a database can have only one copy"
+        },
+        "why": {
+          "hy": "Target account-ները կարող են մի քանիսը լինել։",
+          "ru": "Target-аккаунтов может быть несколько.",
+          "en": "There can be several target accounts."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-21",
+    "ref": "5.1.2#objects",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/account-replication-considerations",
+    "text": {
+      "hy": "Ո՞ր երկու բանն են մնում source account-ում և չեն պատճենվում։",
+      "ru": "Какие две вещи остаются в source-аккаунте и не реплицируются?",
+      "en": "Which two things stay in the source account and are not replicated?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Secure view-երը",
+          "ru": "Secure views",
+          "en": "Secure views"
+        },
+        "why": {
+          "hy": "View-երը, այդ թվում՝ secure, պատճենվում են բազայի հետ։",
+          "ru": "Views, включая secure, реплицируются вместе с базой.",
+          "en": "Views, including secure ones, are replicated with the database."
+        }
+      },
+      {
+        "text": {
+          "hy": "Time Travel-ի պատմությունը",
+          "ru": "История Time Travel",
+          "en": "Time Travel history"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն թարմացում բերում է միայն հիմիկվա տարբերակը։ Պատճենն իր պատմությունն է հավաքում։",
+          "ru": "Каждое обновление приносит только текущую версию. Копия накапливает свою историю.",
+          "en": "Each refresh brings only the current version. The copy builds its own history."
+        }
+      },
+      {
+        "text": {
+          "hy": "Transient աղյուսակները",
+          "ru": "Transient-таблицы",
+          "en": "Transient tables"
+        },
+        "why": {
+          "hy": "Դրանք պատճենվում են։ Չեն պատճենվում temporary աղյուսակները։",
+          "ru": "Они реплицируются. Не реплицируются temporary-таблицы.",
+          "en": "They are replicated. Temporary tables are not."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումների պատմությունը",
+          "ru": "История запросов",
+          "en": "Query history"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն account իր հարցումների և մուտքերի պատմությունն ունի։",
+          "ru": "У каждого аккаунта своя история запросов и входов.",
+          "en": "Every account has its own query and login history."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-22",
+    "ref": "5.1.2#objects",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/account-replication-intro",
+    "text": {
+      "hy": "Standard Edition-ում բազան replication-ով պատճենել են երկրորդ account։ Այնտեղ նույն անուններով դերեր կան, բայց վերլուծաբանները չեն կարողանում կարդալ աղյուսակները։ Ինչո՞ւ։",
+      "ru": "В Standard Edition базу реплицировали во второй аккаунт. Роли с теми же именами там есть, но аналитики не могут читать таблицы. Почему?",
+      "en": "In Standard Edition a database was replicated to a second account. Roles with the same names exist there, but analysts can’t read the tables. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Secondary բազան մինչև failover կարդալ չի լինի",
+          "ru": "Secondary-базу нельзя читать до failover",
+          "en": "A secondary database can’t be read before failover"
+        },
+        "why": {
+          "hy": "Այն միշտ կարելի է կարդալ։ Փակ է միայն գրելը։",
+          "ru": "Читать её можно всегда. Закрыта только запись.",
+          "en": "It can be read at any time. Only writing is closed."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առաջին թարմացումը պատճենում է միայն կառուցվածքը",
+          "ru": "Первое обновление копирует только структуру",
+          "en": "The first refresh copies only the structure"
+        },
+        "why": {
+          "hy": "Առաջին թարմացումը պատճենում է նաև տվյալները։",
+          "ru": "Первое обновление копирует и данные.",
+          "en": "The first refresh also copies the data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Իրավունքները պատճենվում են միայն դերերի հետ",
+          "ru": "Права копируются только вместе с ролями",
+          "en": "Privileges are copied only together with roles"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այս edition-ում դերերը չեն պատճենվում, ուստի իրավունքները target account-ում ինքդ ես տալիս։",
+          "ru": "В этой редакции роли не реплицируются, поэтому доступ в target-аккаунте вы выдаёте сами.",
+          "en": "Roles aren’t replicated in this edition, so you grant access in the target account yourself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Source account-ի warehouse-ը կանգնած է",
+          "ru": "Остановлен warehouse source-аккаунта",
+          "en": "The warehouse of the source account is suspended"
+        },
+        "why": {
+          "hy": "Target account-ի հարցումներն օգտագործում են իր սեփական warehouse-ները։",
+          "ru": "Запросы в target-аккаунте используют его собственные warehouses.",
+          "en": "Queries in the target account use its own warehouses."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-23",
+    "ref": "5.1.2#setup",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/replication-intro",
+    "text": {
+      "hy": "Failover group-ը թարմացվում է 10 րոպեն մեկ։ Հիմնական region-ը հանկարծ կանգնում է։ Վատագույն դեպքում որքա՞ն հին կարող է լինել պատճենը։",
+      "ru": "Failover group обновляется каждые 10 минут. Основной регион внезапно останавливается. Насколько старой может быть копия в худшем случае?",
+      "en": "A failover group is refreshed every 10 minutes. The main region stops suddenly. How old can the copy be in the worst case?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "10 րոպե",
+          "ru": "10 минут",
+          "en": "10 minutes"
+        },
+        "why": {
+          "hy": "Սա թարմացումների միջև ինտերվալն է։ Բայց վերջին թարմացումը կարող էր չավարտված լինել։",
+          "ru": "Это интервал между обновлениями. Но последнее обновление могло и не завершиться.",
+          "en": "This is the interval between refreshes. But the last refresh may also not have finished."
+        }
+      },
+      {
+        "text": {
+          "hy": "20 րոպե",
+          "ru": "20 минут",
+          "en": "20 minutes"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պատճենը կարող է հետ մնալ մինչև երկու ինտերվալով։",
+          "ru": "Копия может отставать на время до двух интервалов.",
+          "en": "The copy can lag by up to twice the interval."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն միշտ թարմ է",
+          "ru": "Она всегда актуальна",
+          "en": "It is always up to date"
+        },
+        "why": {
+          "hy": "Replication-ն ասինխրոն է, ուստի հետ մնալը միշտ հնարավոր է։",
+          "ru": "Репликация асинхронная, поэтому отставание возможно всегда.",
+          "en": "Replication is asynchronous, so some lag is always possible."
+        }
+      },
+      {
+        "text": {
+          "hy": "24 ժամ",
+          "ru": "24 часа",
+          "en": "24 hours"
+        },
+        "why": {
+          "hy": "Սա Time Travel-ի լռելյայն ժամկետն է, այն հետ մնալու հետ կապ չունի։",
+          "ru": "Это срок Time Travel по умолчанию, с отставанием он не связан.",
+          "en": "That is the default Time Travel period, it has nothing to do with the lag."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-24",
+    "ref": "5.1.2#setup",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/account-replication-cost",
+    "text": {
+      "hy": "A account-ում բնօրինակ բազան է, իսկ B account-ում՝ դրա պատճենը։ Ո՞վ է վճարում թարմացումների տվյալների փոխանցման և հաշվարկների համար։",
+      "ru": "В аккаунте A находится исходная база, а в аккаунте B — её реплика. Кто платит за передачу данных и вычисления при обновлениях?",
+      "en": "Account A holds the original database, and account B holds its replica. Who pays for the data transfer and the compute of the refreshes?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "A account-ը",
+          "ru": "Аккаунт A",
+          "en": "Account A"
+        },
+        "why": {
+          "hy": "A-ի տեղն ազդում է միայն փոխանցման սակագնի վրա։",
+          "ru": "Расположение A влияет только на тариф передачи.",
+          "en": "The location of A affects only the transfer rate."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն մեկը՝ կեսը",
+          "ru": "Каждый половину",
+          "en": "Each pays half"
+        },
+        "why": {
+          "hy": "Replication-ի ծախսերը չեն բաժանվում։",
+          "ru": "Расходы на репликацию не делятся.",
+          "en": "Replication costs are not divided."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ ոք, replication-ն անվճար է",
+          "ru": "Никто, репликация бесплатна",
+          "en": "Nobody, replication is free"
+        },
+        "why": {
+          "hy": "Փոխանցումը, հաշվարկները և պատճենի պահպանումը վճարովի են։",
+          "ru": "Передача, вычисления и хранение копии платные.",
+          "en": "Transfer, compute and storage of the copy are all paid."
+        }
+      },
+      {
+        "text": {
+          "hy": "B account-ը",
+          "ru": "Аккаунт B",
+          "en": "Account B"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Replication-ի համար վճարում է target account-ը, պատճենի պահպանման համար՝ նույնպես։",
+          "ru": "За репликацию платит target-аккаунт, и за хранение копии тоже.",
+          "en": "Replication is billed to the target account, and so is the storage of the copy."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-25",
+    "ref": "5.1.2#failover",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/account-replication-failover-failback",
+    "text": {
+      "hy": "A account-ի region-ը չի աշխատում։ B account-ում secondary failover group-ն է։ Որտե՞ղ ես կատարում ALTER FAILOVER GROUP shop_fg PRIMARY-ն։",
+      "ru": "Регион аккаунта A не работает. В аккаунте B есть secondary failover group. Где выполнить ALTER FAILOVER GROUP shop_fg PRIMARY?",
+      "en": "The region of account A is down. Account B holds the secondary failover group. Where do you run ALTER FAILOVER GROUP shop_fg PRIMARY?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "B account-ում",
+          "ru": "В аккаунте B",
+          "en": "In account B"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հրամանը կատարում են այն account-ում, որը դառնալու է գլխավոր։",
+          "ru": "Команду выполняют в том аккаунте, который станет главным.",
+          "en": "The command is run in the account that becomes the main one."
+        }
+      },
+      {
+        "text": {
+          "hy": "A account-ում",
+          "ru": "В аккаунте A",
+          "en": "In account A"
+        },
+        "why": {
+          "hy": "Այն հիմա հասանելի չէ, և primary խումբն առանց այդ էլ այնտեղ է։",
+          "ru": "Он сейчас недоступен, и primary-группа и так в нём.",
+          "en": "It is not available now, and it already holds the primary group."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կազմակերպության ցանկացած account-ում",
+          "ru": "В любом аккаунте организации",
+          "en": "In any account of the organization"
+        },
+        "why": {
+          "hy": "Գլխավոր կարող է դառնալ միայն secondary խումբ ունեցող account-ը։",
+          "ru": "Главным может стать только аккаунт с secondary-группой.",
+          "en": "Only an account with a secondary group can be promoted."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի տեղ, Snowflake-ն ինքը կփոխարկի",
+          "ru": "Нигде, Snowflake переключит сам",
+          "en": "Nowhere, Snowflake switches by itself"
+        },
+        "why": {
+          "hy": "Failover-ն սկսվում է միայն այն ժամանակ, երբ որևէ մեկը կատարում է հրամանը։",
+          "ru": "Failover начинается, только когда кто-то выполнит команду.",
+          "en": "Failover starts only when someone runs the command."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-26",
+    "ref": "5.1.2#failover",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/account-replication-failover-failback",
+    "text": {
+      "hy": "Failover group-ը պատճեններ ունի B և C account-ներում։ Դեպի B failover-ից հետո C-ի պատճենն այլևս չի թարմացվում ժամանակացույցով։ Ի՞նչ անել։",
+      "ru": "У failover group есть копии в аккаунтах B и C. После failover на B копия в C больше не обновляется по расписанию. Что делать?",
+      "en": "A failover group has copies in accounts B and C. After a failover to B, the copy in C is no longer refreshed on schedule. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "C-ում խումբը նորից ստեղծել",
+          "ru": "Создать группу в C заново",
+          "en": "Create the group in C again"
+        },
+        "why": {
+          "hy": "Խումբը կա, կանգնած է միայն դրա ժամանակացույցը։",
+          "ru": "Группа существует, остановлено только её расписание.",
+          "en": "The group still exists, only its schedule is suspended."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, թարմացումները կվերսկսվեն failback-ից հետո",
+          "ru": "Ничего, обновления возобновятся после failback",
+          "en": "Nothing, refreshes resume after failback"
+        },
+        "why": {
+          "hy": "Դրանք ինքնուրույն չեն սկսվի, իսկ պատճենը մինչ այդ կհնանա։",
+          "ru": "Сами они не начнутся, а копия тем временем устареет.",
+          "en": "They don’t start by themselves, and until then the copy would get old."
+        }
+      },
+      {
+        "text": {
+          "hy": "C-ում կատարել ALTER FAILOVER GROUP … RESUME",
+          "ru": "Выполнить в C ALTER FAILOVER GROUP … RESUME",
+          "en": "Run ALTER FAILOVER GROUP … RESUME in C"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Failover-ը կանգնեցնում է բոլոր secondary խմբերի պլանային թարմացումները։ Դրանք վերսկսում են ամեն target account-ում։",
+          "ru": "Failover останавливает плановые обновления всех secondary-групп. Их возобновляют в каждом target-аккаунте.",
+          "en": "A failover suspends scheduled refreshes in all secondary groups. They are resumed in each target account."
+        }
+      },
+      {
+        "text": {
+          "hy": "C-ում կատարել ALTER FAILOVER GROUP … PRIMARY",
+          "ru": "Выполнить в C ALTER FAILOVER GROUP … PRIMARY",
+          "en": "Run ALTER FAILOVER GROUP … PRIMARY in C"
+        },
+        "why": {
+          "hy": "Այդ դեպքում B-ի փոխարեն գլխավոր կդառնա C-ն։",
+          "ru": "Тогда главным станет C вместо B.",
+          "en": "This would make C the main account instead of B."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-27",
+    "ref": "5.1.2#failover",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/account-replication-failover-failback",
+    "text": {
+      "hy": "ALTER FAILOVER GROUP shop_fg PRIMARY-ն սխալ է տալիս. խումբն այդ պահին թարմացվում է։ Ի՞նչ անել։",
+      "ru": "ALTER FAILOVER GROUP shop_fg PRIMARY возвращает ошибку: группа сейчас обновляется. Что делать?",
+      "en": "ALTER FAILOVER GROUP shop_fg PRIMARY returns an error: the group is being refreshed. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հրամանը կատարել source account-ում",
+          "ru": "Выполнить команду в source-аккаунте",
+          "en": "Run the command in the source account"
+        },
+        "why": {
+          "hy": "Այնտեղ խումբն առանց այդ էլ primary է։",
+          "ru": "Там группа и так primary.",
+          "en": "The group there is already primary."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սպասել թարմացման վերջին կամ չեղարկել այն, հետո կրկնել",
+          "ru": "Дождаться конца обновления или отменить его и повторить",
+          "en": "Wait for the refresh to finish or cancel it, then try again"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowflake-ը թարմացման ընթացքում failover թույլ չի տալիս, որպեսզի տվյալները համաձայնեցված մնան։",
+          "ru": "Snowflake не разрешает failover во время обновления, чтобы данные остались согласованными.",
+          "en": "Snowflake doesn’t allow a failover during a refresh, to keep the data consistent."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ջնջել խումբը և նորից ստեղծել",
+          "ru": "Удалить группу и создать заново",
+          "en": "Drop the group and create it again"
+        },
+        "why": {
+          "hy": "Ամենաանհարմար պահին կկորցնես կապն աղբյուրի հետ։",
+          "ru": "Вы потеряете связь с источником в самый неподходящий момент.",
+          "en": "You would lose the link with the source at the worst moment."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նախ փոխարկել Client Redirect-ը",
+          "ru": "Сначала переключить Client Redirect",
+          "en": "Switch Client Redirect first"
+        },
+        "why": {
+          "hy": "Միացումները փոխարկվում են առանձին և թարմացման վրա չեն ազդում։",
+          "ru": "Подключения переключаются отдельно и на обновление не влияют.",
+          "en": "Connections are switched separately and don’t affect the refresh."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-28",
+    "ref": "5.1.2#redirect",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/client-redirect",
+    "text": {
+      "hy": "Client Redirect-ի մասին ո՞ր երկու պնդումն են ճիշտ։",
+      "ru": "Какие два утверждения о Client Redirect верны?",
+      "en": "Which two statements about Client Redirect are true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Փոխարկելուց հետո ծրագրերի հասցեն չի փոխվում",
+          "ru": "После переключения адрес для программ не меняется",
+          "en": "Programs keep the same address after the switch"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Connection-ի հասցեում account-ի անուն չկա։ Snowflake-ը բացում է այն account-ը, որտեղ connection-ը primary է։",
+          "ru": "В адресе connection нет имени аккаунта. Snowflake открывает аккаунт, где connection primary.",
+          "en": "The connection address has no account name. Snowflake opens the account with the primary connection."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն թարմ տվյալները պատճենում է երկրորդ account",
+          "ru": "Он копирует свежие данные во второй аккаунт",
+          "en": "It copies the latest data to the second account"
+        },
+        "why": {
+          "hy": "Տվյալները պատճենում է replication-ը։ Client Redirect-ը տեղափոխում է միայն միացումները։",
+          "ru": "Данные копирует репликация. Client Redirect переводит только подключения.",
+          "en": "Replication copies the data. Client Redirect moves only connections."
+        }
+      },
+      {
+        "text": {
+          "hy": "Account-ները պետք է տարբեր region-ներում լինեն",
+          "ru": "Аккаунты должны быть в разных регионах",
+          "en": "The accounts must be in different regions"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Նույն region-ի account-ների միջև ուղղորդումը չի աշխատում։",
+          "ru": "Между аккаунтами одного региона перенаправление не работает.",
+          "en": "A redirect between accounts in one region doesn’t work."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն միաժամանակ failover group-ը դարձնում է գլխավոր",
+          "ru": "Он заодно делает failover group главной",
+          "en": "It also promotes the failover group"
+        },
+        "why": {
+          "hy": "Սրանք երկու առանձին հրաման են, և հերթականությունը դու ես ընտրում։",
+          "ru": "Это две отдельные команды, и порядок выбираете вы.",
+          "en": "These are two separate commands, and you choose the order."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-29",
+    "ref": "5.1.2#redirect",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/replication-intro",
+    "text": {
+      "hy": "Սպասվում է, որ region-ը մեկ ժամ չի աշխատի։ Հաշվետվությունները պետք է որքան հնարավոր է շուտ աշխատեն, իսկ գրել ոչինչ պետք չէ։ Ո՞րն է առաջին քայլը։",
+      "ru": "Регион, по прогнозу, не будет работать час. Отчёты должны заработать как можно скорее, записывать ничего не нужно. Какой шаг первый?",
+      "en": "The region is expected to be down for an hour. Reports must work as soon as possible, and nothing has to be written. What is the first step?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Failover group-ը դարձնել գլխավոր և միացնել բոլոր task-երը",
+          "ru": "Сделать failover group главной и возобновить все tasks",
+          "en": "Promote the failover group, then resume all tasks"
+        },
+        "why": {
+          "hy": "Գրել պետք չէ, իսկ հետո ստիպված կլինես failback անել։",
+          "ru": "Запись не нужна, а потом пришлось бы делать failback.",
+          "en": "You don’t need writing, and later you would have to fail back."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստեղծել replication group երրորդ region-ում",
+          "ru": "Создать replication group в третьем регионе",
+          "en": "Create a replication group in a third region"
+        },
+        "why": {
+          "hy": "Դրա առաջին թարմացման համար պետք է այն region-ը, որը չի աշխատում։",
+          "ru": "Для первого обновления нужен регион, который не работает.",
+          "en": "Its first refresh needs the region that is down."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակները վերականգնել Time Travel-ով",
+          "ru": "Восстановить таблицы через Time Travel",
+          "en": "Restore the tables with Time Travel"
+        },
+        "why": {
+          "hy": "Տվյալները կորած չեն։ Հենց account-ն է անհասանելի։",
+          "ru": "Данные не потеряны. Недоступен сам аккаунт.",
+          "en": "No data is lost. The account itself is unavailable."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հաճախորդներին ուղարկել կարդալու պատճենին",
+          "ru": "Направить клиентов на копию для чтения",
+          "en": "Redirect clients to the read-only copy"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Secondary բազան կարելի է միանգամից կարդալ։ Failover-ը կսպասի, մինչև գրելու կարիք լինի։",
+          "ru": "Secondary-базу можно читать сразу. Failover подождёт, пока не понадобится запись.",
+          "en": "A secondary database can be read right away. The failover can wait until writing is needed."
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,187 @@
+<Goals>
+- explain why integrations exist and who creates them
+- connect cloud storage through a storage integration
+- tell apart an external function and external access
+- connect a Git repository and run files from it
+</Goals>
+
+<Section id="what" title="Access without keys in the code">
+
+Snowflake often has to reach another service: read files from S3, call a web service, send an email. An **integration** is an object that stores how to connect to that service. An administrator sets it up once, and everyone else refers to it by name. Keys don't end up in queries and stages.
+
+| Integration | What it connects Snowflake with |
+|---|---|
+| Storage | Files in S3, Google Cloud Storage and Azure |
+| API | HTTPS services: external functions and Git |
+| External access | Internet addresses that your UDFs and procedures call |
+| Notification | Message queues, email and webhooks |
+| Security | Sign-in systems: SSO, OAuth, SCIM |
+| Catalog | External catalogs of Iceberg tables |
+
+An integration belongs to the whole account, not to a schema. By default only `ACCOUNTADMIN` can create one. Another role needs the `CREATE INTEGRATION` privilege, or a narrower one, such as `CREATE STORAGE INTEGRATION`. To use an existing integration, a role needs `USAGE` on it.
+
+</Section>
+
+<Section id="storage" title="Storage integration">
+
+Half of the work is done in the cloud, so the steps go back and forth. This is how it looks on AWS:
+
+1. In AWS, create a role with access to the bucket.
+2. In Snowflake, create the integration with the address of this role.
+3. Run `DESC INTEGRATION`. It shows the Snowflake user in AWS and an external ID.
+4. In AWS, add both to the trust policy of the role.
+5. In Snowflake, create a stage with this integration.
+
+```sql
+CREATE STORAGE INTEGRATION s3_int
+  TYPE = EXTERNAL_STAGE
+  STORAGE_PROVIDER = 'S3'
+  ENABLED = TRUE
+  STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::001234567890:role/snowflake-orders'
+  STORAGE_ALLOWED_LOCATIONS = ('s3://shop-data/orders/');
+
+DESC INTEGRATION s3_int;
+
+GRANT USAGE ON INTEGRATION s3_int TO ROLE data_engineer;
+
+CREATE STAGE orders_stage
+  URL = 's3://shop-data/orders/'
+  STORAGE_INTEGRATION = s3_int;
+```
+
+One integration is enough for many stages. To test the setup, call `SYSTEM$VALIDATE_STORAGE_INTEGRATION`.
+
+You can also write the keys in the stage itself, with `CREDENTIALS`. Snowflake recommends an integration instead.
+
+</Section>
+
+<Section id="locations" title="Which addresses are allowed">
+
+The integration limits the addresses that a stage can have. `STORAGE_ALLOWED_LOCATIONS` is required, and `'*'` in it means any address. `STORAGE_BLOCKED_LOCATIONS` is optional and closes a part of what is allowed.
+
+<LocationChecker />
+
+Two settings affect stages that already exist:
+
+- `ENABLED = FALSE` turns the integration off. Existing stages lose access to their files.
+- `CREATE OR REPLACE STORAGE INTEGRATION` breaks the link with all its stages, even if the name stays the same. Set it again with `ALTER STAGE … SET STORAGE_INTEGRATION = …`.
+
+So change an integration with `ALTER STORAGE INTEGRATION`.
+
+</Section>
+
+<Section id="api" title="Calling code outside Snowflake">
+
+There are two ways to reach an outside service from SQL. They differ in where the code runs.
+
+| | External function | External access |
+|---|---|---|
+| Where the code runs | Outside, for example in AWS Lambda | In Snowflake, in a UDF or procedure |
+| What it needs | API integration | External access integration |
+| How the request goes | Through a proxy, such as Amazon API Gateway | Straight to the address |
+| What limits addresses | `API_ALLOWED_PREFIXES` | Network rules |
+
+```sql
+CREATE EXTERNAL FUNCTION detect_language(review VARCHAR)
+  RETURNS VARCHAR
+  API_INTEGRATION = gateway_int
+  AS 'https://abc123.execute-api.us-east-1.amazonaws.com/prod/detect';
+
+SELECT id, detect_language(review) FROM reviews;
+```
+
+An external function holds no code, only the address. It is always scalar: one value for each row. The data leaves Snowflake, so think about who receives it. You can't share such a function, or a view that uses it, through Secure Data Sharing.
+
+With external access, passwords and tokens are kept in a separate object, a **secret**. The code gets the secret by name.
+
+</Section>
+
+<Section id="git" title="Git in Snowflake">
+
+Git has no integration type of its own. It uses an API integration with the provider `git_https_api`.
+
+```sql
+CREATE SECRET git_secret
+  TYPE = PASSWORD
+  USERNAME = 'anna'
+  PASSWORD = '<token>';
+
+CREATE API INTEGRATION git_int
+  API_PROVIDER = git_https_api
+  API_ALLOWED_PREFIXES = ('https://github.com/shop/')
+  ALLOWED_AUTHENTICATION_SECRETS = (git_secret)
+  ENABLED = TRUE;
+
+CREATE GIT REPOSITORY pipelines
+  API_INTEGRATION = git_int
+  GIT_CREDENTIALS = git_secret
+  ORIGIN = 'https://github.com/shop/pipelines.git';
+```
+
+A public repository needs no secret. With `CREATE GIT REPOSITORY` you get a **clone**: a copy of all branches, tags and commits. You work with its files as with files in a stage:
+
+```sql
+ALTER GIT REPOSITORY pipelines FETCH;
+
+LIST @pipelines/branches/main;
+
+EXECUTE IMMEDIATE FROM @pipelines/branches/main/deploy/tables.sql;
+```
+
+The clone doesn't update by itself. After a push to GitHub, run `FETCH`.
+
+| | Git repository clone | Git workspace |
+|---|---|---|
+| Where it lives | In a schema, owned by a role | In Snowsight, owned by a user |
+| Edit, commit, push | No, read-only | Yes |
+| Best for | Files that tasks and procedures use | Development |
+
+</Section>
+
+<Section id="choose" title="Which integration is needed">
+
+<Scenarios
+  title="Problem and integration"
+  options={{ storage: 'Storage', api: 'API', access: 'External access', notification: 'Notification', security: 'Security' }}
+  items={[
+    { text: 'Load Parquet files from a private Azure container without writing a token in the stage.', answer: 'storage', why: 'The stage refers to the integration, and Azure gives access to the Snowflake identity.' },
+    { text: 'A Python UDF in Snowflake has to request exchange rates from a website.', answer: 'access', why: 'The code runs in Snowflake and goes to the internet itself, so it needs an external access integration.' },
+    { text: 'Call a function in AWS Lambda from a SELECT, through Amazon API Gateway.', answer: 'api', why: 'This is an external function, and it always needs an API integration.' },
+    { text: 'Run SQL files from the company’s GitHub repository.', answer: 'api', why: 'Git uses an API integration with the provider git_https_api.' },
+    { text: 'Send an email when the nightly load ends with an error.', answer: 'notification', why: 'Email, webhooks and cloud queues are connected with a notification integration.' },
+    { text: 'Let employees sign in to Snowflake with their company account.', answer: 'security', why: 'SSO through SAML is set up with a security integration.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- After `CREATE STORAGE INTEGRATION` nothing works yet. The cloud administrator still has to give Snowflake access.
+- `CREATE OR REPLACE STORAGE INTEGRATION` unlinks existing stages, even with the same name.
+- An external function needs an API integration. A UDF that goes to the internet itself needs an external access integration.
+- You can't commit or push from a Git repository clone. Only a Git workspace can do that.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Every external stage needs its own storage integration.">
+One integration can serve many stages, as long as their addresses are allowed in it.
+</Check>
+
+<Check answer={true} statement="After a push to GitHub, a task keeps using the old version of a file until someone runs FETCH.">
+A clone holds the files from the last `FETCH`. It doesn't watch the repository.
+</Check>
+
+<Check answer={false} statement="The code of an external function is stored in Snowflake.">
+Snowflake stores only the address and the name of the API integration. The code runs outside.
+</Check>
+
+</Checks>
+
+<Docs>
+- [CREATE INTEGRATION](https://docs.snowflake.com/en/sql-reference/sql/create-integration)
+- [Storage integration for Amazon S3](https://docs.snowflake.com/en/user-guide/data-load-s3-config-storage-integration)
+- [Introduction to external functions](https://docs.snowflake.com/en/sql-reference/external-functions-introduction)
+- [External network access](https://docs.snowflake.com/en/developer-guide/external-network-access/external-network-access-overview)
+- [Using a Git repository in Snowflake](https://docs.snowflake.com/en/developer-guide/git/git-overview)
+</Docs>

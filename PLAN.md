@@ -54,9 +54,9 @@
 
 | Մոդուլ | Դասեր | Ինտերակտիվ |
 |---|---|---|
-| 3.1 Loading and unloading | File formats և stages · COPY INTO և սխալների մշակում · Directory tables և server-side encryption · Unloading | COPY INTO կառուցիչ, ON_ERROR-ի արդյունքներ |
-| 3.2 Automated ingestion | Snowpipe և Snowpipe Streaming · Streams և tasks · Dynamic tables | Stream-ի offset-ի քայլ առ քայլ անիմացիա |
-| 3.3 Connectors and integrations | Drivers և connectors · Storage, API և Git integration | Համապատասխանեցում. խնդիր և integration |
+| 3.1 Loading and unloading | File formats և stages · COPY INTO և սխալների մշակում · Directory tables և server-side encryption · Unloading | ON_ERROR-ի արդյունքներ, internal stage-ի և արտահանման կառուցիչներ |
+| 3.2 Automated ingestion | Snowpipe և Snowpipe Streaming · Streams և tasks · Dynamic tables | Stream-ի offset-ի քայլ առ քայլ մոդել, target lag-ի շղթա |
+| 3.3 Connectors and integrations | Drivers և connectors · Storage, API և Git integration | Համապատասխանեցում. խնդիր և integration, storage integration-ի հասցեների ստուգում |
 
 ### Դոմեն 4. Արտադրողականություն և տրանսֆորմացիա (10 դաս)
 
@@ -265,6 +265,7 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | Մուտք միայն գաղտնաբառով | [Աստիճանաբար փակվում է](https://docs.snowflake.com/en/user-guide/security-mfa-rollout). մարդկանց համար MFA-ն պարտադիր է, service user-ները գաղտնաբառ չեն օգտագործում։ Վերջին փուլը նախատեսված էր 2026 օգոստոս–հոկտեմբերին, trial և reader հաշիվներին չի վերաբերում | 2.1.3 |
 | Snowpipe-ի գինը | Հիմա [credit ամեն GB-ի համար](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing)։ Հին մոդելը (compute-ի ժամանակ և վճար ամեն 1000 ֆայլի համար) Standard և Enterprise հաշիվներում փոխվել է 2025-12-08-ին | 3.2.1 |
 | VARIANT-ի չափը | Մեկ արժեքի սահմանը մոտ [128 MB է](https://docs.snowflake.com/en/user-guide/semistructured-intro), հին աղբյուրներում՝ 16 MB | 4.4.2 |
+| Backup-ներ | Նախկին snapshot-ները հիմա կոչվում են [backups](https://docs.snowflake.com/en/user-guide/backups)։ Կան բոլոր edition-ներում, retention lock-ը՝ Business Critical-ից սկսած | 5.1.1 |
 | Snowpipe Streaming | Հիմնականը [high-performance ճարտարապետությունն է](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/data-load-snowpipe-streaming-overview), նախկինը կոչվում է classic | 3.2.1 |
 | Օպտիմալացում առանց ձեռքի կարգավորման | [Snowflake Optima](https://docs.snowflake.com/en/user-guide/snowflake-optima). Gen2 և adaptive warehouse-ներում ինդեքսներն ավտոմատ են ստեղծվում։ 2026 սեպտեմբերի 1-ից նոր clustering key ստացող աղյուսակներն օգտագործում են [Optima Clustering](https://docs.snowflake.com/en/user-guide/tables-auto-reclustering), որտեղ վճարում են ներբեռնված տվյալների ծավալի, ոչ թե serverless compute-ի համար։ Հները մնում են Clustering Classic-ով | 4.2.1, 4.2.2 |
 | Warehouse-ի նոր տեսակներ | [Adaptive](https://docs.snowflake.com/en/user-guide/warehouses-adaptive) և [interactive](https://docs.snowflake.com/en/user-guide/interactive) warehouse-ներ։ Դասում դեռ չկան. նախ պաշտոնական study guide-ով պետք է ստուգել՝ քննության մե՞ջ են | 1.4.3 |
@@ -301,7 +302,7 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | 3 | 2.1, 2.2, 2.3 | 10 | 4-րդ բաժնի մնացածը (77 ր) |
 | 4 | 4.1, 4.2, 4.3 | 6 | Բաժին 6 (57 ր) |
 
-**Պատրաստ մոդուլներ (2 / 19, 5 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.4 (3 դաս, 23 հարց)։ Հաջորդը՝ 3.1։
+**Պատրաստ մոդուլներ (7 / 19, 20 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.4 (3 դաս, 23 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց)։ Հաջորդը՝ 5.2։
 
 Նոր մոդուլ ավելացնելուց հետո `npm run dev`-ը պետք է վերագործարկել, այլապես նրա էջերը չեն բացվի։
 

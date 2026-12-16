@@ -1,0 +1,177 @@
+<Goals>
+- explain what a stream stores and when its offset moves
+- read the changes in a stream, including an `UPDATE`
+- choose between standard, append-only and insert-only streams
+- create a task, start it, and connect it to a stream
+- build a task graph
+</Goals>
+
+<Section id="stream" title="A stream shows what changed">
+
+Suppose new orders arrive in the table `orders` all day, and you have to process only the new ones. A **stream** remembers the place where you stopped last time and shows the changes made since then.
+
+```sql
+CREATE STREAM orders_stream ON TABLE orders;
+
+SELECT * FROM orders_stream;
+```
+
+The result has the same columns as the table, plus three more:
+
+| Column | What it shows |
+|---|---|
+| `METADATA$ACTION` | `INSERT` or `DELETE` |
+| `METADATA$ISUPDATE` | `TRUE` if the row is part of an `UPDATE` |
+| `METADATA$ROW_ID` | A permanent ID of the row |
+
+There is no `UPDATE` value in `METADATA$ACTION`. A changed row appears as a pair: `DELETE` with the old values and `INSERT` with the new ones. Both have `METADATA$ISUPDATE = TRUE`.
+
+A stream does not store a copy of the rows. It stores only a bookmark, called the **offset**, and takes the changes from the history of the table. That is why many streams on one table cost almost nothing.
+
+</Section>
+
+<Section id="offset" title="When the offset moves">
+
+This is the main rule: **reading a stream does not move the offset**. It moves only when a DML command uses the stream and the transaction succeeds, for example `INSERT INTO … SELECT … FROM orders_stream`.
+
+Change the table, then read the stream and process it.
+
+<StreamPlayer />
+
+Try adding a row and then updating it. A standard stream shows only one `INSERT` with the final value, because it shows the difference between two moments and not the history of every step.
+
+If two commands need the same changes, put them in one transaction between `BEGIN` and `COMMIT`. If the changes are needed by two independent processes, create a stream for each of them.
+
+</Section>
+
+<Section id="types" title="Three types of streams">
+
+| Type | What it shows | For what |
+|---|---|---|
+| Standard, the default | `INSERT`, `UPDATE`, `DELETE` and `TRUNCATE` | Tables, views, dynamic tables and directory tables |
+| Append-only | Only inserted rows | Tables, views and dynamic tables |
+| Insert-only | Only rows from new files | External tables and externally managed Iceberg tables |
+
+An append-only stream is faster, because it doesn't compare inserts with deletes. It suits raw data that only grows:
+
+```sql
+CREATE STREAM raw_stream ON TABLE raw_orders APPEND_ONLY = TRUE;
+```
+
+You can't create a stream on a materialized view.
+
+</Section>
+
+<Section id="stale" title="When a stream becomes stale">
+
+The changes come from the history of the table, and that history is limited by Time Travel. If you don't process the stream for too long, the offset falls outside the history, and the stream becomes **stale**. It can't be repaired, only created again.
+
+Snowflake protects you from this. If the Time Travel of the table is shorter than 14 days, the history is kept longer for the stream, up to 14 days by default. The limit is set by `MAX_DATA_EXTENSION_TIME_IN_DAYS`. The date is shown in the `STALE_AFTER` column of `SHOW STREAMS`.
+
+`CREATE OR REPLACE TABLE` deletes the history, so all streams on this table become stale at once. Renaming the table does no harm.
+
+</Section>
+
+<Section id="task" title="A task runs SQL on a schedule">
+
+A **task** is a command with a schedule. It can be one SQL statement or a call to a stored procedure.
+
+```sql
+CREATE TASK load_orders
+  WAREHOUSE = etl_wh
+  SCHEDULE = 'USING CRON 15 6 * * * Asia/Yerevan'
+AS
+  COPY INTO orders
+  FROM @orders_stage
+  FILE_FORMAT = (FORMAT_NAME = 'csv_format');
+
+ALTER TASK load_orders RESUME;
+```
+
+Don't forget the last line: **a new task is always suspended**. To run it once for a test, use `EXECUTE TASK`.
+
+| | With a warehouse | Serverless |
+|---|---|---|
+| In the command | There is `WAREHOUSE` | There is no `WAREHOUSE` |
+| Who picks the size | You | Snowflake, up to XXLARGE |
+| Payment | The time the warehouse runs | The compute actually used |
+| Privileges of the owner | `EXECUTE TASK` | `EXECUTE TASK` and `EXECUTE MANAGED TASK` |
+
+The schedule is either an interval, such as `'10 MINUTES'`, or a `CRON` expression with a time zone. If the previous run has not finished, the next one is skipped.
+
+</Section>
+
+<Section id="together" title="A stream and a task together">
+
+A task can first check whether there is anything to do:
+
+```sql
+CREATE TASK process_orders
+  WAREHOUSE = etl_wh
+  SCHEDULE = '5 MINUTES'
+  WHEN SYSTEM$STREAM_HAS_DATA('orders_stream')
+AS
+  INSERT INTO orders_history (id, amount)
+  SELECT id, amount FROM orders_stream
+  WHERE METADATA$ACTION = 'INSERT';
+```
+
+If the stream is empty, the run is skipped, and the warehouse does not start.
+
+Without `SCHEDULE`, this becomes a **triggered task**: it runs when changes appear, by default no more than once every 30 seconds. A serverless triggered task also needs `TARGET_COMPLETION_INTERVAL`.
+
+Note the `WHERE` in the example. The whole stream is considered processed, even the rows this condition filtered out.
+
+</Section>
+
+<Section id="graph" title="Task graphs">
+
+Tasks can be linked into a graph. The schedule is set only on the first one, the **root task**, and the others name their predecessors:
+
+```sql
+CREATE TASK build_report
+  WAREHOUSE = etl_wh
+  AFTER load_orders, load_clients
+AS
+  CALL build_report_proc();
+```
+
+- A task with several predecessors waits for all of them to succeed.
+- Tasks with the same predecessor run in parallel. There are no loops.
+- A **finalizer** (`FINALIZE = root_task`) runs at the very end, even if something has failed.
+- One graph can have up to 1,000 tasks, and they all have one owner and are in one schema.
+
+To change any task in the graph, first suspend the root task. `SYSTEM$TASK_DEPENDENTS_ENABLE` resumes the whole graph at once. `TASK_HISTORY` shows past runs.
+
+</Section>
+
+<Traps>
+- `SELECT * FROM orders_stream` can be run a hundred times, and the offset does not move.
+- An `UPDATE` in a stream is two rows, not one.
+- If a task never runs, first check whether it was started with `ALTER TASK … RESUME`.
+- An append-only stream does not see `UPDATE` and `DELETE`.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="After SELECT * FROM orders_stream, the stream is empty.">
+Reading doesn't move the offset. The changes disappear from the stream only after a successful DML command that uses it.
+</Check>
+
+<Check answer={true} statement="A row was added after the last offset and then deleted. A standard stream will not show it.">
+A standard stream shows the net difference. An append-only stream would show the inserted row.
+</Check>
+
+<Check answer={false} statement="A task starts following its schedule right after CREATE TASK.">
+A new task is suspended. You need `ALTER TASK … RESUME`.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Introduction to streams](https://docs.snowflake.com/en/user-guide/streams-intro)
+- [CREATE STREAM](https://docs.snowflake.com/en/sql-reference/sql/create-stream)
+- [Introduction to tasks](https://docs.snowflake.com/en/user-guide/tasks-intro)
+- [Triggered tasks](https://docs.snowflake.com/en/user-guide/tasks-triggered)
+- [Task graphs](https://docs.snowflake.com/en/user-guide/tasks-graphs)
+</Docs>

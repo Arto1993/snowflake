@@ -1,0 +1,172 @@
+<Goals>
+- различать `VARIANT`, `OBJECT` и `ARRAY`
+- доставать значение из JSON по пути и менять его тип
+- превращать массив в строки с помощью `FLATTEN`
+- отличать null в JSON от `NULL` в SQL
+</Goals>
+
+<Section id="types" title="Три типа для вложенных данных">
+
+В полуструктурированных данных поля бывают вложенными, а их набор меняется от записи к записи. Snowflake загружает JSON, Avro, ORC, Parquet и XML без описания схемы заранее.
+
+| Тип | Что хранит | Пример |
+|---|---|---|
+| `VARIANT` | Значение любого типа, в том числе двух других | Любое из значений ниже |
+| `OBJECT` | Пары «ключ — значение», как объект в JSON | `{"name": "Anna"}` |
+| `ARRAY` | Элементы с номерами от 0 | `["white", "black"]` |
+
+Обычно весь документ хранят в одном столбце `VARIANT`. Одно значение может занимать до 128 МБ без сжатия, на практике чуть меньше.
+
+```sql
+CREATE TABLE raw_orders (src VARIANT);
+
+INSERT INTO raw_orders
+  SELECT PARSE_JSON('{"id": 1042, "customer": {"name": "Anna"}}');
+```
+
+`PARSE_JSON` превращает текст в `VARIANT` и завершается ошибкой, если это некорректный JSON. `TRY_PARSE_JSON` в таком случае вернёт `NULL`.
+
+</Section>
+
+<Section id="path" title="Путь к значению">
+
+После имени столбца ставится двоеточие, дальше ключи через точку. Элемент массива берут по номеру в квадратных скобках.
+
+```sql
+SELECT src:id::NUMBER            AS order_id,
+       src:customer.name::STRING AS customer,
+       src:items[0].price        AS first_price
+FROM raw_orders;
+```
+
+Ключи можно писать и в скобках: `src['customer']['name']` — тот же путь. Если в ключе есть пробел или он начинается с цифры, возьмите его в двойные кавычки: `src:"company name"`.
+
+Попробуйте сами. Введите путь к этому документу или выберите пример.
+
+<PathFinder />
+
+Путь всегда возвращает `VARIANT`. Поэтому текст выводится в двойных кавычках, пока вы его не преобразуете: `::STRING`. Если по пути ничего нет, вы получите `NULL`, а не ошибку. Из-за этого опечатку в ключе легко не заметить.
+
+</Section>
+
+<Section id="flatten" title="FLATTEN: массив в строки">
+
+В заказе несколько товаров, а в отчёте нужна строка на каждый. `FLATTEN` — табличная функция, которая возвращает по строке на каждый элемент. `LATERAL` позволяет ей использовать столбцы таблицы слева.
+
+```sql
+SELECT r.src:id::NUMBER       AS order_id,
+       i.value:name::STRING   AS item,
+       i.value:price::NUMBER  AS price
+FROM raw_orders r,
+     LATERAL FLATTEN(INPUT => r.src:items) i;
+```
+
+Номер заказа повторится для каждого товара. Сама `FLATTEN` всегда возвращает одни и те же шесть столбцов:
+
+| Столбец | Что в нём |
+|---|---|
+| `VALUE` | Сам элемент, тип `VARIANT` |
+| `INDEX` | Номер в массиве, для объекта `NULL` |
+| `KEY` | Ключ в объекте, для массива `NULL` |
+| `PATH` | Путь к элементу |
+| `THIS` | То, что разворачивается |
+| `SEQ` | Номер входной записи |
+
+Сильнее всего на результат влияют два параметра:
+
+- `OUTER => TRUE` сохраняет строку, даже если массив пуст или его нет. По умолчанию такой заказ пропадёт.
+- `RECURSIVE => TRUE` проходит по всем уровням вложенности. Так удобно увидеть все ключи незнакомого документа.
+
+Для массива внутри массива добавьте второй `FLATTEN`, который читает `VALUE` первого:
+
+```sql
+SELECT i.value:name::STRING AS item, c.value::STRING AS color
+FROM raw_orders r,
+     LATERAL FLATTEN(INPUT => r.src:items) i,
+     LATERAL FLATTEN(INPUT => i.value:colors, OUTER => TRUE) c;
+```
+
+</Section>
+
+<Section id="null" title="Два вида null">
+
+В JSON есть свой `null`. Snowflake хранит его как отдельное значение, чтобы не потерять разницу между «ключ есть, но пустой» и «ключа нет». В документе выше `coupon` равен `null`, а `discount` отсутствует.
+
+| Выражение | Результат | `IS NULL` |
+|---|---|---|
+| `src:coupon` | JSON null | `FALSE` |
+| `src:discount` | SQL `NULL` | `TRUE` |
+| `src:coupon::STRING` | SQL `NULL` | `TRUE` |
+
+Преобразование в строку превращает JSON null в обычный `NULL`. Чтобы проверить именно JSON null, используйте `IS_NULL_VALUE`.
+
+Если null в файлах ничего особого не значит, уберите их при загрузке параметром file format `STRIP_NULL_VALUES = TRUE`.
+
+</Section>
+
+<Section id="store" title="Хранить в VARIANT или разложить по столбцам">
+
+При загрузке в `VARIANT` Snowflake выносит как можно больше полей в отдельные скрытые столбцы, по умолчанию до 200. Запрос к такому полю читает только его столбец. Поэтому на однородных данных со строками и числами `VARIANT` почти не уступает обычным столбцам.
+
+Поле не выносится, если:
+
+- хотя бы в одной строке в нём JSON null
+- в разных строках у него значения разных типов, например `1` и `"1"`
+
+Тогда приходится читать весь документ. Такие поля лучше перенести в обычные столбцы. То же касается:
+
+- дат и времени: в JSON такого типа нет, и они хранятся как текст
+- чисел, записанных текстом
+- массивов, по которым вы часто фильтруете
+
+Если вы ещё не знаете, как будут использоваться данные, Snowflake рекомендует начать со столбца `VARIANT`.
+
+</Section>
+
+<Section id="build" title="Из строк обратно в JSON">
+
+Иногда нужно обратное: собрать документ из таблицы. `OBJECT_CONSTRUCT` создаёт объект, а `ARRAY_AGG` собирает значения группы в массив.
+
+```sql
+SELECT OBJECT_CONSTRUCT(
+         'client', client_id,
+         'orders', ARRAY_AGG(id) WITHIN GROUP (ORDER BY id)
+       ) AS doc
+FROM orders
+GROUP BY client_id;
+```
+
+`OBJECT_CONSTRUCT` пропускает пары, где значение равно `NULL`. Если они нужны, используйте `OBJECT_CONSTRUCT_KEEP_NULL`. `TYPEOF` показывает тип значения внутри `VARIANT`.
+
+</Section>
+
+<Traps>
+- Регистр в имени столбца не важен, а в ключах важен. `SRC:customer.name` работает, а `src:Customer.name` вернёт `NULL`.
+- В старых материалах указан предел 16 МБ для `VARIANT`. Сейчас это 128 МБ.
+- Без `OUTER => TRUE` строки с пустым массивом пропадают из результата.
+- `src:coupon IS NULL` не находит JSON null.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="src:customer.name без преобразования возвращает значение в двойных кавычках.">
+Путь возвращает `VARIANT`, и текст внутри него показывается в кавычках. `::STRING` их убирает.
+</Check>
+
+<Check answer={false} statement="Если ключа с таким именем в документе нет, запрос завершится ошибкой.">
+Результатом будет SQL `NULL`. Ошибка возникает, только если значение нельзя преобразовать в указанный тип.
+</Check>
+
+<Check answer={false} statement="Массив внутри другого массива можно развернуть только через RECURSIVE => TRUE.">
+Обычно понятнее два вызова `FLATTEN`: второй читает `VALUE` первого.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Запросы к полуструктурированным данным](https://docs.snowflake.com/en/user-guide/querying-semistructured)
+- [Типы полуструктурированных данных](https://docs.snowflake.com/en/sql-reference/data-types-semistructured)
+- [FLATTEN](https://docs.snowflake.com/en/sql-reference/functions/flatten)
+- [Особенности хранения в VARIANT](https://docs.snowflake.com/en/user-guide/semistructured-considerations)
+- [Учебный пример: основы JSON](https://docs.snowflake.com/en/user-guide/tutorials/json-basics-tutorial)
+</Docs>

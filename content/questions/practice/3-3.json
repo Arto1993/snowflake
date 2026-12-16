@@ -1,0 +1,1432 @@
+[
+  {
+    "id": "3.3-01",
+    "ref": "3.3.1#drivers",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/drivers",
+    "text": {
+      "hy": "Հաշվետվությունների գործիքը գրված է Java-ով և միանում է ցանկացած բազայի, որն աջակցում է Java-ի ընդհանուր ստանդարտին։ Ի՞նչ է պետք այն Snowflake-ին միացնելու համար։",
+      "ru": "Инструмент для отчётов написан на Java и подключается к любой базе, которая следует общему стандарту Java. Что нужно, чтобы подключить его к Snowflake?",
+      "en": "A reporting tool written in Java can connect to any database that follows the common Java standard. What do you need to connect it to Snowflake?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowflake Connector for Spark",
+          "ru": "Snowflake Connector for Spark",
+          "en": "Snowflake Connector for Spark"
+        },
+        "why": {
+          "hy": "Այն Spark cluster-ների համար է։",
+          "ru": "Он нужен кластерам Spark.",
+          "en": "It is for Spark clusters."
+        }
+      },
+      {
+        "text": {
+          "hy": "API integration",
+          "ru": "API integration",
+          "en": "An API integration"
+        },
+        "why": {
+          "hy": "Այն թույլ է տալիս Snowflake-ին դիմել ուրիշ ծառայությունների։ Այստեղ գործիքն է դիմում Snowflake-ին։",
+          "ru": "Она позволяет Snowflake вызывать другие сервисы. Здесь инструмент обращается к Snowflake.",
+          "en": "It lets Snowflake call other services. Here a tool calls Snowflake."
+        }
+      },
+      {
+        "text": {
+          "hy": "JDBC driver",
+          "ru": "JDBC driver",
+          "en": "The JDBC driver"
+        },
+        "correct": true,
+        "why": {
+          "hy": "JDBC-ն Java ծրագրերի՝ տվյալների բազաների հետ աշխատելու ստանդարտ ձևն է։",
+          "ru": "JDBC — стандартный способ работы программ на Java с базами данных.",
+          "en": "JDBC is the standard way for Java programs to work with databases."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowpipe",
+          "ru": "Snowpipe",
+          "en": "Snowpipe"
+        },
+        "why": {
+          "hy": "Snowpipe-ը ֆայլեր է բեռնում և հարցումների արդյունք չի վերադարձնում։",
+          "ru": "Snowpipe загружает файлы и не возвращает результаты запросов.",
+          "en": "Snowpipe loads files and doesn’t return query results."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-02",
+    "ref": "3.3.1#drivers",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/drivers",
+    "text": {
+      "hy": "Ծրագիրը ODBC driver-ով SELECT է ուղարկում մեծ աղյուսակի համար։ Ի՞նչն է կատարում այդ հարցումը։",
+      "ru": "Приложение отправляет через ODBC driver запрос SELECT к большой таблице. Что выполняет этот запрос?",
+      "en": "An application sends a SELECT on a large table through the ODBC driver. What runs the query?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Համակարգիչը, որտեղ տեղադրված է driver-ը",
+          "ru": "Компьютер, на котором установлен driver",
+          "en": "The computer where the driver is installed"
+        },
+        "why": {
+          "hy": "Driver-ն ուղարկում է հարցումը և ստանում տողերը։ Աղյուսակն այն չի մշակում։",
+          "ru": "Driver отправляет запрос и получает строки. Таблицу он не обрабатывает.",
+          "en": "The driver sends the query and receives the rows. It doesn’t process the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Driver-ների անվճար serverless հաշվարկը",
+          "ru": "Бесплатные вычисления serverless для drivers",
+          "en": "Free serverless compute for drivers"
+        },
+        "why": {
+          "hy": "Այդպիսի բան չկա։ Հարցումը նույն գինն ունի ցանկացած client-ից։",
+          "ru": "Такого нет. Запрос стоит одинаково из любого клиента.",
+          "en": "There is no such thing. A query costs the same from any client."
+        }
+      },
+      {
+        "text": {
+          "hy": "Cloud services շերտը",
+          "ru": "Слой cloud services",
+          "en": "The cloud services layer"
+        },
+        "why": {
+          "hy": "Այն ստուգում և պլանավորում է հարցումը, բայց աղյուսակը կարդում է warehouse-ը։",
+          "ru": "Он проверяет и планирует запрос, но таблицу читает warehouse.",
+          "en": "It checks and plans the query, but the table is read by a warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Session-ի virtual warehouse-ը",
+          "ru": "Virtual warehouse этой сессии",
+          "en": "The virtual warehouse of the session"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Driver-ը միայն տեղ է հասցնում հարցումը։ Այն կատարվում է այնպես, ինչպես Snowsight-ից ուղարկածը։",
+          "ru": "Driver только доставляет запрос. Он выполняется так же, как запрос из Snowsight.",
+          "en": "A driver only delivers the query. It runs in the same way as a query from Snowsight."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-03",
+    "ref": "3.3.1#python",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/python-connector/python-connector",
+    "text": {
+      "hy": "Python script-ը պետք է կատարի պատրաստի SQL հարցում և ստանա տողերը։ Ո՞րն է ամենապարզ ձևը։",
+      "ru": "Скрипт на Python должен выполнить готовый запрос SQL и получить строки. Какой способ самый простой?",
+      "en": "A Python script has to run a ready SQL query and get the rows. What is the simplest way?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowflake Connector for Python",
+          "ru": "Snowflake Connector for Python",
+          "en": "Snowflake Connector for Python"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բացում ես կապը, SQL-ը տալիս cursor-ին և կարդում արդյունքը։",
+          "ru": "Вы открываете соединение, передаёте SQL в cursor и читаете результат.",
+          "en": "You open a connection, pass the SQL to a cursor and read the result."
+        }
+      },
+      {
+        "text": {
+          "hy": "ODBC driver և դրա Python փաթեթը",
+          "ru": "ODBC driver и обёртка для Python",
+          "en": "The ODBC driver and a wrapper for Python"
+        },
+        "why": {
+          "hy": "Դա ավելորդ քայլ է։ Connector-ն աշխատում է առանց ODBC-ի։",
+          "ru": "Это лишний шаг. Connector работает без ODBC.",
+          "en": "It is an extra step. The connector works without ODBC."
+        }
+      },
+      {
+        "text": {
+          "hy": "External function",
+          "ru": "External function",
+          "en": "An external function"
+        },
+        "why": {
+          "hy": "Այն SQL-ից է կանչում արտաքին կոդ, ոչ թե Python-ից SQL։",
+          "ru": "Она вызывает внешний код из SQL, а не SQL из Python.",
+          "en": "It calls outside code from SQL, not SQL from Python."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake Connector for Kafka",
+          "ru": "Snowflake Connector for Kafka",
+          "en": "Snowflake Connector for Kafka"
+        },
+        "why": {
+          "hy": "Այն բեռնում է Kafka-ի հաղորդագրությունները և քո հարցումները չի կատարում։",
+          "ru": "Он загружает сообщения из Kafka и не выполняет ваши запросы.",
+          "en": "It loads messages from Kafka and doesn’t run your queries."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-04",
+    "ref": "3.3.1#python",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowpark/index",
+    "text": {
+      "hy": "Script-ը 500 GB աղյուսակը կարդում է pandas DataFrame-ի մեջ, և հիշողությունը չի հերիքում։ Ո՞ր փոփոխությունը կուղղի դա՝ պահպանելով DataFrame-ով աշխատելու ձևը։",
+      "ru": "Скрипт читает таблицу в 500 GB в pandas DataFrame, и ему не хватает памяти. Что это исправит, но сохранит работу через DataFrame?",
+      "en": "A script reads a table of 500 GB into a pandas DataFrame and runs out of memory. Which change fixes this and keeps the DataFrame style?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Միանալ JDBC-ով",
+          "ru": "Подключаться через JDBC",
+          "en": "Connect through JDBC instead"
+        },
+        "why": {
+          "hy": "Նույն տողերը նորից կգան նույն համակարգիչ։",
+          "ru": "На тот же компьютер придут те же строки.",
+          "en": "The same rows would still come to the same computer."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելի մեծ warehouse վերցնել",
+          "ru": "Взять warehouse побольше",
+          "en": "Use a larger warehouse"
+        },
+        "why": {
+          "hy": "Հիշողությունը վերջանում է client-ի վրա, ոչ թե warehouse-ի։",
+          "ru": "Память заканчивается на клиенте, а не на warehouse.",
+          "en": "The memory runs out on the client, not on the warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը կարդալ write_pandas()-ով",
+          "ru": "Читать таблицу через write_pandas()",
+          "en": "Read the table with write_pandas()"
+        },
+        "why": {
+          "hy": "Այս ֆունկցիան DataFrame-ը գրում է Snowflake։",
+          "ru": "Эта функция записывает DataFrame в Snowflake.",
+          "en": "This function writes a DataFrame to Snowflake."
+        }
+      },
+      {
+        "text": {
+          "hy": "Քայլերը վերագրել Snowpark-ով",
+          "ru": "Переписать шаги на Snowpark",
+          "en": "Rewrite the steps with Snowpark"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowpark-ը գործողությունները կատարում է Snowflake-ում, իսկ script-ը ստանում է միայն արդյունքը։",
+          "ru": "Snowpark выполняет операции в Snowflake, а скрипт получает только результат.",
+          "en": "Snowpark runs the operations in Snowflake, and the script gets only the result."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-05",
+    "ref": "3.3.1#python",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-python-api/snowflake-python-overview",
+    "text": {
+      "hy": "Թիմն ուզում է Python-ից ստեղծել warehouse-ներ, schema-ներ և task-եր՝ առանց SQL գրելու։ Ո՞ր գրադարանն է հենց դրա համար։",
+      "ru": "Команда хочет создавать warehouses, схемы и tasks из Python, не составляя SQL. Какая библиотека для этого предназначена?",
+      "en": "A team wants to create warehouses, schemas and tasks from Python without writing SQL. Which library is made for this?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowflake Connector for Python",
+          "ru": "Snowflake Connector for Python",
+          "en": "Snowflake Connector for Python"
+        },
+        "why": {
+          "hy": "Այն կարող է դա անել, բայց միայն SQL հրամաններով։",
+          "ru": "Он это может, но только через команды SQL.",
+          "en": "It can do this, but only by running SQL commands."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake Python APIs",
+          "ru": "Snowflake Python APIs",
+          "en": "Snowflake Python APIs"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրանք Snowflake-ի օբյեկտները ներկայացնում են որպես Python օբյեկտներ։",
+          "ru": "Они представляют объекты Snowflake как объекты Python.",
+          "en": "They describe Snowflake objects as Python objects."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowpark",
+          "ru": "Snowpark",
+          "en": "Snowpark"
+        },
+        "why": {
+          "hy": "Դրա հիմնական գործը DataFrame-ով տվյալներ մշակելն է։",
+          "ru": "Его главная задача — преобразовывать данные через DataFrame.",
+          "en": "Its main job is to transform data with DataFrames."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake SQLAlchemy",
+          "ru": "Snowflake SQLAlchemy",
+          "en": "Snowflake SQLAlchemy"
+        },
+        "why": {
+          "hy": "Այն Snowflake-ին է կապում SQLAlchemy-ով գրված ծրագրերը։",
+          "ru": "Он связывает со Snowflake программы, построенные на SQLAlchemy.",
+          "en": "It connects programs built on SQLAlchemy with Snowflake."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-06",
+    "ref": "3.3.1#sqlapi",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/sql-api/intro",
+    "text": {
+      "hy": "Ո՞ր երկու բանը կարելի է անել SQL API-ով։",
+      "ru": "Какие две вещи можно сделать через SQL API?",
+      "en": "Which two things can you do with the SQL API?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Չեղարկել ընթացքի մեջ եղած հրամանը",
+          "ru": "Отменить выполняющуюся команду",
+          "en": "Cancel a running statement"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա համար առանձին գործողություն կա։",
+          "ru": "Для этого есть отдельная операция.",
+          "en": "There is a separate operation for this."
+        }
+      },
+      {
+        "text": {
+          "hy": "PUT-ով ֆայլ վերբեռնել stage",
+          "ru": "Загрузить файл в stage командой PUT",
+          "en": "Upload a file to a stage with PUT"
+        },
+        "why": {
+          "hy": "PUT-ը և GET-ը չեն աջակցվում։ Օգտագործիր driver կամ Snowflake CLI։",
+          "ru": "PUT и GET не поддерживаются. Используйте driver или Snowflake CLI.",
+          "en": "PUT and GET are not supported. Use a driver or Snowflake CLI."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումներ կատարել առանց մուտք գործելու",
+          "ru": "Выполнять запросы без входа",
+          "en": "Run queries without signing in"
+        },
+        "why": {
+          "hy": "Ամեն հարցման պետք է OAuth, key pair կամ workload identity federation։",
+          "ru": "Каждому запросу нужен OAuth, key pair или workload identity federation.",
+          "en": "Each request needs OAuth, a key pair or workload identity federation."
+        }
+      },
+      {
+        "text": {
+          "hy": "DDL հրամանով աղյուսակ ստեղծել",
+          "ru": "Создать таблицу командой DDL",
+          "en": "Create a table with a DDL statement"
+        },
+        "correct": true,
+        "why": {
+          "hy": "API-ը կատարում է հարցումներ և DDL ու DML հրամանների մեծ մասը։",
+          "ru": "API выполняет запросы и большинство команд DDL и DML.",
+          "en": "The API runs queries and most DDL and DML statements."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կարդալ Kafka-ի topic-ի հաղորդագրությունները",
+          "ru": "Читать сообщения из topic Kafka",
+          "en": "Read messages from a Kafka topic"
+        },
+        "why": {
+          "hy": "Դա Connector for Kafka-ի գործն է։",
+          "ru": "Это задача Connector for Kafka.",
+          "en": "This is the job of the connector for Kafka."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-07",
+    "ref": "3.3.1#kafka",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/kafka-connector/index",
+    "text": {
+      "hy": "Ի՞նչ է անում Snowflake Connector for Kafka-ն։",
+      "ru": "Что делает Snowflake Connector for Kafka?",
+      "en": "What does the Snowflake Connector for Kafka do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowflake-ի աղյուսակների փոփոխությունները գրում է Kafka-ի topic-ներում",
+          "ru": "Записывает изменения таблиц Snowflake в topics Kafka",
+          "en": "Writes changes from Snowflake tables to Kafka topics"
+        },
+        "why": {
+          "hy": "Այն աշխատում է հակառակ ուղղությամբ։",
+          "ru": "Он работает в обратную сторону.",
+          "en": "It works in the other direction."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կարդում է Kafka-ի topic-ները և հաղորդագրությունները բեռնում Snowflake-ի աղյուսակներ",
+          "ru": "Читает topics Kafka и загружает сообщения в таблицы Snowflake",
+          "en": "Reads Kafka topics and loads the messages into Snowflake tables"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն հաղորդագրություն դառնում է տող։",
+          "ru": "Каждое сообщение становится строкой.",
+          "en": "Each message becomes a row."
+        }
+      },
+      {
+        "text": {
+          "hy": "Kafka cluster-ը փոխարինում է Snowflake-ով",
+          "ru": "Заменяет кластер Kafka на Snowflake",
+          "en": "Replaces a Kafka cluster with Snowflake"
+        },
+        "why": {
+          "hy": "Kafka-ն աշխատում է ինչպես առաջ։ Connector-ը դրա կարդացողներից մեկն է։",
+          "ru": "Kafka работает как раньше. Connector — один из её читателей.",
+          "en": "Kafka keeps working as before. The connector is one of its readers."
+        }
+      },
+      {
+        "text": {
+          "hy": "SQL հարցումներ է կատարում topic-ների վրա՝ առանց բեռնելու",
+          "ru": "Выполняет запросы SQL по topics без загрузки",
+          "en": "Runs SQL queries over topics without loading them"
+        },
+        "why": {
+          "hy": "Հաղորդագրությունները հարցնելու համար դրանք նախ բեռնվում են աղյուսակ։",
+          "ru": "Чтобы запрашивать сообщения, их сначала загружают в таблицу.",
+          "en": "To query the messages, you load them into a table first."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-08",
+    "ref": "3.3.1#kafka",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/kafka-connector/index",
+    "text": {
+      "hy": "Connector for Kafka-ի ընթացիկ տարբերակի (v4) մասին ո՞ր երկու պնդումն է ճիշտ։",
+      "ru": "Какие два утверждения о текущей версии (v4) Connector for Kafka верны?",
+      "en": "Which two statements about the current version (v4) of the connector for Kafka are true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այն ստեղծվում է Snowflake-ում CREATE CONNECTOR-ով",
+          "ru": "Его создают в Snowflake командой CREATE CONNECTOR",
+          "en": "It is created in Snowflake with CREATE CONNECTOR"
+        },
+        "why": {
+          "hy": "Այն տեղադրվում է Kafka Connect-ում։ Snowflake-ի օբյեկտ չէ։",
+          "ru": "Его устанавливают в Kafka Connect. Это не объект Snowflake.",
+          "en": "You install it in Kafka Connect. It is not an object in Snowflake."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն աշխատում է Kafka Connect cluster-ում",
+          "ru": "Он работает в кластере Kafka Connect",
+          "en": "It runs in a Kafka Connect cluster"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդ cluster-ը Snowflake-ից դուրս է, և դրան հետևում ես դու։",
+          "ru": "Этот кластер находится вне Snowflake, и следите за ним вы.",
+          "en": "This cluster is outside Snowflake, and you look after it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տողերը բեռնելու համար դրան աշխատող warehouse է պետք",
+          "ru": "Для загрузки строк ему нужен работающий warehouse",
+          "en": "It needs a running warehouse to load rows"
+        },
+        "why": {
+          "hy": "Snowpipe Streaming-ը serverless է։",
+          "ru": "Snowpipe Streaming работает в модели serverless.",
+          "en": "Snowpipe Streaming is serverless."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն տվյալները բեռնում է Snowpipe Streaming-ով",
+          "ru": "Он загружает данные через Snowpipe Streaming",
+          "en": "It loads data through Snowpipe Streaming"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա համար տողերը կարելի է հարցնել 5–10 վայրկյանից։",
+          "ru": "Поэтому строки можно запросить через 5–10 секунд.",
+          "en": "That is why rows can be queried in 5–10 seconds."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն չի կարող ստեղծել աղյուսակը",
+          "ru": "Он не может создать целевую таблицу",
+          "en": "It can’t create the target table"
+        },
+        "why": {
+          "hy": "Եթե topic-ի համար աղյուսակ չկա, connector-ը ստեղծում է այն։",
+          "ru": "Если для topic нет таблицы, connector создаёт её.",
+          "en": "If there is no table for a topic, the connector creates it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-09",
+    "ref": "3.3.1#spark",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/spark-connector-overview",
+    "text": {
+      "hy": "Ի՞նչ է query pushdown-ը Connector for Spark-ում։",
+      "ru": "Что такое query pushdown в Connector for Spark?",
+      "en": "What is query pushdown in the connector for Spark?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Spark-ի աշխատանքի մի մասը դառնում է SQL և կատարվում Snowflake-ում",
+          "ru": "Часть работы Spark превращается в SQL и выполняется в Snowflake",
+          "en": "Part of the Spark work is turned into SQL and runs in Snowflake"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Spark cluster-ին ավելի քիչ տվյալ է փոխանցվում։",
+          "ru": "В кластер Spark передаётся меньше данных.",
+          "en": "Less data goes to the Spark cluster."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ն իր հարցումներն ուղարկում է Spark cluster",
+          "ru": "Snowflake отправляет свои запросы в кластер Spark",
+          "en": "Snowflake sends its queries to the Spark cluster"
+        },
+        "why": {
+          "hy": "Ճիշտ հակառակն է։",
+          "ru": "Всё наоборот.",
+          "en": "It is the other way round."
+        }
+      },
+      {
+        "text": {
+          "hy": "Spark-ի աղյուսակներն ամեն գիշեր պատճենվում են Snowflake",
+          "ru": "Таблицы Spark каждую ночь копируются в Snowflake",
+          "en": "Spark tables are copied to Snowflake every night"
+        },
+        "why": {
+          "hy": "Pushdown-ը հարցման կատարման տեղի մասին է, ոչ թե ժամանակացույցի։",
+          "ru": "Pushdown определяет, где выполняется запрос, а не расписание.",
+          "en": "Pushdown is about where a query runs, not about a schedule."
+        }
+      },
+      {
+        "text": {
+          "hy": "Spark UDF-ները կատարվում են Snowflake-ում",
+          "ru": "Spark UDF выполняются в Snowflake",
+          "en": "Spark UDFs run in Snowflake"
+        },
+        "why": {
+          "hy": "Հենց դրանք հնարավոր չէ փոխանցել Snowflake-ին։",
+          "ru": "Как раз их передать в Snowflake нельзя.",
+          "en": "These are exactly what can’t be pushed down."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-10",
+    "ref": "3.3.1#spark",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/spark-connector-overview",
+    "text": {
+      "hy": "Որտե՞ղ է Connector for Spark-ը պահում տվյալները internal transfer-ի ժամանակ։",
+      "ru": "Где Connector for Spark держит данные при internal transfer?",
+      "en": "Where does the connector for Spark keep data during an internal transfer?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Քո նախապես ստեղծած bucket-ում",
+          "ru": "В bucket, который вы создали заранее",
+          "en": "In a bucket that you create beforehand"
+        },
+        "why": {
+          "hy": "Դա external transfer-ն է։",
+          "ru": "Это external transfer.",
+          "en": "That is an external transfer."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ադմինիստրատորի user stage-ում",
+          "ru": "В user stage администратора",
+          "en": "In the user stage of the administrator"
+        },
+        "why": {
+          "hy": "Connector-ն ուրիշների stage-երը չի օգտագործում։",
+          "ru": "Чужие stages connector не использует.",
+          "en": "The connector doesn’t use the stages of other people."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ժամանակավոր internal stage-ում, որն ինքն է ստեղծում",
+          "ru": "Во временном internal stage, который он создаёт сам",
+          "en": "In a temporary internal stage that it creates itself"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Session-ի վերջում connector-ը ջնջում է այդ stage-ը։",
+          "ru": "В конце сессии connector удаляет этот stage.",
+          "en": "At the end of the session the connector drops this stage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Kafka-ի topic-ում",
+          "ru": "В topic Kafka",
+          "en": "In a Kafka topic"
+        },
+        "why": {
+          "hy": "Kafka-ն այս connector-ի հետ կապ չունի։",
+          "ru": "Kafka с этим connector никак не связана.",
+          "en": "Kafka has nothing to do with this connector."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-11",
+    "ref": "3.3.1#choose",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowpark-connect/snowpark-connect-apache-spark",
+    "text": {
+      "hy": "Թիմը շատ PySpark կոդ ունի։ Ուզում է հրաժարվել սեփական Spark cluster-ից՝ առանց ամեն ինչ վերագրելու։ Ի՞նչն է ամենահարմարը։",
+      "ru": "У команды много кода на PySpark. Она хочет отказаться от своего кластера Spark и не переписывать всё заново. Что подойдёт лучше всего?",
+      "en": "A team has a lot of PySpark code and wants to stop running its own Spark cluster, without rewriting everything. What fits best?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowflake Connector for Spark",
+          "ru": "Snowflake Connector for Spark",
+          "en": "Snowflake Connector for Spark"
+        },
+        "why": {
+          "hy": "Այն Snowflake-ին է կապում եղած cluster-ը, ուստի cluster-ը դարձյալ պետք կլինի։",
+          "ru": "Он связывает со Snowflake существующий кластер, так что кластер всё равно нужен.",
+          "en": "It links an existing cluster with Snowflake, so you would still need the cluster."
+        }
+      },
+      {
+        "text": {
+          "hy": "JDBC driver",
+          "ru": "JDBC driver",
+          "en": "The JDBC driver"
+        },
+        "why": {
+          "hy": "Driver-ը SQL է ուղարկում և Spark-ի կոդ չի կատարում։",
+          "ru": "Driver отправляет SQL и не выполняет код Spark.",
+          "en": "A driver sends SQL and doesn’t run Spark code."
+        }
+      },
+      {
+        "text": {
+          "hy": "SQL API",
+          "ru": "SQL API",
+          "en": "The SQL API"
+        },
+        "why": {
+          "hy": "Այն SQL է ընդունում, ուստի կոդը պիտի վերագրվեր։",
+          "ru": "Он принимает SQL, поэтому код пришлось бы переписать.",
+          "en": "It accepts SQL, so the code would have to be rewritten."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowpark Connect for Spark",
+          "ru": "Snowpark Connect for Spark",
+          "en": "Snowpark Connect for Spark"
+        },
+        "correct": true,
+        "why": {
+          "hy": "DataFrame-ով նույն կոդը կատարվում է Snowflake-ի warehouse-ի վրա։",
+          "ru": "Тот же код с DataFrame выполняется на warehouse в Snowflake.",
+          "en": "The same DataFrame code runs on a Snowflake warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-12",
+    "ref": "3.3.2#what",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-integration",
+    "text": {
+      "hy": "Ի՞նչ է integration-ը Snowflake-ում։",
+      "ru": "Что такое integration в Snowflake?",
+      "en": "What is an integration in Snowflake?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ուրիշ համակարգի տվյալների պատճեն",
+          "ru": "Копия данных из другой системы",
+          "en": "A copy of data from another system"
+        },
+        "why": {
+          "hy": "Integration-ի մեջ տվյալներ չկան։",
+          "ru": "В integration данных нет.",
+          "en": "An integration holds no data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Task, որը ֆայլեր է բեռնում ժամանակացույցով",
+          "ru": "Task, который загружает файлы по расписанию",
+          "en": "A task that loads files on a schedule"
+        },
+        "why": {
+          "hy": "Integration-ն ինքը ոչինչ չի գործարկում։",
+          "ru": "Сама integration ничего не запускает.",
+          "en": "An integration runs nothing by itself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտատիրոջ համակարգչում տեղադրված ծրագիր",
+          "ru": "Программа на компьютере пользователя",
+          "en": "A program installed on a user’s computer"
+        },
+        "why": {
+          "hy": "Դա driver-ի նկարագրությունն է։",
+          "ru": "Это описание driver.",
+          "en": "That describes a driver."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օբյեկտ, որի մեջ գրված է, թե ինչպես է Snowflake-ը միանում ուրիշ ծառայության",
+          "ru": "Объект, в котором записано, как Snowflake подключается к другому сервису",
+          "en": "An object that stores how Snowflake connects to another service"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մյուս օբյեկտները, օրինակ՝ stage-երը, նշում են դրա անունը։",
+          "ru": "Другие объекты, например stages, указывают её по имени.",
+          "en": "Other objects, such as stages, refer to it by name."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-13",
+    "ref": "3.3.2#what",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-storage-integration",
+    "text": {
+      "hy": "DATA_ENGINEER դերը պետք է ստեղծի storage integration-ներ, բայց ոչ ուրիշ տեսակներ։ Ի՞նչ իրավունք տալ։",
+      "ru": "Роль DATA_ENGINEER должна создавать storage integrations, но не другие типы. Что выдать?",
+      "en": "The role DATA_ENGINEER must create storage integrations but no other type. What do you grant?"
+    },
+    "options": [
+      {
+        "text": "GRANT CREATE INTEGRATION ON ACCOUNT TO ROLE data_engineer;",
+        "why": {
+          "hy": "Սա թույլ է տալիս ցանկացած տեսակի integration։",
+          "ru": "Это разрешает integrations любого типа.",
+          "en": "This allows integrations of any type."
+        }
+      },
+      {
+        "text": "GRANT CREATE STORAGE INTEGRATION ON ACCOUNT TO ROLE data_engineer;",
+        "correct": true,
+        "why": {
+          "hy": "Այս իրավունքը միայն storage integration-ների համար է։",
+          "ru": "Эта привилегия касается только storage integrations.",
+          "en": "This privilege covers only storage integrations."
+        }
+      },
+      {
+        "text": "GRANT ROLE accountadmin TO ROLE data_engineer;",
+        "why": {
+          "hy": "Դերը կստանար account-ի բոլոր իրավունքները։",
+          "ru": "Роль получила бы все права в аккаунте.",
+          "en": "The role would get every right in the account."
+        }
+      },
+      {
+        "text": "GRANT USAGE ON INTEGRATION s3_int TO ROLE data_engineer;",
+        "why": {
+          "hy": "Սա թույլ կտա օգտվել պատրաստի integration-ից, ոչ թե նորը ստեղծել։",
+          "ru": "Это позволит пользоваться готовой integration, а не создавать новую.",
+          "en": "This lets the role use an existing integration, not create a new one."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-14",
+    "ref": "3.3.2#storage",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-storage-integration",
+    "text": {
+      "hy": "Ինչո՞ւ է Snowflake-ը external stage-ի համար խորհուրդ տալիս storage integration։",
+      "ru": "Почему Snowflake рекомендует для external stage использовать storage integration?",
+      "en": "Why does Snowflake recommend a storage integration for an external stage?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Պետք չէ cloud-ի բանալիները գրել SQL-ում",
+          "ru": "Не нужно писать ключи облака в SQL",
+          "en": "You don’t have to write cloud keys in SQL"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Cloud-ը մուտք է տալիս հենց Snowflake-ին, իսկ դրա տվյալները գրված են integration-ում։",
+          "ru": "Облако даёт доступ самому Snowflake, а его данные записаны в integration.",
+          "en": "The cloud gives access to the Snowflake identity stored in the integration."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլերն ավելի արագ են բեռնվում",
+          "ru": "Файлы загружаются быстрее",
+          "en": "Files are loaded faster"
+        },
+        "why": {
+          "hy": "Արագությունը կախված է ֆայլերից և warehouse-ից։",
+          "ru": "Скорость зависит от файлов и warehouse.",
+          "en": "Speed depends on the files and the warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլերն ավտոմատ պատճենվում են Snowflake",
+          "ru": "Файлы автоматически копируются в Snowflake",
+          "en": "Files are copied to Snowflake automatically"
+        },
+        "why": {
+          "hy": "Ֆայլերը մնում են քո cloud-ում, մինչև COPY INTO-ն կամ Snowpipe-ը բեռնի դրանք։",
+          "ru": "Файлы остаются в вашем облаке, пока их не загрузит COPY INTO или Snowpipe.",
+          "en": "The files stay in your cloud until COPY INTO or Snowpipe loads them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Cloud-ի ադմինիստրատորն այլևս պետք չէ",
+          "ru": "Администратор облака больше не нужен",
+          "en": "The cloud administrator is no longer needed"
+        },
+        "why": {
+          "hy": "Հենց այդ մարդն է Snowflake-ին մուտք տալիս bucket։",
+          "ru": "Именно он даёт Snowflake доступ к bucket.",
+          "en": "That person has to give Snowflake access to the bucket."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-15",
+    "ref": "3.3.2#storage",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-s3-config-storage-integration",
+    "text": {
+      "hy": "S3-ի համար ստեղծել ես storage integration և stage, բայց LIST-ը մուտքի սխալ է տալիս։ Հասցեն թույլատրված է, AWS-ի դերը կարող է կարդալ bucket-ը։ Ի՞նչն են, ամենայն հավանականությամբ, մոռացել։",
+      "ru": "Вы создали storage integration для S3 и stage, но LIST возвращает ошибку доступа. Адрес разрешён, а роль в AWS может читать bucket. Что, скорее всего, забыли?",
+      "en": "You created a storage integration for S3 and a stage, but LIST returns an access error. The address is allowed, and the AWS role can read the bucket. What was most likely forgotten?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Stage-ի համար warehouse միացնել",
+          "ru": "Запустить warehouse для stage",
+          "en": "To start a warehouse for the stage"
+        },
+        "why": {
+          "hy": "Կանգնած warehouse-ը S3-ի մուտքի սխալ չի առաջացնում։",
+          "ru": "Остановленный warehouse не вызывает ошибку доступа к S3.",
+          "en": "A stopped warehouse doesn’t cause an access error in S3."
+        }
+      },
+      {
+        "text": {
+          "hy": "AWS-ի բանալիները գրել stage-ի մեջ",
+          "ru": "Записать ключи AWS в stage",
+          "en": "To copy the AWS keys to the stage"
+        },
+        "why": {
+          "hy": "Integration-ը հենց նրա համար է, որ բանալիներ պետք չլինեն։",
+          "ru": "Integration как раз и нужна, чтобы обойтись без ключей.",
+          "en": "An integration exists precisely so that you don’t need keys."
+        }
+      },
+      {
+        "text": {
+          "hy": "DESC INTEGRATION-ի արժեքներն ավելացնել դերի trust policy-ի մեջ",
+          "ru": "Добавить значения из DESC INTEGRATION в trust policy роли",
+          "en": "To add the values from DESC INTEGRATION to the trust policy of the role"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մինչ այդ AWS-ը թույլ չի տա Snowflake-ի օգտատիրոջը ստանձնել այդ դերը։",
+          "ru": "До этого AWS не позволит пользователю Snowflake принять эту роль.",
+          "en": "Until then AWS doesn’t let the Snowflake user take this role."
+        }
+      },
+      {
+        "text": {
+          "hy": "LIST-ի համար առանձին integration ստեղծել",
+          "ru": "Создать отдельную integration для LIST",
+          "en": "To create a separate integration for LIST"
+        },
+        "why": {
+          "hy": "Մեկ integration-ը բավական է բոլոր հրամանների համար։",
+          "ru": "Одной integration хватает для всех команд.",
+          "en": "One integration is enough for all commands."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-16",
+    "ref": "3.3.2#locations",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-storage-integration",
+    "text": {
+      "hy": "Integration-ում տրված է STORAGE_ALLOWED_LOCATIONS = ('*') և STORAGE_BLOCKED_LOCATIONS = ('s3://shop-data/private/')։ Ո՞ր stage-ը դրանով չի ստեղծվի։",
+      "ru": "В integration задано STORAGE_ALLOWED_LOCATIONS = ('*') и STORAGE_BLOCKED_LOCATIONS = ('s3://shop-data/private/'). Какой stage с ней создать нельзя?",
+      "en": "An integration has STORAGE_ALLOWED_LOCATIONS = ('*') and STORAGE_BLOCKED_LOCATIONS = ('s3://shop-data/private/'). Which stage can’t be created with it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "s3://shop-data/orders/ հասցեով",
+          "ru": "С адресом s3://shop-data/orders/",
+          "en": "With the address s3://shop-data/orders/"
+        },
+        "why": {
+          "hy": "Նույն bucket-ում է, բայց փակ ճանապարհից դուրս։",
+          "ru": "Он в том же bucket, но вне закрытого пути.",
+          "en": "It is in the same bucket but outside the blocked path."
+        }
+      },
+      {
+        "text": {
+          "hy": "s3://shop-data/private/salaries/ հասցեով",
+          "ru": "С адресом s3://shop-data/private/salaries/",
+          "en": "With the address s3://shop-data/private/salaries/"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն փակ ճանապարհի ներսում է։",
+          "ru": "Он находится внутри закрытого пути.",
+          "en": "It is inside the blocked path."
+        }
+      },
+      {
+        "text": {
+          "hy": "s3://partner-files/ հասցեով",
+          "ru": "С адресом s3://partner-files/",
+          "en": "With the address s3://partner-files/"
+        },
+        "why": {
+          "hy": "Աստղանիշը թույլատրում է ցանկացած bucket։",
+          "ru": "Звёздочка разрешает любой bucket.",
+          "en": "The asterisk allows any bucket."
+        }
+      },
+      {
+        "text": {
+          "hy": "s3://shop-data/public/ հասցեով",
+          "ru": "С адресом s3://shop-data/public/",
+          "en": "With the address s3://shop-data/public/"
+        },
+        "why": {
+          "hy": "Փակ է միայն private/ ճանապարհը։",
+          "ru": "Закрыт только путь private/.",
+          "en": "Only the path private/ is blocked."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-17",
+    "ref": "3.3.2#locations",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-storage-integration",
+    "text": {
+      "hy": "Ադմինիստրատորը կատարել է CREATE OR REPLACE STORAGE INTEGRATION s3_int, որ ևս մեկ հասցե ավելացնի։ Դրանից հետո s3_int-ով բոլոր stage-երը դադարել են աշխատել։ Ի՞նչ պետք է անել stage-երի հետ։",
+      "ru": "Администратор выполнил CREATE OR REPLACE STORAGE INTEGRATION s3_int, чтобы добавить ещё один адрес. После этого все stages с s3_int перестали работать. Что нужно сделать со stages?",
+      "en": "An administrator ran CREATE OR REPLACE STORAGE INTEGRATION s3_int to add one more address. After that all stages that used s3_int stopped working. What has to be done with the stages?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սպասել, մինչև կապն ինքն իրեն վերականգնվի",
+          "ru": "Подождать, пока связь восстановится сама",
+          "en": "Wait until the link is restored automatically"
+        },
+        "why": {
+          "hy": "Stage-ը հիշում է հին integration-ի թաքնված ID-ն, իսկ այն այլևս չկա։",
+          "ru": "Stage помнит скрытый ID старой integration, а её больше нет.",
+          "en": "A stage remembers the hidden ID of the old integration, which no longer exists."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կատարել ALTER STAGE … REFRESH",
+          "ru": "Выполнить ALTER STAGE … REFRESH",
+          "en": "Run ALTER STAGE … REFRESH"
+        },
+        "why": {
+          "hy": "Սա թարմացնում է directory table-ը, ոչ թե integration-ի հետ կապը։",
+          "ru": "Это обновляет directory table, а не связь с integration.",
+          "en": "This refreshes the directory table, not the link with the integration."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բոլոր ֆայլերը նորից բեռնել",
+          "ru": "Заново загрузить все файлы",
+          "en": "Load all the files again"
+        },
+        "why": {
+          "hy": "Բեռնված տվյալները տեղում են։ Կորել է միայն stage-երի մուտքը։",
+          "ru": "Загруженные данные на месте. Потерян только доступ к stages.",
+          "en": "Loaded data is safe. Only the access to the stages is lost."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն մեկի համար կատարել ALTER STAGE … SET STORAGE_INTEGRATION = s3_int",
+          "ru": "Для каждого выполнить ALTER STAGE … SET STORAGE_INTEGRATION = s3_int",
+          "en": "Run ALTER STAGE … SET STORAGE_INTEGRATION = s3_int for each"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդպես stage-ը կապվում է նոր integration-ի հետ։ Հաջորդ անգամ օգտագործիր ALTER STORAGE INTEGRATION։",
+          "ru": "Так stage связывается с новой integration. В следующий раз используйте ALTER STORAGE INTEGRATION.",
+          "en": "This links the stage with the new integration. Next time use ALTER STORAGE INTEGRATION."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-18",
+    "ref": "3.3.2#api",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/external-functions-introduction",
+    "text": {
+      "hy": "Ի՞նչ է Snowflake-ը պահում external function-ի համար։",
+      "ru": "Что Snowflake хранит для external function?",
+      "en": "What does Snowflake store for an external function?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆունկցիայի կոդը՝ Python-ով կամ Java-ով",
+          "ru": "Код функции на Python или Java",
+          "en": "The code of the function in Python or Java"
+        },
+        "why": {
+          "hy": "Այդպես է կառուցված սովորական UDF-ը։",
+          "ru": "Так устроена обычная UDF.",
+          "en": "This is how an ordinary UDF works."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերադարձրած բոլոր արդյունքների պատճենը",
+          "ru": "Копию всех возвращённых результатов",
+          "en": "A copy of all results it has returned"
+        },
+        "why": {
+          "hy": "Արդյունքները գնում են հարցմանը, ինչպես ցանկացած ֆունկցիայի դեպքում։",
+          "ru": "Результаты уходят в запрос, как у любой функции.",
+          "en": "Results go to the query, as with any function."
+        }
+      },
+      {
+        "text": {
+          "hy": "Proxy ծառայության հասցեն և API integration-ի անունը",
+          "ru": "Адрес прокси-сервиса и имя API integration",
+          "en": "The address of the proxy service and the name of an API integration"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ինքը՝ կոդը, կատարվում է դրսում, օրինակ՝ AWS Lambda-ում։",
+          "ru": "Сам код выполняется снаружи, например в AWS Lambda.",
+          "en": "The code itself runs outside, for example in AWS Lambda."
+        }
+      },
+      {
+        "text": {
+          "hy": "Cloud-ի ադմինիստրատորի գաղտնաբառը",
+          "ru": "Пароль администратора облака",
+          "en": "The password of the cloud administrator"
+        },
+        "why": {
+          "hy": "Վստահությունը կարգավորվում է API integration-ով և cloud-ի դերով։",
+          "ru": "Доверие настраивается через API integration и роль в облаке.",
+          "en": "Trust is set up through the API integration and a role in the cloud."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-19",
+    "ref": "3.3.2#api",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/external-network-access/external-network-access-overview",
+    "text": {
+      "hy": "Python UDF-ն աշխատում է Snowflake-ում և պետք է տվյալներ վերցնի api.example.com-ից։ Ի՞նչ է դրան պետք։",
+      "ru": "Python UDF работает в Snowflake и должна запросить данные с api.example.com. Что ей нужно?",
+      "en": "A Python UDF runs in Snowflake and has to request data from api.example.com. What does it need?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Storage integration այդ հասցեով",
+          "ru": "Storage integration с этим адресом",
+          "en": "A storage integration with this address"
+        },
+        "why": {
+          "hy": "Այն միայն cloud storage-ի ֆայլերի համար է։",
+          "ru": "Она нужна только для файлов в облачном хранилище.",
+          "en": "It is only for files in cloud storage."
+        }
+      },
+      {
+        "text": {
+          "hy": "External access integration՝ network rule-ով",
+          "ru": "External access integration с network rule",
+          "en": "An external access integration with a network rule"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Network rule-ը նշում է հասցեն, իսկ UDF-ը՝ integration-ը։",
+          "ru": "Network rule называет адрес, а UDF указывает integration.",
+          "en": "The network rule names the address, and the UDF refers to the integration."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, UDF-ներն ազատ մուտք ունեն ինտերնետ",
+          "ru": "Ничего, у UDF открытый доступ в интернет",
+          "en": "Nothing, UDFs have open access to the internet"
+        },
+        "why": {
+          "hy": "Լռելյայն UDF-ը չի կարող դիմել ոչ մի արտաքին հասցեի։",
+          "ru": "По умолчанию UDF не может обратиться ни к одному внешнему адресу.",
+          "en": "By default a UDF can’t reach any outside address."
+        }
+      },
+      {
+        "text": {
+          "hy": "SAML2 տեսակի security integration",
+          "ru": "Security integration типа SAML2",
+          "en": "A security integration of the SAML2 type"
+        },
+        "why": {
+          "hy": "Այս տեսակը SSO-ով Snowflake մտնելու համար է։",
+          "ru": "Этот тип нужен для входа в Snowflake через SSO.",
+          "en": "This type is for signing in to Snowflake through SSO."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-20",
+    "ref": "3.3.2#git",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-api-integration",
+    "text": {
+      "hy": "Ի՞նչ տեսակի integration պետք է ստեղծել, որ GitHub repository-ն միանա Snowflake-ին։",
+      "ru": "Integration какого типа нужно создать, чтобы подключить к Snowflake репозиторий GitHub?",
+      "en": "Which type of integration do you create to connect a GitHub repository to Snowflake?"
+    },
+    "options": [
+      {
+        "text": "GIT INTEGRATION",
+        "why": {
+          "hy": "SQL-ում այդպիսի տեսակ չկա։",
+          "ru": "Такого типа в SQL нет.",
+          "en": "There is no such type in SQL."
+        }
+      },
+      {
+        "text": "STORAGE INTEGRATION",
+        "why": {
+          "hy": "Այն միացնում է S3, Google Cloud Storage և Azure։",
+          "ru": "Она подключает S3, Google Cloud Storage и Azure.",
+          "en": "It connects S3, Google Cloud Storage and Azure."
+        }
+      },
+      {
+        "text": "NOTIFICATION INTEGRATION",
+        "why": {
+          "hy": "Այն միացնում է հերթեր, email և webhook-ներ։",
+          "ru": "Она подключает очереди, email и webhooks.",
+          "en": "It connects queues, email and webhooks."
+        }
+      },
+      {
+        "text": "API INTEGRATION",
+        "correct": true,
+        "why": {
+          "hy": "Դրա provider-ը git_https_api է։",
+          "ru": "Провайдер в ней — git_https_api.",
+          "en": "Its provider is git_https_api."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-21",
+    "ref": "3.3.2#git",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/git/git-overview",
+    "text": {
+      "hy": "Task-ը կատարում է EXECUTE IMMEDIATE FROM՝ Git repository clone-ի ֆայլով։ Ֆայլը փոխել և push են արել GitHub, բայց task-ը դարձյալ հինն է կատարում։ Ո՞ր հրամանն է պակասում։",
+      "ru": "Task выполняет EXECUTE IMMEDIATE FROM с файлом из Git repository clone. Файл изменили и отправили в GitHub, но task выполняет старую версию. Какой команды не хватает?",
+      "en": "A task runs EXECUTE IMMEDIATE FROM with a file in a Git repository clone. The file was changed and pushed to GitHub, but the task still runs the old version. Which command is missing?"
+    },
+    "options": [
+      {
+        "text": "ALTER GIT REPOSITORY pipelines FETCH;",
+        "correct": true,
+        "why": {
+          "hy": "Clone-ում վերջին FETCH-ի պահի ֆայլերն են։",
+          "ru": "В clone лежат файлы с момента последнего FETCH.",
+          "en": "The clone holds the files from the last FETCH."
+        }
+      },
+      {
+        "text": "ALTER TASK run_scripts RESUME;",
+        "why": {
+          "hy": "Task-ն արդեն աշխատում է, պարզապես հին ֆայլով։",
+          "ru": "Task уже работает, просто со старым файлом.",
+          "en": "The task is already running, only with an old file."
+        }
+      },
+      {
+        "text": "ALTER STAGE pipelines REFRESH;",
+        "why": {
+          "hy": "Clone-ի հետ աշխատում ես stage-ի պես, բայց դա ուրիշ օբյեկտ է։",
+          "ru": "С clone вы работаете как со stage, но это другой объект.",
+          "en": "You work with a clone as with a stage, but it is another object."
+        }
+      },
+      {
+        "text": "LIST @pipelines/branches/main;",
+        "why": {
+          "hy": "Այն ցույց է տալիս clone-ի ֆայլերը և ոչինչ չի փոխում։",
+          "ru": "Команда показывает файлы в clone и ничего не меняет.",
+          "en": "This shows the files in the clone and changes nothing."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-22",
+    "ref": "3.3.2#git",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/git/git-overview",
+    "text": {
+      "hy": "Snowflake-ի Git repository clone-ի մասին ո՞ր երկու պնդումն է ճիշտ։",
+      "ru": "Какие два утверждения о Git repository clone в Snowflake верны?",
+      "en": "Which two statements about a Git repository clone in Snowflake are true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դրա մեջ կարելի է ֆայլեր փոխել և push անել GitHub",
+          "ru": "В нём можно менять файлы и отправлять их в GitHub",
+          "en": "You can edit files in it and push them to GitHub"
+        },
+        "why": {
+          "hy": "Clone-ը միայն կարդալու համար է։ Դրա համար պետք է Git workspace։",
+          "ru": "Clone доступен только для чтения. Для этого нужен Git workspace.",
+          "en": "The clone is read-only. For this you need a Git workspace."
+        }
+      },
+      {
+        "text": {
+          "hy": "Procedure-ները և task-երը կարող են օգտագործել դրա ֆայլերը",
+          "ru": "Процедуры и tasks могут использовать файлы из него",
+          "en": "Procedures and tasks can use files from it"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դա է դրա հիմնական նպատակը։",
+          "ru": "В этом его главная задача.",
+          "en": "This is its main purpose."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն պատկանում է մեկ օգտատիրոջ, և դերերը դրանից օգտվել չեն կարող",
+          "ru": "Он принадлежит одному пользователю, и роли он недоступен",
+          "en": "It belongs to one user and can’t be used by a role"
+        },
+        "why": {
+          "hy": "Սա ճիշտ է Git workspace-ի համար։ Clone-ի տերը դերն է։",
+          "ru": "Это верно для Git workspace. Владелец clone — роль.",
+          "en": "This is true of a Git workspace. A clone is owned by a role."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրա մեջ միայն main branch-ն է",
+          "ru": "В нём только ветка main",
+          "en": "It contains only the main branch"
+        },
+        "why": {
+          "hy": "Դրա մեջ բոլոր branch-երը, tag-երը և commit-ներն են։",
+          "ru": "В нём все ветки, теги и коммиты.",
+          "en": "It contains all branches, tags and commits."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրա ֆայլերին դիմում են այնպես, ինչպես stage-ի ֆայլերին",
+          "ru": "К его файлам обращаются как к файлам в stage",
+          "en": "Its files are addressed like files in a stage"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Օրինակ՝ @pipelines/branches/main/deploy/tables.sql։",
+          "ru": "Например, @pipelines/branches/main/deploy/tables.sql.",
+          "en": "For example, @pipelines/branches/main/deploy/tables.sql."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-23",
+    "ref": "3.3.2#choose",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration",
+    "text": {
+      "hy": "Snowpipe-ը պետք է Azure-ից ֆայլերը բեռնի հայտնվելուն պես։ Ո՞ր երկու integration-ն են օգտագործվում այդ կարգավորման մեջ։",
+      "ru": "Snowpipe должен загружать файлы из Azure сразу после их появления. Какие две integrations используются в такой настройке?",
+      "en": "Snowpipe has to load files from Azure as soon as they appear. Which two integrations does this setup use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Storage integration",
+          "ru": "Storage integration",
+          "en": "Storage integration"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրանով stage-ը կարդում է container-ի ֆայլերը։",
+          "ru": "Через неё stage читает файлы в контейнере.",
+          "en": "The stage uses it to read the files in the container."
+        }
+      },
+      {
+        "text": {
+          "hy": "Security integration",
+          "ru": "Security integration",
+          "en": "Security integration"
+        },
+        "why": {
+          "hy": "Այն մուտքի համար է, օրինակ՝ SSO-ով։",
+          "ru": "Она нужна для входа, например через SSO.",
+          "en": "It is for signing in, for example through SSO."
+        }
+      },
+      {
+        "text": {
+          "hy": "API integration",
+          "ru": "API integration",
+          "en": "API integration"
+        },
+        "why": {
+          "hy": "Այն external function-ների և Git-ի համար է։",
+          "ru": "Она нужна для external functions и Git.",
+          "en": "It is for external functions and Git."
+        }
+      },
+      {
+        "text": {
+          "hy": "External access integration",
+          "ru": "External access integration",
+          "en": "External access integration"
+        },
+        "why": {
+          "hy": "Այն ինտերնետ մտնող UDF-ների և procedure-ների համար է։",
+          "ru": "Она нужна UDF и процедурам, которые выходят в интернет.",
+          "en": "It is for UDFs and procedures that go to the internet."
+        }
+      },
+      {
+        "text": {
+          "hy": "Notification integration",
+          "ru": "Notification integration",
+          "en": "Notification integration"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրանով Azure-ի հերթից գալիս են նոր ֆայլերի մասին հաղորդագրությունները։",
+          "ru": "Через неё приходят сообщения о новых файлах из очереди в Azure.",
+          "en": "It receives messages about new files from a queue in Azure."
+        }
+      }
+    ]
+  }
+]

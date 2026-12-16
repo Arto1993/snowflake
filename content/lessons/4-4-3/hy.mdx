@@ -1,0 +1,188 @@
+<Goals>
+- բացատրել, թե ինչպես է Snowflake-ը պահում և գտնում unstructured ֆայլերը
+- ընտրել scoped, file և pre-signed URL-ների միջև
+- ֆայլը տալ ուրիշ դերի, ուրիշ account-ի կամ Snowflake չունեցող մարդու
+- մշակել ֆայլերը Snowflake-ում աշխատող ֆունկցիայով
+</Goals>
+
+<Section id="files" title="Ֆայլերը մնում են ֆայլեր">
+
+PDF պայմանագրեր, լուսանկարներ, զանգերի ձայնագրություններ. այս ամենը **unstructured տվյալներ** են։ Դրանք տողեր, դաշտեր և բանալիներ չունեն, ուստի աղյուսակ չեն բեռնվում։ Ֆայլերը մնում են stage-ում՝ internal կամ external, իսկ աղյուսակներում պահվում է միայն այն, ինչ հայտնի է դրանց մասին։
+
+Այս սխեմայի երկու մասն արդեն գիտես 3.1.3 դասից.
+
+- Directory table-ը տալիս է ֆայլերի ցուցակը։ Այն միացնում են stage-ի վրա և թարմացնում։
+- Որպեսզի հղումները նորմալ բացվեն, internal stage-ին պետք է `ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE')`։ Stage-ը ստեղծելուց հետո տիպը փոխել չի լինի։
+
+Այս դասը հաջորդ քայլի մասին է՝ ինչպես ֆայլը տալ ուրիշին և ինչպես դրանից տվյալներ հանել։
+
+</Section>
+
+<Section id="urls" title="Երեք տեսակի հղում">
+
+Ամեն տեսակն իր ֆունկցիան ունի.
+
+- **Scoped URL**՝ `BUILD_SCOPED_FILE_URL`
+- **File URL**՝ `BUILD_STAGE_FILE_URL` կամ directory table-ի `FILE_URL` սյունը
+- **Pre-signed URL**՝ `GET_PRESIGNED_URL`
+
+Տարբերվում են նրանով, թե ով կարող է բացել հղումը և որքան ժամանակ։
+
+| Հղում | Ով կարող է բացել | Որքան է գործում |
+|---|---|---|
+| Scoped | Միայն նա, ով ստացել է | 24 ժամ |
+| File | Դերը, որը մուտք ունի stage | Անժամկետ |
+| Pre-signed | Ով ունի հղումը | Որքան նշես |
+
+```sql
+SELECT BUILD_SCOPED_FILE_URL(@docs_stage, 'contracts/1042.pdf');
+SELECT BUILD_STAGE_FILE_URL(@docs_stage, 'contracts/1042.pdf');
+SELECT GET_PRESIGNED_URL(@docs_stage, 'contracts/1042.pdf', 600);
+```
+
+Scoped URL-ը կոդավորված է. stage-ը և ուղին դրա մեջ չեն երևում։ Այն գործում է այնքան, որքան հարցման պահված արդյունքը, հիմա՝ 24 ժամ։
+
+File URL-ը ժամկետ չունի, բայց ինքնին մուտք չի տալիս։ Ամեն անգամ Snowflake-ը ստուգում է, որ դերն ունի internal stage-ի `READ` կամ external stage-ի `USAGE` իրավունքը։
+
+Pre-signed URL-ը բացվում է ցանկացած browser-ում՝ առանց մուտք գործելու։ Երրորդ արգումենտը ժամկետն է վայրկյաններով. լռելյայն 3600 է, առավելագույնը՝ 604800, այսինքն՝ 7 օր։ Եթե S3-ի stage-ը միացված է IAM դերով, առավելագույնը 60 րոպե է։
+
+Ծրագրերը scoped և file URL-ները բացում են REST API-ով. ուղարկում են `GET /api/files/…`՝ authorization token-ով։
+
+</Section>
+
+<Section id="share" title="Մուտք դեպի ֆայլեր՝ առանց stage-ի իրավունքի">
+
+Ասենք՝ իրավաբաններին պետք են պայմանագրերը, բայց ամբողջ stage-ը նրանք չպետք է տեսնեն։ Ստեղծիր view scoped URL-ներով և իրավունք տուր միայն դրա վրա.
+
+```sql
+CREATE VIEW contract_files AS
+SELECT relative_path,
+       BUILD_SCOPED_FILE_URL(@docs_stage, relative_path) AS url
+FROM DIRECTORY(@docs_stage)
+WHERE relative_path LIKE 'contracts/%';
+
+GRANT SELECT ON VIEW contract_files TO ROLE lawyer;
+```
+
+Stage-ի իրավունքը պետք է view-ի տիրոջը, իսկ իրավաբաններին բավական է view-ի `SELECT`-ը։ Ամեն մեկն իր հղումներն է ստանում, իսկ հարցումների պատմության մեջ երևում է, թե ով և երբ է բացել ֆայլը։
+
+Նույն ձևով ֆայլերը տալիս են ուրիշ account-ի Secure Data Sharing-ով։ View-ն պետք է լինի secure view, իսկ դրա հղումները՝ scoped կամ pre-signed։ File URL-ն այնտեղ չի աշխատի, որովհետև ուրիշ account-ը քո stage-ի իրավունք չունի։
+
+</Section>
+
+<Section id="file" title="FILE տիպը">
+
+Աղյուսակը կարող է ունենալ `FILE` տիպի սյուն։ Դրա մեջ ոչ թե ֆայլն է, այլ հղումը stage-ի ֆայլին, ինչպես նաև MIME տիպը, չափը, checksum-ը և փոփոխման ժամը։
+
+```sql
+CREATE TABLE scans (doc FILE);
+
+INSERT INTO scans
+  SELECT TO_FILE(file_url) FROM DIRECTORY(@docs_stage);
+
+SELECT FL_GET_RELATIVE_PATH(doc), FL_GET_SIZE(doc)
+FROM scans
+WHERE FL_IS_IMAGE(doc);
+```
+
+`TO_FILE`-ը սխալ է տալիս, եթե ֆայլը չկա կամ հասանելի չէ։ `TRY_TO_FILE`-ը տալիս է `NULL`։
+
+Արժեքը ֆայլին չի հետևում։ Եթե ֆայլը փոխել կամ ջնջել են, սյունում մնում են հին տվյալները, մինչև նորից կանչես `TO_FILE`։ Իսկ եթե ջնջես տողը, ֆայլը կմնա stage-ում։
+
+`FILE` սյունը չի կարելի օգտագործել `GROUP BY`-ում, `ORDER BY`-ում և `CLUSTER BY`-ում։
+
+</Section>
+
+<Section id="process" title="Ինչպես տվյալներ հանել ֆայլերից">
+
+| Խնդիր | Գործիք |
+|---|---|
+| Տեքստ և աղյուսակներ փաստաթղթից | `AI_PARSE_DOCUMENT` |
+| Տեքստ ձայնագրությունից | `AI_TRANSCRIBE` |
+| Քո գրադարանը կամ հազվադեպ ֆորմատ | UDF, UDTF կամ procedure |
+| Ծառայություն Snowflake-ից դուրս | External function |
+
+`AI_PARSE_DOCUMENT`-ը ստանում է `FILE` արժեք։ `LAYOUT` ռեժիմը պահում է կառուցվածքը՝ վերնագրեր, աղյուսակներ, կարդալու հերթականություն։ `OCR` ռեժիմը, որը լռելյայն է, միայն կարդում է տեքստը, օրինակ՝ սկանից։
+
+```sql
+SELECT AI_PARSE_DOCUMENT(
+  TO_FILE('@docs_stage', 'contracts/1042.pdf'),
+  {'mode': 'LAYOUT'}
+);
+```
+
+Python ֆունկցիայի մեջ ֆայլը բացում են `SnowflakeFile` class-ով։ Այն կարդում է ֆայլն ուղիղ stage-ից, ինչ չափի էլ լինի։
+
+```sql
+CREATE FUNCTION count_words(url STRING)
+  RETURNS NUMBER
+  LANGUAGE PYTHON
+  RUNTIME_VERSION = '3.12'
+  PACKAGES = ('snowflake-snowpark-python')
+  HANDLER = 'run'
+AS $$
+from snowflake.snowpark.files import SnowflakeFile
+
+def run(url):
+    with SnowflakeFile.open(url) as f:
+        return len(f.read().split())
+$$;
+
+SELECT relative_path,
+       count_words(BUILD_SCOPED_FILE_URL(@docs_stage, relative_path)) AS words
+FROM DIRECTORY(@docs_stage)
+WHERE relative_path LIKE '%.txt';
+```
+
+Լռելյայն `SnowflakeFile`-ն ընդունում է միայն scoped URL։ Այդպես ոչ ոք ֆունկցիային չի տա մի ֆայլի ուղի, որի իրավունքն ինքը չունի։
+
+</Section>
+
+<Section id="choose" title="Որ հղումն ընտրել">
+
+<Scenarios
+  title="Ում է պետք ֆայլը"
+  options={{ scoped: 'Scoped', file: 'File', presigned: 'Pre-signed' }}
+  items={[
+    { text: 'BI գործիքը ցույց է տալիս ապրանքների լուսանկարները։ Snowflake մուտք գործել այն չի կարող։', answer: 'presigned', why: 'Առանց մուտքի բացվում է միայն pre-signed URL-ը։' },
+    { text: 'Վերլուծաբանները պետք է հաշվետվությունները բացեն view-ով՝ առանց stage-ի իրավունքի։', answer: 'scoped', why: 'Scoped URL-ի դեպքում view-ն կարդացողին stage-ի իրավունք պետք չէ։' },
+    { text: 'Ծրագիրը հղումը պահում է իր բազայում և բացում մեկ ամիս հետո՝ իր token-ով։', answer: 'file', why: 'File URL-ը ժամկետ չունի։ Ծրագրի դերին պետք է stage-ի իրավունք։' },
+    { text: 'Պատմության մեջ պետք է երևա, թե ով է բացել ամեն փաստաթուղթը։', answer: 'scoped', why: 'Հարցումների պատմությունը գրանցում է scoped URL-ների օգտագործումը։' },
+    { text: 'Snowflake account չունեցող հաճախորդին ուղարկել մեկ ժամով հղում։', answer: 'presigned', why: 'Այն կարող է բացել ցանկացած մարդ, իսկ ժամկետը նշում ես վայրկյաններով։' },
+    { text: 'Python UDF-ը ֆայլերը կարդում է SnowflakeFile-ով։', answer: 'scoped', why: 'Լռելյայն SnowflakeFile-ն ընդունում է միայն scoped URL։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `GET_PRESIGNED_URL`-ը հղում է տալիս նույնիսկ չեղած ֆայլի համար։ Սխալը կերևա միայն հղումը բացելիս։
+- File URL-ը ժամկետ չունի, բայց առանց stage-ի իրավունքի անօգուտ է։
+- Scoped URL-ը գործընկերոջդ տալ չես կարող. այն աշխատում է միայն ստացողի մոտ։
+- Եթե հղումով ներբեռնած ֆայլը չի կարդացվում, ստուգիր stage-ի գաղտնագրումը։ Պետք է `SNOWFLAKE_SSE`։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="FILE սյունը ֆայլի պարունակությունը պահում է աղյուսակում։">
+Այն պահում է հղում և տեղեկություններ ֆայլի մասին։ Պարունակությունը մնում է stage-ում։
+</Check>
+
+<Check answer={true} statement="Snowflake account չունեցող մարդը կարող է ֆայլը բացել pre-signed URL-ով։">
+Pre-signed URL-ի մեջ արդեն մուտքի token կա, ուստի մուտք գործել պետք չէ։ Հղումն աշխատում է, մինչև token-ի ժամկետը լրանա։
+</Check>
+
+<Check answer={false} statement="Secure view-ի մեջ file URL-ը ուրիշ account-ին տալիս է քո ֆայլերի մուտքը։">
+Տվյալները կիսելիս աշխատում են միայն scoped և pre-signed URL-ները։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Unstructured տվյալների ներածություն](https://docs.snowflake.com/en/user-guide/unstructured-intro)
+- [GET_PRESIGNED_URL](https://docs.snowflake.com/en/sql-reference/functions/get_presigned_url)
+- [Unstructured տվյալների փոխանցում secure view-ով](https://docs.snowflake.com/en/user-guide/unstructured-data-sharing)
+- [FILE տիպը](https://docs.snowflake.com/en/sql-reference/data-types-unstructured)
+- [AI_PARSE_DOCUMENT](https://docs.snowflake.com/en/user-guide/snowflake-cortex/parse-document)
+- [Ֆայլեր կարդալը Python UDF-ում](https://docs.snowflake.com/en/developer-guide/udf/python/udf-python-examples)
+</Docs>

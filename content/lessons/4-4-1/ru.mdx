@@ -1,0 +1,173 @@
+<Goals>
+- считать промежуточные итоги с помощью `ROLLUP`, `CUBE` и `GROUPING SETS`
+- отличать оконную функцию от агрегатной и задавать её рамку
+- фильтровать результат оконной функции через `QUALIFY`
+- выбирать функцию приблизительной оценки и способ выборки
+</Goals>
+
+<Section id="aggregate" title="Много строк на входе, одна на выходе">
+
+**Агрегатная функция** берёт группу строк и возвращает одно значение: `SUM`, `AVG`, `COUNT`, `MAX`. Группы задаёт `GROUP BY`, а `HAVING` фильтрует их уже после подсчёта.
+
+```sql
+SELECT region, order_date, SUM(amount) AS total
+FROM orders
+GROUP BY ALL
+HAVING SUM(amount) > 1000;
+```
+
+`GROUP BY ALL` группирует по всем столбцам из `SELECT`, где нет агрегатной функции. Здесь это `region` и `order_date`.
+
+Большинство агрегатных функций пропускает `NULL`. Среднее для 1, 5 и `NULL` — это 3, а не 2.
+
+</Section>
+
+<Section id="rollup" title="Промежуточные итоги одним запросом">
+
+В отчёте часто нужны суммы по городам, по странам и общая. Вместо нескольких запросов, соединённых через `UNION ALL`, возьмите расширение `GROUP BY`.
+
+| Расширение | Какие итоги даёт | Сколько группировок для N столбцов |
+|---|---|---|
+| `GROUPING SETS ((a), (b))` | Только те, что вы укажете | Сколько укажете |
+| `ROLLUP (a, b)` | Уровни иерархии: `(a, b)`, `(a)`, общий | N + 1 |
+| `CUBE (a, b)` | Все сочетания: `(a, b)`, `(a)`, `(b)`, общий | 2 в степени N |
+
+```sql
+SELECT country, city, SUM(amount) AS total, GROUPING(city) AS is_subtotal
+FROM orders
+GROUP BY ROLLUP (country, city);
+```
+
+В `ROLLUP` порядок столбцов важен: самый крупный уровень идёт первым. В строках с итогами столбцы, по которым не группировали, равны `NULL`. Для такой строки `GROUPING(city)` вернёт 1, поэтому вы не спутаете её с настоящим `NULL` в данных.
+
+</Section>
+
+<Section id="window" title="Оконные функции сохраняют каждую строку">
+
+**Оконная функция** тоже смотрит на группу строк, но возвращает значение для каждой из них. Её узнают по слову `OVER`.
+
+```sql
+SELECT region, day, amount,
+       SUM(amount) OVER (PARTITION BY region) AS region_total,
+       LAG(amount) OVER (PARTITION BY region ORDER BY day) AS previous
+FROM sales;
+```
+
+Внутри `OVER` три части, и для `SUM` все они необязательны:
+
+- `PARTITION BY` делит строки на группы. В каждой подсчёт начинается заново.
+- `ORDER BY` задаёт порядок внутри группы. Результат запроса он не сортирует.
+- Рамка ограничивает, какие строки группы участвуют в подсчёте.
+
+`LAG` берёт значение из предыдущей строки, а `LEAD` — из следующей. Соединять таблицу с самой собой не нужно.
+
+</Section>
+
+<Section id="frame" title="Рамка окна">
+
+Рамка отсчитывается от текущей строки. `ROWS` считает физические строки. `RANGE` смотрит на значение в `ORDER BY`, поэтому строки с одинаковым значением всегда попадают в рамку вместе.
+
+Выберите рамку, а потом строку. В регионе East у дня 2 две строки: сравните на них `ROWS` и рамку по умолчанию.
+
+<FrameViewer />
+
+Если написать `ORDER BY` без рамки, `SUM`, `COUNT`, `MIN` и `MAX` берут `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. `FIRST_VALUE` и `LAST_VALUE` берут всю группу. Snowflake рекомендует писать рамку явно.
+
+</Section>
+
+<Section id="rank" title="Ранжирование и QUALIFY">
+
+Строки нумеруют три функции. Разница видна, только когда значения равны:
+
+| amount | `ROW_NUMBER` | `RANK` | `DENSE_RANK` |
+|---|---|---|---|
+| 100 | 1 | 1 | 1 |
+| 80 | 2 | 2 | 2 |
+| 80 | 3 | 2 | 2 |
+| 50 | 4 | 4 | 3 |
+
+В `WHERE` оконную функцию использовать нельзя: она вычисляется позже. Для этого в Snowflake есть `QUALIFY`. Для оконных функций это то же, что `HAVING` для агрегатных.
+
+```sql
+SELECT *
+FROM orders
+QUALIFY ROW_NUMBER() OVER (PARTITION BY client_id ORDER BY order_date DESC) = 1;
+```
+
+Этот запрос оставляет последний заказ каждого клиента. Так же убирают дубликаты после повторной загрузки. Без `QUALIFY` понадобился бы подзапрос.
+
+Порядок вычисления: `FROM` → `WHERE` → `GROUP BY` → `HAVING` → оконные функции → `QUALIFY` → `DISTINCT` → `ORDER BY` → `LIMIT`.
+
+</Section>
+
+<Section id="estimate" title="Когда хватает приблизительного ответа">
+
+Точный `COUNT(DISTINCT …)` на миллиардах строк требует много памяти и времени. Функции оценки дают близкий ответ гораздо дешевле.
+
+| Вопрос | Функция | Алгоритм |
+|---|---|---|
+| Сколько разных значений? | `APPROX_COUNT_DISTINCT`, или `HLL` | HyperLogLog |
+| Какие значения встречаются чаще всего? | `APPROX_TOP_K` | Space-Saving |
+| Чему равна медиана или 95-й перцентиль? | `APPROX_PERCENTILE` | t-Digest |
+| Насколько похожи два набора? | `MINHASH` и `APPROXIMATE_SIMILARITY` | MinHash |
+
+Средняя погрешность `APPROX_COUNT_DISTINCT` — около 1,6%. На одних и тех же данных функция всегда возвращает один и тот же результат.
+
+Можно сохранить промежуточное состояние за каждый день через `HLL_ACCUMULATE`, потом объединить дни через `HLL_COMBINE` и получить число через `HLL_ESTIMATE`. Складывать дневные количества нельзя: один клиент посчитается несколько раз.
+
+</Section>
+
+<Section id="sample" title="Выборка из таблицы">
+
+`SAMPLE`, или `TABLESAMPLE`, возвращает случайные строки. Это удобно, чтобы проверить запрос или познакомиться с данными.
+
+| | `BERNOULLI`, или `ROW` | `SYSTEM`, или `BLOCK` |
+|---|---|---|
+| Что выбирается | Каждая строка отдельно | Целые блоки, обычно micro-partitions |
+| Скорость | Медленнее | Часто быстрее |
+| На маленькой таблице | Равномерно | Возможен перекос |
+| Точное число строк | Да, до 1 000 000 | Нет |
+
+```sql
+SELECT * FROM orders SAMPLE (10);
+SELECT * FROM orders SAMPLE SYSTEM (3) SEED (82);
+SELECT * FROM orders SAMPLE (500 ROWS);
+```
+
+Число в скобках — это проценты, если после него нет слова `ROWS`. По умолчанию используется `BERNOULLI`. С `SEED` выборка повторяется, пока таблица не изменилась.
+
+`LIMIT` тоже возвращает часть строк, но не случайных: Snowflake берёт те, которые получит быстрее.
+
+</Section>
+
+<Traps>
+- `ROLLUP (a, b)` не даёт итогов только по `b`. Для них нужен `CUBE` или `GROUPING SETS`.
+- С `ORDER BY` внутри `OVER` функция `SUM` считает нарастающий итог, а не сумму группы.
+- `SAMPLE (10)` — это 10 процентов, а `SAMPLE (10 ROWS)` — десять строк.
+- `RANK` оставляет пропуски после равных значений, `DENSE_RANK` — нет.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Оконная функция возвращает одну строку на каждую группу.">
+Она возвращает значение для каждой входной строки. Одна строка на группу — это результат агрегатной функции с `GROUP BY`.
+</Check>
+
+<Check answer={true} statement="CUBE по трём столбцам считает восемь группировок.">
+Два в третьей степени — это восемь. `ROLLUP` по тем же столбцам дал бы четыре.
+</Check>
+
+<Check answer={false} statement="SAMPLE SYSTEM (100 ROWS) вернёт ровно 100 строк.">
+Это ошибка. Точное число строк можно задать только с `BERNOULLI`.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Оконные функции](https://docs.snowflake.com/en/user-guide/functions-window-using)
+- [Синтаксис оконных функций и рамки](https://docs.snowflake.com/en/sql-reference/functions-window-syntax)
+- [GROUP BY и его расширения](https://docs.snowflake.com/en/sql-reference/constructs/group-by)
+- [QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
+- [Оценка количества разных значений](https://docs.snowflake.com/en/user-guide/querying-approximate-cardinality)
+- [SAMPLE](https://docs.snowflake.com/en/sql-reference/constructs/sample)
+</Docs>

@@ -1,0 +1,153 @@
+<Goals>
+- объяснить, что такое pipe и как он узнаёт о новых файлах
+- назвать отличия Snowpipe от обычного `COPY INTO`
+- выбрать между `COPY INTO`, Snowpipe и Snowpipe Streaming
+- понять, за что вы платите в каждом случае
+</Goals>
+
+<Section id="pipe" title="COPY INTO, который запускается сам">
+
+В модуле 3.1 вы запускали `COPY INTO` сами. Если файлы приходят весь день, эту работу лучше отдать **Snowpipe**. Вы создаёте **pipe** — объект, в котором хранится одна команда `COPY INTO`, — и Snowflake выполняет её для каждого нового файла.
+
+```sql
+CREATE PIPE orders_pipe
+  AUTO_INGEST = TRUE
+AS
+  COPY INTO orders
+  FROM @s3_stage
+  FILE_FORMAT = (TYPE = JSON)
+  MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;
+```
+
+Snowpipe работает по модели serverless: вычисления даёт Snowflake, и warehouse не нужен. Данные обычно появляются в таблице в течение минуты после того, как Snowpipe узнал о файле, но это время не гарантируется.
+
+</Section>
+
+<Section id="trigger" title="Как Snowpipe узнаёт о файле">
+
+| | Автоматически | Через REST API |
+|---|---|---|
+| В pipe | `AUTO_INGEST = TRUE` | `AUTO_INGEST = FALSE`, по умолчанию |
+| Кто сообщает о файле | Облако присылает уведомление о событии | Ваше приложение вызывает `insertFiles` |
+| Какие stages | External. Internal пока в preview и только на AWS | External, named internal и table stage, но не user stage |
+
+Входа по паролю в REST API нет. Приложение использует key pair или workload identity federation.
+
+Новый pipe не видит файлы, которые лежали в stage до настройки уведомлений. Файлы за последние 7 дней можно добавить в очередь вручную:
+
+```sql
+ALTER PIPE orders_pipe REFRESH;
+```
+
+</Section>
+
+<Section id="differences" title="Чем он отличается от COPY INTO">
+
+| | `COPY INTO` | Snowpipe |
+|---|---|---|
+| Вычисления | Ваш warehouse | Serverless |
+| `ON_ERROR` по умолчанию | `ABORT_STATEMENT` | `SKIP_FILE` |
+| История загрузки хранится | В таблице, 64 дня | В pipe, 14 дней |
+| Изменённый файл с тем же именем | Загружается снова | Игнорируется |
+| Транзакции | Одна на команду | Одна или несколько, зависит от файлов |
+
+Четвёртая строка часто удивляет. Snowpipe сравнивает только путь и имя. Если вы исправили плохой файл, отправьте его под новым именем.
+
+Две истории не связаны между собой. Если загружать одни и те же файлы и через `COPY INTO`, и через Snowpipe, строки могут задвоиться.
+
+Pipe не поддерживает `PURGE`, `FORCE`, `FILES`, `SIZE_LIMIT`, `VALIDATION_MODE` и `ON_ERROR = ABORT_STATEMENT`. Он также не гарантирует, что файлы загрузятся в том порядке, в котором пришли.
+
+</Section>
+
+<Section id="manage" title="Управление pipe">
+
+| Задача | Команда |
+|---|---|
+| Проверить состояние и очередь | `SYSTEM$PIPE_STATUS('orders_pipe')` |
+| Поставить на паузу | `ALTER PIPE … SET PIPE_EXECUTION_PAUSED = TRUE` |
+| Посмотреть загруженные файлы и ошибки | `COPY_HISTORY` |
+| Изменить `COPY INTO` внутри | `CREATE OR REPLACE PIPE` |
+
+Отредактировать команду внутри pipe нельзя, можно только пересоздать его. История загрузки при этом теряется, поэтому неосторожный `REFRESH` после этого может загрузить те же файлы второй раз.
+
+</Section>
+
+<Section id="streaming" title="Строки без файлов">
+
+**Snowpipe Streaming** вообще не нужны файлы. Приложение отправляет строки прямо в таблицу через SDK или REST API. Запросить данные можно уже через 5 секунд. Так же работает и коннектор Snowflake для Kafka.
+
+Строки идут через **channel**. Их два вида:
+
+| | Elastic Channels | Named Channels |
+|---|---|---|
+| Кто ими управляет | Snowflake | Ваше приложение |
+| Порядок строк | Не гарантируется | Сохраняется внутри одного channel |
+| Доставка | Хотя бы один раз, возможны дубли | Ровно один раз, с помощью offset tokens |
+| Пример | Данные датчиков и логи | Kafka, изменения из другой базы |
+
+В старых материалах вам встретится архитектура, которая теперь называется **Classic**. Для новых проектов Snowflake советует high-performance архитектуру, которая описана здесь.
+
+</Section>
+
+<Section id="cost" title="За что вы платите">
+
+| Способ | Вы платите за |
+|---|---|
+| `COPY INTO` | Время работы warehouse |
+| Snowpipe | Каждый загруженный GB |
+| Snowpipe Streaming | Каждый отправленный GB без сжатия |
+
+Для Snowpipe размер считается по-разному. Текстовые файлы (CSV, JSON, XML) считают без сжатия, а бинарные (Parquet, Avro, ORC) — в том виде, в котором они хранятся. CSV, который занимает 1 GB с gzip и 5 GB без него, считается как 5 GB.
+
+Платы за число файлов больше нет. В старых материалах описана плата за каждые 1000 файлов и за время вычислений, но этой модели уже нет ни в одном edition.
+
+На скорость размер файлов по-прежнему влияет. Старайтесь готовить файлы по 100–250 MB в сжатом виде, а если столько не набирается за минуту, отправляйте файл поменьше раз в минуту.
+
+</Section>
+
+<Section id="choose" title="Что выбрать">
+
+<Scenarios
+  title="Как загрузить эти данные?"
+  options={{ copy: 'COPY INTO', pipe: 'Snowpipe', streaming: 'Snowpipe Streaming' }}
+  items={[
+    { text: 'Партнёры кладут JSON-файлы в S3 bucket в непредсказуемое время. Отчётам они нужны через несколько минут.', answer: 'pipe', why: 'Данные уже приходят файлами, и каждый нужно загрузить вскоре после появления.' },
+    { text: 'Раз в месяц вы загружаете из stage архив на 2 TB.', answer: 'copy', why: 'Большая загрузка по расписанию — работа для warehouse, который вы включаете и выключаете.' },
+    { text: 'Приложение отправляет клики по одному, и дашборд должен показать их в течение 10 секунд.', answer: 'streaming', why: 'Данные приходят строками, и счёт идёт на секунды. Собирать их в файлы незачем.' },
+    { text: 'Перед загрузкой вы хотите проверить файлы через VALIDATION_MODE.', answer: 'copy', why: 'Pipe не поддерживает VALIDATION_MODE.' },
+    { text: 'Сообщения из Kafka нужно загружать по порядку и без дублей.', answer: 'streaming', why: 'Named Channels сохраняют порядок и доставляют каждую строку ровно один раз.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- У Snowpipe нет warehouse. Если в ответе предлагают его увеличить, ответ неверный.
+- История загрузки у Snowpipe — 14 дней, у `COPY INTO` — 64 дня. `REFRESH` видит только последние 7 дней.
+- `TRUNCATE TABLE` очищает историю `COPY INTO`, но не историю pipe.
+- Snowpipe загружает файлы, Snowpipe Streaming — строки.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Для pipe с AUTO_INGEST = TRUE нужен работающий warehouse.">
+Snowpipe использует вычисления serverless, которыми управляет Snowflake.
+</Check>
+
+<Check answer={false} statement="Snowpipe пропустил orders.csv из-за ошибки. Если исправить файл и через час отправить его с тем же именем, Snowpipe его загрузит.">
+Snowpipe запоминает и неудачные файлы, а сравнивает только путь и имя. Отправьте файл под новым именем.
+</Check>
+
+<Check answer={true} statement="Для Snowpipe Streaming не нужен stage с файлами.">
+Приложение отправляет строки напрямую через SDK, REST API или коннектор Kafka.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowpipe](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro)
+- [Manage Snowpipe](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-manage)
+- [Snowpipe costs](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing)
+- [Snowpipe Streaming](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/data-load-snowpipe-streaming-overview)
+- [Choosing a channel type](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-choosing-channel-type)
+</Docs>

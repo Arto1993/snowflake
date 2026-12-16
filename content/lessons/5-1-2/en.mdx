@@ -1,0 +1,188 @@
+<Goals>
+- explain which feature helps when a whole region stops working
+- choose between a replication group and a failover group by edition and task
+- set up replication and estimate how old the copy can be
+- switch work to another account and then return
+</Goals>
+
+<Section id="parts" title="When a whole region is down">
+
+Time Travel and Fail-safe protect from mistakes inside one account. If the cloud region of this account stops, they stop with it. For this case you keep a copy in another account, in a different region or even in a different cloud.
+
+| Feature | What it does | Edition |
+|---|---|---|
+| Replication | Keeps a read-only copy up to date | All, for databases and shares |
+| Failover | Makes the copy the main one, open for writing | Business Critical and higher |
+| Client Redirect | Sends users and programs to the other account | Business Critical and higher |
+
+Both accounts must belong to one organization. The account with the originals is called the **source**, and the account with the copies is the **target**. Accordingly, the objects are **primary** and **secondary**.
+
+</Section>
+
+<Section id="groups" title="Replication group and failover group">
+
+You don't copy objects one by one. You put them in a group, and the whole group is refreshed as of the same moment. There are two kinds of groups.
+
+| | Replication group | Failover group |
+|---|---|---|
+| Edition | All | Business Critical and higher |
+| Copy | Read-only | Read-only until you promote it |
+| Can become the main one | No | Yes |
+
+A database can be in only one failover group. It can't be in a failover group and a replication group at the same time.
+
+A replication group is useful without any outage too. For example, analysts in Europe read a local copy of a database from the US.
+
+In older materials you will see `ALTER DATABASE … ENABLE REPLICATION TO ACCOUNTS`. This is replication of single databases. It still works, but Snowflake recommends groups.
+
+</Section>
+
+<Section id="objects" title="What gets into the copy">
+
+| What | Edition |
+|---|---|
+| Databases and shares | All |
+| Users, roles and warehouses | Business Critical and higher |
+| Resource monitors and account parameters | Business Critical and higher |
+| Integrations and network policies | Business Critical and higher |
+
+Not everything is copied:
+
+- Temporary, external, hybrid and event tables are skipped.
+- Time Travel and Fail-safe history stays in the source. The copy builds its own history from refresh to refresh.
+- Query and login history also stays in each account.
+- Files in external stages are not copied, only the stage itself.
+- Shares that you received from other providers can't be replicated.
+
+Privileges travel only together with roles. If you replicate just a database, grant access to it in the target account yourself.
+
+Secondary objects are read-only. But you can still create your own databases in the target account. Warehouses arrive suspended, so they don't spend credits until you start them.
+
+</Section>
+
+<Section id="setup" title="Setup and refresh">
+
+First the organization administrator enables replication for both accounts. Then you create the group in the source account and its replica in the target account:
+
+```sql
+-- in the source account
+CREATE FAILOVER GROUP shop_fg
+  OBJECT_TYPES = DATABASES, USERS, ROLES, WAREHOUSES
+  ALLOWED_DATABASES = shop
+  ALLOWED_ACCOUNTS = myorg.account_eu
+  REPLICATION_SCHEDULE = '30 MINUTE';
+
+-- in the target account
+CREATE FAILOVER GROUP shop_fg
+  AS REPLICA OF myorg.account_us.shop_fg;
+```
+
+With a schedule, the first refresh starts by itself. You can also refresh by hand, in the target account:
+
+```sql
+ALTER FAILOVER GROUP shop_fg REFRESH;
+```
+
+Each refresh copies only the changes. The copy is always a little behind, in the worst case by **twice the interval**. With a 30-minute schedule you can lose up to 60 minutes of data.
+
+Replication is paid by the **target** account: the transfer of data between regions, the compute and the storage of the copy. To pay less, replicate fewer databases or refresh less often.
+
+</Section>
+
+<Section id="failover" title="Failover and failback">
+
+Snowflake doesn't switch by itself. An administrator decides and runs the command **in the target account**:
+
+```sql
+ALTER FAILOVER GROUP shop_fg PRIMARY;
+```
+
+After this the copy is open for writing, and the old main group becomes a read-only copy.
+
+- If a refresh is running, the command returns an error. Wait for it to finish or cancel it.
+- Scheduled refreshes of all secondary groups stop. Turn them on again with `ALTER FAILOVER GROUP shop_fg RESUME` in each target account.
+- Tasks don't run in a secondary database. After the failover, the resumed ones start working.
+
+Returning is called **failback**. When the region is back, refresh the group in the old account, then run the same command with `PRIMARY` there.
+
+Failover is not only for emergencies. Companies use it for drills and for moving to another region or cloud.
+
+</Section>
+
+<Section id="redirect" title="Client Redirect">
+
+After a failover the data is in the other account, but programs still connect to the old address. To avoid changing settings everywhere, create a **connection** in advance. Its address doesn't contain an account name:
+
+```text
+myorg-shop.snowflakecomputing.com
+```
+
+```sql
+-- in the source account
+CREATE CONNECTION shop;
+ALTER CONNECTION shop ENABLE FAILOVER TO ACCOUNTS myorg.account_eu;
+
+-- in the target account
+CREATE CONNECTION shop AS REPLICA OF myorg.account_us.shop;
+
+-- during an outage, in the target account
+ALTER CONNECTION shop PRIMARY;
+```
+
+Programs always use this address, and Snowflake opens the account where the connection is primary. The accounts must be in different regions.
+
+Client Redirect moves only connections, not data. So you can choose the order:
+
+- **Reads first.** Redirect clients to the read-only copy right away, and do the failover later if the outage is long.
+- **Writes first.** Do the failover, load the missing data, and only then redirect clients.
+
+</Section>
+
+<Section id="choose" title="Which feature is needed">
+
+<Scenarios
+  title="Problem and feature"
+  options={{ replication: 'Replication', failover: 'Failover', redirect: 'Client Redirect', travel: 'Time Travel', backup: 'Backup' }}
+  items={[
+    { text: 'A company with Standard Edition wants analysts in Europe to read a copy of a database from the US.', answer: 'replication', why: 'A replication group works in all editions, and a read-only copy is enough.' },
+    { text: 'The region has been down for a day, and new orders have to be written in the second account.', answer: 'failover', why: 'A secondary group is read-only until it becomes primary.' },
+    { text: 'Forty dashboards have to open the second account without changing their settings.', answer: 'redirect', why: 'They use the connection address, and the administrator switches the account behind it.' },
+    { text: 'A wrong UPDATE ran an hour ago, and the last refresh has already copied it to the second account.', answer: 'travel', why: 'Replication copies mistakes too. The state before the UPDATE is in the Time Travel history.' },
+    { text: 'Copies of the payments table must be kept for five years, and nobody may delete them.', answer: 'backup', why: 'A backup with a retention lock can’t be deleted before its time, even by ACCOUNTADMIN.' },
+    { text: 'The company moves to another cloud, and the new account must become the main one.', answer: 'failover', why: 'The data is replicated in advance, and then the group in the new account becomes primary.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Database and share replication is in all editions. Failover and Client Redirect need Business Critical or higher.
+- The command with `PRIMARY` is run in the account that becomes the main one.
+- The target account pays for replication, not the source.
+- Replication is not a backup. A wrong `DELETE` reaches the copy with the next refresh.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="With a refresh every 30 minutes, the copy is never more than 30 minutes old.">
+In the worst case it lags by twice the interval, which is 60 minutes.
+</Check>
+
+<Check answer={true} statement="A database can be replicated to another region even in Standard Edition.">
+Replication of databases and shares works in all editions. Only failover needs Business Critical.
+</Check>
+
+<Check answer={false} statement="When the main region stops working, Snowflake promotes the secondary failover group itself.">
+An administrator has to run the command in the target account.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Business continuity and disaster recovery](https://docs.snowflake.com/en/user-guide/replication-intro)
+- [Introduction to replication and failover](https://docs.snowflake.com/en/user-guide/account-replication-intro)
+- [Setting up replication](https://docs.snowflake.com/en/user-guide/account-replication-config)
+- [Failing over account objects](https://docs.snowflake.com/en/user-guide/account-replication-failover-failback)
+- [Replication cost](https://docs.snowflake.com/en/user-guide/account-replication-cost)
+- [Client Redirect](https://docs.snowflake.com/en/user-guide/client-redirect)
+</Docs>

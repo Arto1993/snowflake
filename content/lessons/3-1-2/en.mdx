@@ -1,0 +1,138 @@
+<Goals>
+- choose which files `COPY INTO` loads
+- predict the result of each `ON_ERROR` value
+- explain why a file is not loaded twice, and how to load it again
+- change data during loading, and know what is not allowed there
+- find the errors of a load
+</Goals>
+
+<Section id="files" title="Which files are loaded">
+
+| Way | Example | Note |
+|---|---|---|
+| By path | `FROM @orders_stage/2026/12/` | Takes all files whose names start with this path |
+| By list | `FILES = ('a.csv', 'b.csv')` | Usually the fastest, up to 1,000 files |
+| By pattern | `PATTERN = '.*orders.*[.]csv'` | A regular expression, usually the slowest |
+
+A path can be combined with a list or with a pattern.
+
+</Section>
+
+<Section id="errors" title="When files contain errors">
+
+The `ON_ERROR` option decides what happens to a file with bad rows.
+
+| `ON_ERROR` | What happens |
+|---|---|
+| `ABORT_STATEMENT` | The whole load stops. This is the default for `COPY INTO` |
+| `CONTINUE` | Good rows are loaded, bad rows are skipped |
+| `SKIP_FILE` | A file with at least one error is skipped entirely. This is the default for Snowpipe |
+| `SKIP_FILE_10` | A file is skipped if it has 10 or more bad rows |
+| `'SKIP_FILE_10%'` | A file is skipped if more than 10% of its rows are bad |
+
+Look closely at the last two. A number works from "equal to or more", a percentage only from "more". Change the value and compare the results.
+
+<LoadSimulator />
+
+`SKIP_FILE` is slower than the other values, because Snowflake has to hold the whole file before it can decide. For large files with a few bad rows, `CONTINUE` is usually better.
+
+</Section>
+
+<Section id="repeat" title="Why a file is not loaded twice">
+
+Snowflake remembers the files loaded into each table: the name, the size, the checksum (ETag) and the time. This metadata is kept for **64 days**. If you run the same `COPY INTO` again, files that have not changed are skipped.
+
+| To load again | What happens |
+|---|---|
+| `FORCE = TRUE` | Loads all files, even those already loaded. Rows can be duplicated |
+| `LOAD_UNCERTAIN_FILES = TRUE` | Also loads old files whose status is no longer known. By default they are skipped |
+| `TRUNCATE TABLE` | Deletes the rows and the load metadata, so the same files can be loaded again |
+
+</Section>
+
+<Section id="options" title="Other copy options">
+
+| Option | What it does | Default |
+|---|---|---|
+| `PURGE` | Deletes files from the stage after a successful load | `FALSE` |
+| `SIZE_LIMIT` | Stops taking new files once this many bytes are loaded. At least one file is always loaded | No limit |
+| `TRUNCATECOLUMNS` | Cuts strings that are too long instead of raising an error | `FALSE` |
+| `MATCH_BY_COLUMN_NAME` | Matches file columns to table columns by name, not by order | `NONE` |
+
+If `PURGE` fails to delete a file, you get no error message. Check the stage from time to time with `LIST`.
+
+Copy options from different places are added together, unlike file format options. Still, Snowflake recommends setting them only in `COPY INTO`.
+
+</Section>
+
+<Section id="transform" title="Changing data during loading">
+
+Instead of a stage, you can give `COPY INTO` a simple query on the stage:
+
+```sql
+COPY INTO orders (id, amount, loaded_from)
+  FROM (
+    SELECT $1, $3::NUMBER(10,2), METADATA$FILENAME
+    FROM @orders_stage
+  )
+  FILE_FORMAT = (FORMAT_NAME = 'csv_format');
+```
+
+You can reorder or leave out columns, change types, call simple functions and save the file name. You cannot use:
+
+- `WHERE`, `ORDER BY` or `LIMIT`
+- `JOIN`, `GROUP BY` or `FLATTEN`
+- files from a table stage
+- `VALIDATION_MODE` or `MATCH_BY_COLUMN_NAME`
+
+If you need any of this, load the data into an intermediate table first and then transform it with normal SQL.
+
+Columns don't always have to be written by hand. `INFER_SCHEMA` reads them from the files, and `CREATE TABLE … USING TEMPLATE` creates a table from the result. With `ENABLE_SCHEMA_EVOLUTION = TRUE`, the table can add new columns by itself when they appear in files. This needs `MATCH_BY_COLUMN_NAME` and the `EVOLVE SCHEMA` or `OWNERSHIP` privilege.
+
+</Section>
+
+<Section id="check" title="Finding errors">
+
+| Tool | When | What it shows |
+|---|---|---|
+| `VALIDATION_MODE = RETURN_ERRORS` | Before loading | Errors in the files. Nothing is loaded |
+| `VALIDATE(orders, JOB_ID => '_last')` | After loading | All errors of the last load |
+| `COPY_HISTORY` | After loading | Loaded files and the first error of each: the function covers 14 days, the `ACCOUNT_USAGE` view 365 |
+| Error table | During loading | The rejected rows themselves, if the table has `ERROR_LOGGING = TRUE` |
+
+`VALIDATE` returns nothing after a load with `ABORT_STATEMENT`. For the error table, use `ON_ERROR = CONTINUE`: then every rejected row is saved.
+
+The `LOAD_HISTORY` view in `ACCOUNT_USAGE` also covers 365 days, but it does not include Snowpipe.
+
+</Section>
+
+<Traps>
+- The defaults are different: `ABORT_STATEMENT` for `COPY INTO`, `SKIP_FILE` for Snowpipe.
+- `VALIDATION_MODE` never loads data, even if there are no errors.
+- `DELETE` does not clear the load metadata, but `TRUNCATE` does.
+- `FORCE` ignores the metadata completely. `LOAD_UNCERTAIN_FILES` still uses it when it is available.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="A file was loaded yesterday and has not changed. Running the same COPY INTO today adds no rows.">
+The load metadata is kept for 64 days, so the file is skipped.
+</Check>
+
+<Check answer={false} statement="SKIP_FILE_5 skips a file only when it has more than 5 bad rows.">
+Exactly 5 bad rows are enough. Only a percentage works from "more than".
+</Check>
+
+<Check answer={false} statement="VALIDATION_MODE = RETURN_ERRORS loads the good rows and returns the bad ones.">
+It only checks the files. To load good rows and skip bad ones, use `ON_ERROR = CONTINUE`.
+</Check>
+
+</Checks>
+
+<Docs>
+- [COPY INTO table](https://docs.snowflake.com/en/sql-reference/sql/copy-into-table)
+- [Loading data](https://docs.snowflake.com/en/user-guide/data-load-considerations-load)
+- [Transforming data during a load](https://docs.snowflake.com/en/user-guide/data-load-transform)
+- [Schema evolution](https://docs.snowflake.com/en/user-guide/data-load-schema-evolution)
+- [Error logging](https://docs.snowflake.com/en/user-guide/data-load-error-tables)
+</Docs>

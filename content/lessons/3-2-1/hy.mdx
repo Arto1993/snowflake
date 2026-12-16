@@ -1,0 +1,153 @@
+<Goals>
+- բացատրել, թե ինչ է pipe-ը և ինչպես է այն իմանում նոր ֆայլերի մասին
+- նշել Snowpipe-ի և սովորական `COPY INTO`-ի տարբերությունները
+- ընտրել `COPY INTO`-ի, Snowpipe-ի և Snowpipe Streaming-ի միջև
+- հասկանալ, թե ամեն դեպքում ինչի համար ես վճարում
+</Goals>
+
+<Section id="pipe" title="COPY INTO, որն ինքն է կատարվում">
+
+3.1 մոդուլում `COPY INTO`-ն դու էիր կատարում։ Եթե ֆայլերն ամբողջ օրը գալիս են, այդ գործն ավելի լավ է հանձնել **Snowpipe**-ին։ Ստեղծում ես **pipe**՝ օբյեկտ, որը պահում է մեկ `COPY INTO` հրաման, և Snowflake-ը կատարում է այն ամեն նոր ֆայլի համար։
+
+```sql
+CREATE PIPE orders_pipe
+  AUTO_INGEST = TRUE
+AS
+  COPY INTO orders
+  FROM @s3_stage
+  FILE_FORMAT = (TYPE = JSON)
+  MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;
+```
+
+Snowpipe-ը serverless է. հաշվարկը տալիս է Snowflake-ը, և warehouse պետք չէ։ Տվյալները սովորաբար աղյուսակում են հայտնվում մեկ րոպեի ընթացքում այն պահից, երբ Snowpipe-ն իմացել է ֆայլի մասին, բայց այդ ժամանակը երաշխավորված չէ։
+
+</Section>
+
+<Section id="trigger" title="Ինչպես է Snowpipe-ն իմանում ֆայլի մասին">
+
+| | Ավտոմատ | REST API-ով |
+|---|---|---|
+| Pipe-ում | `AUTO_INGEST = TRUE` | `AUTO_INGEST = FALSE`, լռելյայն |
+| Ով է հայտնում ֆայլի մասին | Cloud-ը ծանուցում է ուղարկում | Քո ծրագիրը կանչում է `insertFiles` |
+| Որ stage-երը | External։ Internal-ն առայժմ preview է և միայն AWS-ում | External, named internal և table stage, բայց ոչ user stage |
+
+REST API-ում գաղտնաբառով մուտք չկա։ Ծրագիրն օգտագործում է key pair կամ workload identity federation։
+
+Նոր pipe-ը չի տեսնում այն ֆայլերը, որոնք stage-ում էին մինչև ծանուցումները կարգավորելը։ Վերջին 7 օրվա ֆայլերը կարելի է ձեռքով ավելացնել հերթին.
+
+```sql
+ALTER PIPE orders_pipe REFRESH;
+```
+
+</Section>
+
+<Section id="differences" title="Ինչով է տարբերվում COPY INTO-ից">
+
+| | `COPY INTO` | Snowpipe |
+|---|---|---|
+| Հաշվարկ | Քո warehouse-ը | Serverless |
+| Լռելյայն `ON_ERROR` | `ABORT_STATEMENT` | `SKIP_FILE` |
+| Որտեղ է բեռնման պատմությունը | Աղյուսակում, 64 օր | Pipe-ում, 14 օր |
+| Նույն անունով փոխված ֆայլ | Նորից բեռնվում է | Անտեսվում է |
+| Transaction | Մեկը՝ ամեն հրամանի համար | Մեկ կամ մի քանի, ըստ ֆայլերի |
+
+Չորրորդ տողը հաճախ զարմացնում է։ Snowpipe-ը համեմատում է միայն ճանապարհը և անունը։ Եթե սխալ ֆայլն ուղղել ես, վերբեռնիր այն նոր անունով։
+
+Երկու պատմություններն իրար հետ կապված չեն։ Եթե նույն ֆայլերը բեռնես և՛ `COPY INTO`-ով, և՛ Snowpipe-ով, տողերը կարող են կրկնվել։
+
+Pipe-ը չի աջակցում `PURGE`, `FORCE`, `FILES`, `SIZE_LIMIT`, `VALIDATION_MODE` և `ON_ERROR = ABORT_STATEMENT`։ Այն նաև չի երաշխավորում, որ ֆայլերը կբեռնվեն հենց այն հերթականությամբ, որով եկել են։
+
+</Section>
+
+<Section id="manage" title="Pipe-ի կառավարումը">
+
+| Գործողություն | Հրաման |
+|---|---|
+| Ստուգել վիճակը և հերթը | `SYSTEM$PIPE_STATUS('orders_pipe')` |
+| Ժամանակավոր կանգնեցնել | `ALTER PIPE … SET PIPE_EXECUTION_PAUSED = TRUE` |
+| Տեսնել բեռնված ֆայլերը և սխալները | `COPY_HISTORY` |
+| Փոխել ներսի `COPY INTO`-ն | `CREATE OR REPLACE PIPE` |
+
+Pipe-ի ներսի հրամանը խմբագրել չի կարելի, կարելի է միայն նորից ստեղծել pipe-ը։ Բեռնման պատմությունն այդ դեպքում կորչում է, ուստի դրանից հետո անզգույշ `REFRESH`-ը կարող է նույն ֆայլերը երկրորդ անգամ բեռնել։
+
+</Section>
+
+<Section id="streaming" title="Տողեր՝ առանց ֆայլերի">
+
+**Snowpipe Streaming**-ին ֆայլեր ընդհանրապես պետք չեն։ Ծրագիրը տողերն ուղարկում է ուղիղ աղյուսակ՝ SDK-ով կամ REST API-ով։ Տվյալները կարելի է հարցնել արդեն 5 վայրկյանից։ Այսպես է աշխատում նաև Kafka-ի համար Snowflake-ի connector-ը։
+
+Տողերն անցնում են **channel**-ով։ Դրանք երկու տեսակի են.
+
+| | Elastic Channels | Named Channels |
+|---|---|---|
+| Ով է կառավարում | Snowflake-ը | Քո ծրագիրը |
+| Տողերի հերթը | Կարող է խախտվել | Պահվում է մեկ channel-ի ներսում |
+| Առաքում | Առնվազն մեկ անգամ, տողը կարող է կրկնվել | Ճիշտ մեկ անգամ՝ offset token-ներով |
+| Օրինակ | Սենսորներ և log-եր | Kafka, ուրիշ database-ից եկող փոփոխված տողեր |
+
+Հին նյութերում կհանդիպես մի ճարտարապետության, որը հիմա կոչվում է **Classic**։ Նոր նախագծերի համար Snowflake-ը խորհուրդ է տալիս high-performance ճարտարապետությունը, որը նկարագրված է այստեղ։
+
+</Section>
+
+<Section id="cost" title="Ինչի համար ես վճարում">
+
+| Ձև | Վճարում ես |
+|---|---|
+| `COPY INTO` | Warehouse-ի աշխատած ժամանակի համար |
+| Snowpipe | Ամեն բեռնված GB-ի համար |
+| Snowpipe Streaming | Ամեն ուղարկված չսեղմված GB-ի համար |
+
+Snowpipe-ի դեպքում չափը տարբեր ձևով է հաշվվում։ Տեքստային ֆայլերը (CSV, JSON, XML) հաշվվում են չսեղմված չափով, իսկ բինարները (Parquet, Avro, ORC)՝ այնպես, ինչպես պահվում են։ Եթե CSV-ն gzip-ով 1 GB է, իսկ առանց դրա՝ 5 GB, կհաշվվի 5 GB։
+
+Ֆայլերի քանակի համար վճար այլևս չկա։ Հին նյութերում նկարագրված է վճար ամեն 1000 ֆայլի և հաշվարկի ժամանակի համար, բայց այդ մոդելն արդեն ոչ մի edition-ում չկա։
+
+Ֆայլի չափը շարունակում է ազդել արագության վրա։ Աշխատիր պատրաստել 100–250 MB սեղմված ֆայլեր, իսկ եթե մեկ րոպեում այդքան չի հավաքվում, րոպեն մեկ ավելի փոքր ֆայլ ուղարկիր։
+
+</Section>
+
+<Section id="choose" title="Որն ընտրել">
+
+<Scenarios
+  title="Ինչո՞վ բեռնել այս տվյալները"
+  options={{ copy: 'COPY INTO', pipe: 'Snowpipe', streaming: 'Snowpipe Streaming' }}
+  items={[
+    { text: 'Գործընկերները JSON ֆայլեր են դնում S3 bucket-ում անկանխատեսելի ժամերի։ Հաշվետվություններին դրանք պետք են մի քանի րոպեից։', answer: 'pipe', why: 'Տվյալներն արդեն ֆայլերով են գալիս, և ամեն մեկը պետք է բեռնել հայտնվելուց կարճ ժամանակ անց։' },
+    { text: 'Ամիսը մեկ stage-ից բեռնում ես 2 TB-անոց արխիվ։', answer: 'copy', why: 'Ժամանակացույցով մեծ բեռնումը warehouse-ի գործ է, որը դու միացնում ու անջատում ես։' },
+    { text: 'Ծրագիրը click-երն ուղարկում է մեկ առ մեկ, և dashboard-ը պետք է դրանք ցույց տա 10 վայրկյանի ընթացքում։', answer: 'streaming', why: 'Տվյալները գալիս են տողերով, և կարևոր են վայրկյանները։ Ֆայլեր հավաքելն իմաստ չունի։' },
+    { text: 'Բեռնելուց առաջ ուզում ես ֆայլերը ստուգել VALIDATION_MODE-ով։', answer: 'copy', why: 'Pipe-ը VALIDATION_MODE չի աջակցում։' },
+    { text: 'Kafka-ի հաղորդագրությունները պետք է բեռնել հերթականությամբ և առանց կրկնությունների։', answer: 'streaming', why: 'Named Channels-ը պահպանում է հերթականությունը և ամեն տողն առաքում ճիշտ մեկ անգամ։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Snowpipe-ը warehouse չունի։ Եթե պատասխանն առաջարկում է մեծացնել դրա warehouse-ը, այն սխալ է։
+- Snowpipe-ի բեռնման պատմությունը 14 օր է, `COPY INTO`-ինը՝ 64 օր։ `REFRESH`-ը տեսնում է միայն վերջին 7 օրը։
+- `TRUNCATE TABLE`-ը մաքրում է `COPY INTO`-ի պատմությունը, բայց ոչ pipe-ինը։
+- Snowpipe-ը բեռնում է ֆայլեր, Snowpipe Streaming-ը՝ տողեր։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="AUTO_INGEST = TRUE ունեցող pipe-ին պետք է աշխատող warehouse։">
+Snowpipe-ն օգտագործում է serverless հաշվարկ, որը կառավարում է Snowflake-ը։
+</Check>
+
+<Check answer={false} statement="Snowpipe-ը սխալի պատճառով բաց է թողել orders.csv-ն։ Եթե ֆայլն ուղղես և մեկ ժամից վերբեռնես նույն անունով, Snowpipe-ը կբեռնի այն։">
+Snowpipe-ը հիշում է նաև չբեռնված ֆայլերը, իսկ համեմատում է միայն ճանապարհը և անունը։ Ֆայլը վերբեռնիր նոր անունով։
+</Check>
+
+<Check answer={true} statement="Snowpipe Streaming-ին պետք չէ ֆայլերով stage։">
+Ծրագիրը տողերն ուղարկում է ուղիղ՝ SDK-ով, REST API-ով կամ Kafka connector-ով։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowpipe](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro)
+- [Manage Snowpipe](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-manage)
+- [Snowpipe costs](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing)
+- [Snowpipe Streaming](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/data-load-snowpipe-streaming-overview)
+- [Choosing a channel type](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-choosing-channel-type)
+</Docs>

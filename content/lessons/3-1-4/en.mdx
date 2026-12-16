@@ -1,0 +1,125 @@
+<Goals>
+- unload a table or the result of a query to files
+- choose between CSV, JSON and Parquet
+- control how many files there are, their size and their names
+- keep `NULL` and empty strings apart
+</Goals>
+
+<Section id="path" title="The same path in reverse">
+
+Unloading also has two steps. `COPY INTO` writes the files to a stage, and `GET` downloads them to a computer. This time the stage comes after `INTO`:
+
+```sql
+COPY INTO @orders_stage/export/
+  FROM (SELECT id, amount FROM orders WHERE amount > 100)
+  FILE_FORMAT = (TYPE = CSV)
+  HEADER = TRUE;
+
+GET @orders_stage/export/ file:///tmp/export/;
+```
+
+Instead of a query you can simply give the name of a table. And a query here can be as complex as you like, with `JOIN`, `WHERE` and `GROUP BY`. The strict limits apply only to queries used during loading.
+
+`GET` works only with internal stages. From an external stage, download files with the tools of your cloud.
+
+</Section>
+
+<Section id="formats" title="Three formats">
+
+Snowflake loads six types of files but unloads only three.
+
+| Format | Compression by default | What to know |
+|---|---|---|
+| CSV | gzip | There is no header row without `HEADER = TRUE` |
+| JSON | gzip | Only from a `VARIANT` column, one object per line |
+| Parquet | Snappy | Without `HEADER = TRUE` the columns are called `col1`, `col2` and so on |
+
+To unload a regular table as JSON, first turn each row into an object:
+
+```sql
+COPY INTO @orders_stage/json/
+  FROM (SELECT OBJECT_CONSTRUCT(*) FROM orders)
+  FILE_FORMAT = (TYPE = JSON);
+```
+
+Fractional numbers of type `FLOAT` can lose precision in CSV and JSON. Parquet keeps them without changes.
+
+</Section>
+
+<Section id="files" title="How many files and what names">
+
+By default, the warehouse writes several files in parallel and names them like `data_0_0_0.csv.gz`.
+
+| Option | What it does | Default |
+|---|---|---|
+| `SINGLE` | Writes one file instead of several | `FALSE` |
+| `MAX_FILE_SIZE` | The target size of one file in bytes, up to 5 GB | 16 MB |
+| `PARTITION BY` | Puts rows into folders by the value of an expression, such as a date | Off |
+| `OVERWRITE` | Replaces files that have the same name | `FALSE` |
+| `INCLUDE_QUERY_ID` | Adds a unique query ID to the names | `FALSE` |
+
+`PARTITION BY` can't be combined with `SINGLE = TRUE` or `OVERWRITE = TRUE`. With it, the query ID is always added to the names.
+
+Put an unload together and see the command and the names of the files.
+
+<UnloadBuilder />
+
+`MAX_FILE_SIZE` is a goal, not a strict limit: a file can be smaller or slightly larger. If you want one large file, raise it together with `SINGLE = TRUE`.
+
+</Section>
+
+<Section id="nulls" title="NULL and empty strings">
+
+In CSV, `NULL` and an empty string are easy to mix up. Three file format options help.
+
+| Option | What it does when unloading |
+|---|---|
+| `FIELD_OPTIONALLY_ENCLOSED_BY = '"'` | Puts strings in quotes, so an empty string becomes `""` |
+| `NULL_IF = ('NULL')` | Writes the first value from the list in place of `NULL` |
+| `EMPTY_FIELD_AS_NULL = FALSE` | Allows an empty string to be written without quotes |
+
+The simplest way is to use quotes. When you load the files back, use the same file format.
+
+</Section>
+
+<Section id="check" title="Check and restrict">
+
+`VALIDATION_MODE = RETURN_ROWS` shows the rows that would be unloaded, and writes no files. It is the only validation mode for unloading.
+
+Unloading is also a way for data to leave the company, so an administrator can restrict it with account parameters:
+
+- `PREVENT_UNLOAD_TO_INTERNAL_STAGES` forbids unloading to internal stages
+- `PREVENT_UNLOAD_TO_INLINE_URL` forbids writing to a cloud address given directly in the command
+
+</Section>
+
+<Traps>
+- Avro, ORC and XML can be loaded but not unloaded.
+- By default there will be several files. For one file you need `SINGLE = TRUE`.
+- `OVERWRITE = TRUE` does not empty the folder. Files with other names stay.
+- Validation has different values: `RETURN_ERRORS` for loading, `RETURN_ROWS` for unloading.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="A table can be unloaded to Avro files.">
+Unloading supports only CSV, JSON and Parquet. Avro can only be loaded.
+</Check>
+
+<Check answer={true} statement="COPY INTO that unloads data can take a query with JOIN and GROUP BY.">
+Any query is allowed when unloading. `JOIN` and `GROUP BY` are forbidden only when loading.
+</Check>
+
+<Check answer={false} statement="OVERWRITE = TRUE deletes all old files in the folder before unloading.">
+It replaces only files with the same names. If the previous unload created more files, the extra ones stay.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Overview of data unloading](https://docs.snowflake.com/en/user-guide/data-unload-overview)
+- [COPY INTO location](https://docs.snowflake.com/en/sql-reference/sql/copy-into-location)
+- [Data unloading considerations](https://docs.snowflake.com/en/user-guide/data-unload-considerations)
+- [File formats to unload data](https://docs.snowflake.com/en/user-guide/data-unload-prepare)
+- [GET](https://docs.snowflake.com/en/sql-reference/sql/get)
+</Docs>

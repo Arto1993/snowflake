@@ -1,0 +1,188 @@
+<Goals>
+- объяснить, как Snowflake хранит и находит неструктурированные файлы
+- выбирать между scoped, file и pre-signed URL
+- дать файл другой роли, другому аккаунту или человеку без Snowflake
+- обрабатывать файлы функцией, которая работает в Snowflake
+</Goals>
+
+<Section id="files" title="Файлы остаются файлами">
+
+Договоры в PDF, фотографии, записи звонков — всё это **неструктурированные данные**. В них нет строк, полей и ключей, поэтому в таблицу их не загружают. Файлы лежат в stage, внутреннем или внешнем, а в таблицах хранится только то, что о них известно.
+
+Две части этой схемы вы уже знаете из урока 3.1.3:
+
+- Directory table даёт список файлов. Её включают у stage и обновляют.
+- Чтобы ссылки открывались нормально, внутреннему stage нужен `ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE')`. После создания stage тип изменить нельзя.
+
+Этот урок о том, что дальше: как дать кому-то файл и как достать из него данные.
+
+</Section>
+
+<Section id="urls" title="Три вида ссылок">
+
+У каждого вида своя функция:
+
+- **Scoped URL**: `BUILD_SCOPED_FILE_URL`
+- **File URL**: `BUILD_STAGE_FILE_URL` или столбец `FILE_URL` из directory table
+- **Pre-signed URL**: `GET_PRESIGNED_URL`
+
+Они различаются тем, кто может открыть ссылку и как долго она действует.
+
+| Ссылка | Кто может открыть | Сколько действует |
+|---|---|---|
+| Scoped | Только тот, кто её получил | 24 часа |
+| File | Роль с доступом к stage | Без ограничений |
+| Pre-signed | Любой, у кого есть ссылка | Сколько зададите |
+
+```sql
+SELECT BUILD_SCOPED_FILE_URL(@docs_stage, 'contracts/1042.pdf');
+SELECT BUILD_STAGE_FILE_URL(@docs_stage, 'contracts/1042.pdf');
+SELECT GET_PRESIGNED_URL(@docs_stage, 'contracts/1042.pdf', 600);
+```
+
+Scoped URL закодирован: stage и путь в нём не видны. Он живёт столько же, сколько сохранённый результат запроса, сейчас это 24 часа.
+
+File URL не истекает, но сам по себе доступа не даёт. При каждом обращении Snowflake проверяет, что у роли есть `READ` на внутренний stage или `USAGE` на внешний.
+
+Pre-signed URL открывается в любом браузере без входа. Третий аргумент — срок в секундах: по умолчанию 3600, максимум 604800, то есть 7 дней. Если stage в S3 подключён через роль IAM, максимум — 60 минут.
+
+Программы открывают scoped и file URL через REST API: отправляют `GET /api/files/…` с токеном авторизации.
+
+</Section>
+
+<Section id="share" title="Доступ к файлам без доступа к stage">
+
+Допустим, юристам нужны договоры, но видеть весь stage они не должны. Создайте view со scoped URL и дайте права только на неё:
+
+```sql
+CREATE VIEW contract_files AS
+SELECT relative_path,
+       BUILD_SCOPED_FILE_URL(@docs_stage, relative_path) AS url
+FROM DIRECTORY(@docs_stage)
+WHERE relative_path LIKE 'contracts/%';
+
+GRANT SELECT ON VIEW contract_files TO ROLE lawyer;
+```
+
+Права на stage нужны владельцу view, а юристам достаточно `SELECT` на саму view. Каждый получит свои ссылки, а в истории запросов будет видно, кто и когда открыл файл.
+
+Так же файлы передают другому аккаунту через Secure Data Sharing. View должна быть secure view, а ссылки в ней — scoped или pre-signed. File URL там не сработает: у другого аккаунта нет прав на ваш stage.
+
+</Section>
+
+<Section id="file" title="Тип FILE">
+
+В таблице может быть столбец типа `FILE`. В нём хранится не сам файл, а ссылка на него в stage, а также MIME-тип, размер, контрольная сумма и время изменения.
+
+```sql
+CREATE TABLE scans (doc FILE);
+
+INSERT INTO scans
+  SELECT TO_FILE(file_url) FROM DIRECTORY(@docs_stage);
+
+SELECT FL_GET_RELATIVE_PATH(doc), FL_GET_SIZE(doc)
+FROM scans
+WHERE FL_IS_IMAGE(doc);
+```
+
+`TO_FILE` завершается ошибкой, если файла нет или он недоступен. `TRY_TO_FILE` вернёт `NULL`.
+
+Значение не следит за файлом. Если файл заменили или удалили, в столбце останутся старые данные, пока вы снова не вызовете `TO_FILE`. А если удалить строку, файл останется в stage.
+
+Столбец `FILE` нельзя использовать в `GROUP BY`, `ORDER BY` и `CLUSTER BY`.
+
+</Section>
+
+<Section id="process" title="Как достать данные из файлов">
+
+| Задача | Инструмент |
+|---|---|
+| Текст и таблицы из документа | `AI_PARSE_DOCUMENT` |
+| Текст из аудиозаписи | `AI_TRANSCRIBE` |
+| Своя библиотека или редкий формат | UDF, UDTF или процедура |
+| Сервис вне Snowflake | External function |
+
+`AI_PARSE_DOCUMENT` принимает значение `FILE`. Режим `LAYOUT` сохраняет структуру: заголовки, таблицы, порядок чтения. Режим `OCR`, он стоит по умолчанию, только читает текст, например со скана.
+
+```sql
+SELECT AI_PARSE_DOCUMENT(
+  TO_FILE('@docs_stage', 'contracts/1042.pdf'),
+  {'mode': 'LAYOUT'}
+);
+```
+
+В функции на Python файл открывают классом `SnowflakeFile`. Он читает файл прямо из stage, какого бы размера тот ни был.
+
+```sql
+CREATE FUNCTION count_words(url STRING)
+  RETURNS NUMBER
+  LANGUAGE PYTHON
+  RUNTIME_VERSION = '3.12'
+  PACKAGES = ('snowflake-snowpark-python')
+  HANDLER = 'run'
+AS $$
+from snowflake.snowpark.files import SnowflakeFile
+
+def run(url):
+    with SnowflakeFile.open(url) as f:
+        return len(f.read().split())
+$$;
+
+SELECT relative_path,
+       count_words(BUILD_SCOPED_FILE_URL(@docs_stage, relative_path)) AS words
+FROM DIRECTORY(@docs_stage)
+WHERE relative_path LIKE '%.txt';
+```
+
+По умолчанию `SnowflakeFile` принимает только scoped URL. Поэтому никто не подсунет функции путь к файлу, к которому у него нет доступа.
+
+</Section>
+
+<Section id="choose" title="Какую ссылку выбрать">
+
+<Scenarios
+  title="Кому нужен файл"
+  options={{ scoped: 'Scoped', file: 'File', presigned: 'Pre-signed' }}
+  items={[
+    { text: 'BI-инструмент показывает фотографии товаров. Войти в Snowflake он не может.', answer: 'presigned', why: 'Без авторизации открывается только pre-signed URL.' },
+    { text: 'Аналитики должны открывать отчёты через view, не имея прав на stage.', answer: 'scoped', why: 'Scoped URL не требует прав на stage от того, кто читает view.' },
+    { text: 'Приложение хранит ссылку в своей базе и открывает её через месяц со своим токеном.', answer: 'file', why: 'У file URL нет срока действия. Роли приложения нужен доступ к stage.' },
+    { text: 'В истории должно быть видно, кто открывал каждый документ.', answer: 'scoped', why: 'История запросов фиксирует использование scoped URL.' },
+    { text: 'Отправить клиенту без аккаунта Snowflake ссылку на один час.', answer: 'presigned', why: 'Открыть её может любой, а срок вы задаёте в секундах.' },
+    { text: 'UDF на Python читает файлы через SnowflakeFile.', answer: 'scoped', why: 'По умолчанию SnowflakeFile принимает только scoped URL.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `GET_PRESIGNED_URL` вернёт ссылку даже на несуществующий файл. Ошибка появится, только когда вы её откроете.
+- У file URL нет срока, но без прав на stage он бесполезен.
+- Scoped URL нельзя передать коллеге: он работает только у того, кто его получил.
+- Если скачанный по ссылке файл не читается, проверьте шифрование stage. Нужен `SNOWFLAKE_SSE`.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Столбец FILE хранит содержимое файла в таблице.">
+Он хранит ссылку и сведения о файле. Содержимое остаётся в stage.
+</Check>
+
+<Check answer={true} statement="Человек без аккаунта Snowflake может открыть файл по pre-signed URL.">
+В pre-signed URL уже есть токен доступа, поэтому входить не нужно. Ссылка работает, пока токен не истёк.
+</Check>
+
+<Check answer={false} statement="File URL в secure view даёт другому аккаунту доступ к вашим файлам.">
+При передаче данных работают только scoped и pre-signed URL.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Введение в неструктурированные данные](https://docs.snowflake.com/en/user-guide/unstructured-intro)
+- [GET_PRESIGNED_URL](https://docs.snowflake.com/en/sql-reference/functions/get_presigned_url)
+- [Передача неструктурированных данных через secure view](https://docs.snowflake.com/en/user-guide/unstructured-data-sharing)
+- [Тип данных FILE](https://docs.snowflake.com/en/sql-reference/data-types-unstructured)
+- [AI_PARSE_DOCUMENT](https://docs.snowflake.com/en/user-guide/snowflake-cortex/parse-document)
+- [Чтение файлов в Python UDF](https://docs.snowflake.com/en/developer-guide/udf/python/udf-python-examples)
+</Docs>

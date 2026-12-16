@@ -1,0 +1,133 @@
+<Goals>
+- explain how a dynamic table replaces a stream and a task
+- set a target lag, also for a chain of tables
+- tell the refresh modes apart
+- choose between a dynamic table, streams with tasks, and a materialized view
+</Goals>
+
+<Section id="what" title="You describe the result, not the steps">
+
+In the previous lesson you built a pipeline out of a stream, a task and a target table. A **dynamic table** is one object for all of this. You write a query, and Snowflake keeps its result up to date.
+
+```sql
+CREATE DYNAMIC TABLE daily_sales
+  TARGET_LAG = '10 minutes'
+  WAREHOUSE = transform_wh
+AS
+  SELECT o.order_date, c.region, SUM(o.amount) AS total
+  FROM orders o
+  JOIN clients c ON c.id = o.client_id
+  GROUP BY o.order_date, c.region;
+```
+
+You need only three things: the query, the lag you can accept, and a warehouse for refreshes. Snowflake works out the source tables from the query and notices changes in them.
+
+The result is stored like an ordinary table, so reading it is fast. But you can't change its rows yourself: `INSERT`, `UPDATE` and `DELETE` normally give an error.
+
+</Section>
+
+<Section id="lag" title="Target lag">
+
+`TARGET_LAG = '10 minutes'` means "the data should be no more than 10 minutes behind the sources". It does not mean "refresh every 10 minutes".
+
+- The minimum is 60 seconds.
+- It is a goal, not a guarantee. If the warehouse is too small, the data falls further behind.
+- If the sources have not changed, the warehouse does not start.
+
+Dynamic tables can read from each other, and Snowflake refreshes them in the right order. Intermediate tables usually have `TARGET_LAG = DOWNSTREAM`: refresh only when the next table needs it.
+
+Here `clean_orders` reads from `orders`, and `daily_sales` reads from `clean_orders`. Choose a lag for each of them.
+
+<LagBuilder />
+
+You can refresh a table without waiting for its turn:
+
+```sql
+ALTER DYNAMIC TABLE daily_sales REFRESH;
+```
+
+</Section>
+
+<Section id="modes" title="Refresh modes">
+
+| `REFRESH_MODE` | What happens on a refresh |
+|---|---|
+| `INCREMENTAL` | Only the changes are computed |
+| `FULL` | The whole query runs again |
+| `ADAPTIVE` | As `INCREMENTAL`, but after very large changes the table is rebuilt |
+| `AUTO`, the default | Snowflake chooses `ADAPTIVE` or `FULL` once, when the table is created |
+
+Incremental refresh pays off when a small part of the data changes, up to about 5%. Not every query supports it: `EXCEPT`, `INTERSECT` or an exact median (`PERCENTILE_CONT`) needs all the rows, so only `FULL` is possible.
+
+If you choose `INCREMENTAL` for such a query, the table will not be created. The mode that `AUTO` chose is shown by `SHOW DYNAMIC TABLES`.
+
+</Section>
+
+<Section id="cost" title="What you pay for">
+
+| Part | When |
+|---|---|
+| Warehouse | On every refresh that finds changes in the sources |
+| Cloud services | For checking whether there are changes, even if there are none |
+| Storage | For the result and its Time Travel history |
+
+The shorter the lag, the more often refreshes run. If a report is read once an hour, a lag of one minute is a waste.
+
+`DYNAMIC_TABLE_REFRESH_HISTORY` shows the past refreshes, and you can pause them with `ALTER DYNAMIC TABLE … SUSPEND`.
+
+</Section>
+
+<Section id="choose" title="Which one to choose">
+
+| | Dynamic table | Streams and tasks | Materialized view |
+|---|---|---|---|
+| What you write | A query | Every step | A query |
+| Several tables (JOIN) | Yes | Yes | No |
+| Procedures and external functions | No | Yes | No |
+| Freshness | 1 minute or more | Depends on the task | Always current |
+| Compute | Your warehouse | A warehouse or serverless | Serverless |
+
+<Scenarios
+  title="What fits best?"
+  options={{ dynamic: 'Dynamic table', tasks: 'Streams and tasks', view: 'Materialized view' }}
+  items={[
+    { text: 'Join orders with clients and calculate daily totals. A lag of 15 minutes is fine.', answer: 'dynamic', why: 'This is an ordinary query with a JOIN. The lag is set with one parameter.' },
+    { text: 'After new rows arrive, call a stored procedure that sends data to an external service.', answer: 'tasks', why: 'The definition of a dynamic table can’t call procedures or external functions.' },
+    { text: 'Speed up a frequent query with totals from one large table. The result must always be current.', answer: 'view', why: 'One table and no lag. The optimizer can also use the materialized view by itself.' },
+    { text: 'Run a calculation every day at exactly 06:00.', answer: 'tasks', why: 'A task has a CRON schedule. Target lag doesn’t set an exact time.' },
+    { text: 'Build a chain of three tables: raw data, clean data, report. You do not want to write MERGE.', answer: 'dynamic', why: 'Snowflake finds the dependencies and refreshes the chain in the right order.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Target lag is not a schedule, and dynamic tables don't support `CRON`.
+- If the last table in a chain has `DOWNSTREAM`, nothing ever triggers its refresh.
+- A table can't be fresher than the dynamic table it reads from.
+- A dynamic table needs a warehouse, and a materialized view is refreshed by serverless compute.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="TARGET_LAG = '30 seconds' is allowed.">
+The minimum is 60 seconds. For rows that arrive faster, use streams and tasks or Snowpipe Streaming.
+</Check>
+
+<Check answer={true} statement="Snowflake itself works out the order in which a chain of dynamic tables is refreshed.">
+It sees the dependencies in the queries. You don't have to declare them, as you do with `AFTER` in tasks.
+</Check>
+
+<Check answer={false} statement="A bad row in a dynamic table can be fixed with UPDATE.">
+Its content comes from the query. Fix the row in the source table or change the query.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Dynamic tables](https://docs.snowflake.com/en/user-guide/dynamic-tables/overview)
+- [Target lag](https://docs.snowflake.com/en/user-guide/dynamic-tables/target-lag)
+- [Refresh modes](https://docs.snowflake.com/en/user-guide/dynamic-tables/refresh-modes)
+- [Decision guide](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
+- [Understanding costs](https://docs.snowflake.com/en/user-guide/dynamic-tables/cost)
+</Docs>

@@ -1,0 +1,205 @@
+<Goals>
+- назвать этапы, которые проходят удалённые данные, и кто может их вернуть на каждом этапе
+- задать срок хранения истории на нужном уровне
+- прочитать старые данные, вернуть удалённую таблицу и отменить ошибочное изменение
+- объяснить, почему клон сначала не занимает места и что он не копирует
+</Goals>
+
+<Section id="stages" title="Что происходит с удалёнными данными">
+
+Вы запустили `DELETE` с неверным фильтром, и строки исчезли. Но Snowflake никогда не меняет micro-partition на месте. Он пишет новую, а старую ещё какое-то время хранит. Эти старые данные проходят два этапа.
+
+| | Time Travel | Fail-safe |
+|---|---|---|
+| Кто получает данные | Вы, через SQL | Только поддержка Snowflake |
+| Сколько длится | От 0 до 90 дней, выбираете вы | Всегда 7 дней |
+| Какие таблицы | Все типы | Только permanent |
+| Что стоит денег | Хранение | Хранение |
+
+**Fail-safe** начинается, когда заканчивается Time Travel. К нему нельзя обратиться запросом, его срок нельзя изменить или отключить. Восстановление занимает от нескольких часов до нескольких дней и не гарантировано, поэтому это последнее средство.
+
+Выберите таблицу и подвигайте дни. Посмотрите, кто ещё может вернуть данные.
+
+<RetentionTimeline />
+
+Отсчёт начинается, когда строку изменили или удалили, а не когда создали таблицу. У каждого изменения свой срок.
+
+</Section>
+
+<Section id="retention" title="Сколько хранится история">
+
+Длину Time Travel задаёт параметр `DATA_RETENTION_TIME_IN_DAYS`. По умолчанию это 1 день.
+
+| Тип таблицы | Standard Edition | Enterprise и выше |
+|---|---|---|
+| Permanent | 0–1 день | 0–90 дней |
+| Transient | 0–1 день | 0–1 день |
+| Temporary | 0–1 день, до конца сессии | 0–1 день, до конца сессии |
+
+Его можно задать для аккаунта, базы, схемы или таблицы. Нижний уровень берёт значение сверху, если у него нет своего.
+
+```sql
+ALTER DATABASE shop SET DATA_RETENTION_TIME_IN_DAYS = 30;
+ALTER TABLE shop.sales.orders SET DATA_RETENTION_TIME_IN_DAYS = 90;
+
+SHOW TABLES LIKE 'orders' IN SCHEMA shop.sales;  -- column retention_time
+```
+
+- `0` отключает Time Travel для объекта. Удалённую таблицу с 0 дней вы сами уже не вернёте.
+- Администратор может задать нижнюю границу для всего аккаунта: `MIN_DATA_RETENTION_TIME_IN_DAYS`. Действует большее из двух значений.
+- Когда удаляют базу, её таблицы хранятся столько же, сколько база, даже если у них своё значение. Чтобы таблица хранилась дольше, сначала удалите её отдельно.
+
+Длинный срок стоит дороже, потому что вы платите за хранение старых данных. Цена зависит от объёма изменений. У большой таблицы, которую переписывают много раз в день, история может занимать во много раз больше места, чем сама таблица.
+
+</Section>
+
+<Section id="past" title="Как прочитать прошлое">
+
+Добавьте `AT` или `BEFORE` сразу после имени таблицы. Момент можно указать тремя способами:
+
+```sql
+-- one hour ago, in seconds
+SELECT * FROM orders AT(OFFSET => -60 * 60);
+
+-- at an exact time
+SELECT * FROM orders
+  AT(TIMESTAMP => '2026-12-15 09:00:00'::TIMESTAMP_LTZ);
+
+-- just before a query made its changes
+SELECT * FROM orders
+  BEFORE(STATEMENT => '8e5d0ca9-005e-44e6-b858-a8f5b37c5726');
+```
+
+`AT` включает изменения, сделанные в этот момент, а `BEFORE` — нет. После ошибочного `DELETE` или `UPDATE` удобнее всего `BEFORE(STATEMENT => …)`: ID запроса возьмите из истории запросов.
+
+Если момент выходит за срок хранения или таблицы тогда ещё не было, запрос завершится ошибкой. А столбцы в результате будут сегодняшние, даже если их добавили позже.
+
+</Section>
+
+<Section id="undrop" title="Как вернуть данные">
+
+Удалённая таблица, схема или база возвращается одной командой, пока действует Time Travel:
+
+```sql
+DROP TABLE orders;
+UNDROP TABLE orders;
+
+SHOW TABLES HISTORY LIKE 'orders';  -- column dropped_on
+```
+
+`UNDROP` возвращает последнюю удалённую версию. Если таблица с таким именем уже есть, команда завершится ошибкой. Сначала переименуйте новую таблицу:
+
+```sql
+ALTER TABLE orders RENAME TO orders_new;
+UNDROP TABLE orders;
+```
+
+Это помогает и после `CREATE OR REPLACE TABLE`: эта команда удаляет старую таблицу и создаёт новую.
+
+Если испорчены только строки, `UNDROP` не поможет, ведь таблицу не удаляли. Создайте копию на момент до ошибки, проверьте её и поменяйте имена местами:
+
+```sql
+CREATE TABLE orders_fixed CLONE orders
+  BEFORE(STATEMENT => '8e5d0ca9-005e-44e6-b858-a8f5b37c5726')
+  COPY GRANTS;
+
+ALTER TABLE orders_fixed SWAP WITH orders;
+```
+
+`COPY GRANTS` здесь важен. Без него новая таблица `orders` потеряет права других ролей. Проверьте и то, какие строки добавились после ошибки: в клоне их нет.
+
+</Section>
+
+<Section id="clone" title="Клон без копирования">
+
+`CLONE` создаёт копию таблицы, схемы или целой базы. Сами данные Snowflake не копирует. Клон ссылается на те же micro-partitions, поэтому это называется **zero-copy cloning**.
+
+```sql
+CREATE DATABASE shop_dev CLONE shop;
+```
+
+Клон — независимый объект. Его можно менять, и источник этого не заметит. Платить за хранение вы начинаете, когда один из них меняется, и только за новые micro-partitions.
+
+Попробуйте сами. Каждый квадрат — одна micro-partition.
+
+<CloneStorage />
+
+Поэтому тестовая среда из большой базы сначала почти ничего не стоит. Клон тоже можно клонировать, без ограничений.
+
+Клон permanent-таблицы может быть permanent, transient или temporary. Из transient- или temporary-таблицы сделать permanent-клон нельзя.
+
+</Section>
+
+<Section id="copied" title="Что клон не копирует">
+
+Структура и данные те же, но клон ведёт себя не совсем как источник.
+
+| Объект или свойство | В клоне |
+|---|---|
+| Права на таблицу | Не копируются, если не добавить `COPY GRANTS` |
+| История загрузок | Пустая: `COPY INTO` может загрузить те же файлы снова |
+| Automatic Clustering | Остановлен |
+| Tasks и alerts | Остановлены |
+| Pipes | Только для external stages, и они остановлены |
+| External tables | Не клонируются |
+| Именованные internal stages | Только с `INCLUDE INTERNAL STAGES` |
+
+Для базы и схемы правило о правах своё. Объекты внутри сохраняют свои права, а сама новая база — нет. Поэтому тем, кто работал с `shop`, нужно выдать `USAGE` на `shop_dev`.
+
+Проверьте views и tasks, где внутри полные имена, например `shop.sales.orders`. В клоне они по-прежнему читают исходную базу.
+
+</Section>
+
+<Section id="backups" title="Когда Time Travel не хватает">
+
+Time Travel длится не больше 90 дней, и администратор может сократить его в любой момент. Для более долгого и строгого хранения есть **backups**, раньше они назывались snapshots.
+
+```sql
+CREATE BACKUP POLICY daily_backup
+  SCHEDULE = '24 HOUR'
+  EXPIRE_AFTER_DAYS = 365;
+
+CREATE BACKUP SET orders_backups
+  FOR TABLE orders
+  WITH BACKUP POLICY daily_backup;
+```
+
+Backup тоже создаётся без копирования данных, но изменить его, в отличие от клона, нельзя. Чтобы восстановить данные, вы создаёте из него новый объект. Для transient-таблиц backups не поддерживаются.
+
+Backups доступны во всех редакциях. В Business Critical и выше можно добавить **retention lock**. Тогда до конца срока backup не удалит никто, даже `ACCOUNTADMIN`. Это защищает от вирусов-вымогателей и помогает выполнить требования закона.
+
+</Section>
+
+<Traps>
+- Fail-safe нельзя прочитать через SQL, и его 7 дней нельзя изменить.
+- 90 дней — только для permanent-таблиц в Enterprise и выше. У transient-таблицы в любой редакции не больше 1 дня.
+- `OFFSET` задают в секундах и со знаком минус: час назад — это `-3600`.
+- `UNDROP` не отменяет `DELETE` и `TRUNCATE`. Для этого нужен `AT` или `BEFORE`.
+- Клон одной таблицы не получает её права без `COPY GRANTS`.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Удалённую transient-таблицу можно ещё 7 дней восстановить из Fail-safe.">
+У transient- и temporary-таблиц нет Fail-safe. После Time Travel данные исчезают навсегда.
+</Check>
+
+<Check answer={true} statement="Если после клонирования удалить строки в источнике, в клоне они останутся.">
+Клон по-прежнему ссылается на старые micro-partitions. Источник и клон не влияют друг на друга.
+</Check>
+
+<Check answer={false} statement="Если сократить срок хранения схемы с 90 дней до 1, таблицы, удалённые раньше, тоже будут храниться только 1 день.">
+Изменение действует только на существующие объекты. У удалённой таблицы остаётся срок, который был при удалении.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Как работает Time Travel](https://docs.snowflake.com/en/user-guide/data-time-travel)
+- [Fail-safe](https://docs.snowflake.com/en/user-guide/data-failsafe)
+- [Стоимость хранения для Time Travel и Fail-safe](https://docs.snowflake.com/en/user-guide/data-cdp-storage-costs)
+- [AT и BEFORE](https://docs.snowflake.com/en/sql-reference/constructs/at-before)
+- [CREATE … CLONE](https://docs.snowflake.com/en/sql-reference/sql/create-clone)
+- [Особенности клонирования](https://docs.snowflake.com/en/user-guide/object-clone)
+- [Backups](https://docs.snowflake.com/en/user-guide/backups)
+</Docs>

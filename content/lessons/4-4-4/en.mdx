@@ -1,0 +1,159 @@
+<Goals>
+- write filters that let Snowflake read less data
+- notice a join that multiplies rows and fix it
+- remove steps that don't change the result
+- look at the plan of a query before running it
+</Goals>
+
+<Section id="scan" title="Read less">
+
+The fastest data is the data that wasn't read. Tables are stored in micro-partitions, and for each of them Snowflake knows the smallest and largest value of every column. If a filter shows that a partition has nothing suitable, Snowflake skips it. This is called **pruning**.
+
+Two things in a query affect how much is read:
+
+- **Columns.** They are stored separately, and only those named in the query are read. `SELECT *` reads all of them.
+- **Filter.** It should remove a large part of the table and use a column by which the data is more or less ordered, most often a date.
+
+```sql
+SELECT id, amount
+FROM orders
+WHERE order_date >= '2026-12-01';
+```
+
+Not every filter helps to skip partitions. Two examples from the documentation:
+
+- A condition with a subquery isn't used for pruning, even if the subquery returns one constant. If you know the value, write it in the query.
+- `LIKE '%lamp'` with a wildcard at the beginning can force a large scan. `LIKE 'lamp%'` is better. If you can't do without the first one, look at search optimization, lesson 4.2.2.
+
+</Section>
+
+<Section id="join" title="A join must not multiply rows">
+
+A join returns a row for each matching pair. If a key repeats in both tables, the pairs multiply: 100 rows on one side and 50 on the other give 5,000. This is an **exploding join**. There are two usual causes:
+
+- there is no join condition, and the result is every row with every row
+- the condition is incomplete, or the key isn't unique where you expected it to be
+
+First bring one side to one row per key, then join:
+
+```sql
+WITH paid AS (
+  SELECT order_id, SUM(amount) AS paid
+  FROM payments
+  GROUP BY order_id
+)
+SELECT o.id, o.amount, p.paid
+FROM orders o
+LEFT JOIN paid p ON p.order_id = o.id;
+```
+
+If several payments were joined directly, `o.amount` would be repeated for each of them, and the total of orders would come out too large.
+
+`MERGE` has the same problem. If several source rows match one target row and all of them want to update it, Snowflake doesn't know which to take and returns an error. So remove duplicates from the source first, for example with `QUALIFY ROW_NUMBER() … = 1`.
+
+For “the latest price before each trade” there is `ASOF JOIN`. For each row on the left it finds one row on the right that is closest in time.
+
+</Section>
+
+<Section id="extra" title="Work that changes nothing">
+
+Some words in a query cost time, though the result is the same without them.
+
+| Instead of | Better | When |
+|---|---|---|
+| `UNION` | `UNION ALL` | There can't be duplicates, or they don't matter |
+| `DISTINCT` | Nothing | The rows are already unique |
+| `COUNT(DISTINCT x)` | `APPROX_COUNT_DISTINCT(x)` | A small error is acceptable |
+
+`UNION` without `ALL` glues the parts together and then looks for duplicates in the whole result. `UNION ALL` only glues.
+
+`DISTINCT` often hides a bad join. If duplicates appeared after a join, correct the join, not the result.
+
+`LIMIT` without `ORDER BY` returns arbitrary rows, and next time they may be different. Both must be at the same level of the query: sorting in a subquery isn't kept outside it.
+
+</Section>
+
+<Section id="steps" title="Break a long query into steps">
+
+A **CTE** is a named subquery after the word `WITH`. It makes a query easier to read, and it lives only inside that query. A recursive CTE refers to itself: this is how you go through a hierarchy, for example employees and their managers.
+
+If several queries need the same intermediate result, save it:
+
+| What | How long it lives | When to use |
+|---|---|---|
+| CTE | One query | To split a query into parts |
+| Temporary table | One session | One result is needed by several queries |
+| Dynamic table | Until you drop it | The result is needed all the time and must be fresh |
+
+A correlated subquery refers to columns of the outer query, as if it were run again for each row. Often it can be replaced by a join or a window function.
+
+</Section>
+
+<Section id="explain" title="Look at the plan first">
+
+`EXPLAIN` shows the plan of a query without running it. It needs no warehouse, only cloud services are used.
+
+```sql
+EXPLAIN
+SELECT id, amount
+FROM orders
+WHERE order_date >= '2026-12-01';
+```
+
+Look at two columns first:
+
+- `partitionsTotal`: how many micro-partitions the table has
+- `partitionsAssigned`: how many are left after the filter
+
+If the numbers are almost the same, the filter doesn't help. This is an upper estimate: during the run Snowflake may skip more. `EXPLAIN` doesn't show the real time. For that there is Query Profile, which is available once the query has started. It is the topic of lesson 4.1.1.
+
+</Section>
+
+<Section id="fix" title="What to fix">
+
+<Scenarios
+  title="Symptom and fix"
+  options={{ filter: 'Change the filter', join: 'Change the join', union: 'UNION ALL', order: 'ORDER BY', explain: 'EXPLAIN' }}
+  items={[
+    { text: 'Two tables of a million rows each gave a result of three billion rows.', answer: 'join', why: 'This is an exploding join. Check the condition and whether the key is unique.' },
+    { text: 'Sales for 2025 and for 2026 are combined, and half of the time goes to removing duplicates.', answer: 'union', why: 'The years don’t overlap, so there can’t be the same rows.' },
+    { text: 'A query for one day reads 100% of the partitions, and the date is taken from a subquery.', answer: 'filter', why: 'A condition with a subquery isn’t used for pruning. Write the date itself.' },
+    { text: 'You want to know how many partitions a query will read without spending warehouse credits.', answer: 'explain', why: 'EXPLAIN only compiles the query and shows partitionsAssigned.' },
+    { text: 'LIMIT 10 returns different rows each time.', answer: 'order', why: 'Without sorting Snowflake returns any ten rows.' },
+    { text: 'After adding a table with delivery attempts, the revenue in the report tripled.', answer: 'join', why: 'An order with several attempts is repeated. First bring the attempts to one row per order.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `LIMIT` doesn't replace a filter. It limits the result, not necessarily the amount of data read.
+- `EXPLAIN` doesn't run the query, but compiling it uses cloud services.
+- A CTE isn't a saved table. The next query doesn't see it.
+- `UNION` removes duplicates, `UNION ALL` doesn't. Without a word, it is `UNION DISTINCT`.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="EXPLAIN works even if no warehouse is running.">
+The query is compiled by the cloud services layer but isn't executed.
+</Check>
+
+<Check answer={false} statement="WHERE order_date = (SELECT MAX(order_date) FROM days) skips partitions just like a filter with a constant.">
+Snowflake doesn't prune by a condition with a subquery, even if it returns one value.
+</Check>
+
+<Check answer={false} statement="If several source rows update one target row in MERGE, Snowflake takes the latest of them.">
+By default it returns an error. Snowflake doesn't know which row is the latest until you choose it yourself.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Micro-partitions and query pruning](https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions)
+- [Query insights](https://docs.snowflake.com/en/user-guide/query-insights)
+- [Working with joins](https://docs.snowflake.com/en/user-guide/querying-joins)
+- [MERGE](https://docs.snowflake.com/en/sql-reference/sql/merge)
+- [Working with CTEs](https://docs.snowflake.com/en/user-guide/queries-cte)
+- [EXPLAIN](https://docs.snowflake.com/en/sql-reference/sql/explain)
+</Docs>

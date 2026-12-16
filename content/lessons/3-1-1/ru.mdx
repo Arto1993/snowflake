@@ -1,0 +1,147 @@
+<Goals>
+- описать путь файла с компьютера до таблицы
+- выбрать между user, table, named и external stage
+- описать файл через file format и знать, какая настройка важнее
+- подготовить файлы правильного размера
+</Goals>
+
+<Section id="path" title="Путь файла">
+
+Массовая загрузка состоит из двух шагов. Сначала файл попадает в **stage** — место, где файлы ждут загрузки. Затем `COPY INTO` читает его оттуда и записывает строки в таблицу.
+
+```sql
+PUT file:///tmp/orders.csv @orders_stage;
+
+COPY INTO orders
+  FROM @orders_stage
+  FILE_FORMAT = (TYPE = CSV SKIP_HEADER = 1);
+```
+
+`COPY INTO` выполняется на warehouse, потому что читает и записывает данные.
+
+Для небольшого числа файлов можно обойтись без SQL: Snowsight загружает до 250 файлов за раз, каждый до 250 MB. Для нескольких строк подойдёт `INSERT`. Большой объём построчно им загружать не стоит.
+
+</Section>
+
+<Section id="stages" title="Четыре вида stage">
+
+| Stage | Как записать | Где лежат файлы | Для чего подходит |
+|---|---|---|---|
+| User stage | `@~` | В Snowflake | Файлы одного пользователя для любых таблиц |
+| Table stage | `@%orders` | В Snowflake | Файлы для одной таблицы |
+| Named internal stage | `@orders_stage` | В Snowflake | Несколько пользователей и несколько таблиц |
+| External stage | `@s3_stage` | В S3, Google Cloud Storage или Azure | Файлы, которые уже лежат в вашем облаке |
+
+User и table stage создавать не нужно: они есть у каждого пользователя и у каждой таблицы. Их нельзя изменить или удалить, и на них нельзя выдать привилегии. Чтобы работать с table stage, нужна роль, которая владеет таблицей.
+
+Named stage — отдельный объект. На него можно выдать привилегии и сохранить в нём file format. Временный stage удаляется в конце сессии. Если он внутренний, вместе с ним удаляются и файлы.
+
+External stage хранит адрес файлов и способ доступа к ним. Самый безопасный способ — storage integration: тогда в SQL нет ключей.
+
+```sql
+CREATE STAGE s3_stage
+  URL = 's3://my-bucket/orders/'
+  STORAGE_INTEGRATION = s3_int;
+```
+
+Облако stage не обязано совпадать с облаком аккаунта. Аккаунт на AWS может загружать файлы из Azure, но за передачу данных, возможно, придётся доплатить.
+
+<Scenarios
+  title="Какой stage подойдёт?"
+  options={{ user: 'User stage', table: 'Table stage', named: 'Named internal stage', external: 'External stage' }}
+  items={[
+    { text: 'Файлы пяти инженеров идут в несколько таблиц, а доступом нужно управлять через роли.', answer: 'named', why: 'Только named stage — это объект, на который можно выдать привилегии.' },
+    { text: 'Другая система каждый день записывает новые файлы в S3 bucket компании.', answer: 'external', why: 'Файлы уже в облаке, копировать их сначала в Snowflake не нужно.' },
+    { text: 'Аналитик выкладывает собственные файлы и загружает их в три разные таблицы.', answer: 'user', why: 'User stage работает с любыми таблицами, но файлы видит только его пользователь.' },
+    { text: 'Владелец одной таблицы выкладывает файлы только для неё и не хочет создавать новые объекты.', answer: 'table', why: 'У таблицы уже есть свой stage, и у владельца есть к нему доступ.' },
+  ]}
+/>
+
+</Section>
+
+<Section id="commands" title="Работа с файлами в stage">
+
+| Команда | Что делает |
+|---|---|
+| `PUT` | Отправляет файлы с компьютера в internal stage и по умолчанию сжимает их в gzip |
+| `LIST` | Показывает файлы в stage |
+| `GET` | Скачивает файлы из internal stage на компьютер |
+| `REMOVE` | Удаляет файлы из stage |
+
+`PUT` и `GET` работают только с internal stages, и в worksheet Snowsight их выполнить нельзя. Нужен Snowflake CLI или драйвер. Для external stage используйте инструменты своего облака.
+
+В файлы можно заглянуть до загрузки. `$1` — это первый столбец файла:
+
+```sql
+SELECT $1, $2, METADATA$FILENAME, METADATA$FILE_ROW_NUMBER
+FROM @orders_stage (FILE_FORMAT => 'csv_format');
+```
+
+</Section>
+
+<Section id="formats" title="File formats">
+
+Snowflake загружает шесть типов файлов: CSV, JSON, Avro, ORC, Parquet и XML. Правила чтения файла можно сохранить как объект:
+
+```sql
+CREATE FILE FORMAT csv_format
+  TYPE = CSV
+  SKIP_HEADER = 1
+  FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+  NULL_IF = ('NULL', '');
+```
+
+| Параметр | Что задаёт |
+|---|---|
+| `FIELD_DELIMITER` | Символ между столбцами, по умолчанию запятая |
+| `SKIP_HEADER` | Сколько строк пропустить в начале файла |
+| `FIELD_OPTIONALLY_ENCLOSED_BY` | Кавычки вокруг значений |
+| `NULL_IF` | Какие строки превращаются в `NULL` |
+| `STRIP_OUTER_ARRAY` | Для JSON: убирает внешние скобки, и каждый элемент становится отдельной строкой |
+
+Формат можно задать в трёх местах. Важнее всего `COPY INTO`, затем stage, затем таблица. Настройки **не складываются**: если в `COPY INTO` есть свой `FILE_FORMAT`, всё заданное в stage игнорируется, даже параметры, которые в `COPY INTO` не упомянуты.
+
+</Section>
+
+<Section id="sizes" title="Размер файлов">
+
+Старайтесь готовить файлы примерно по **100–250 MB в сжатом виде**. Warehouse загружает несколько файлов одновременно, поэтому десять средних файлов загрузятся быстрее, чем один огромный.
+
+- Большие файлы делите, а совсем маленькие объединяйте: на каждый файл есть накладные расходы.
+- Избегайте файлов от 100 GB.
+- Раскладывайте файлы по папкам с датой, например `orders/2026/12/16/`. Тогда один `COPY INTO` прочитает только нужную часть.
+
+Если файлов мало, больший warehouse не поможет. Один файл обычно не загружается быстрее оттого, что рядом больше серверов.
+
+</Section>
+
+<Traps>
+- `@~` — это stage пользователя, `@%orders` — stage таблицы, а `@orders` — named stage.
+- `PUT` не отправляет файлы в external stage.
+- Файл в stage ещё не загружен в таблицу. Без `COPY INTO` таблица останется пустой.
+- Параметры file format из разных мест не объединяются. Самое приоритетное место заменяет все остальные.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Роли можно выдать привилегию READ на table stage.">
+Table stage — не отдельный объект, собственных привилегий у него нет. Им может пользоваться только роль, которая владеет таблицей.
+</Check>
+
+<Check answer={true} statement="Аккаунт Snowflake на AWS может загружать файлы из Azure Blob Storage.">
+Загружать можно из любого из трёх облаков, где бы ни был аккаунт. За передачу данных, возможно, придётся доплатить.
+</Check>
+
+<Check answer={false} statement="В stage задано SKIP_HEADER = 1, а в COPY INTO указано FILE_FORMAT = (TYPE = CSV FIELD_DELIMITER = '|'). Заголовок будет пропущен.">
+Формат из `COPY INTO` полностью заменяет формат stage. `SKIP_HEADER` нужно повторить в нём.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Overview of data loading](https://docs.snowflake.com/en/user-guide/data-load-overview)
+- [Choosing an internal stage](https://docs.snowflake.com/en/user-guide/data-load-local-file-system-create-stage)
+- [Preparing to load data](https://docs.snowflake.com/en/user-guide/data-load-prepare)
+- [Preparing your data files](https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare)
+- [PUT](https://docs.snowflake.com/en/sql-reference/sql/put)
+</Docs>

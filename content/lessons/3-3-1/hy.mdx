@@ -1,0 +1,142 @@
+<Goals>
+- բացատրել, թե ինչ է անում driver-ը, և ընտրել այն քո ծրագրի համար
+- տարբերել Snowflake-ի երեք Python գրադարանները
+- նկարագրել, թե ինչպես են աշխատում Kafka-ի և Spark-ի connector-ները
+- SQL ուղարկել առանց driver-ի՝ SQL API-ով
+</Goals>
+
+<Section id="drivers" title="Driver-ը ծրագիրը կապում է Snowflake-ին">
+
+**Driver**-ը գրադարան է, որն աշխատում է քո ծրագրի ներսում։ Ծրագիրը նրան SQL է տալիս։ Driver-ը մուտք է գործում Snowflake, հարցումն ուղարկում է գաղտնագրված կապով և վերադարձնում տողերը։ Ինքը՝ հարցումը, ինչպես միշտ, կատարվում է warehouse-ի վրա։
+
+| Driver | Ում է պետք |
+|---|---|
+| JDBC | Java ծրագրերին և JDBC աջակցող գործիքներին |
+| ODBC | ODBC աջակցող ծրագրերին և գործիքներին |
+| Connector for Python | Python ծրագրերին |
+| Go, .NET, Node.js, PHP PDO | Այս լեզուներով գրված ծրագրերին |
+
+JDBC-ն և ODBC-ն տվյալների բազաների ընդհանուր ստանդարտներ են։ Եթե BI գործիքն աջակցում է դրանցից մեկը, այն կմիանա Snowflake-ին, նույնիսկ եթե Snowflake-ի համար առանձին կոճակ չունի։
+
+Շատ driver-ներ կարող են կատարել նաև `PUT` և `GET`, որոնք Snowsight-ի worksheet-ում չեն աշխատում։
+
+</Section>
+
+<Section id="python" title="Երեք գրադարան Python-ի համար">
+
+| Անուն | Ինչի համար է | Ինչ ես գրում |
+|---|---|---|
+| Connector for Python | Կատարել հարցումներ և ստանալ տողերը | SQL |
+| Snowpark | Մշակել տվյալները Snowflake-ի ներսում | Գործողություններ DataFrame-ի հետ |
+| Snowflake Python APIs | Ստեղծել և փոխել warehouse-ներ, աղյուսակներ, task-եր և այլ օբյեկտներ | Python՝ առանց SQL-ի |
+
+Connector-ն ամենապարզն է երեքից։ Դրան JDBC կամ ODBC պետք չէ։
+
+```python
+import snowflake.connector
+
+conn = snowflake.connector.connect(connection_name="dev")
+rows = conn.cursor().execute("SELECT id, amount FROM orders").fetchall()
+```
+
+Connector-ն աշխատում է նաև pandas-ի հետ. `fetch_pandas_all()`-ն արդյունքը կարդում է DataFrame-ի մեջ, իսկ `write_pandas()`-ը DataFrame-ը գրում է աղյուսակ։
+
+DataFrame կա և՛ pandas-ում, և՛ Snowpark-ում, բայց տվյալները մշակվում են տարբեր տեղերում։ pandas-ը տողերը բերում է քո համակարգչի հիշողություն։ Snowpark-ը գործողությունները դարձնում է SQL և կատարում Snowflake-ում, այն էլ միայն այն ժամանակ, երբ արդյունքն ես խնդրում։ Snowpark կա նաև Java-ի և Scala-ի համար։
+
+</Section>
+
+<Section id="sqlapi" title="Առանց driver-ի՝ SQL API">
+
+Երբեմն driver տեղադրել հնարավոր չէ։ Այդ դեպքում ծրագիրը կարող է սովորական HTTP հարցումներ ուղարկել **SQL API**-ին։ Այն երեք գործողություն ունի.
+
+- ուղարկել SQL հրաման
+- ստուգել դրա վիճակը և ստանալ արդյունքը
+- չեղարկել այն
+
+Ծրագիրը մուտք է գործում OAuth-ով, key pair-ով կամ workload identity federation-ով։ `PUT`-ը և `GET`-ը SQL API-ով չեն աշխատում։
+
+Մի շփոթիր այն **Snowflake REST APIs**-ի հետ։ Դրանք կառավարում են օբյեկտները, օրինակ՝ warehouse-ներ, աղյուսակներ և task-եր, և SQL գրել պետք չէ։
+
+</Section>
+
+<Section id="kafka" title="Kafka-ից՝ աղյուսակ">
+
+Apache Kafka-ն հաղորդագրություններ է փոխանցում համակարգերի միջև. որոշ ծրագրեր դրանք գրում են **topic**-ի մեջ, մյուսները կարդում են այնտեղից։ **Snowflake Connector for Kafka**-ն կարդում է topic-ները և հաղորդագրությունները գրում աղյուսակների մեջ։
+
+- Այն աշխատում է Snowflake-ից դուրս՝ Kafka Connect cluster-ում։
+- Այն աշխատում է մեկ ուղղությամբ. միայն տվյալներ է բեռնում Snowflake։
+- Ամեն հաղորդագրություն դառնում է տող, և սովորաբար մեկ topic-ը լցնում է մեկ աղյուսակ։
+- Եթե աղյուսակը չկա, connector-ն ինքն է այն ստեղծում։
+
+Ընթացիկ տարբերակը՝ v4-ը, օգտագործում է Snowpipe Streaming։ Տողերը կարելի է հարցնել 5–10 վայրկյանից, ամեն մեկը տեղ է հասնում ճիշտ մեկ անգամ, և հերթականությունը պահպանվում է։ JSON հաղորդագրության դաշտերը գրվում են նույն անունն ունեցող սյունակներում։
+
+Հին տարբերակներն ուրիշ կերպ են աշխատում, և դրանք դեռ հանդիպում են։ Այնտեղ ընտրում ես Snowpipe-ի և Snowpipe Streaming-ի միջև, իսկ ամբողջ հաղորդագրությունը լռելյայն գրվում է մեկ `VARIANT` սյունակում՝ `RECORD_CONTENT`։ Topic-ի անունը և այլ տեղեկություններ գրվում են `RECORD_METADATA`-ում։
+
+</Section>
+
+<Section id="spark" title="Spark՝ երկու ուղղությամբ">
+
+**Snowflake Connector for Spark**-ի օգնությամբ Spark cluster-ը Snowflake-ի աղյուսակները կարդում է DataFrame-ի մեջ և DataFrame-ը հետ գրում աղյուսակ։
+
+Connector-ը տվյալները փոխանցում է stage-ի միջով։ Այն ինքն է ստեղծում ժամանակավոր internal stage և ջնջում session-ի վերջում։ Դրա փոխարեն կարելի է վերցնել քո cloud storage-ը։ Այն պետք կգա, եթե փոխանցումը տևում է 36 ժամ կամ ավելի։
+
+Քիչ տվյալ փոխանցելու համար connector-ն օգտագործում է **query pushdown**. ֆիլտրերը, JOIN-երը և ագրեգացիաները դառնում են SQL և կատարվում Snowflake-ում, իսկ Spark-ը ստանում է արդյունքը։ Ամեն ինչ չէ, որ կարելի է այդպես փոխանցել։ Օրինակ՝ Spark UDF-ները կատարվում են Spark-ում։
+
+| Ինչ ունես | Ինչն է հարմար |
+|---|---|
+| Spark cluster, որին տվյալներ են պետք Snowflake-ից | Connector for Spark |
+| Spark-ի կոդ, բայց cluster պահել չես ուզում | Snowpark Connect for Spark՝ կոդը կատարվում է warehouse-ի վրա |
+| Նոր կոդ, և Spark չկա | Snowpark |
+
+</Section>
+
+<Section id="choose" title="Որն ընտրել">
+
+Կա նաև **Openflow**՝ Apache NiFi-ի վրա հիմնված կառավարվող ծառայություն։ Այն միանում է շատ աղբյուրների, օրինակ՝ SharePoint-ին և Google Drive-ին, և բեռնում է ոչ միայն աղյուսակներ, այլև փաստաթղթեր, նկարներ և աուդիո։
+
+<Scenarios
+  title="Ինչպե՞ս կմիանայիր"
+  options={{ driver: 'JDBC, ODBC', api: 'SQL API', python: 'Connector for Python', kafka: 'Kafka', snowpark: 'Snowpark', spark: 'Spark' }}
+  items={[
+    { text: 'BI գործիքը պետք է ցույց տա Snowflake-ի տվյալները։ Snowflake-ի հատուկ աջակցում չունի, բայց ստանդարտ բազաների հետ աշխատում է։', answer: 'driver', why: 'JDBC-ն և ODBC-ն հենց այն ստանդարտներն են, որոնք օգտագործում են այդպիսի գործիքները։' },
+    { text: 'Python script-ն ամեն գիշեր կատարում է երեք SQL հարցում և արդյունքը գրում ֆայլի մեջ։', answer: 'python', why: 'SQL-ն արդեն ունես։ Connector-ը կկատարի այն և կվերադարձնի տողերը։' },
+    { text: 'Python ծրագրավորողը մշակում է 2 TB աղյուսակ։ Տվյալները չպետք է դուրս գան Snowflake-ից, և SQL-ի փոխարեն DataFrame-ն է հարմար։', answer: 'snowpark', why: 'Snowpark-ը գործողությունները կատարում է Snowflake-ում։ pandas-ի դեպքում այդ 2 TB-ը պիտի տեղավորվեր համակարգչի հիշողության մեջ։' },
+    { text: 'Օնլայն խանութն ամեն պատվեր գրում է Kafka-ի topic-ի մեջ։ Պատվերները մի քանի վայրկյանում պետք է հայտնվեն աղյուսակում։', answer: 'kafka', why: 'Connector-ը կարդում է topic-ը և տողերը բեռնում Snowpipe Streaming-ով։' },
+    { text: 'Data science թիմն ունի Spark cluster։ Նրան պետք է աղյուսակ Snowflake-ից, իսկ կանխատեսումները պետք է հետ գրվեն։', answer: 'spark', why: 'Connector for Spark-ը և՛ կարդում է, և՛ գրում։' },
+    { text: 'Փոքր ծառայությունը կարող է միայն HTTP հարցումներ ուղարկել, և դրա վրա ոչինչ տեղադրել չի կարելի։', answer: 'api', why: 'SQL API-ը REST API է, և դրան driver պետք չէ։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Driver-ը չի փոխարինում warehouse-ին։ JDBC-ով ուղարկած հարցումն արժե նույնքան, որքան Snowsight-ից ուղարկածը։
+- Connector for Kafka-ն միայն բեռնում է տվյալներ Snowflake։ Connector for Spark-ն աշխատում է երկու ուղղությամբ։
+- Connector for Kafka-ն Snowflake-ի օբյեկտ չէ։ Այն աշխատում է Kafka Connect-ում՝ քո կողմում։
+- Snowpark-ը տվյալները մշակում է Snowflake-ում, իսկ pandas-ը՝ այնտեղ, որտեղ աշխատում է քո ծրագիրը։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Connector for Kafka-ն կարող է Snowflake-ի աղյուսակից տողեր ուղարկել Kafka-ի topic։">
+Այն աշխատում է միայն մեկ ուղղությամբ՝ topic-ից աղյուսակ։
+</Check>
+
+<Check answer={true} statement="Երբ Snowpark-ը մշակում է աղյուսակը, դրա տողերը չեն պատճենվում քո համակարգիչ։">
+Գործողությունները դառնում են SQL և կատարվում են Snowflake-ում։ Տողերը քեզ են հասնում միայն այն ժամանակ, երբ արդյունքն ես խնդրում, օրինակ՝ `collect()`-ով։
+</Check>
+
+<Check answer={false} statement="Snowflake-ին միանալու համար Python ծրագրին պետք է ODBC driver։">
+Connector for Python-ն աշխատում է ինքնուրույն՝ առանց JDBC-ի և ODBC-ի։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Drivers](https://docs.snowflake.com/en/developer-guide/drivers)
+- [Connector for Python](https://docs.snowflake.com/en/developer-guide/python-connector/python-connector)
+- [Snowpark API](https://docs.snowflake.com/en/developer-guide/snowpark/index)
+- [SQL API](https://docs.snowflake.com/en/developer-guide/sql-api/index)
+- [Connector for Kafka](https://docs.snowflake.com/en/user-guide/kafka-connector/index)
+- [Connector for Spark](https://docs.snowflake.com/en/user-guide/spark-connector-overview)
+</Docs>

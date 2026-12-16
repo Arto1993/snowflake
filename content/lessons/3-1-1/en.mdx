@@ -1,0 +1,147 @@
+<Goals>
+- describe the path of a file from your computer to a table
+- choose between user, table, named and external stages
+- describe a file with a file format and know which setting wins
+- prepare files of the right size
+</Goals>
+
+<Section id="path" title="The path of a file">
+
+Bulk loading has two steps. First the file goes to a **stage**, a place where files wait to be loaded. Then `COPY INTO` reads it from there and writes the rows to a table.
+
+```sql
+PUT file:///tmp/orders.csv @orders_stage;
+
+COPY INTO orders
+  FROM @orders_stage
+  FILE_FORMAT = (TYPE = CSV SKIP_HEADER = 1);
+```
+
+`COPY INTO` runs on a warehouse, because it reads and writes data.
+
+For a small set of files you can do without SQL: Snowsight loads up to 250 files at a time, each up to 250 MB. `INSERT` is fine for a few rows. Don't use it to load a large volume row by row.
+
+</Section>
+
+<Section id="stages" title="Four kinds of stages">
+
+| Stage | How to write it | Where the files are | Best for |
+|---|---|---|---|
+| User stage | `@~` | In Snowflake | Files of one user, for any tables |
+| Table stage | `@%orders` | In Snowflake | Files for one table |
+| Named internal stage | `@orders_stage` | In Snowflake | Several users and several tables |
+| External stage | `@s3_stage` | In S3, Google Cloud Storage or Azure | Files that are already in your cloud |
+
+User and table stages already exist: every user and every table has one. You can't change or drop them, and you can't grant privileges on them. To work with a table stage, you need the role that owns the table.
+
+Named stages are separate objects. You can grant privileges on them and store a file format in them. A temporary stage is dropped at the end of the session. If it is internal, its files are deleted too.
+
+An external stage stores the address of the files and the way to access them. The safest way is a storage integration, because then there are no keys in your SQL.
+
+```sql
+CREATE STAGE s3_stage
+  URL = 's3://my-bucket/orders/'
+  STORAGE_INTEGRATION = s3_int;
+```
+
+The cloud of the stage does not have to match the cloud of the account. An account on AWS can load files from Azure, but the transfer may cost extra.
+
+<Scenarios
+  title="Which stage fits?"
+  options={{ user: 'User stage', table: 'Table stage', named: 'Named internal stage', external: 'External stage' }}
+  items={[
+    { text: 'Files from five engineers go into several tables, and access has to be managed through roles.', answer: 'named', why: 'Only a named stage is an object you can grant privileges on.' },
+    { text: 'Another system writes new files to the company’s S3 bucket every day.', answer: 'external', why: 'The files are already in the cloud, so there is no need to copy them to Snowflake first.' },
+    { text: 'An analyst uploads their own files and loads them into three different tables.', answer: 'user', why: 'A user stage works with any tables, but only its user can see the files.' },
+    { text: 'The owner of one table uploads files only for that table and does not want to create new objects.', answer: 'table', why: 'The table already has its own stage, and the owner has access to it.' },
+  ]}
+/>
+
+</Section>
+
+<Section id="commands" title="Working with files in a stage">
+
+| Command | What it does |
+|---|---|
+| `PUT` | Uploads files from a computer to an internal stage and compresses them with gzip by default |
+| `LIST` | Shows the files in a stage |
+| `GET` | Downloads files from an internal stage to a computer |
+| `REMOVE` | Deletes files from a stage |
+
+`PUT` and `GET` work only with internal stages, and you can't run them in a Snowsight worksheet. You need Snowflake CLI or a driver. For an external stage, use the tools of your cloud provider.
+
+You can look inside files before loading them. `$1` is the first column of the file:
+
+```sql
+SELECT $1, $2, METADATA$FILENAME, METADATA$FILE_ROW_NUMBER
+FROM @orders_stage (FILE_FORMAT => 'csv_format');
+```
+
+</Section>
+
+<Section id="formats" title="File formats">
+
+Snowflake loads six types of files: CSV, JSON, Avro, ORC, Parquet and XML. The rules for reading a file can be saved as an object:
+
+```sql
+CREATE FILE FORMAT csv_format
+  TYPE = CSV
+  SKIP_HEADER = 1
+  FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+  NULL_IF = ('NULL', '');
+```
+
+| Option | What it sets |
+|---|---|
+| `FIELD_DELIMITER` | The character between columns, a comma by default |
+| `SKIP_HEADER` | How many lines to skip at the start of the file |
+| `FIELD_OPTIONALLY_ENCLOSED_BY` | The quotes around values |
+| `NULL_IF` | The strings that turn into `NULL` |
+| `STRIP_OUTER_ARRAY` | For JSON: removes the outer brackets, so that each element becomes its own row |
+
+A format can be set in three places. `COPY INTO` wins, then the stage, then the table. The settings are **not added together**: if `COPY INTO` has its own `FILE_FORMAT`, everything set on the stage is ignored, including options that `COPY INTO` does not mention.
+
+</Section>
+
+<Section id="sizes" title="File size">
+
+Aim for files of about **100–250 MB compressed**. A warehouse loads several files at once, so ten medium files load faster than one huge file.
+
+- Split large files, and combine very small ones: every file adds some overhead.
+- Avoid files of 100 GB and larger.
+- Put files in folders by date, such as `orders/2026/12/16/`. Then one `COPY INTO` reads only the part it needs.
+
+A larger warehouse does not help if there are few files. One file usually does not load faster because there are more servers around it.
+
+</Section>
+
+<Traps>
+- `@~` is the user's stage, `@%orders` is the table's stage, and `@orders` is a named stage.
+- `PUT` does not upload to an external stage.
+- Uploading a file to a stage does not load it into a table. Without `COPY INTO`, the table stays empty.
+- File format options from different places are not combined. The highest place replaces all the others.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="A role can be granted the READ privilege on a table stage.">
+A table stage is not a separate object, so it has no privileges of its own. Only the role that owns the table can use it.
+</Check>
+
+<Check answer={true} statement="A Snowflake account on AWS can load files from Azure Blob Storage.">
+Files can be loaded from any of the three clouds, wherever the account is. The transfer may cost extra.
+</Check>
+
+<Check answer={false} statement="The stage sets SKIP_HEADER = 1, and COPY INTO has FILE_FORMAT = (TYPE = CSV FIELD_DELIMITER = '|'). The header will be skipped.">
+The format from `COPY INTO` replaces the stage's format completely. `SKIP_HEADER` has to be repeated in it.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Overview of data loading](https://docs.snowflake.com/en/user-guide/data-load-overview)
+- [Choosing an internal stage](https://docs.snowflake.com/en/user-guide/data-load-local-file-system-create-stage)
+- [Preparing to load data](https://docs.snowflake.com/en/user-guide/data-load-prepare)
+- [Preparing your data files](https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare)
+- [PUT](https://docs.snowflake.com/en/sql-reference/sql/put)
+</Docs>

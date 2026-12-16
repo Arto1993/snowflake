@@ -1,0 +1,1740 @@
+[
+  {
+    "id": "3.1-01",
+    "ref": "3.1.1#path",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-overview",
+    "text": {
+      "hy": "PUT-ով orders.csv-ն վերբեռնել ես @orders_stage։ LIST-ը ցույց է տալիս ֆայլը, բայց ORDERS աղյուսակը դատարկ է։ Ի՞նչն է պակասում։",
+      "ru": "Вы отправили orders.csv в @orders_stage через PUT. LIST показывает файл, но таблица ORDERS пуста. Чего не хватает?",
+      "en": "You uploaded orders.csv to @orders_stage with PUT. LIST shows the file, but the table ORDERS is empty. What is missing?"
+    },
+    "options": [
+      {
+        "text": "REMOVE @orders_stage;",
+        "why": {
+          "hy": "Սա կջնջի ֆայլը stage-ից։",
+          "ru": "Это удалит файл из stage.",
+          "en": "This deletes the file from the stage."
+        }
+      },
+      {
+        "text": "GET @orders_stage file:///tmp/;",
+        "why": {
+          "hy": "GET-ը ֆայլը հետ կներբեռնի համակարգիչ։",
+          "ru": "GET скачает файл обратно на компьютер.",
+          "en": "GET downloads the file back to the computer."
+        }
+      },
+      {
+        "text": "COPY INTO orders FROM @orders_stage;",
+        "correct": true,
+        "why": {
+          "hy": "PUT-ը ֆայլը միայն հասցնում է stage։ Տողերն աղյուսակի մեջ գրում է COPY INTO-ն։",
+          "ru": "PUT только доставляет файл в stage. Строки в таблицу записывает COPY INTO.",
+          "en": "PUT only brings the file to the stage. COPY INTO writes its rows to the table."
+        }
+      },
+      {
+        "text": "ALTER STAGE orders_stage REFRESH;",
+        "why": {
+          "hy": "Սա թարմացնում է directory table-ի ֆայլերի ցանկը։ Տվյալներ չի բեռնում։",
+          "ru": "Это обновляет список файлов в directory table. Данные оно не загружает.",
+          "en": "This refreshes the list of files in a directory table. It does not load data."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-02",
+    "ref": "3.1.1#stages",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-local-file-system-create-stage",
+    "text": {
+      "hy": "Ո՞ր հրամանը ցույց կտա ORDERS աղյուսակի table stage-ի ֆայլերը։",
+      "ru": "Какая команда покажет файлы в table stage таблицы ORDERS?",
+      "en": "Which command shows the files in the table stage of the table ORDERS?"
+    },
+    "options": [
+      {
+        "text": "LIST @%orders;",
+        "correct": true,
+        "why": {
+          "hy": "Անունից առաջ դրված % նշանը նշանակում է աղյուսակի stage։",
+          "ru": "Знак % перед именем означает stage таблицы.",
+          "en": "The % sign before the name means the stage of a table."
+        }
+      },
+      {
+        "text": "LIST @orders;",
+        "why": {
+          "hy": "Սա ORDERS անունով named stage է։",
+          "ru": "Это named stage с именем ORDERS.",
+          "en": "This is a named stage called ORDERS."
+        }
+      },
+      {
+        "text": "LIST @~/orders/;",
+        "why": {
+          "hy": "Սա քո user stage-ի orders պանակն է։",
+          "ru": "Это папка orders в вашем user stage.",
+          "en": "This is the orders folder in your user stage."
+        }
+      },
+      {
+        "text": "LIST orders;",
+        "why": {
+          "hy": "Stage-ին միշտ դիմում են @ նշանով։",
+          "ru": "Обращение к stage всегда начинается с @.",
+          "en": "A stage reference always starts with @."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-03",
+    "ref": "3.1.1#stages",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-local-file-system-create-stage",
+    "text": {
+      "hy": "Ո՞ր երկու բանն է հնարավոր named internal stage-ի դեպքում, բայց ոչ table stage-ի։",
+      "ru": "Какие две вещи возможны с named internal stage, но невозможны с table stage?",
+      "en": "Which two things are possible with a named internal stage but not with a table stage?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆայլեր վերբեռնել PUT-ով",
+          "ru": "Отправлять файлы через PUT",
+          "en": "Uploading files with PUT"
+        },
+        "why": {
+          "hy": "PUT-ն աշխատում է բոլոր internal stage-երի հետ, նաև table stage-ի։",
+          "ru": "PUT работает с любым internal stage, в том числе с table stage.",
+          "en": "PUT works with every internal stage, including table stages."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դերին հասանելիություն տալ",
+          "ru": "Выдать доступ роли",
+          "en": "Granting access to a role"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Named stage-ն սեփական իրավունքներ ունեցող օբյեկտ է։ Table stage-ը դրանք չունի։",
+          "ru": "Named stage — объект с собственными привилегиями. У table stage их нет.",
+          "en": "A named stage is an object with privileges of its own. A table stage has none."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլերը պահել Snowflake-ի ներսում",
+          "ru": "Хранить файлы внутри Snowflake",
+          "en": "Keeping files inside Snowflake"
+        },
+        "why": {
+          "hy": "Երկուսն էլ internal են և ֆայլերը պահում են Snowflake-ում։",
+          "ru": "Оба вида внутренние и хранят файлы в Snowflake.",
+          "en": "Both kinds are internal and keep files in Snowflake."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլերը բեռնել մի քանի աղյուսակի մեջ",
+          "ru": "Загружать файлы в несколько таблиц",
+          "en": "Loading files into several tables"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Table stage-ի ֆայլերը կարելի է բեռնել միայն այդ աղյուսակի մեջ։",
+          "ru": "Файлы из table stage можно загрузить только в эту таблицу.",
+          "en": "Files in a table stage can be loaded only into that table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլերը ջնջել REMOVE-ով",
+          "ru": "Удалять файлы через REMOVE",
+          "en": "Deleting files with REMOVE"
+        },
+        "why": {
+          "hy": "REMOVE-ն աշխատում է նաև table stage-ի հետ։",
+          "ru": "REMOVE работает и с table stage.",
+          "en": "REMOVE works with table stages too."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-04",
+    "ref": "3.1.1#stages",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-s3-config-storage-integration",
+    "text": {
+      "hy": "Ֆայլերը փակ S3 bucket-ում են։ Անվտանգության թիմը թույլ չի տալիս SQL-ում բանալիներ գրել։ Ի՞նչ պետք է օգտագործի external stage-ը։",
+      "ru": "Файлы лежат в закрытом S3 bucket. Служба безопасности запрещает ключи доступа в SQL. Что должен использовать external stage?",
+      "en": "Files are in a private S3 bucket. The security team does not allow access keys in SQL. What should the external stage use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Network policy",
+          "ru": "Network policy",
+          "en": "A network policy"
+        },
+        "why": {
+          "hy": "Այն սահմանափակում է Snowflake-ին միանալու հասցեները։ Bucket-ին հասանելիություն չի տալիս։",
+          "ru": "Она ограничивает адреса, с которых подключаются к Snowflake. Доступ к bucket она не даёт.",
+          "en": "It limits the addresses from which people connect to Snowflake. It does not open the bucket."
+        }
+      },
+      {
+        "text": {
+          "hy": "Անունով file format",
+          "ru": "Именованный file format",
+          "en": "A named file format"
+        },
+        "why": {
+          "hy": "Այն նկարագրում է ֆայլը կարդալու, ոչ թե դրան հասնելու ձևը։",
+          "ru": "Он описывает, как читать файл, а не как получить к нему доступ.",
+          "en": "It describes how to read a file, not how to get access to it."
+        }
+      },
+      {
+        "text": {
+          "hy": "CREDENTIALS կարգավորումը",
+          "ru": "Параметр CREDENTIALS",
+          "en": "The CREDENTIALS option"
+        },
+        "why": {
+          "hy": "Հենց դրա մեջ են բանալիները գրում SQL-ում։",
+          "ru": "Именно в нём ключи и пишут в SQL.",
+          "en": "This is where the keys would be written in SQL."
+        }
+      },
+      {
+        "text": {
+          "hy": "Storage integration",
+          "ru": "Storage integration",
+          "en": "A storage integration"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն հասանելիության կարգավորումը պահում է որպես առանձին օբյեկտ, ուստի stage-ին բանալիներ պետք չեն։",
+          "ru": "Она хранит настройку доступа отдельным объектом, поэтому stage не нужны ключи.",
+          "en": "It stores the access setup as a separate object, so the stage needs no keys."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-05",
+    "ref": "3.1.1#commands",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/put",
+    "text": {
+      "hy": "@s3_stage-ը ցույց է տալիս S3 bucket-ի վրա։ Ինչպե՞ս դրա մեջ ֆայլ ավելացնել համակարգչից։",
+      "ru": "Stage @s3_stage указывает на S3 bucket. Как добавить в него файл с компьютера?",
+      "en": "The stage @s3_stage points to an S3 bucket. How do you add a file from your computer to it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "PUT կատարել Snowsight-ի worksheet-ում",
+          "ru": "Выполнить PUT в worksheet Snowsight",
+          "en": "Run PUT in a Snowsight worksheet"
+        },
+        "why": {
+          "hy": "PUT-ը worksheet-ում չի կատարվում և external stage-երի հետ չի աշխատում։",
+          "ru": "PUT не выполняется в worksheet и не работает с external stages.",
+          "en": "PUT doesn’t run in worksheets, and it doesn’t work with external stages."
+        }
+      },
+      {
+        "text": {
+          "hy": "PUT կատարել Snowflake CLI-ում",
+          "ru": "Выполнить PUT в Snowflake CLI",
+          "en": "Run PUT in Snowflake CLI"
+        },
+        "why": {
+          "hy": "Գործիքը ճիշտ է, բայց PUT-ն աշխատում է միայն internal stage-երի հետ։",
+          "ru": "Инструмент подходит, но PUT работает только с internal stages.",
+          "en": "The tool is right, but PUT works only with internal stages."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերբեռնել AWS-ի գործիքներով",
+          "ru": "Отправить его инструментами AWS",
+          "en": "Upload it with AWS tools"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Bucket-ը քո cloud-ինն է, ուստի ֆայլերն ավելացնում են այնտեղ։ Stage-ը դրանք կտեսնի։",
+          "ru": "Bucket принадлежит вашему облаку, поэтому файлы добавляют там. Stage их увидит.",
+          "en": "The bucket belongs to your cloud, so files are added there. The stage will see them."
+        }
+      },
+      {
+        "text": {
+          "hy": "COPY INTO կատարել՝ նշելով համակարգչի ֆայլի ճանապարհը",
+          "ru": "Выполнить COPY INTO с путём к локальному файлу",
+          "en": "Run COPY INTO with the path to the local file"
+        },
+        "why": {
+          "hy": "COPY INTO-ն քո համակարգչի ֆայլերը չի կարդում։ Այն կարդում է stage-ից։",
+          "ru": "COPY INTO не читает файлы с вашего компьютера. Он читает из stage.",
+          "en": "COPY INTO can’t read files from your computer. It reads from a stage."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-06",
+    "ref": "3.1.1#formats",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-prepare",
+    "text": {
+      "hy": "Stage-ն ունի FILE_FORMAT = (TYPE = CSV FIELD_DELIMITER = ';' SKIP_HEADER = 1), իսկ COPY INTO-ն՝ FILE_FORMAT = (TYPE = CSV FIELD_DELIMITER = '|')։ Ինչպե՞ս կկարդացվեն ֆայլերը։",
+      "ru": "В stage задано FILE_FORMAT = (TYPE = CSV FIELD_DELIMITER = ';' SKIP_HEADER = 1), а в COPY INTO — FILE_FORMAT = (TYPE = CSV FIELD_DELIMITER = '|'). Как будут прочитаны файлы?",
+      "en": "The stage has FILE_FORMAT = (TYPE = CSV FIELD_DELIMITER = ';' SKIP_HEADER = 1). COPY INTO has FILE_FORMAT = (TYPE = CSV FIELD_DELIMITER = '|'). How will the files be read?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բաժանիչը |, առաջին տողը բաց է թողնվում",
+          "ru": "Разделитель |, первая строка пропускается",
+          "en": "Delimiter |, the first line is skipped"
+        },
+        "why": {
+          "hy": "Այդպես կլիներ, եթե կարգավորումները գումարվեին։ Բայց դրանք չեն գումարվում։",
+          "ru": "Так было бы, если бы настройки складывались. Но они не складываются.",
+          "en": "This would be true if the settings were added together. They are not."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բաժանիչը |, առաջին տողը կարդացվում է որպես տվյալ",
+          "ru": "Разделитель |, первая строка читается как данные",
+          "en": "Delimiter |, the first line is read as data"
+        },
+        "correct": true,
+        "why": {
+          "hy": "COPY INTO-ի format-ն ամբողջությամբ փոխարինում է stage-ինին, և SKIP_HEADER-ը նորից 0 է։",
+          "ru": "Формат из COPY INTO целиком заменяет формат stage, и SKIP_HEADER снова равен 0.",
+          "en": "The format in COPY INTO replaces the whole stage format, so SKIP_HEADER returns to 0."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բաժանիչը ;, առաջին տողը բաց է թողնվում",
+          "ru": "Разделитель ;, первая строка пропускается",
+          "en": "Delimiter ;, the first line is skipped"
+        },
+        "why": {
+          "hy": "COPY INTO-ն է գերակա stage-ի նկատմամբ, ոչ թե հակառակը։",
+          "ru": "COPY INTO важнее stage, а не наоборот.",
+          "en": "COPY INTO is more important than the stage, not the other way round."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հրամանը սխալ կտա հակասության պատճառով",
+          "ru": "Команда завершится ошибкой из-за конфликта",
+          "en": "The command fails because of the conflict"
+        },
+        "why": {
+          "hy": "Հակասություն չկա. Snowflake-ը format-ը վերցնում է ամենագերակա տեղից։",
+          "ru": "Конфликта нет: Snowflake берёт формат из самого приоритетного места.",
+          "en": "There is no conflict: Snowflake takes the format from the highest place."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-07",
+    "ref": "3.1.1#formats",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-file-format",
+    "text": {
+      "hy": "JSON ֆայլը 50 000 տարր ունեցող մեկ մեծ զանգված է։ Ամեն տարր պետք է դառնա առանձին տող։ File format-ի ո՞ր կարգավորումը կօգնի։",
+      "ru": "JSON-файл — это один большой массив из 50 000 элементов. Каждый элемент должен стать отдельной строкой. Какой параметр file format поможет?",
+      "en": "A JSON file is one large array with 50,000 elements. Each element must become a separate row. Which file format option helps?"
+    },
+    "options": [
+      {
+        "text": "STRIP_NULL_VALUES = TRUE",
+        "why": {
+          "hy": "Սա հանում է null արժեքով դաշտերը։ Տողերի քանակը չի փոխվի։",
+          "ru": "Это убирает поля со значением null. Число строк не изменится.",
+          "en": "This removes fields with the value null. The number of rows stays the same."
+        }
+      },
+      {
+        "text": "SKIP_HEADER = 1",
+        "why": {
+          "hy": "Սա բաց է թողնում CSV ֆայլի սկզբի տողերը։",
+          "ru": "Это пропускает строки в начале CSV-файла.",
+          "en": "This skips lines at the start of a CSV file."
+        }
+      },
+      {
+        "text": "PARSE_HEADER = TRUE",
+        "why": {
+          "hy": "Սա սյունակների անունները վերցնում է CSV ֆայլի առաջին տողից։",
+          "ru": "Это берёт имена столбцов из первой строки CSV-файла.",
+          "en": "This takes column names from the first line of a CSV file."
+        }
+      },
+      {
+        "text": "STRIP_OUTER_ARRAY = TRUE",
+        "correct": true,
+        "why": {
+          "hy": "Այն հանում է արտաքին փակագծերը, և ամեն տարր բեռնվում է առանձին տողով։",
+          "ru": "Он убирает внешние скобки, и каждый элемент загружается отдельной строкой.",
+          "en": "It removes the outer brackets, and each element is loaded as its own row."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-08",
+    "ref": "3.1.1#sizes",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare",
+    "text": {
+      "hy": "Ամեն գիշեր բեռնվում է 40 GB-անոց մեկ gzip ֆայլ, և դա շատ երկար է տևում։ Ո՞ր փոփոխությունն է ամենաօգտակարը։",
+      "ru": "Каждую ночь загружается один файл gzip на 40 GB, и это слишком долго. Какое изменение полезнее всего?",
+      "en": "Every night one 40 GB gzip file is loaded, and it takes too long. Which change is the most useful?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բաժանել 100–250 MB-անոց ֆայլերի",
+          "ru": "Разделить его на файлы по 100–250 MB",
+          "en": "Split it into files of 100–250 MB"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդ դեպքում warehouse-ի սերվերները միաժամանակ շատ ֆայլեր կբեռնեն։",
+          "ru": "Тогда серверы warehouse будут загружать много файлов одновременно.",
+          "en": "Then the servers of the warehouse load many files at the same time."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերցնել երկու չափ ավելի մեծ warehouse",
+          "ru": "Взять warehouse на два размера больше",
+          "en": "Use a warehouse two sizes larger"
+        },
+        "why": {
+          "hy": "Մեկ սեղմված ֆայլը սերվերների միջև չի բաժանվում։ Միայն ավելի շատ կվճարես։",
+          "ru": "Один сжатый файл не делится между серверами. Вы только заплатите больше.",
+          "en": "One compressed file can’t be divided between servers. You would only pay more."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միացնել multi-cluster warehouse",
+          "ru": "Включить multi-cluster warehouse",
+          "en": "Turn on a multi-cluster warehouse"
+        },
+        "why": {
+          "hy": "Այն օգնում է, երբ շատ հարցումներ հերթի մեջ են։ Այստեղ հարցումը մեկն է։",
+          "ru": "Он помогает, когда много запросов ждут в очереди. Здесь запрос один.",
+          "en": "It helps when many queries wait in a queue. Here there is one query."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելացնել FORCE = TRUE",
+          "ru": "Добавить FORCE = TRUE",
+          "en": "Add FORCE = TRUE"
+        },
+        "why": {
+          "hy": "Այս կարգավորումը ֆայլերը նորից է բեռնում։ Արագության վրա չի ազդում։",
+          "ru": "Этот параметр загружает файлы повторно. На скорость он не влияет.",
+          "en": "This option loads files again. It does not affect speed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-09",
+    "ref": "3.1.2#files",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-considerations-load",
+    "text": {
+      "hy": "Stage-ում երկու միլիոն ֆայլ կա։ Պետք է բեռնել դրանցից 12-ը, և դու գիտես անունները։ Սովորաբար ո՞ր ձևն է ամենաարագը։",
+      "ru": "В stage два миллиона файлов. Нужно загрузить 12 из них, и вы знаете их имена. Какой способ обычно самый быстрый?",
+      "en": "A stage contains two million files. You need to load 12 of them, and you know their names. Which way is usually the fastest?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "PATTERN՝ regular expression-ով",
+          "ru": "PATTERN с регулярным выражением",
+          "en": "PATTERN with a regular expression"
+        },
+        "why": {
+          "hy": "Snowflake-ը պիտի անունների հսկա ցանկը համեմատի ձևանմուշի հետ։ Սովորաբար սա ամենադանդաղ ձևն է։",
+          "ru": "Snowflake придётся сравнить с шаблоном огромный список имён. Обычно это самый медленный способ.",
+          "en": "Snowflake has to compare a huge list of names with the pattern. This is usually the slowest way."
+        }
+      },
+      {
+        "text": {
+          "hy": "FILES՝ անունների ցանկով",
+          "ru": "FILES со списком имён",
+          "en": "FILES with a list of names"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowflake-ն ուղիղ դիմում է այդ ֆայլերին։ Ցանկում կարող է լինել մինչև 1000 անուն։",
+          "ru": "Snowflake сразу обращается к этим файлам. В списке может быть до 1000 имён.",
+          "en": "Snowflake goes straight to these files. The list can have up to 1,000 names."
+        }
+      },
+      {
+        "text": {
+          "hy": "WHERE METADATA$FILENAME IN (…)",
+          "ru": "WHERE METADATA$FILENAME IN (…)",
+          "en": "WHERE METADATA$FILENAME IN (…)"
+        },
+        "why": {
+          "hy": "COPY INTO-ի մեջ գրված հարցումում WHERE-ն արգելված է։",
+          "ru": "WHERE в запросе внутри COPY INTO запрещён.",
+          "en": "WHERE is not allowed in a query inside COPY INTO."
+        }
+      },
+      {
+        "text": {
+          "hy": "SIZE_LIMIT՝ ֆայլերի ընդհանուր չափով",
+          "ru": "SIZE_LIMIT с общим размером файлов",
+          "en": "SIZE_LIMIT with the total size of the files"
+        },
+        "why": {
+          "hy": "Այն սահմանափակում է բեռնման ծավալը, բայց կոնկրետ ֆայլեր չի ընտրում։",
+          "ru": "Он ограничивает объём загрузки, но не выбирает конкретные файлы.",
+          "en": "It limits the volume of the load but does not choose particular files."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-10",
+    "ref": "3.1.2#errors",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
+    "text": {
+      "hy": "ON_ERROR-ի ո՞ր արժեքն է Snowpipe-ն օգտագործում լռելյայն։",
+      "ru": "Какое значение ON_ERROR использует Snowpipe по умолчанию?",
+      "en": "Which ON_ERROR value does Snowpipe use by default?"
+    },
+    "options": [
+      {
+        "text": "ABORT_STATEMENT",
+        "why": {
+          "hy": "Սա սովորական COPY INTO-ի լռելյայն արժեքն է։",
+          "ru": "Это значение по умолчанию для обычного COPY INTO.",
+          "en": "This is the default for an ordinary COPY INTO."
+        }
+      },
+      {
+        "text": "CONTINUE",
+        "why": {
+          "hy": "Այն կարելի է նշել, բայց ոչ մի տեղ լռելյայն չէ։",
+          "ru": "Его можно задать, но по умолчанию оно нигде не используется.",
+          "en": "You can set it, but it is not a default anywhere."
+        }
+      },
+      {
+        "text": "SKIP_FILE",
+        "correct": true,
+        "why": {
+          "hy": "Սխալ ունեցող ֆայլը բաց է թողնվում, իսկ մյուսները շարունակում են բեռնվել։",
+          "ru": "Файл с ошибкой пропускается, а остальные продолжают загружаться.",
+          "en": "A file with an error is skipped, and the other files keep loading."
+        }
+      },
+      {
+        "text": "RETURN_ERRORS",
+        "why": {
+          "hy": "Սա VALIDATION_MODE-ի արժեք է, ոչ թե ON_ERROR-ի։",
+          "ru": "Это значение VALIDATION_MODE, а не ON_ERROR.",
+          "en": "This is a value of VALIDATION_MODE, not of ON_ERROR."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-11",
+    "ref": "3.1.2#errors",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
+    "text": {
+      "hy": "Առանց ON_ERROR-ի COPY INTO-ն տասը ֆայլ է բեռնում դատարկ աղյուսակի մեջ։ Իններորդ ֆայլում մեկ սխալ տող կա։ Ի՞նչ կլինի աղյուսակում։",
+      "ru": "COPY INTO без ON_ERROR загружает десять файлов в пустую таблицу. В девятом файле одна плохая строка. Что окажется в таблице?",
+      "en": "COPY INTO without ON_ERROR loads ten files into an empty table. One row in the ninth file is bad. What will be in the table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Առաջին ութ ֆայլի տողերը",
+          "ru": "Строки первых восьми файлов",
+          "en": "The rows of the first eight files"
+        },
+        "why": {
+          "hy": "Բեռնումը մեկ transaction է, ուստի դրանից ոչինչ չի մնա։",
+          "ru": "Загрузка — это одна транзакция, поэтому от неё ничего не останется.",
+          "en": "The load is one transaction, so nothing from it remains."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ինը ֆայլի տողերը",
+          "ru": "Строки девяти файлов",
+          "en": "The rows of nine files"
+        },
+        "why": {
+          "hy": "Սա SKIP_FILE-ի արդյունքն է։",
+          "ru": "Это результат SKIP_FILE.",
+          "en": "This is the result of SKIP_FILE."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բոլոր տողերը, բացի սխալից",
+          "ru": "Все строки, кроме плохой",
+          "en": "All rows except the bad one"
+        },
+        "why": {
+          "hy": "Սա CONTINUE-ի արդյունքն է։",
+          "ru": "Это результат CONTINUE.",
+          "en": "This is the result of CONTINUE."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ",
+          "ru": "Ничего",
+          "en": "Nothing"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն ON_ERROR-ը ABORT_STATEMENT է. մեկ սխալը չեղարկում է ամբողջ բեռնումը։",
+          "ru": "По умолчанию ON_ERROR равен ABORT_STATEMENT: одна ошибка отменяет всю загрузку.",
+          "en": "By default ON_ERROR is ABORT_STATEMENT: one error cancels the whole load."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-12",
+    "ref": "3.1.2#errors",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
+    "text": {
+      "hy": "Միակ ֆայլն ունի 200 տող, որոնցից 10-ը սխալ են։ ON_ERROR-ի ո՞ր երկու արժեքի դեպքում ճիշտ տողերը կբեռնվեն։",
+      "ru": "В единственном файле 200 строк, 10 из них плохие. При каких двух значениях ON_ERROR хорошие строки загрузятся?",
+      "en": "The only file has 200 rows, and 10 of them are bad. With which two ON_ERROR values will the good rows be loaded?"
+    },
+    "options": [
+      {
+        "text": "'SKIP_FILE_5%'",
+        "correct": true,
+        "why": {
+          "hy": "200-ից 10-ը ճիշտ 5% է։ Ֆայլը բաց է թողնվում միայն 5%-ից ավելիի դեպքում։",
+          "ru": "10 из 200 — это ровно 5%. Файл пропускается, только если их больше 5%.",
+          "en": "10 of 200 is exactly 5%. The file is skipped only when there is more than 5%."
+        }
+      },
+      {
+        "text": "SKIP_FILE_10",
+        "why": {
+          "hy": "Թիվը գործում է «հավասար կամ ավելի» դեպքում, ուստի 10 սխալ տողը բավական է ֆայլը բաց թողնելու համար։",
+          "ru": "Число срабатывает при «равно или больше», поэтому 10 плохих строк хватит, чтобы пропустить файл.",
+          "en": "A number works from \"equal to or more\", so 10 bad rows are enough to skip the file."
+        }
+      },
+      {
+        "text": "SKIP_FILE",
+        "why": {
+          "hy": "Ֆայլը բաց թողնելու համար մեկ սխալն էլ է բավական։",
+          "ru": "Чтобы пропустить файл, хватит одной ошибки.",
+          "en": "One error is enough to skip the file."
+        }
+      },
+      {
+        "text": "CONTINUE",
+        "correct": true,
+        "why": {
+          "hy": "Այն միշտ բեռնում է ճիշտ տողերը, որքան էլ սխալ լինի։",
+          "ru": "Он всегда загружает хорошие строки, сколько бы ни было ошибок.",
+          "en": "It always loads the good rows, whatever the number of errors."
+        }
+      },
+      {
+        "text": "ABORT_STATEMENT",
+        "why": {
+          "hy": "Առաջին իսկ սխալը կչեղարկի ամբողջ բեռնումը։",
+          "ru": "Первая же ошибка отменит всю загрузку.",
+          "en": "The first error cancels the whole load."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-13",
+    "ref": "3.1.2#repeat",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
+    "text": {
+      "hy": "prices.csv ֆայլը բեռնվել է մեկ շաբաթ առաջ։ Այսօր stage են դրել նույն անունով ուղղված տարբերակը և կատարել նույն COPY INTO-ն։ Ի՞նչ կլինի։",
+      "ru": "Файл prices.csv загрузили неделю назад. Сегодня в stage положили исправленную версию с тем же именем и запустили тот же COPY INTO. Что произойдёт?",
+      "en": "The file prices.csv was loaded a week ago. Today a corrected version with the same name was uploaded, and the same COPY INTO was run. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆայլը կբեռնվի, իսկ հին տողերը կմնան աղյուսակում",
+          "ru": "Файл загрузится, а старые строки останутся в таблице",
+          "en": "The file is loaded, and the old rows stay in the table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պարունակությունը փոխվել է, ուստի Snowflake-ի համար սա նոր ֆայլ է։ COPY INTO-ն միայն տողեր է ավելացնում։",
+          "ru": "Содержимое изменилось, поэтому для Snowflake это новый файл. COPY INTO только добавляет строки.",
+          "en": "The content changed, so for Snowflake it is a new file. COPY INTO only adds rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլը բաց կթողնվի, որովհետև անունն արդեն metadata-ում է",
+          "ru": "Файл будет пропущен: его имя уже есть в метаданных",
+          "en": "The file is skipped, because its name is already in the metadata"
+        },
+        "why": {
+          "hy": "Snowflake-ը համեմատում է ոչ միայն անունը, այլև ստուգիչ գումարը։",
+          "ru": "Snowflake сравнивает не только имя, но и контрольную сумму.",
+          "en": "Snowflake compares not only the name but also the checksum."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր տողերը կփոխարինեն հներին",
+          "ru": "Новые строки заменят старые",
+          "en": "The new rows replace the old ones"
+        },
+        "why": {
+          "hy": "COPY INTO-ն տողեր չի թարմացնում և չի ջնջում։ Դրա համար պետք է MERGE։",
+          "ru": "COPY INTO не обновляет и не удаляет строки. Для этого нужен MERGE.",
+          "en": "COPY INTO does not update or delete rows. For that you need MERGE."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հրամանը սխալ կտա կրկնվող ֆայլի մասին",
+          "ru": "Команда завершится ошибкой о повторном файле",
+          "en": "The command fails with a duplicate file error"
+        },
+        "why": {
+          "hy": "Այդպիսի ստուգում չկա։ Ֆայլը կա՛մ բաց է թողնվում, կա՛մ բեռնվում։",
+          "ru": "Такой проверки нет. Файл либо пропускается, либо загружается.",
+          "en": "There is no such check. A file is either skipped or loaded."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-14",
+    "ref": "3.1.2#repeat",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/delete",
+    "text": {
+      "hy": "Երեկ բեռնվել է 500 տող ունեցող ֆայլ։ Հետո բոլոր տողերը ջնջել են DELETE-ով և նորից կատարել նույն COPY INTO-ն։ Քանի՞ տող կա աղյուսակում։",
+      "ru": "Вчера загрузили файл из 500 строк. Потом все строки удалили через DELETE и снова запустили тот же COPY INTO. Сколько строк в таблице?",
+      "en": "A file with 500 rows was loaded yesterday. Then all rows were removed with DELETE, and the same COPY INTO was run again. How many rows are in the table?"
+    },
+    "options": [
+      {
+        "text": "500",
+        "why": {
+          "hy": "Այդպես կլիներ TRUNCATE-ից հետո, որովհետև այն ջնջում է նաև բեռնման metadata-ն։",
+          "ru": "Так было бы после TRUNCATE: он удаляет и метаданные загрузки.",
+          "en": "This would be the result after TRUNCATE, which also deletes the load metadata."
+        }
+      },
+      {
+        "text": "1000",
+        "why": {
+          "hy": "DELETE-ը ջնջել է հին տողերը, ուստի դրանք երկու անգամ չեն հաշվվի։",
+          "ru": "DELETE удалил старые строки, поэтому дважды они не посчитаются.",
+          "en": "DELETE removed the old rows, so they can’t be counted twice."
+        }
+      },
+      {
+        "text": "0",
+        "correct": true,
+        "why": {
+          "hy": "DELETE-ը պահում է բեռնման metadata-ն։ Ֆայլը համարվում է բեռնված և բաց է թողնվում։",
+          "ru": "DELETE сохраняет метаданные загрузки. Файл считается загруженным и пропускается.",
+          "en": "DELETE keeps the load metadata. The file is considered loaded and is skipped."
+        }
+      },
+      {
+        "text": "1",
+        "why": {
+          "hy": "COPY INTO-ն որպես արդյունք հաղորդագրություն է վերադարձնում, բայց աղյուսակի մեջ այն չի գրում։",
+          "ru": "COPY INTO возвращает сообщение как результат, но в таблицу его не пишет.",
+          "en": "COPY INTO returns a message as its result, but it does not write it to the table."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-15",
+    "ref": "3.1.2#repeat",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-considerations-load",
+    "text": {
+      "hy": "Մի քանի հին ֆայլ բաց է թողնվում, որովհետև դրանց բեռնման վիճակն արդեն հայտնի չէ։ Պետք է բեռնել դրանք, բայց նորից չբեռնել այն ֆայլերը, որոնց բեռնված լինելը հայտնի է։ Ի՞նչ ավելացնել COPY INTO-ին։",
+      "ru": "Часть старых файлов пропускается, потому что статус их загрузки уже неизвестен. Нужно загрузить их, но не загружать повторно те, о которых известно, что они загружены. Что добавить в COPY INTO?",
+      "en": "Some old files are skipped because their load status is no longer known. You want to load them without loading again the files that are known to be loaded. What do you add to COPY INTO?"
+    },
+    "options": [
+      {
+        "text": "FORCE = TRUE",
+        "why": {
+          "hy": "Այն անտեսում է metadata-ն և ամեն ինչ նորից բեռնում, նաև հայտնի ֆայլերը։",
+          "ru": "Он игнорирует метаданные и загружает всё заново, в том числе известные файлы.",
+          "en": "It ignores the metadata and loads everything again, including known files."
+        }
+      },
+      {
+        "text": "LOAD_UNCERTAIN_FILES = TRUE",
+        "correct": true,
+        "why": {
+          "hy": "Այն բեռնում է անհայտ վիճակով ֆայլերը, իսկ մյուսների համար շարունակում է նայել metadata-ն։",
+          "ru": "Он загружает файлы с неизвестным статусом, а для остальных по-прежнему смотрит в метаданные.",
+          "en": "It loads files with an unknown status and still uses the metadata for the rest."
+        }
+      },
+      {
+        "text": "ON_ERROR = CONTINUE",
+        "why": {
+          "hy": "Սա վերաբերում է ֆայլի ներսի սխալ տողերին, ոչ թե ֆայլի վիճակին։",
+          "ru": "Это касается плохих строк внутри файлов, а не статуса файлов.",
+          "en": "This concerns bad rows inside files, not the status of files."
+        }
+      },
+      {
+        "text": "PURGE = TRUE",
+        "why": {
+          "hy": "Այն բեռնումից հետո ջնջում է ֆայլերը stage-ից։",
+          "ru": "Он удаляет файлы из stage после загрузки.",
+          "en": "It deletes files from the stage after loading."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-16",
+    "ref": "3.1.2#options",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
+    "text": {
+      "hy": "Հաջող բեռնումից հետո ֆայլերը պետք է ավտոմատ ջնջվեն stage-ից։ COPY INTO-ի ո՞ր կարգավորումն է դա անում։",
+      "ru": "После успешной загрузки файлы должны автоматически удаляться из stage. Какой параметр COPY INTO это делает?",
+      "en": "After a successful load, the files must be deleted from the stage automatically. Which COPY INTO option does this?"
+    },
+    "options": [
+      {
+        "text": "OVERWRITE = TRUE",
+        "why": {
+          "hy": "Այս կարգավորումն արտահանման համար է. փոխարինում է նույն անունով ֆայլերը։",
+          "ru": "Этот параметр нужен при выгрузке: он заменяет файлы с тем же именем.",
+          "en": "This option is used for unloading: it replaces files with the same name."
+        }
+      },
+      {
+        "text": "TRUNCATECOLUMNS = TRUE",
+        "why": {
+          "hy": "Այն կտրում է սյունակի թույլատրած չափից երկար տեքստերը։",
+          "ru": "Он обрезает строки, которые длиннее, чем допускает столбец.",
+          "en": "It cuts strings that are longer than the column allows."
+        }
+      },
+      {
+        "text": "FORCE = TRUE",
+        "why": {
+          "hy": "Այն ֆայլերը նորից է բեռնում, նույնիսկ եթե արդեն բեռնված են։",
+          "ru": "Он загружает файлы снова, даже если они уже загружены.",
+          "en": "It loads files again, even if they are already loaded."
+        }
+      },
+      {
+        "text": "PURGE = TRUE",
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն անջատված է։ Եթե ֆայլը չհաջողվի ջնջել, սխալի հաղորդագրություն չի լինի։",
+          "ru": "По умолчанию он выключен. Если файл не удалось удалить, сообщения об ошибке не будет.",
+          "en": "It is off by default. If a file can’t be deleted, there is no error message."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-17",
+    "ref": "3.1.2#transform",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-transform",
+    "text": {
+      "hy": "Ո՞ր երկու բանը կարող է անել COPY INTO orders FROM (SELECT …)-ի ներսի հարցումը։",
+      "ru": "Какие две вещи может делать запрос внутри COPY INTO orders FROM (SELECT …)?",
+      "en": "Which two things can a query inside COPY INTO orders FROM (SELECT …) do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Թողնել միայն WHERE-ի պայմանին համապատասխանող տողերը",
+          "ru": "Оставить только строки, подходящие под условие WHERE",
+          "en": "Keep only the rows that match a condition in WHERE"
+        },
+        "why": {
+          "hy": "Բեռնելիս WHERE-ով զտել չի կարելի։",
+          "ru": "Фильтрация через WHERE при загрузке не поддерживается.",
+          "en": "Filtering with WHERE is not supported during loading."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արժեքը դարձնել ուրիշ տիպի",
+          "ru": "Привести значение к другому типу",
+          "en": "Convert a value to another type"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Օրինակ՝ $3::NUMBER(10,2)։",
+          "ru": "Например, $3::NUMBER(10,2).",
+          "en": "For example, $3::NUMBER(10,2)."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սկզբնական ֆայլի անունը պահել սյունակում",
+          "ru": "Сохранить имя исходного файла в столбце",
+          "en": "Save the name of the source file in a column"
+        },
+        "correct": true,
+        "why": {
+          "hy": "METADATA$FILENAME-ն ամեն տողի համար տալիս է ֆայլի անունը։",
+          "ru": "METADATA$FILENAME даёт имя файла для каждой строки.",
+          "en": "METADATA$FILENAME gives the name of the file for each row."
+        }
+      },
+      {
+        "text": {
+          "hy": "JOIN-ով ավելացնել հաճախորդի անունը",
+          "ru": "Добавить имя клиента через JOIN",
+          "en": "Add the customer’s name with JOIN"
+        },
+        "why": {
+          "hy": "JOIN-ն այստեղ չի աջակցվում։ Նախ բեռնիր տվյալները, հետո միացրու։",
+          "ru": "JOIN здесь не поддерживается. Сначала загрузите данные, а соединяйте потом.",
+          "en": "JOIN is not supported here. Load the data first and join it later."
+        }
+      },
+      {
+        "text": {
+          "hy": "GROUP BY-ով գումարները հավաքել ըստ օրերի",
+          "ru": "Сложить суммы по дням через GROUP BY",
+          "en": "Sum the amounts by day with GROUP BY"
+        },
+        "why": {
+          "hy": "Ագրեգացումն այստեղ չի աջակցվում։ Դա արա բեռնումից հետո։",
+          "ru": "Агрегация здесь не поддерживается. Делайте её после загрузки.",
+          "en": "Aggregation is not supported here. Do it after loading."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-18",
+    "ref": "3.1.2#transform",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-schema-evolution",
+    "text": {
+      "hy": "Մատակարարի Parquet ֆայլերում մեկ-մեկ նոր սյունակներ են հայտնվում։ Աղյուսակը բեռնելիս պետք է ինքը դրանք ավելացնի։ Ի՞նչ է պետք, բացի համապատասխան իրավունքից։",
+      "ru": "В Parquet-файлах поставщика время от времени появляются новые столбцы. Таблица должна сама добавлять их при загрузке. Что нужно, кроме подходящей привилегии?",
+      "en": "New columns appear in the supplier’s Parquet files from time to time. The table should add them by itself during loading. What do you need besides the right privilege?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "ON_ERROR = CONTINUE՝ COPY INTO-ում",
+          "ru": "ON_ERROR = CONTINUE в COPY INTO",
+          "en": "ON_ERROR = CONTINUE in COPY INTO"
+        },
+        "why": {
+          "hy": "Այն բաց է թողնում սխալ տողերը, բայց աղյուսակը չի փոխում։",
+          "ru": "Он пропускает плохие строки, но таблицу не меняет.",
+          "en": "It skips bad rows but never changes the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "VALIDATION_MODE = RETURN_ERRORS՝ COPY INTO-ում",
+          "ru": "VALIDATION_MODE = RETURN_ERRORS в COPY INTO",
+          "en": "VALIDATION_MODE = RETURN_ERRORS in COPY INTO"
+        },
+        "why": {
+          "hy": "Սա միայն ստուգում է ֆայլերը և ոչինչ չի բեռնում։",
+          "ru": "Это только проверяет файлы и ничего не загружает.",
+          "en": "This only checks the files and loads nothing."
+        }
+      },
+      {
+        "text": {
+          "hy": "SELECT $1, $2 հարցում COPY INTO-ի մեջ",
+          "ru": "Запрос SELECT $1, $2 внутри COPY INTO",
+          "en": "A query with SELECT $1, $2 in COPY INTO"
+        },
+        "why": {
+          "hy": "Այդպիսի հարցման սյունակների ցանկը ֆիքսված է, և այն MATCH_BY_COLUMN_NAME-ի հետ չի աշխատում։",
+          "ru": "В таком запросе список столбцов фиксирован, и он несовместим с MATCH_BY_COLUMN_NAME.",
+          "en": "Such a query has a fixed list of columns, and it can’t be used with MATCH_BY_COLUMN_NAME."
+        }
+      },
+      {
+        "text": {
+          "hy": "ENABLE_SCHEMA_EVOLUTION = TRUE՝ աղյուսակի վրա, և MATCH_BY_COLUMN_NAME՝ COPY INTO-ում",
+          "ru": "ENABLE_SCHEMA_EVOLUTION = TRUE у таблицы и MATCH_BY_COLUMN_NAME в COPY INTO",
+          "en": "ENABLE_SCHEMA_EVOLUTION = TRUE on the table and MATCH_BY_COLUMN_NAME in COPY INTO"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Առաջինը թույլ է տալիս աղյուսակին փոխվել, երկրորդը սյունակները համապատասխանեցնում է անունով։",
+          "ru": "Первое разрешает таблице меняться, второе сопоставляет столбцы по имени.",
+          "en": "The first allows the table to change, and the second matches columns by name."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-19",
+    "ref": "3.1.2#check",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
+    "text": {
+      "hy": "Պետք է stage-ի ֆայլերի սխալները գտնել, քանի դեռ ոչինչ չի բեռնվել։ Ի՞նչ օգտագործել։",
+      "ru": "Нужно найти ошибки в файлах из stage до того, как что-либо загрузится. Что использовать?",
+      "en": "You want to find the errors in staged files before anything is loaded. What do you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "COPY INTO՝ VALIDATION_MODE = RETURN_ERRORS-ով",
+          "ru": "COPY INTO с VALIDATION_MODE = RETURN_ERRORS",
+          "en": "COPY INTO with VALIDATION_MODE = RETURN_ERRORS"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն կարդում է ֆայլերը և վերադարձնում սխալները, իսկ աղյուսակը չի փոխվում։",
+          "ru": "Он читает файлы и возвращает ошибки, а таблица не меняется.",
+          "en": "It reads the files and returns the errors, and the table does not change."
+        }
+      },
+      {
+        "text": {
+          "hy": "COPY INTO՝ ON_ERROR = CONTINUE-ով",
+          "ru": "COPY INTO с ON_ERROR = CONTINUE",
+          "en": "COPY INTO with ON_ERROR = CONTINUE"
+        },
+        "why": {
+          "hy": "Այն անմիջապես կբեռնի ճիշտ տողերը։",
+          "ru": "Он сразу загрузит хорошие строки.",
+          "en": "It loads the good rows right away."
+        }
+      },
+      {
+        "text": {
+          "hy": "VALIDATE ֆունկցիան",
+          "ru": "Функцию VALIDATE",
+          "en": "The VALIDATE function"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս արդեն կատարված բեռնման սխալները։",
+          "ru": "Она показывает ошибки уже выполненной загрузки.",
+          "en": "It shows the errors of a load that has already run."
+        }
+      },
+      {
+        "text": {
+          "hy": "LIST հրամանը",
+          "ru": "Команду LIST",
+          "en": "The LIST command"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս ֆայլերի անուններն ու չափերը, բայց պարունակությունը չի կարդում։",
+          "ru": "Она показывает имена и размеры файлов, но не читает их содержимое.",
+          "en": "It shows the names and sizes of files but does not read their content."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-20",
+    "ref": "3.1.2#check",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/validate",
+    "text": {
+      "hy": "ON_ERROR = CONTINUE-ով բեռնումն ավարտվել է, բայց արդյունքում երևում է ամեն ֆայլի միայն առաջին սխալը։ Ինչպե՞ս տեսնել այդ բեռնման բոլոր սխալները։",
+      "ru": "Загрузка с ON_ERROR = CONTINUE завершилась, но в её результате видна только первая ошибка каждого файла. Как увидеть все ошибки этой загрузки?",
+      "en": "A load with ON_ERROR = CONTINUE has finished, and its result shows only the first error of each file. How do you see all errors of this load?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցում անել COPY_HISTORY ֆունկցիային",
+          "ru": "Запросить функцию COPY_HISTORY",
+          "en": "Query the COPY_HISTORY function"
+        },
+        "why": {
+          "hy": "Այն նույնպես ցույց է տալիս ամեն ֆայլի միայն առաջին սխալը։",
+          "ru": "Она тоже показывает только первую ошибку каждого файла.",
+          "en": "It also shows only the first error of each file."
+        }
+      },
+      {
+        "text": {
+          "hy": "LIST կատարել stage-ի վրա",
+          "ru": "Выполнить LIST для stage",
+          "en": "Run LIST on the stage"
+        },
+        "why": {
+          "hy": "LIST-ը բեռնումների ու սխալների մասին ոչինչ չգիտի։",
+          "ru": "LIST ничего не знает о загрузках и ошибках.",
+          "en": "LIST knows nothing about loads and errors."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանչել VALIDATE-ը՝ նշելով այդ բեռնման հարցման ID-ն",
+          "ru": "Вызвать VALIDATE с ID запроса этой загрузки",
+          "en": "Call VALIDATE with the query ID of the load"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Session-ի վերջին բեռնման համար կարելի է գրել JOB_ID => '_last'։",
+          "ru": "Для последней загрузки в сессии можно написать JOB_ID => '_last'.",
+          "en": "For the last load in the session you can write JOB_ID => '_last'."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նույն COPY INTO-ն նորից կատարել FORCE = TRUE-ով",
+          "ru": "Запустить тот же COPY INTO ещё раз с FORCE = TRUE",
+          "en": "Run the same COPY INTO again with FORCE = TRUE"
+        },
+        "why": {
+          "hy": "Այն ցույց կտա նույն կարճ արդյունքը և ճիշտ տողերը երկրորդ անգամ կավելացնի։",
+          "ru": "Он покажет тот же краткий результат и добавит хорошие строки ещё раз.",
+          "en": "It shows the same short result and adds the good rows a second time."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-21",
+    "ref": "3.1.2#check",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/copy_history",
+    "text": {
+      "hy": "Պետք է վերջին վեց ամսում բեռնված ֆայլերի ցանկը՝ թե՛ COPY INTO-ով, թե՛ Snowpipe-ով բեռնվածների։ Որտեղի՞ց վերցնել։",
+      "ru": "Нужен список файлов, загруженных за последние полгода, и через COPY INTO, и через Snowpipe. Где его взять?",
+      "en": "You need a list of files loaded over the last six months, both with COPY INTO and with Snowpipe. Where do you find it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "COPY_HISTORY table function-ը",
+          "ru": "Табличная функция COPY_HISTORY",
+          "en": "The COPY_HISTORY table function"
+        },
+        "why": {
+          "hy": "Այն ներառում է Snowpipe-ը, բայց միայն վերջին 14 օրվա համար։",
+          "ru": "Она учитывает Snowpipe, но хранит только последние 14 дней.",
+          "en": "It includes Snowpipe, but covers only the last 14 days."
+        }
+      },
+      {
+        "text": {
+          "hy": "ACCOUNT_USAGE-ի LOAD_HISTORY view-ն",
+          "ru": "Представление LOAD_HISTORY в ACCOUNT_USAGE",
+          "en": "The LOAD_HISTORY view in ACCOUNT_USAGE"
+        },
+        "why": {
+          "hy": "Այն պահում է 365 օր, բայց առանց Snowpipe-ի։",
+          "ru": "Оно хранит 365 дней, но без Snowpipe.",
+          "en": "It covers 365 days, but without Snowpipe."
+        }
+      },
+      {
+        "text": {
+          "hy": "VALIDATE ֆունկցիան",
+          "ru": "Функция VALIDATE",
+          "en": "The VALIDATE function"
+        },
+        "why": {
+          "hy": "Այն վերադարձնում է մեկ բեռնման սխալները, ոչ թե ֆայլերի ցանկ։",
+          "ru": "Она возвращает ошибки одной загрузки, а не список файлов.",
+          "en": "It returns the errors of one load, not a list of files."
+        }
+      },
+      {
+        "text": {
+          "hy": "ACCOUNT_USAGE-ի COPY_HISTORY view-ն",
+          "ru": "Представление COPY_HISTORY в ACCOUNT_USAGE",
+          "en": "The COPY_HISTORY view in ACCOUNT_USAGE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն պահում է 365 օր և ներառում է բեռնման երկու ձևն էլ։",
+          "ru": "Оно хранит 365 дней и учитывает оба способа загрузки.",
+          "en": "It covers 365 days and includes both ways of loading."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-22",
+    "ref": "3.1.3#what",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-dirtables",
+    "text": {
+      "hy": "Ի՞նչ կվերադարձնի SELECT * FROM DIRECTORY(@docs_stage)-ը։",
+      "ru": "Что вернёт SELECT * FROM DIRECTORY(@docs_stage)?",
+      "en": "What does SELECT * FROM DIRECTORY(@docs_stage) return?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆայլերի ներսի տողերը",
+          "ru": "Строки внутри файлов",
+          "en": "The rows inside the files"
+        },
+        "why": {
+          "hy": "Դրա համար դիմում են հենց stage-ին՝ SELECT $1 FROM @docs_stage։",
+          "ru": "Для этого обращаются к самому stage: SELECT $1 FROM @docs_stage.",
+          "en": "For that you query the stage itself: SELECT $1 FROM @docs_stage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն ֆայլի համար մեկ տող՝ ճանապարհ, չափ, փոփոխության ժամանակ և հղում",
+          "ru": "По строке на файл: путь, размер, время изменения и ссылка",
+          "en": "One row per file: path, size, time of change and link"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Directory table-ը stage-ի ֆայլերի կատալոգն է։",
+          "ru": "Directory table — это каталог файлов в stage.",
+          "en": "A directory table is a catalog of the files in a stage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Schema-ի բոլոր stage-երի ցանկը",
+          "ru": "Список всех stages в схеме",
+          "en": "The list of all stages in the schema"
+        },
+        "why": {
+          "hy": "Դա անում է SHOW STAGES-ը։",
+          "ru": "Это делает SHOW STAGES.",
+          "en": "SHOW STAGES does that."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այս stage-ից արված բեռնումների պատմությունը",
+          "ru": "Историю загрузок из этого stage",
+          "en": "The history of loads from this stage"
+        },
+        "why": {
+          "hy": "Բեռնումների պատմությունը COPY_HISTORY-ում է։",
+          "ru": "История загрузок — в COPY_HISTORY.",
+          "en": "Load history is in COPY_HISTORY."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-23",
+    "ref": "3.1.3#refresh",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-dirtables-manage",
+    "text": {
+      "hy": "Directory table ունեցող internal stage PDF են վերբեռնել։ LIST-ը ֆայլը ցույց է տալիս, իսկ DIRECTORY(@docs_stage)-ի հարցումը՝ ոչ։ Ավտոմատ թարմացումն անջատված է։ Ի՞նչ կատարել։",
+      "ru": "В internal stage с directory table отправили PDF. LIST показывает файл, а запрос к DIRECTORY(@docs_stage) — нет. Автоматическое обновление выключено. Что выполнить?",
+      "en": "A PDF was uploaded to an internal stage with a directory table. LIST shows the file, but a query to DIRECTORY(@docs_stage) does not. Automatic refresh is off. What do you run?"
+    },
+    "options": [
+      {
+        "text": "CREATE OR REPLACE STAGE docs_stage;",
+        "why": {
+          "hy": "Սա կջնջի հին stage-ը՝ իր directory table-ի հետ։",
+          "ru": "Это удалит старый stage вместе с его directory table.",
+          "en": "This drops the old stage together with its directory table."
+        }
+      },
+      {
+        "text": "COPY INTO docs FROM @docs_stage;",
+        "why": {
+          "hy": "PDF-ը որպես տողեր չի բեռնվի, և ցանկն էլ դրանից չի թարմանա։",
+          "ru": "PDF нельзя загрузить как строки, да и список это не обновит.",
+          "en": "A PDF can’t be loaded as rows, and this would not refresh the list anyway."
+        }
+      },
+      {
+        "text": "ALTER STAGE docs_stage REFRESH;",
+        "correct": true,
+        "why": {
+          "hy": "Հրամանը ցանկը համեմատում է stage-ի ֆայլերի հետ և ավելացնում նորերը։",
+          "ru": "Команда сверяет список с файлами в stage и добавляет новые.",
+          "en": "It compares the list with the files in the stage and adds the new ones."
+        }
+      },
+      {
+        "text": "GRANT READ ON STAGE docs_stage TO ROLE analyst;",
+        "why": {
+          "hy": "LIST-ն արդեն աշխատում է, ուրեմն խնդիրը stage-ի հասանելիությունը չէ։",
+          "ru": "LIST уже работает, значит, дело не в доступе к stage.",
+          "en": "LIST already works, so access to the stage is not the problem."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-24",
+    "ref": "3.1.3#encryption",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-stage",
+    "text": {
+      "hy": "Ընկերությունն օգտագործում է Tri-Secret Secure։ Գաղտնագրման ո՞ր տեսակը պետք է ունենան նրա internal stage-երը։",
+      "ru": "Компания использует Tri-Secret Secure. Какой тип шифрования должен быть у её internal stages?",
+      "en": "A company uses Tri-Secret Secure. Which encryption type must its internal stages have?"
+    },
+    "options": [
+      {
+        "text": "SNOWFLAKE_FULL",
+        "correct": true,
+        "why": {
+          "hy": "Սա նաև լռելյայն տեսակն է։ Ֆայլերը գաղտնագրվում են մինչև վերբեռնելը և նաև սերվերում։",
+          "ru": "Это и тип по умолчанию. Файлы шифруются до отправки и ещё раз на сервере.",
+          "en": "This is also the default type. Files are encrypted before upload and on the server."
+        }
+      },
+      {
+        "text": "SNOWFLAKE_SSE",
+        "why": {
+          "hy": "Դրանով ֆայլերը բացվում են հղումով, բայց Tri-Secret Secure-ի հետ չի աշխատում։",
+          "ru": "С ним файлы открываются по ссылке, но с Tri-Secret Secure он не работает.",
+          "en": "It lets files open through a link, but it doesn’t work with Tri-Secret Secure."
+        }
+      },
+      {
+        "text": "AWS_SSE_KMS",
+        "why": {
+          "hy": "Այս տեսակը S3-ի external stage-երի համար է։",
+          "ru": "Этот тип предназначен для external stages в S3.",
+          "en": "This type is for external stages in S3."
+        }
+      },
+      {
+        "text": "NONE",
+        "why": {
+          "hy": "Internal stage-երի ֆայլերը միշտ գաղտնագրված են։",
+          "ru": "Файлы в internal stages зашифрованы всегда.",
+          "en": "Files in internal stages are always encrypted."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-25",
+    "ref": "3.1.3#encryption",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-stage",
+    "text": {
+      "hy": "Internal stage-ը ստեղծել են առանց ENCRYPTION կարգավորման։ Մարդիկ հղումներով նկարներ են ներբեռնում և ստանում անընթեռնելի ֆայլեր։ Ի՞նչը դա կուղղի։",
+      "ru": "Internal stage создали без параметра ENCRYPTION. Люди скачивают из него изображения по ссылкам и получают нечитаемые файлы. Что это исправит?",
+      "en": "An internal stage was created without the ENCRYPTION option. People download images from it through links and get unreadable files. What will fix this?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Թարմացնել directory table-ը",
+          "ru": "Обновить directory table",
+          "en": "Refresh the directory table"
+        },
+        "why": {
+          "hy": "Հղումներն արդեն տանում են ֆայլերին։ Խնդիրը գաղտնագրված պարունակությունն է։",
+          "ru": "Ссылки уже ведут на файлы. Проблема в зашифрованном содержимом.",
+          "en": "The links already lead to the files. The problem is the encrypted content."
+        }
+      },
+      {
+        "text": {
+          "hy": "ALTER STAGE-ով տեսակը դարձնել SNOWFLAKE_SSE",
+          "ru": "Поменять тип на SNOWFLAKE_SSE через ALTER STAGE",
+          "en": "Change the type to SNOWFLAKE_SSE with ALTER STAGE"
+        },
+        "why": {
+          "hy": "Տեսակը ճիշտ է, բայց գոյություն ունեցող stage-ինը փոխել չի կարելի։",
+          "ru": "Тип выбран верно, но у существующего stage его не поменять.",
+          "en": "The type is right, but it can’t be changed on an existing stage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտատերերին տալ stage-ի READ իրավունքը",
+          "ru": "Выдать пользователям READ на stage",
+          "en": "Grant the users READ on the stage"
+        },
+        "why": {
+          "hy": "Հասանելիությունը կարգին է. ֆայլերը ներբեռնվում են։",
+          "ru": "С доступом всё в порядке: файлы скачиваются.",
+          "en": "Access is fine: the files do download."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստեղծել SNOWFLAKE_SSE-ով նոր stage և ֆայլերը նորից վերբեռնել",
+          "ru": "Создать новый stage с SNOWFLAKE_SSE и отправить файлы заново",
+          "en": "Create a new stage with SNOWFLAKE_SSE and upload the files again"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն stage-ն օգտագործում է SNOWFLAKE_FULL, իսկ տեսակն ընտրում են միայն մեկ անգամ։",
+          "ru": "По умолчанию stage использует SNOWFLAKE_FULL, а тип выбирают только один раз.",
+          "en": "By default the stage uses SNOWFLAKE_FULL, and the type is chosen only once."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-26",
+    "ref": "3.1.4#path",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-unload-overview",
+    "text": {
+      "hy": "Հարցման արդյունքը պետք է որպես ֆայլեր քո համակարգչում։ Ո՞ր քայլերն են ճիշտ։",
+      "ru": "Результат запроса нужен в виде файлов на вашем ноутбуке. Какие шаги верны?",
+      "en": "You need the result of a query as files on your laptop. Which steps are right?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "PUT՝ internal stage, հետո COPY INTO՝ աղյուսակ",
+          "ru": "PUT в internal stage, затем COPY INTO в таблицу",
+          "en": "PUT to an internal stage, then COPY INTO the table"
+        },
+        "why": {
+          "hy": "Սա տվյալները բեռնելու ճանապարհն է։",
+          "ru": "Это путь загрузки данных.",
+          "en": "This is the path for loading data."
+        }
+      },
+      {
+        "text": {
+          "hy": "COPY INTO՝ internal stage, հետո GET",
+          "ru": "COPY INTO в internal stage, затем GET",
+          "en": "COPY INTO an internal stage, then GET"
+        },
+        "correct": true,
+        "why": {
+          "hy": "COPY INTO-ն ֆայլերը գրում է stage, իսկ GET-ը ներբեռնում է դրանք։",
+          "ru": "COPY INTO записывает файлы в stage, а GET их скачивает.",
+          "en": "COPY INTO writes the files to the stage, and GET downloads them."
+        }
+      },
+      {
+        "text": {
+          "hy": "COPY INTO՝ external stage, հետո GET",
+          "ru": "COPY INTO в external stage, затем GET",
+          "en": "COPY INTO an external stage, then GET"
+        },
+        "why": {
+          "hy": "GET-ը external stage-երի հետ չի աշխատում։",
+          "ru": "GET не работает с external stages.",
+          "en": "GET does not work with external stages."
+        }
+      },
+      {
+        "text": {
+          "hy": "COPY INTO՝ համակարգչի պանակի ճանապարհով",
+          "ru": "COPY INTO с путём к папке на ноутбуке",
+          "en": "COPY INTO with the path to a folder on the laptop"
+        },
+        "why": {
+          "hy": "COPY INTO-ն գրում է միայն stage կամ cloud-ի հասցեով։",
+          "ru": "COPY INTO пишет только в stage или по адресу в облаке.",
+          "en": "COPY INTO writes only to a stage or a cloud address."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-27",
+    "ref": "3.1.4#formats",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-unload-prepare",
+    "text": {
+      "hy": "Ո՞ր երկու ձևաչափը Snowflake-ը կարող է բեռնել, բայց ոչ արտահանել։",
+      "ru": "Какие два формата Snowflake умеет загружать, но не выгружать?",
+      "en": "Which two formats can Snowflake load but not unload?"
+    },
+    "options": [
+      {
+        "text": "CSV",
+        "why": {
+          "hy": "CSV-ն աշխատում է երկու ուղղությամբ։",
+          "ru": "CSV работает в обе стороны.",
+          "en": "CSV works in both directions."
+        }
+      },
+      {
+        "text": "Parquet",
+        "why": {
+          "hy": "Parquet-ն աշխատում է երկու ուղղությամբ։",
+          "ru": "Parquet работает в обе стороны.",
+          "en": "Parquet works in both directions."
+        }
+      },
+      {
+        "text": "Avro",
+        "correct": true,
+        "why": {
+          "hy": "Avro-ն կարելի է միայն բեռնել։",
+          "ru": "Avro можно только загрузить.",
+          "en": "Avro can only be loaded."
+        }
+      },
+      {
+        "text": "JSON",
+        "why": {
+          "hy": "JSON-ն աշխատում է երկու ուղղությամբ։ Արտահանելու համար տվյալները պետք է VARIANT սյունակում լինեն։",
+          "ru": "JSON работает в обе стороны. Для выгрузки данные должны быть в столбце VARIANT.",
+          "en": "JSON works in both directions. For unloading, the data must be in a VARIANT column."
+        }
+      },
+      {
+        "text": "ORC",
+        "correct": true,
+        "why": {
+          "hy": "ORC-ը կարելի է միայն բեռնել։",
+          "ru": "ORC можно только загрузить.",
+          "en": "ORC can only be loaded."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-28",
+    "ref": "3.1.4#files",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-location",
+    "text": {
+      "hy": "Գործընկերոջը պետք է հարցման արդյունքը՝ մոտ 300 MB-անոց մեկ CSV ֆայլով։ Ո՞ր կարգավորումները տալ։",
+      "ru": "Партнёру нужен результат запроса одним CSV-файлом примерно на 300 MB. Какие параметры задать?",
+      "en": "A partner needs the result of a query as one CSV file of about 300 MB. Which options do you set?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "SINGLE = TRUE և մեծացված MAX_FILE_SIZE",
+          "ru": "SINGLE = TRUE и увеличенный MAX_FILE_SIZE",
+          "en": "SINGLE = TRUE and a larger MAX_FILE_SIZE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "SINGLE-ը պահանջում է մեկ ֆայլ, իսկ լռելյայն 16 MB-ը դրա համար քիչ է։",
+          "ru": "SINGLE требует один файл, а размера по умолчанию, 16 MB, для него мало.",
+          "en": "SINGLE asks for one file, and the default size of 16 MB is too small for it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն մեծացված MAX_FILE_SIZE",
+          "ru": "Только увеличенный MAX_FILE_SIZE",
+          "en": "Only a larger MAX_FILE_SIZE"
+        },
+        "why": {
+          "hy": "Warehouse-ը դարձյալ զուգահեռ է գրում, ուստի կարող է մի քանի ֆայլ լինել։",
+          "ru": "Warehouse всё равно пишет параллельно, поэтому файлов может быть несколько.",
+          "en": "The warehouse still writes in parallel, so there can be several files."
+        }
+      },
+      {
+        "text": "OVERWRITE = TRUE",
+        "why": {
+          "hy": "Այն փոխարինում է նույն անունով ֆայլերը։ Ֆայլերի քանակը չի փոխվում։",
+          "ru": "Он заменяет файлы с тем же именем. Число файлов не меняется.",
+          "en": "It replaces files with the same name. The number of files does not change."
+        }
+      },
+      {
+        "text": {
+          "hy": "PARTITION BY՝ բոլոր տողերի համար մեկ արժեքով",
+          "ru": "PARTITION BY с одним значением для всех строк",
+          "en": "PARTITION BY with one value for all rows"
+        },
+        "why": {
+          "hy": "Բոլոր տողերը կընկնեն մեկ պանակ, բայց պանակում դարձյալ կարող է մի քանի ֆայլ լինել։",
+          "ru": "Все строки попадут в одну папку, но файлов в ней всё равно может быть несколько.",
+          "en": "All rows go to one folder, but the folder can still have several files."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-29",
+    "ref": "3.1.4#files",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-location",
+    "text": {
+      "hy": "Parquet-ով արտահանելիս ո՞ր կարգավորումը կարելի է օգտագործել PARTITION BY-ի հետ։",
+      "ru": "Какой параметр можно использовать вместе с PARTITION BY при выгрузке в Parquet?",
+      "en": "Which option can be used together with PARTITION BY when unloading to Parquet?"
+    },
+    "options": [
+      {
+        "text": "OVERWRITE = TRUE",
+        "why": {
+          "hy": "PARTITION BY-ի հետ չի աջակցվում։",
+          "ru": "С PARTITION BY не поддерживается.",
+          "en": "Not supported with PARTITION BY."
+        }
+      },
+      {
+        "text": "SINGLE = TRUE",
+        "why": {
+          "hy": "Բաժինները տարբեր պանակներ են, ուստի մեկ ֆայլն անհնար է։",
+          "ru": "Разделы — это разные папки, поэтому один файл невозможен.",
+          "en": "Partitions are different folders, so one file is impossible."
+        }
+      },
+      {
+        "text": "INCLUDE_QUERY_ID = FALSE",
+        "why": {
+          "hy": "PARTITION BY-ի դեպքում հարցման ID-ն միշտ կա ֆայլերի անուններում։",
+          "ru": "С PARTITION BY ID запроса всегда есть в именах файлов.",
+          "en": "With PARTITION BY, the query ID is always in the file names."
+        }
+      },
+      {
+        "text": "HEADER = TRUE",
+        "correct": true,
+        "why": {
+          "hy": "Այն Parquet ֆայլերում պահում է սյունակների իրական անունները։",
+          "ru": "Он сохраняет в Parquet-файлах настоящие имена столбцов.",
+          "en": "It keeps the real column names in the Parquet files."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-30",
+    "ref": "3.1.4#nulls",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-unload-considerations",
+    "text": {
+      "hy": "Արտահանված CSV ֆայլում NULL-ը և դատարկ տեքստերը պետք է տարբեր երևան։ File format-ի ո՞ր կարգավորումն է դրա ամենապարզ ձևը։",
+      "ru": "В выгруженном CSV-файле NULL и пустые строки должны выглядеть по-разному. Какой параметр file format проще всего для этого использовать?",
+      "en": "In an unloaded CSV file, NULL and empty strings must look different. Which file format option is the simplest way to do this?"
+    },
+    "options": [
+      {
+        "text": "SKIP_HEADER = 1",
+        "why": {
+          "hy": "Այն բեռնելիս տողեր է բաց թողնում և արժեքների վրա չի ազդում։",
+          "ru": "Он пропускает строки при загрузке и на значения не влияет.",
+          "en": "It skips lines during loading and has no effect on values."
+        }
+      },
+      {
+        "text": "COMPRESSION = NONE",
+        "why": {
+          "hy": "Այն միայն անջատում է ֆայլի սեղմումը։",
+          "ru": "Он только отключает сжатие файла.",
+          "en": "It only turns off the compression of the file."
+        }
+      },
+      {
+        "text": "FIELD_OPTIONALLY_ENCLOSED_BY = '\"'",
+        "correct": true,
+        "why": {
+          "hy": "Տեքստերը դրվում են չակերտների մեջ. դատարկը դառնում է \"\", իսկ NULL-ը մնում է առանց չակերտների։",
+          "ru": "Строки берутся в кавычки: пустая становится \"\", а NULL остаётся без кавычек.",
+          "en": "Strings are put in quotes: an empty string becomes \"\", and NULL stays without quotes."
+        }
+      },
+      {
+        "text": "STRIP_OUTER_ARRAY = TRUE",
+        "why": {
+          "hy": "Սա JSON բեռնելու կարգավորում է։",
+          "ru": "Это параметр для загрузки JSON.",
+          "en": "This is an option for loading JSON."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-31",
+    "ref": "3.1.4#check",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-location",
+    "text": {
+      "hy": "Մեծ արտահանումից առաջ ուզում ես տեսնել, թե որ տողերը կգնան ֆայլերի մեջ, առանց ֆայլերը գրելու։ Ի՞նչ ավելացնել COPY INTO @orders_stage-ին։",
+      "ru": "Перед большой выгрузкой вы хотите увидеть, какие строки попадут в файлы, не записывая сами файлы. Что добавить в COPY INTO @orders_stage?",
+      "en": "Before a large unload, you want to see which rows would go into the files, without writing the files. What do you add to COPY INTO @orders_stage?"
+    },
+    "options": [
+      {
+        "text": "VALIDATION_MODE = RETURN_ERRORS",
+        "why": {
+          "hy": "Այս արժեքը բեռնման համար է։ Այն սխալներ է փնտրում stage-ի ֆայլերում։",
+          "ru": "Это значение для загрузки. Оно ищет ошибки в файлах из stage.",
+          "en": "This value is for loading. It looks for errors in staged files."
+        }
+      },
+      {
+        "text": "VALIDATION_MODE = RETURN_ROWS",
+        "correct": true,
+        "why": {
+          "hy": "Սա արտահանման ստուգման միակ ռեժիմն է։ Ֆայլեր չեն գրվում։",
+          "ru": "Это единственный режим проверки при выгрузке. Файлы не записываются.",
+          "en": "It is the only validation mode for unloading. No files are written."
+        }
+      },
+      {
+        "text": "DETAILED_OUTPUT = TRUE",
+        "why": {
+          "hy": "Այն ցույց է տալիս ամեն ֆայլի մանրամասները, բայց ֆայլերը գրվում են։",
+          "ru": "Он показывает сведения о каждом файле, но файлы при этом записываются.",
+          "en": "It shows details about each file, but the files are written."
+        }
+      },
+      {
+        "text": "SINGLE = TRUE",
+        "why": {
+          "hy": "Այն բոլոր տողերը գրում է մեկ ֆայլի մեջ։",
+          "ru": "Он записывает все строки в один файл.",
+          "en": "It writes all rows to one file."
+        }
+      }
+    ]
+  }
+]

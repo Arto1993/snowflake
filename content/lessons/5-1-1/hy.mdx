@@ -1,0 +1,205 @@
+<Goals>
+- ասել, թե ինչ փուլերով են անցնում ջնջված տվյալները, և ով կարող է դրանք վերադարձնել ամեն փուլում
+- որոշել պատմության պահպանման ժամկետը ճիշտ մակարդակում
+- կարդալ հին տվյալները, վերադարձնել ջնջված աղյուսակը և չեղարկել սխալ փոփոխությունը
+- բացատրել, թե ինչու clone-ը սկզբում տեղ չի զբաղեցնում, և ինչ չի պատճենում
+</Goals>
+
+<Section id="stages" title="Ինչ է լինում ջնջված տվյալների հետ">
+
+Դու կատարեցիր `DELETE` սխալ զտիչով, և տողերն անհետացան։ Բայց Snowflake-ը micro-partition-ը երբեք տեղում չի փոխում։ Այն գրում է նորը, իսկ հինը դեռ որոշ ժամանակ պահում է։ Այդ հին տվյալներն անցնում են երկու փուլով։
+
+| | Time Travel | Fail-safe |
+|---|---|---|
+| Ով է ստանում տվյալները | Դու՝ SQL-ով | Միայն Snowflake-ի աջակցությունը |
+| Որքան է տևում | 0-ից 90 օր, ընտրում ես դու | Միշտ 7 օր |
+| Որ աղյուսակները | Բոլոր տեսակները | Միայն permanent |
+| Ինչի համար ես վճարում | Պահպանման | Պահպանման |
+
+**Fail-safe**-ը սկսվում է, երբ վերջանում է Time Travel-ը։ Դրանից հարցումով կարդալ չես կարող, ժամկետը փոխել կամ անջատել՝ նույնպես։ Վերականգնումը տևում է մի քանի ժամից մի քանի օր և երաշխավորված չէ, ուստի սա վերջին միջոցն է։
+
+Ընտրիր աղյուսակը և տեղաշարժիր օրերը։ Տես, թե ով դեռ կարող է վերադարձնել տվյալները։
+
+<RetentionTimeline />
+
+Հաշվարկը սկսվում է տողը փոխելու կամ ջնջելու պահից, ոչ թե աղյուսակը ստեղծելու։ Ամեն փոփոխություն իր ժամկետն ունի։
+
+</Section>
+
+<Section id="retention" title="Որքան է պահվում պատմությունը">
+
+Time Travel-ի տևողությունը որոշում է `DATA_RETENTION_TIME_IN_DAYS` պարամետրը։ Լռելյայն 1 օր է։
+
+| Տեսակ | Standard Edition | Enterprise և բարձր |
+|---|---|---|
+| Permanent | 0–1 օր | 0–90 օր |
+| Transient | 0–1 օր | 0–1 օր |
+| Temporary | 0–1 օր, մինչև session-ի վերջը | 0–1 օր, մինչև session-ի վերջը |
+
+Կարող ես այն նշել account-ի, բազայի, schema-ի կամ աղյուսակի համար։ Ներքևի մակարդակն արժեքը վերցնում է վերևից, եթե իրենը չունի։
+
+```sql
+ALTER DATABASE shop SET DATA_RETENTION_TIME_IN_DAYS = 30;
+ALTER TABLE shop.sales.orders SET DATA_RETENTION_TIME_IN_DAYS = 90;
+
+SHOW TABLES LIKE 'orders' IN SCHEMA shop.sales;  -- column retention_time
+```
+
+- `0`-ն անջատում է օբյեկտի Time Travel-ը։ 0 օրով ջնջված աղյուսակը դու ինքդ այլևս չես վերադարձնի։
+- Ադմինիստրատորը կարող է ամբողջ account-ի համար նվազագույնը նշել՝ `MIN_DATA_RETENTION_TIME_IN_DAYS`։ Գործում է երկու արժեքից մեծը։
+- Երբ ջնջում ես բազան, դրա աղյուսակները պահվում են այնքան, որքան բազան, նույնիսկ եթե իրենց արժեքն ունեն։ Որ աղյուսակն ավելի երկար պահվի, նախ այն առանձին ջնջիր։
+
+Երկար ժամկետն ավելի թանկ է, որովհետև վճարում ես հին տվյալների պահպանման համար։ Գինը կախված է փոփոխությունների ծավալից։ Մեծ աղյուսակի պատմությունը, եթե այն օրական շատ անգամ վերագրվում է, կարող է մի քանի անգամ ավելի շատ տեղ զբաղեցնել, քան ինքը աղյուսակը։
+
+</Section>
+
+<Section id="past" title="Ինչպես կարդալ անցյալը">
+
+Աղյուսակի անունից անմիջապես հետո գրիր `AT` կամ `BEFORE`։ Պահը կարող ես նշել երեք ձևով.
+
+```sql
+-- one hour ago, in seconds
+SELECT * FROM orders AT(OFFSET => -60 * 60);
+
+-- at an exact time
+SELECT * FROM orders
+  AT(TIMESTAMP => '2026-12-15 09:00:00'::TIMESTAMP_LTZ);
+
+-- just before a query made its changes
+SELECT * FROM orders
+  BEFORE(STATEMENT => '8e5d0ca9-005e-44e6-b858-a8f5b37c5726');
+```
+
+`AT`-ը ներառում է այդ պահին արված փոփոխությունները, իսկ `BEFORE`-ը՝ ոչ։ Սխալ `DELETE`-ից կամ `UPDATE`-ից հետո ամենահարմարը `BEFORE(STATEMENT => …)`-ն է. հարցման ID-ն վերցրու հարցումների պատմությունից։
+
+Եթե պահը ժամկետից դուրս է կամ աղյուսակն այդ ժամանակ դեռ չկար, հարցումը սխալ կտա։ Իսկ արդյունքում կլինեն այսօրվա սյուները, նույնիսկ եթե դրանք ավելի ուշ են ավելացվել։
+
+</Section>
+
+<Section id="undrop" title="Ինչպես վերադարձնել տվյալները">
+
+Քանի դեռ Time Travel-ը չի վերջացել, ջնջված աղյուսակը, schema-ն կամ բազան վերադառնում է մեկ հրամանով.
+
+```sql
+DROP TABLE orders;
+UNDROP TABLE orders;
+
+SHOW TABLES HISTORY LIKE 'orders';  -- column dropped_on
+```
+
+`UNDROP`-ը վերադարձնում է վերջին ջնջված տարբերակը։ Եթե այդ անունով աղյուսակ արդեն կա, հրամանը սխալ է տալիս։ Նախ վերանվանիր նոր աղյուսակը.
+
+```sql
+ALTER TABLE orders RENAME TO orders_new;
+UNDROP TABLE orders;
+```
+
+Սա օգնում է նաև `CREATE OR REPLACE TABLE`-ից հետո, որովհետև այն ջնջում է հին աղյուսակը և ստեղծում նորը։
+
+Եթե միայն տողերն են վնասվել, `UNDROP`-ը չի օգնի, որովհետև աղյուսակը ջնջված չէ։ Ստեղծիր պատճեն սխալից առաջվա վիճակով, ստուգիր այն և անունները տեղերով փոխիր.
+
+```sql
+CREATE TABLE orders_fixed CLONE orders
+  BEFORE(STATEMENT => '8e5d0ca9-005e-44e6-b858-a8f5b37c5726')
+  COPY GRANTS;
+
+ALTER TABLE orders_fixed SWAP WITH orders;
+```
+
+`COPY GRANTS`-ն այստեղ կարևոր է։ Առանց դրա նոր `orders` աղյուսակը կկորցնի մյուս դերերի իրավունքները։ Ստուգիր նաև, թե սխալից հետո ինչ տողեր են ավելացել. clone-ում դրանք չկան։
+
+</Section>
+
+<Section id="clone" title="Clone՝ առանց պատճենելու">
+
+`CLONE`-ը ստեղծում է աղյուսակի, schema-ի կամ ամբողջ բազայի պատճեն։ Բուն տվյալները Snowflake-ը չի պատճենում։ Clone-ը հղվում է նույն micro-partition-ներին, ուստի սա կոչվում է **zero-copy cloning**։
+
+```sql
+CREATE DATABASE shop_dev CLONE shop;
+```
+
+Clone-ն անկախ օբյեկտ է։ Կարող ես այն փոխել, և աղբյուրը դա չի զգա։ Պահպանման համար սկսում ես վճարել, երբ դրանցից մեկը փոխվում է, և միայն նոր micro-partition-ների համար։
+
+Փորձիր ինքդ։ Ամեն քառակուսին մեկ micro-partition է։
+
+<CloneStorage />
+
+Այս պատճառով մեծ բազայից ստեղծված թեստային միջավայրը սկզբում գրեթե ոչինչ չի արժենում։ Clone-ը նույնպես կարելի է clone անել՝ առանց սահմանափակման։
+
+Permanent աղյուսակի clone-ը կարող է լինել permanent, transient կամ temporary։ Transient կամ temporary աղյուսակից permanent clone ստանալ չես կարող։
+
+</Section>
+
+<Section id="copied" title="Ինչ չի պատճենում clone-ը">
+
+Կառուցվածքն ու տվյալները նույնն են, բայց clone-ը լրիվ աղբյուրի պես չի աշխատում։
+
+| Օբյեկտ կամ հատկություն | Clone-ում |
+|---|---|
+| Աղյուսակի իրավունքներ | Չեն պատճենվում, եթե չգրես `COPY GRANTS` |
+| Բեռնումների պատմություն | Դատարկ է. `COPY INTO`-ն կարող է նույն ֆայլերը նորից բեռնել |
+| Automatic Clustering | Կանգնած է |
+| Task-եր և alert-ներ | Կանգնած են |
+| Pipe-եր | Միայն external stage-երինը, և կանգնած են |
+| External table-ներ | Չեն պատճենվում |
+| Անունով internal stage-եր | Միայն `INCLUDE INTERNAL STAGES`-ով |
+
+Բազայի և schema-ի իրավունքների կանոնն ուրիշ է։ Ներսի օբյեկտները պահում են իրենց իրավունքները, իսկ ինքը նոր բազան՝ ոչ։ Ուստի `shop`-ի հետ աշխատողներին պետք է տալ `shop_dev`-ի `USAGE` իրավունքը։
+
+Ստուգիր այն view-երն ու task-երը, որոնց մեջ լրիվ անուններ կան, օրինակ՝ `shop.sales.orders`։ Clone-ում դրանք շարունակում են կարդալ աղբյուր բազան։
+
+</Section>
+
+<Section id="backups" title="Երբ Time Travel-ը բավական չէ">
+
+Time Travel-ը տևում է առավելագույնը 90 օր, և ադմինիստրատորը կարող է այն ցանկացած պահի կրճատել։ Ավելի երկար և խիստ պահպանման համար կան **backup**-ներ, նախկինում՝ snapshot։
+
+```sql
+CREATE BACKUP POLICY daily_backup
+  SCHEDULE = '24 HOUR'
+  EXPIRE_AFTER_DAYS = 365;
+
+CREATE BACKUP SET orders_backups
+  FOR TABLE orders
+  WITH BACKUP POLICY daily_backup;
+```
+
+Backup-ը նույնպես ստեղծվում է առանց տվյալները պատճենելու, բայց, ի տարբերություն clone-ի, այն փոխել չես կարող։ Վերականգնելու համար դրանից նոր օբյեկտ ես ստեղծում։ Transient աղյուսակների backup չի լինում։
+
+Backup-ները հասանելի են բոլոր edition-ներում։ Business Critical-ում և բարձր edition-ներում կարող ես ավելացնել **retention lock**։ Այդ դեպքում մինչև ժամկետի վերջը backup-ը ոչ ոք չի կարող ջնջել, նույնիսկ `ACCOUNTADMIN`-ը։ Սա պաշտպանում է շորթող վիրուսներից և օգնում կատարել օրենքի պահանջները։
+
+</Section>
+
+<Traps>
+- Fail-safe-ը SQL-ով կարդալ չես կարող, և դրա 7 օրը չի փոխվում։
+- 90 օրը միայն permanent աղյուսակների համար է՝ Enterprise-ում և բարձր։ Transient աղյուսակինը ցանկացած edition-ում առավելագույնը 1 օր է։
+- `OFFSET`-ը վայրկյաններով է և մինուս նշանով. մեկ ժամ առաջ նշանակում է `-3600`։
+- `UNDROP`-ը չի չեղարկում `DELETE`-ն ու `TRUNCATE`-ը։ Դրա համար պետք է `AT` կամ `BEFORE`։
+- Մեկ աղյուսակի clone-ը դրա իրավունքները չի ստանում առանց `COPY GRANTS`-ի։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Ջնջված transient աղյուսակը դեռ 7 օր կարելի է վերականգնել Fail-safe-ից։">
+Transient և temporary աղյուսակները Fail-safe չունեն։ Time Travel-ից հետո տվյալներն ընդմիշտ կորչում են։
+</Check>
+
+<Check answer={true} statement="Եթե clone անելուց հետո աղբյուրում տողեր ջնջես, clone-ում դրանք կմնան։">
+Clone-ը շարունակում է հղվել հին micro-partition-ներին։ Աղբյուրն ու clone-ը միմյանց վրա չեն ազդում։
+</Check>
+
+<Check answer={false} statement="Եթե schema-ի ժամկետը 90 օրից դարձնես 1, ավելի վաղ ջնջված աղյուսակները նույնպես կպահվեն միայն 1 օր։">
+Փոփոխությունը գործում է միայն գոյություն ունեցող օբյեկտների վրա։ Ջնջված աղյուսակը պահում է այն ժամկետը, որն ուներ ջնջելու պահին։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Ինչպես է աշխատում Time Travel-ը](https://docs.snowflake.com/en/user-guide/data-time-travel)
+- [Fail-safe](https://docs.snowflake.com/en/user-guide/data-failsafe)
+- [Time Travel-ի և Fail-safe-ի պահպանման գինը](https://docs.snowflake.com/en/user-guide/data-cdp-storage-costs)
+- [AT և BEFORE](https://docs.snowflake.com/en/sql-reference/constructs/at-before)
+- [CREATE … CLONE](https://docs.snowflake.com/en/sql-reference/sql/create-clone)
+- [Clone անելու առանձնահատկությունները](https://docs.snowflake.com/en/user-guide/object-clone)
+- [Backup-ներ](https://docs.snowflake.com/en/user-guide/backups)
+</Docs>

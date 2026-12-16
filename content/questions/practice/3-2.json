@@ -1,0 +1,1894 @@
+[
+  {
+    "id": "3.2-01",
+    "ref": "3.2.1#pipe",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro",
+    "text": {
+      "hy": "Ի՞նչ է պահում pipe օբյեկտը։",
+      "ru": "Что хранит объект pipe?",
+      "en": "What does a pipe object store?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆայլերը, որոնք սպասում են բեռնման",
+          "ru": "Файлы, которые ждут загрузки",
+          "en": "The files that are waiting to be loaded"
+        },
+        "why": {
+          "hy": "Ֆայլերը stage-ում են։ Pipe-ը միայն ցույց է տալիս դրա վրա։",
+          "ru": "Файлы лежат в stage. Pipe только указывает на него.",
+          "en": "Files are in a stage. The pipe only points to it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բեռնման ժամանակացույցը",
+          "ru": "Расписание загрузки",
+          "en": "The schedule of a load"
+        },
+        "why": {
+          "hy": "Ժամանակացույց ունի task-ը։ Pipe-ն արձագանքում է նոր ֆայլերին։",
+          "ru": "Расписание есть у task. Pipe реагирует на новые файлы.",
+          "en": "A schedule belongs to a task. A pipe reacts to new files."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ COPY INTO հրաման",
+          "ru": "Одну команду COPY INTO",
+          "en": "One COPY INTO command"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowpipe-ն այն կատարում է ամեն նոր ֆայլի համար։",
+          "ru": "Snowpipe выполняет её для каждого нового файла.",
+          "en": "Snowpipe runs this command for every new file."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բեռնման warehouse-ի չափը",
+          "ru": "Размер warehouse для загрузки",
+          "en": "The size of the warehouse for loading"
+        },
+        "why": {
+          "hy": "Snowpipe-ը serverless է և warehouse չունի։",
+          "ru": "Snowpipe работает в модели serverless, warehouse у него нет.",
+          "en": "Snowpipe is serverless and has no warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-02",
+    "ref": "3.2.1#pipe",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro",
+    "text": {
+      "hy": "Snowpipe-ը դանդաղ է բեռնում մեծ ֆայլերը։ Գործընկերն ուզում է ETL_WH warehouse-ը երկու անգամ մեծացնել։ Ի՞նչ կփոխվի դրանից։",
+      "ru": "Snowpipe медленно загружает большие файлы. Коллега хочет вдвое увеличить warehouse ETL_WH. Что это изменит?",
+      "en": "Snowpipe loads large files slowly. A colleague wants to double the size of the warehouse ETL_WH. What will this change?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowpipe-ի համար ոչինչ",
+          "ru": "Для Snowpipe ничего",
+          "en": "Nothing for Snowpipe"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն օգտագործում է serverless հաշվարկ։ Այստեղ կօգնի ֆայլերը բաժանելը։",
+          "ru": "Он использует вычисления serverless. Здесь поможет разделить файлы.",
+          "en": "It uses serverless compute. Splitting the files is what helps here."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլերը մոտ երկու անգամ արագ կբեռնվեն",
+          "ru": "Файлы будут загружаться примерно вдвое быстрее",
+          "en": "Files will load about twice as fast"
+        },
+        "why": {
+          "hy": "Դա կվերաբերեր սովորական COPY INTO-ին, որը կատարվում է warehouse-ի վրա։",
+          "ru": "Это относилось бы к обычному COPY INTO, который выполняется на warehouse.",
+          "en": "This would concern an ordinary COPY INTO, which runs on a warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միաժամանակ ավելի շատ ֆայլ կբեռնվի",
+          "ru": "Одновременно будет загружаться больше файлов",
+          "en": "More files will load at the same time"
+        },
+        "why": {
+          "hy": "Թե Snowpipe-ը քանի ֆայլ է զուգահեռ բեռնում, որոշում է Snowflake-ը։",
+          "ru": "Сколько файлов Snowpipe загружает параллельно, решает Snowflake.",
+          "en": "Snowflake decides how many files Snowpipe loads in parallel."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowpipe-ը երկու անգամ կթանկանա",
+          "ru": "Snowpipe станет вдвое дороже",
+          "en": "Snowpipe will become twice as expensive"
+        },
+        "why": {
+          "hy": "Snowpipe-ի համար վճարում են բեռնված GB-ով, ոչ թե warehouse-ի չափով։",
+          "ru": "За Snowpipe платят по загруженным GB, а не по размеру warehouse.",
+          "en": "Snowpipe is paid for by GB loaded, not by the size of a warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-03",
+    "ref": "3.2.1#trigger",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-pipe",
+    "text": {
+      "hy": "Pipe-ը պետք է ֆայլերը բեռնի հենց որ S3-ը հայտնի դրանց հայտնվելու մասին։ Ո՞ր պարամետրը տալ։",
+      "ru": "Pipe должен загружать файлы, как только S3 сообщит об их появлении. Какой параметр задать?",
+      "en": "A pipe must load files as soon as S3 reports that they have arrived. Which parameter do you set?"
+    },
+    "options": [
+      {
+        "text": "AUTO_REFRESH = TRUE",
+        "why": {
+          "hy": "Սա թարմացնում է directory table-ը կամ external table-ը։ Տվյալներ չի բեռնում։",
+          "ru": "Так обновляется directory table или external table. Данные при этом не загружаются.",
+          "en": "This refreshes a directory table or an external table. It does not load data."
+        }
+      },
+      {
+        "text": "SCHEDULE = '1 MINUTE'",
+        "why": {
+          "hy": "Սա task-ի պարամետր է։ Pipe-ը ժամանակացույց չունի։",
+          "ru": "Это параметр task. У pipe расписания нет.",
+          "en": "This is a parameter of a task. A pipe has no schedule."
+        }
+      },
+      {
+        "text": "FORCE = TRUE",
+        "why": {
+          "hy": "Pipe-ը FORCE չի աջակցում։",
+          "ru": "Pipe не поддерживает FORCE.",
+          "en": "A pipe does not support FORCE."
+        }
+      },
+      {
+        "text": "AUTO_INGEST = TRUE",
+        "correct": true,
+        "why": {
+          "hy": "Այդ դեպքում pipe-ն արձագանքում է cloud-ի ծանուցումներին։",
+          "ru": "Тогда pipe реагирует на уведомления о событиях из облака.",
+          "en": "The pipe then reacts to event notifications from the cloud."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-04",
+    "ref": "3.2.1#trigger",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-manage",
+    "text": {
+      "hy": "Այսօր ավտոմատ բեռնումով pipe են ստեղծել։ Stage-ում արդեն կար երեկվա 300 ֆայլ, և դրանք չեն բեռնվում։ Ի՞նչ կատարել։",
+      "ru": "Сегодня создали pipe с автоматической загрузкой. В stage уже лежали 300 вчерашних файлов, и они не загружаются. Что выполнить?",
+      "en": "A pipe with automatic loading was created today. The stage already had 300 files from yesterday, and they are not being loaded. What do you run?"
+    },
+    "options": [
+      {
+        "text": "ALTER STAGE orders_stage REFRESH;",
+        "why": {
+          "hy": "Սա կթարմացնի stage-ի directory table-ը։",
+          "ru": "Это обновит directory table этого stage.",
+          "en": "This refreshes the directory table of the stage."
+        }
+      },
+      {
+        "text": "ALTER PIPE orders_pipe REFRESH;",
+        "correct": true,
+        "why": {
+          "hy": "Այն հերթին կավելացնի վերջին 7 օրվա չբեռնված ֆայլերը։",
+          "ru": "Команда добавит в очередь незагруженные файлы за последние 7 дней.",
+          "en": "It adds files from the last 7 days that have not been loaded to the queue."
+        }
+      },
+      {
+        "text": "ALTER PIPE orders_pipe SET PIPE_EXECUTION_PAUSED = TRUE;",
+        "why": {
+          "hy": "Սա կկանգնեցնի pipe-ը։",
+          "ru": "Это поставит pipe на паузу.",
+          "en": "This pauses the pipe."
+        }
+      },
+      {
+        "text": "EXECUTE TASK orders_pipe;",
+        "why": {
+          "hy": "EXECUTE TASK-ը գործարկում է task-եր, ոչ թե pipe-եր։",
+          "ru": "EXECUTE TASK запускает tasks, а не pipes.",
+          "en": "EXECUTE TASK runs tasks, not pipes."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-05",
+    "ref": "3.2.1#differences",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro",
+    "text": {
+      "hy": "Snowpipe-ը սխալ տողի պատճառով բաց է թողել prices.csv-ն։ Ֆայլն ուղղել և վերբեռնել են նույն անունով, բայց այն դարձյալ չի բեռնվում։ Ի՞նչ անել։",
+      "ru": "Snowpipe пропустил prices.csv из-за плохой строки. Файл исправили и отправили с тем же именем, но он так и не загрузился. Что сделать?",
+      "en": "Snowpipe skipped prices.csv because of a bad row. The file was corrected and uploaded with the same name, but it is still not loaded. What should be done?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "TRUNCATE անել աղյուսակը, որ բեռնման պատմությունը մաքրվի",
+          "ru": "Очистить таблицу через TRUNCATE, чтобы сбросить историю загрузки",
+          "en": "Truncate the table to clear the load history"
+        },
+        "why": {
+          "hy": "Pipe-ի պատմությունը հենց pipe-ում է։ TRUNCATE-ը դրան չի դիպչում։",
+          "ru": "История pipe хранится в самом pipe. TRUNCATE её не трогает.",
+          "en": "The history of a pipe is kept in the pipe. TRUNCATE does not touch it."
+        }
+      },
+      {
+        "text": {
+          "hy": "ON_ERROR-ը դարձնել ABORT_STATEMENT",
+          "ru": "Поменять ON_ERROR на ABORT_STATEMENT",
+          "en": "Change ON_ERROR to ABORT_STATEMENT"
+        },
+        "why": {
+          "hy": "Pipe-ն այդ արժեքը չի աջակցում, և դա չէր էլ օգնի։",
+          "ru": "Pipe не поддерживает это значение, да оно и не помогло бы.",
+          "en": "A pipe does not support this value, and it would not help anyway."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ուղղված ֆայլը վերբեռնել նոր անունով",
+          "ru": "Отправить исправленный файл под новым именем",
+          "en": "Upload the corrected file under a new name"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowpipe-ը համեմատում է միայն ճանապարհն ու անունը և հիշում է նաև չբեռնված ֆայլերը։",
+          "ru": "Snowpipe сравнивает только путь и имя и помнит в том числе неудачные файлы.",
+          "en": "Snowpipe compares only the path and the name, and it remembers failed files too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կատարել ALTER PIPE … REFRESH",
+          "ru": "Выполнить ALTER PIPE … REFRESH",
+          "en": "Run ALTER PIPE … REFRESH"
+        },
+        "why": {
+          "hy": "REFRESH-ն էլ է ստուգում պատմությունը, ուստի այս ֆայլը բաց կթողնի։",
+          "ru": "REFRESH тоже проверяет историю, поэтому пропустит этот файл.",
+          "en": "REFRESH also checks the history, so it skips this file."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-06",
+    "ref": "3.2.1#differences",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro",
+    "text": {
+      "hy": "Snowpipe-ի մասին ո՞ր երկու պնդումն է ճիշտ։",
+      "ru": "Какие два утверждения о Snowpipe верны?",
+      "en": "Which two statements about Snowpipe are true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Լռելյայն այն բաց է թողնում սխալ ունեցող ֆայլը",
+          "ru": "По умолчанию он пропускает файл с ошибкой",
+          "en": "By default it skips a file that contains an error"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Pipe-ի լռելյայն ON_ERROR-ը SKIP_FILE է։",
+          "ru": "По умолчанию ON_ERROR у pipe равен SKIP_FILE.",
+          "en": "The default ON_ERROR of a pipe is SKIP_FILE."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ֆայլերը բեռնում է խիստ հերթականությամբ",
+          "ru": "Он загружает файлы строго в порядке появления",
+          "en": "It loads files strictly in the order they arrived"
+        },
+        "why": {
+          "hy": "Հերթից ֆայլեր են վերցնում մի քանի պրոցես, ուստի հերթականությունը երաշխավորված չէ։",
+          "ru": "Файлы из очереди берут несколько процессов, поэтому порядок не гарантируется.",
+          "en": "Several processes take files from the queue, so the order is not guaranteed."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն կարող է ֆայլերը ստուգել VALIDATION_MODE-ով",
+          "ru": "Он может проверять файлы через VALIDATION_MODE",
+          "en": "It can check files with VALIDATION_MODE"
+        },
+        "why": {
+          "hy": "Այս կարգավորումն աջակցում է միայն սովորական COPY INTO-ն։",
+          "ru": "Этот параметр поддерживает только обычный COPY INTO.",
+          "en": "Only an ordinary COPY INTO supports this option."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հերթի բոլոր ֆայլերը բեռնում է մեկ transaction-ով",
+          "ru": "Он загружает все файлы из очереди в одной транзакции",
+          "en": "It loads all files from the queue in one transaction"
+        },
+        "why": {
+          "hy": "Այն կարող է ֆայլերը բաժանել կամ միավորել մի քանի transaction-ում։",
+          "ru": "Он может делить и объединять файлы в несколько транзакций.",
+          "en": "It can split or combine files into several transactions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մշակված ֆայլերը հիշում է 14 օր",
+          "ru": "Он помнит обработанные файлы 14 дней",
+          "en": "It remembers processed files for 14 days"
+        },
+        "correct": true,
+        "why": {
+          "hy": "COPY INTO-ի դեպքում այդ ժամկետը 64 օր է։",
+          "ru": "У COPY INTO этот срок — 64 дня.",
+          "en": "For COPY INTO this period is 64 days."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-07",
+    "ref": "3.2.1#differences",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-intro",
+    "text": {
+      "hy": "Տասը ֆայլ COPY INTO-ով բեռնել են ORDERS։ Մեկ ժամ անց pipe-ը ծանուցումներ է ստացել նույն ֆայլերի մասին։ Ի՞նչ կլինի։",
+      "ru": "Десять файлов загрузили в ORDERS через COPY INTO. Через час pipe получил уведомления о тех же файлах. Что произойдёт?",
+      "en": "Ten files were loaded into ORDERS with COPY INTO. An hour later a pipe received notifications about the same files. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆայլերը բաց կթողնվեն, որովհետև աղյուսակը հիշում է դրանք",
+          "ru": "Файлы будут пропущены: таблица их помнит",
+          "en": "The files will be skipped, because the table remembers them"
+        },
+        "why": {
+          "hy": "Աղյուսակը դրանք հիշում է COPY INTO-ի համար։ Pipe-ը նայում է միայն իր պատմությանը։",
+          "ru": "Таблица помнит их для COPY INTO. Pipe смотрит только в свою историю.",
+          "en": "The table remembers them for COPY INTO. The pipe looks only at its own history."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլերը նորից կբեռնվեն, և տողերը կկրկնվեն",
+          "ru": "Файлы загрузятся ещё раз, и строки задвоятся",
+          "en": "The files will be loaded again, and the rows will be duplicated"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Երկու պատմությունն իրար հետ կապված չեն, ուստի նույն ֆայլերը երկու ձևով մի բեռնիր։",
+          "ru": "Эти истории не связаны, поэтому не загружайте одни и те же файлы двумя способами.",
+          "en": "The two histories are separate, so don’t load the same files in both ways."
+        }
+      },
+      {
+        "text": {
+          "hy": "Pipe-ը սխալով կկանգնի",
+          "ru": "Pipe остановится с ошибкой",
+          "en": "The pipe will stop with an error"
+        },
+        "why": {
+          "hy": "Pipe-ի համար այս ֆայլերի հետ ամեն ինչ կարգին է։",
+          "ru": "Для pipe с этими файлами всё в порядке.",
+          "en": "Nothing is wrong with these files for the pipe."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր տողերը կփոխարինեն հներին",
+          "ru": "Новые строки заменят старые",
+          "en": "The old rows will be replaced by the new ones"
+        },
+        "why": {
+          "hy": "COPY INTO-ն միայն տողեր է ավելացնում, pipe-ի մեջ էլ։",
+          "ru": "COPY INTO только добавляет строки, внутри pipe тоже.",
+          "en": "COPY INTO only adds rows, inside a pipe too."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-08",
+    "ref": "3.2.1#manage",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-manage",
+    "text": {
+      "hy": "Պետք է սյունակ ավելացնել գոյություն ունեցող pipe-ի COPY INTO հրամանի մեջ։ Ինչպե՞ս դա անել։",
+      "ru": "Нужно добавить столбец в команду COPY INTO внутри существующего pipe. Как это сделать?",
+      "en": "You need to add a column to the COPY INTO command inside an existing pipe. How do you do it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "ALTER PIPE … SET-ով",
+          "ru": "Через ALTER PIPE … SET",
+          "en": "With ALTER PIPE … SET"
+        },
+        "why": {
+          "hy": "ALTER PIPE-ը փոխում է որոշ հատկություններ, օրինակ՝ դադարը, բայց ոչ հրամանը։",
+          "ru": "ALTER PIPE меняет некоторые свойства, например паузу, но не команду.",
+          "en": "ALTER PIPE changes a few properties, for example a pause, but not the command."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանգնեցնել pipe-ը և խմբագրել հրամանը",
+          "ru": "Поставить pipe на паузу и отредактировать команду",
+          "en": "Pause the pipe and edit the command"
+        },
+        "why": {
+          "hy": "Դադարն օգտակար է, բայց հրամանը դրանից հետո էլ խմբագրել չի կարելի։",
+          "ru": "Пауза полезна, но отредактировать команду нельзя и после неё.",
+          "en": "A pause is useful, but even then the command can’t be edited."
+        }
+      },
+      {
+        "text": {
+          "hy": "Փոխել stage-ի file format-ը",
+          "ru": "Изменить file format у stage",
+          "en": "Change the file format of the stage"
+        },
+        "why": {
+          "hy": "Format-ը որոշում է, թե ինչպես կարդալ ֆայլերը, ոչ թե որ սյունակները բեռնել։",
+          "ru": "Формат определяет, как читать файлы, а не какие столбцы загружать.",
+          "en": "The format says how to read files, not which columns to load."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նորից ստեղծել CREATE OR REPLACE PIPE-ով",
+          "ru": "Пересоздать его через CREATE OR REPLACE PIPE",
+          "en": "Recreate it with CREATE OR REPLACE PIPE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ուրիշ ձև չկա։ Հիշիր, որ pipe-ի բեռնման պատմությունն այդ դեպքում կորչում է։",
+          "ru": "Другого способа нет. Помните, что история загрузки pipe при этом теряется.",
+          "en": "This is the only way. Remember that the load history of the pipe is lost."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-09",
+    "ref": "3.2.1#manage",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/system_pipe_status",
+    "text": {
+      "hy": "Ինչպե՞ս ստուգել, թե pipe-ն աշխատում է, և քանի ֆայլ է սպասում դրա հերթում։",
+      "ru": "Как проверить, работает ли pipe и сколько файлов ждёт в его очереди?",
+      "en": "How do you check whether a pipe is running and how many files are waiting in its queue?"
+    },
+    "options": [
+      {
+        "text": "SELECT SYSTEM$PIPE_STATUS('orders_pipe');",
+        "correct": true,
+        "why": {
+          "hy": "Այն վերադարձնում է վիճակը և հերթի ֆայլերի քանակը։",
+          "ru": "Функция возвращает состояние и число файлов в очереди.",
+          "en": "It returns the state and the number of files in the queue."
+        }
+      },
+      {
+        "text": "SELECT SYSTEM$STREAM_HAS_DATA('orders_pipe');",
+        "why": {
+          "hy": "Այս ֆունկցիան ստուգում է, թե stream-ում փոփոխություններ կան։",
+          "ru": "Эта функция проверяет, есть ли изменения в stream.",
+          "en": "This function checks whether a stream has changes."
+        }
+      },
+      {
+        "text": "LIST @orders_stage;",
+        "why": {
+          "hy": "Այն ցույց է տալիս stage-ի ֆայլերը, բայց ոչ pipe-ի հերթը։",
+          "ru": "Команда показывает файлы в stage, но не очередь pipe.",
+          "en": "It shows the files in the stage but not the queue of the pipe."
+        }
+      },
+      {
+        "text": "SHOW TASKS;",
+        "why": {
+          "hy": "Pipe-ը task չէ։",
+          "ru": "Pipe — это не task.",
+          "en": "A pipe is not a task."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-10",
+    "ref": "3.2.1#streaming",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-choosing-channel-type",
+    "text": {
+      "hy": "Snowpipe Streaming-ում ո՞ր երկու բանն են տալիս Named Channels-ը, բայց ոչ Elastic Channels-ը։",
+      "ru": "Какие две вещи в Snowpipe Streaming дают Named Channels, но не дают Elastic Channels?",
+      "en": "Which two things do Named Channels give in Snowpipe Streaming that Elastic Channels do not?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բեռնում առանց warehouse-ի",
+          "ru": "Загрузка без warehouse",
+          "en": "Loading without a warehouse"
+        },
+        "why": {
+          "hy": "Երկու տեսակն էլ serverless են։",
+          "ru": "Оба вида работают в модели serverless.",
+          "en": "Both kinds are serverless."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տողերի հերթականությունը channel-ի ներսում",
+          "ru": "Порядок строк внутри channel",
+          "en": "The order of rows within a channel"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Elastic Channels-ը հերթականություն չի երաշխավորում։",
+          "ru": "Elastic Channels порядок не гарантируют.",
+          "en": "Elastic Channels do not guarantee any order."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տողեր ուղարկել առանց ֆայլերի",
+          "ru": "Отправка строк без файлов",
+          "en": "Sending rows without files"
+        },
+        "why": {
+          "hy": "Հենց դրա համար է ամբողջ Snowpipe Streaming-ը։",
+          "ru": "Для этого и создан весь Snowpipe Streaming.",
+          "en": "This is what all of Snowpipe Streaming is for."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ն ինքն է բացում և կառավարում channel-ները",
+          "ru": "Snowflake сам открывает channels и управляет ими",
+          "en": "Snowflake opens and manages the channels itself"
+        },
+        "why": {
+          "hy": "Սա Elastic Channels-ի մասին է։ Named Channels-ը կառավարում է քո ծրագիրը։",
+          "ru": "Это верно для Elastic Channels. Named Channels управляет ваше приложение.",
+          "en": "This is true of Elastic Channels. Named ones are managed by your application."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն տողի առաքումը ճիշտ մեկ անգամ",
+          "ru": "Доставка каждой строки ровно один раз",
+          "en": "Delivery of each row exactly once"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դա ապահովում են offset token-ները։ Elastic Channels-ի դեպքում կրկնություններ հնարավոր են։",
+          "ru": "Это обеспечивают offset tokens. С Elastic Channels возможны дубли.",
+          "en": "Offset tokens make this possible. With Elastic Channels duplicates can appear."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-11",
+    "ref": "3.2.1#cost",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing",
+    "text": {
+      "hy": "Մեկ օրում Snowpipe-ը բեռնել է CSV ֆայլեր, որոնք gzip-ով 2 GB են, իսկ չսեղմված՝ 10 GB, և Parquet ֆայլեր, որոնք stage-ում 3 GB են։ Քանի՞ GB կհաշվարկվի։",
+      "ru": "За день Snowpipe загрузил CSV-файлы, которые занимают 2 GB с gzip и 10 GB без сжатия, и файлы Parquet, которые занимают в stage 3 GB. Сколько GB будет оплачено?",
+      "en": "In a day Snowpipe loaded CSV files that take 2 GB with gzip and 10 GB uncompressed, and Parquet files that take 3 GB in the stage. How many GB are billed?"
+    },
+    "options": [
+      {
+        "text": "5",
+        "why": {
+          "hy": "Տեքստային ֆայլերը հաշվվում են չսեղմված չափով, ոչ թե gzip ֆայլի չափով։",
+          "ru": "Текстовые файлы считают без сжатия, а не по размеру файла gzip.",
+          "en": "Text files are billed by their uncompressed size, not by the size of the gzip file."
+        }
+      },
+      {
+        "text": "10",
+        "why": {
+          "hy": "Parquet ֆայլերն էլ են հաշվարկվում։",
+          "ru": "Файлы Parquet тоже оплачиваются.",
+          "en": "Parquet files are billed too."
+        }
+      },
+      {
+        "text": "13",
+        "correct": true,
+        "why": {
+          "hy": "CSV-ն հաշվվում է չսեղմված՝ 10 GB, իսկ Parquet-ը՝ ինչպես պահվում է՝ 3 GB։",
+          "ru": "CSV считается без сжатия, 10 GB, а Parquet — в том виде, как хранится, 3 GB.",
+          "en": "CSV counts uncompressed, 10 GB, and Parquet as it is stored, 3 GB."
+        }
+      },
+      {
+        "text": "15",
+        "why": {
+          "hy": "Այստեղ նույն CSV-ն երկու անգամ է հաշվված՝ 2 և 10։",
+          "ru": "Здесь один и тот же CSV посчитан дважды: 2 и 10.",
+          "en": "The same CSV is counted twice here: 2 and 10."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-12",
+    "ref": "3.2.1#choose",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowpipe-streaming/data-load-snowpipe-streaming-overview",
+    "text": {
+      "hy": "Հազարավոր սենսորներ անընդհատ տողեր են ուղարկում։ Տվյալները հարցումների համար պետք է հասանելի լինեն 10 վայրկյանի ընթացքում։ Ի՞նչ ընտրել։",
+      "ru": "Тысячи датчиков постоянно отправляют строки. Данные должны быть доступны для запросов в течение 10 секунд. Что выбрать?",
+      "en": "Thousands of sensors send rows all the time. The data must be available for queries within 10 seconds. What do you choose?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowpipe՝ AUTO_INGEST-ով",
+          "ru": "Snowpipe с AUTO_INGEST",
+          "en": "Snowpipe with AUTO_INGEST"
+        },
+        "why": {
+          "hy": "Դրան ֆայլեր են պետք, իսկ բեռնումը սովորաբար տևում է մինչև մեկ րոպե։",
+          "ru": "Ему нужны файлы, а загрузка обычно занимает до минуты.",
+          "en": "It needs files, and loading usually takes up to a minute."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն րոպե COPY INTO կատարող task",
+          "ru": "Task с COPY INTO каждую минуту",
+          "en": "A task with COPY INTO every minute"
+        },
+        "why": {
+          "hy": "Մեկ րոպեն արդեն շատ է, և տողերը պիտի ֆայլերի մեջ հավաքեիր։",
+          "ru": "Минута — уже слишком долго, к тому же строки пришлось бы собирать в файлы.",
+          "en": "One minute is already too long, and the rows would have to be collected into files."
+        }
+      },
+      {
+        "text": {
+          "hy": "Dynamic table՝ նվազագույն target lag-ով",
+          "ru": "Dynamic table с минимальным target lag",
+          "en": "A dynamic table with the minimum target lag"
+        },
+        "why": {
+          "hy": "Այն մշակում է արդեն Snowflake-ում եղած տվյալները, և նվազագույն ուշացումը 60 վայրկյան է։",
+          "ru": "Она преобразует данные, которые уже в Snowflake, и её минимальное отставание — 60 секунд.",
+          "en": "It transforms data that is already in Snowflake, and its minimum lag is 60 seconds."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowpipe Streaming",
+          "ru": "Snowpipe Streaming",
+          "en": "Snowpipe Streaming"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն տողերն ընդունում է առանց ֆայլերի, և դրանք կարելի է հարցնել արդեն 5 վայրկյանից։",
+          "ru": "Он принимает строки без файлов, и запросить их можно уже через 5 секунд.",
+          "en": "It accepts rows without files, and they can be queried in as little as 5 seconds."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-13",
+    "ref": "3.2.2#stream",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/streams-intro",
+    "text": {
+      "hy": "Standard stream ստեղծելուց հետո գոյություն ունեցող մեկ տող UPDATE-ով փոխել են։ Քանի՞ տող կվերադարձնի այդ stream-ի SELECT *-ը։",
+      "ru": "После создания standard stream одну существующую строку изменили через UPDATE. Сколько строк вернёт SELECT * из этого stream?",
+      "en": "After a standard stream was created, one existing row was changed with UPDATE. How many rows does SELECT * FROM the stream return?"
+    },
+    "options": [
+      {
+        "text": "0",
+        "why": {
+          "hy": "Standard stream-ը գրանցում է փոփոխությունները։ 0 կվերադարձներ append-only stream-ը։",
+          "ru": "Standard stream фиксирует изменения. 0 вернул бы append-only stream.",
+          "en": "A standard stream records updates. An append-only stream would return 0."
+        }
+      },
+      {
+        "text": "1",
+        "why": {
+          "hy": "Stream-ում մեկ UPDATE տող չի լինում։",
+          "ru": "Одной строки UPDATE в stream не бывает.",
+          "en": "There is no single UPDATE row in a stream."
+        }
+      },
+      {
+        "text": "2",
+        "correct": true,
+        "why": {
+          "hy": "DELETE՝ հին արժեքներով, և INSERT՝ նորերով, երկուսն էլ METADATA$ISUPDATE = TRUE։",
+          "ru": "DELETE со старыми значениями и INSERT с новыми, у обеих METADATA$ISUPDATE = TRUE.",
+          "en": "DELETE with the old values and INSERT with the new ones, both with METADATA$ISUPDATE = TRUE."
+        }
+      },
+      {
+        "text": "3",
+        "why": {
+          "hy": "Երկու տողը բավական է՝ վիճակը մինչև և հետո։",
+          "ru": "Достаточно двух строк: состояние до и состояние после.",
+          "en": "Two rows are enough: the state before and the state after."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-14",
+    "ref": "3.2.2#offset",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/streams-intro",
+    "text": {
+      "hy": "Ո՞ր հրամանը կտեղաշարժի ORDERS_STREAM-ի offset-ը։",
+      "ru": "Какая команда сдвинет offset у ORDERS_STREAM?",
+      "en": "Which statement moves the offset of ORDERS_STREAM?"
+    },
+    "options": [
+      {
+        "text": "SELECT COUNT(*) FROM orders_stream;",
+        "why": {
+          "hy": "Կարդալը երբեք offset-ը չի տեղաշարժում։",
+          "ru": "Чтение никогда не сдвигает offset.",
+          "en": "Reading never moves the offset."
+        }
+      },
+      {
+        "text": "INSERT INTO orders_history SELECT id, amount FROM orders_stream;",
+        "correct": true,
+        "why": {
+          "hy": "Stream-ն օգտագործում է DML հրաման, և հաջող commit-ից հետո offset-ը տեղաշարժվում է։",
+          "ru": "Stream использует команда DML, и после успешного commit offset сдвигается.",
+          "en": "A DML command uses the stream, and after a successful commit the offset moves."
+        }
+      },
+      {
+        "text": "DESCRIBE STREAM orders_stream;",
+        "why": {
+          "hy": "Այն ցույց է տալիս stream-ի հատկությունները։",
+          "ru": "Команда показывает свойства stream.",
+          "en": "It shows the properties of the stream."
+        }
+      },
+      {
+        "text": "INSERT INTO orders VALUES (7, 120);",
+        "why": {
+          "hy": "Սա stream-ում փոփոխություն կավելացնի։ Offset-ը կմնա իր տեղում։",
+          "ru": "Это добавит в stream изменение. Offset останется на месте.",
+          "en": "This adds a change to the stream. The offset stays where it was."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-15",
+    "ref": "3.2.2#offset",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/streams-intro",
+    "text": {
+      "hy": "Երկու անկախ task մշակում են նույն stream-ը։ Առաջինն աշխատում է, իսկ երկրորդը սովորաբար stream-ը դատարկ է գտնում։ Ո՞րն է ճիշտ լուծումը։",
+      "ru": "Два независимых tasks обрабатывают один и тот же stream. Первый работает, а второй обычно видит пустой stream. Как правильно это исправить?",
+      "en": "Two independent tasks process the same stream. The first one works, and the second usually finds the stream empty. What is the right solution?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ամեն task-ի համար առանձին stream ստեղծել",
+          "ru": "Создать для каждого task свой stream",
+          "en": "Create a separate stream for each task"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն stream ունի իր offset-ը, իսկ լրացուցիչ stream-ը գրեթե ոչինչ չի արժենում։",
+          "ru": "У каждого stream свой offset, а лишний stream почти ничего не стоит.",
+          "en": "Each stream has its own offset, and an extra stream costs almost nothing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկրորդ task-ն ավելի հաճախ գործարկել",
+          "ru": "Запускать второй task чаще",
+          "en": "Run the second task more often"
+        },
+        "why": {
+          "hy": "Այդ դեպքում կմրցեն իրար հետ, և ամեն մեկին փոփոխությունների միայն մի մասը կհասնի։",
+          "ru": "Тогда они будут соревноваться, и каждому достанется только часть изменений.",
+          "en": "Then they would compete, and each would get only a part of the changes."
+        }
+      },
+      {
+        "text": {
+          "hy": "Stream-ը դարձնել append-only",
+          "ru": "Сделать stream append-only",
+          "en": "Make the stream append-only"
+        },
+        "why": {
+          "hy": "Append-only stream-ի offset-ը տեղաշարժվում է նույն կանոնով։",
+          "ru": "Offset у append-only stream сдвигается по тому же правилу.",
+          "en": "The offset of an append-only stream moves by the same rule."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեծացնել աղյուսակի Time Travel-ի ժամկետը",
+          "ru": "Увеличить срок Time Travel у таблицы",
+          "en": "Increase the Time Travel period of the table"
+        },
+        "why": {
+          "hy": "Դա stream-ը պաշտպանում է հնանալուց, բայց մշակված փոփոխությունները հետ չի բերի։",
+          "ru": "Это защищает stream от устаревания, но обработанные изменения не вернёт.",
+          "en": "It protects the stream from becoming stale but does not return processed changes."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-16",
+    "ref": "3.2.2#offset",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/streams-intro",
+    "text": {
+      "hy": "Stream-ում 40 փոփոխություն կա։ Transaction-ը դրանք INSERT … SELECT-ով պատճենում է ուրիշ աղյուսակ և ավարտվում ROLLBACK-ով։ Ի՞նչ կա հիմա stream-ում։",
+      "ru": "В stream 40 изменений. Транзакция копирует их в другую таблицу через INSERT … SELECT и заканчивается ROLLBACK. Что теперь в stream?",
+      "en": "A stream has 40 changes. A transaction copies them to another table with INSERT … SELECT and ends with ROLLBACK. What does the stream contain now?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ, փոփոխություններն արդեն օգտագործվել են",
+          "ru": "Ничего: изменения уже использованы",
+          "en": "Nothing: the changes were used"
+        },
+        "why": {
+          "hy": "Դրանք օգտագործված են համարվում միայն հաջող commit-ից հետո։",
+          "ru": "Использованными они считаются только после успешного commit.",
+          "en": "They count as used only after a successful commit."
+        }
+      },
+      {
+        "text": {
+          "hy": "80 փոփոխություն",
+          "ru": "80 изменений",
+          "en": "80 changes"
+        },
+        "why": {
+          "hy": "Stream-ը հետևում է սկզբնական աղյուսակին, իսկ այնտեղ ոչինչ չի փոխվել։",
+          "ru": "Stream следит за исходной таблицей, а в ней ничего не изменилось.",
+          "en": "The stream is on the source table, and nothing changed there."
+        }
+      },
+      {
+        "text": {
+          "hy": "Stream-ը դարձել է stale",
+          "ru": "Stream стал stale",
+          "en": "The stream is stale"
+        },
+        "why": {
+          "hy": "Stream-ը stale է դառնում, երբ offset-ը դուրս է գալիս աղյուսակի պատմությունից։",
+          "ru": "Stream становится stale, когда его offset выходит за пределы истории таблицы.",
+          "en": "A stream becomes stale when its offset falls outside the history of the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նույն 40 փոփոխությունը",
+          "ru": "Те же 40 изменений",
+          "en": "The same 40 changes"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Transaction-ը commit չի եղել, ուստի offset-ը մնացել է իր տեղում։",
+          "ru": "Транзакция не завершилась commit, поэтому offset остался на месте.",
+          "en": "The transaction failed to commit, so the offset stayed in place."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-17",
+    "ref": "3.2.2#types",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/streams-intro",
+    "text": {
+      "hy": "Վերջին offset-ից հետո ավելացրել են 10 տող, հետո դրանցից 4-ը ջնջել։ Քանի՞ տող ցույց կտան standard stream-ը և append-only stream-ը։",
+      "ru": "После последнего offset добавили 10 строк, а потом 4 из них удалили. Сколько строк покажут standard stream и append-only stream?",
+      "en": "After the last offset, 10 rows were inserted, and then 4 of them were deleted. How many rows will a standard stream and an append-only stream show?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Standard՝ 14, append-only՝ 10",
+          "ru": "Standard 14, append-only 10",
+          "en": "Standard 14, append-only 10"
+        },
+        "why": {
+          "hy": "Standard stream-ը ցույց է տալիս վերջնական արդյունքը, ոչ թե ամեն քայլը։",
+          "ru": "Standard stream показывает итог, а не каждый шаг.",
+          "en": "A standard stream shows the net result, not every step."
+        }
+      },
+      {
+        "text": {
+          "hy": "Standard՝ 6, append-only՝ 6",
+          "ru": "Standard 6, append-only 6",
+          "en": "Standard 6, append-only 6"
+        },
+        "why": {
+          "hy": "Append-only stream-ը ջնջումները չի տեսնում։",
+          "ru": "Append-only stream удалений не видит.",
+          "en": "An append-only stream does not see deletions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Standard՝ 6, append-only՝ 10",
+          "ru": "Standard 6, append-only 10",
+          "en": "Standard 6, append-only 10"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Standard stream-ում ջնջված 4 տողը չի երևում։ Append-only-ն պահում է բոլոր ավելացումները։",
+          "ru": "В standard stream 4 удалённые строки взаимно погашаются. Append-only хранит все добавления.",
+          "en": "In a standard stream the 4 deleted rows cancel out. Append-only keeps all inserts."
+        }
+      },
+      {
+        "text": {
+          "hy": "Standard՝ 10, append-only՝ 6",
+          "ru": "Standard 10, append-only 6",
+          "en": "Standard 10, append-only 6"
+        },
+        "why": {
+          "hy": "Ճիշտ հակառակն է։",
+          "ru": "Всё наоборот.",
+          "en": "It is the other way round."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-18",
+    "ref": "3.2.2#types",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/streams-intro",
+    "text": {
+      "hy": "Ո՞ր տեսակի stream կարելի է ստեղծել external table-ի վրա։",
+      "ru": "Какой тип stream можно создать на external table?",
+      "en": "Which type of stream can be created on an external table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Standard",
+          "ru": "Standard",
+          "en": "Standard"
+        },
+        "why": {
+          "hy": "Դրան պետք է տողերի պատմությունը, իսկ քո cloud-ի ֆայլերի համար Snowflake-ն այն չունի։",
+          "ru": "Ему нужна история строк, а для файлов в вашем облаке её у Snowflake нет.",
+          "en": "It needs the history of rows, which Snowflake does not have for files in your cloud."
+        }
+      },
+      {
+        "text": {
+          "hy": "Insert-only",
+          "ru": "Insert-only",
+          "en": "Insert-only"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն ցույց է տալիս նոր ֆայլերի տողերը և չի գրանցում ֆայլերի ջնջումը։",
+          "ru": "Он показывает строки из новых файлов и не фиксирует удаление файлов.",
+          "en": "It shows rows from new files and does not record deleted files."
+        }
+      },
+      {
+        "text": {
+          "hy": "Append-only",
+          "ru": "Append-only",
+          "en": "Append-only"
+        },
+        "why": {
+          "hy": "Այն աղյուսակների, view-երի և dynamic table-ների համար է։",
+          "ru": "Он подходит для таблиц, представлений и dynamic tables.",
+          "en": "It is for tables, views and dynamic tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի",
+          "ru": "Никакой",
+          "en": "None"
+        },
+        "why": {
+          "hy": "External table-ներն աջակցվում են, բայց միայն մեկ տեսակով։",
+          "ru": "External tables поддерживаются, но только одним типом.",
+          "en": "External tables are supported, but only by one type."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-19",
+    "ref": "3.2.2#stale",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/streams-intro",
+    "text": {
+      "hy": "Ո՞ր գործողությունը միանգամից stale կդարձնի ORDERS աղյուսակի բոլոր stream-երը։",
+      "ru": "Какое действие сразу сделает stale все streams на таблице ORDERS?",
+      "en": "Which action makes all streams on the table ORDERS stale at once?"
+    },
+    "options": [
+      {
+        "text": "ALTER TABLE orders RENAME TO orders_2026;",
+        "why": {
+          "hy": "Վերանվանելը stream-երին չի վնասում։",
+          "ru": "Переименование streams не ломает.",
+          "en": "Renaming does not break streams."
+        }
+      },
+      {
+        "text": "TRUNCATE TABLE orders;",
+        "why": {
+          "hy": "Պատմությունը մնում է։ Standard stream-ը տողերը ցույց կտա որպես ջնջված։",
+          "ru": "История остаётся. Standard stream покажет строки как удалённые.",
+          "en": "The history stays. A standard stream will show the rows as deleted."
+        }
+      },
+      {
+        "text": "SELECT * FROM orders_stream;",
+        "why": {
+          "hy": "Կարդալը ոչինչ չի փոխում։",
+          "ru": "Чтение ничего не меняет.",
+          "en": "Reading changes nothing."
+        }
+      },
+      {
+        "text": "CREATE OR REPLACE TABLE orders (id INT, amount INT);",
+        "correct": true,
+        "why": {
+          "hy": "Հին աղյուսակը ջնջվում է իր պատմության հետ, որի վրա հենվում են stream-երը։",
+          "ru": "Старая таблица удаляется вместе с историей, на которую опираются streams.",
+          "en": "The old table is dropped together with its history, which streams rely on."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-20",
+    "ref": "3.2.2#task",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/tasks-intro",
+    "text": {
+      "hy": "Երեկ ստեղծել են ժամը մեկ կատարվող task։ TASK_HISTORY-ում ոչ մի գործարկում չկա։ Ո՞րն է ամենահավանական պատճառը։",
+      "ru": "Вчера создали task с запуском каждый час. В TASK_HISTORY нет ни одного запуска. Какая причина самая вероятная?",
+      "en": "A task with an hourly schedule was created yesterday. TASK_HISTORY shows no runs. What is the most likely reason?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Չեն կատարել ALTER TASK … RESUME",
+          "ru": "Не выполнили ALTER TASK … RESUME",
+          "en": "ALTER TASK … RESUME was not run"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Նոր task-ը միշտ կանգնեցված է։",
+          "ru": "Новый task всегда приостановлен.",
+          "en": "A new task is always suspended."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը կանգնեցված էր",
+          "ru": "Warehouse был приостановлен",
+          "en": "The warehouse was suspended"
+        },
+        "why": {
+          "hy": "Auto-resume ունեցող warehouse-ն ինքը կմիանա, իսկ ձախողված գործարկումը դարձյալ կերևար պատմության մեջ։",
+          "ru": "Warehouse с auto-resume включится сам, а неудачный запуск всё равно попал бы в историю.",
+          "en": "A warehouse with auto-resume starts by itself, and a failed run would still be in the history."
+        }
+      },
+      {
+        "text": {
+          "hy": "Task-ը stream չունի",
+          "ru": "У task нет stream",
+          "en": "The task has no stream"
+        },
+        "why": {
+          "hy": "Stream-ը պարտադիր չէ։ Ժամանակացույցը բավական է։",
+          "ru": "Stream не обязателен. Достаточно расписания.",
+          "en": "A stream is not required. A schedule is enough."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նվազագույն ինտերվալը մեկ օր է",
+          "ru": "Минимальный интервал — один день",
+          "en": "The minimum interval is one day"
+        },
+        "why": {
+          "hy": "Task-ը կարող է շատ ավելի հաճախ կատարվել, նույնիսկ 10 վայրկյանը մեկ։",
+          "ru": "Task может запускаться намного чаще, даже каждые 10 секунд.",
+          "en": "A task can run much more often, even every 10 seconds."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-21",
+    "ref": "3.2.2#task",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tasks-intro",
+    "text": {
+      "hy": "Serverless task-ի մասին ո՞ր երկու պնդումն է ճիշտ։",
+      "ru": "Какие два утверждения о serverless task верны?",
+      "en": "Which two statements about a serverless task are true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այն սկսում է աշխատել CREATE TASK-ից անմիջապես հետո",
+          "ru": "Он начинает работать сразу после CREATE TASK",
+          "en": "It starts working right after CREATE TASK"
+        },
+        "why": {
+          "hy": "Ցանկացած նոր task պետք է գործարկել ALTER TASK … RESUME-ով։",
+          "ru": "Любой новый task нужно запустить через ALTER TASK … RESUME.",
+          "en": "Any new task has to be started with ALTER TASK … RESUME."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրա մեջ WAREHOUSE նշված չէ",
+          "ru": "В его определении нет WAREHOUSE",
+          "en": "Its definition has no WAREHOUSE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդպես Snowflake-ը հասկանում է, որ հաշվարկն ինքը պիտի տրամադրի։",
+          "ru": "Так Snowflake понимает, что вычисления должен дать он сам.",
+          "en": "This is how Snowflake knows that it has to provide the compute itself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրա տիրոջը պետք է EXECUTE MANAGED TASK իրավունքը",
+          "ru": "Его владельцу нужна привилегия EXECUTE MANAGED TASK",
+          "en": "Its owner needs the EXECUTE MANAGED TASK privilege"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն պետք է EXECUTE TASK-ի հետ միասին։",
+          "ru": "Она нужна вместе с EXECUTE TASK.",
+          "en": "It is needed together with EXECUTE TASK."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն կարող է օգտագործել ցանկացած չափի հաշվարկ, մինչև 6X-Large",
+          "ru": "Он может использовать вычисления любого размера, до 6X-Large",
+          "en": "It can use compute of any size, up to 6X-Large"
+        },
+        "why": {
+          "hy": "Առավելագույնը համապատասխանում է XXLARGE-ին։ Ավելիի համար քո warehouse-ն է պետք։",
+          "ru": "Максимум соответствует XXLARGE. Если нужно больше, берите свой warehouse.",
+          "en": "The maximum corresponds to XXLARGE. For more you need your own warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն չի կարող stored procedure կանչել",
+          "ru": "Он не может вызывать хранимую процедуру",
+          "en": "It can’t call a stored procedure"
+        },
+        "why": {
+          "hy": "Այն կարող է կատարել և՛ SQL, և՛ procedure։",
+          "ru": "Он может выполнять и SQL, и процедуры.",
+          "en": "It can run both SQL and procedures."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-22",
+    "ref": "3.2.2#together",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tasks-triggered",
+    "text": {
+      "hy": "Task-ը stream-ը մշակում է 5 րոպեն մեկ։ Նոր տվյալներ օրը մի քանի անգամ են հայտնվում, բայց warehouse-ն ամեն անգամ միանում է։ Ի՞նչ ավելացնել task-ին։",
+      "ru": "Task обрабатывает stream каждые 5 минут. Новые данные появляются всего несколько раз в день, но warehouse включается каждый раз. Что добавить в task?",
+      "en": "A task processes a stream every 5 minutes. New data appears only a few times a day, but the warehouse starts every time. What do you add to the task?"
+    },
+    "options": [
+      {
+        "text": "AFTER ORDERS_STREAM",
+        "why": {
+          "hy": "AFTER-ը նշում է նախորդ task-ը, ոչ թե stream։",
+          "ru": "AFTER называет предыдущий task, а не stream.",
+          "en": "AFTER names a preceding task, not a stream."
+        }
+      },
+      {
+        "text": "FINALIZE = ORDERS_STREAM",
+        "why": {
+          "hy": "FINALIZE-ը ստեղծում է գրաֆի վերջին task-ը։",
+          "ru": "FINALIZE создаёт последний task графа.",
+          "en": "FINALIZE creates the last task of a graph."
+        }
+      },
+      {
+        "text": "WHEN SYSTEM$STREAM_HAS_DATA('ORDERS_STREAM')",
+        "correct": true,
+        "why": {
+          "hy": "Եթե stream-ը դատարկ է, գործարկումը բաց է թողնվում, և warehouse-ը չի միանում։",
+          "ru": "Если stream пуст, запуск пропускается, и warehouse не включается.",
+          "en": "If the stream is empty, the run is skipped, and the warehouse does not start."
+        }
+      },
+      {
+        "text": "AUTO_INGEST = TRUE",
+        "why": {
+          "hy": "Սա pipe-ի պարամետր է։",
+          "ru": "Это параметр pipe.",
+          "en": "This is a parameter of a pipe."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-23",
+    "ref": "3.2.2#together",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tasks-triggered",
+    "text": {
+      "hy": "Ինչո՞վ է triggered task-ի սահմանումը տարբերվում ժամանակացույցով սովորական task-ից։",
+      "ru": "Чем определение triggered task отличается от обычного task с расписанием?",
+      "en": "How does the definition of a triggered task differ from that of an ordinary task on a schedule?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այն ունի 1 վայրկյանի SCHEDULE",
+          "ru": "У него SCHEDULE в 1 секунду",
+          "en": "It has a SCHEDULE of 1 second"
+        },
+        "why": {
+          "hy": "Triggered task-ը ժամանակացույց ընդհանրապես չունի։",
+          "ru": "У triggered task расписания нет вообще.",
+          "en": "A triggered task has no schedule at all."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ունի stream-ով WHEN և չունի SCHEDULE",
+          "ru": "В нём есть WHEN со stream и нет SCHEDULE",
+          "en": "It has WHEN with a stream and no SCHEDULE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն գործարկում են stream-ի նոր տվյալները, լռելյայն՝ ոչ ավելի հաճախ, քան 30 վայրկյանը մեկ։",
+          "ru": "Его запускают новые данные в stream, по умолчанию не чаще раза в 30 секунд.",
+          "en": "New data in the stream starts it, by default no more than once every 30 seconds."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ունի AUTO_INGEST = TRUE",
+          "ru": "В нём есть AUTO_INGEST = TRUE",
+          "en": "It has AUTO_INGEST = TRUE"
+        },
+        "why": {
+          "hy": "Սա pipe-ի պարամետր է, որն արձագանքում է ֆայլերին։",
+          "ru": "Это параметр pipe, который реагирует на файлы.",
+          "en": "This is a parameter of a pipe, which reacts to files."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն միշտ ունի WAREHOUSE",
+          "ru": "В нём всегда есть WAREHOUSE",
+          "en": "It always has WAREHOUSE"
+        },
+        "why": {
+          "hy": "Այն կարող է serverless լինել։ Այդ դեպքում պետք է TARGET_COMPLETION_INTERVAL։",
+          "ru": "Он может быть serverless. Тогда нужен TARGET_COMPLETION_INTERVAL.",
+          "en": "It can be serverless. Then it needs TARGET_COMPLETION_INTERVAL."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-24",
+    "ref": "3.2.2#graph",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tasks-graphs",
+    "text": {
+      "hy": "REPORT task-ը պետք է գործարկվի միայն այն ժամանակ, երբ հաջող ավարտվել են և՛ LOAD_ORDERS-ը, և՛ LOAD_CLIENTS-ը։ Ինչպե՞ս դա կարգավորել։",
+      "ru": "Task REPORT должен запускаться, только когда успешно завершились и LOAD_ORDERS, и LOAD_CLIENTS. Как это настроить?",
+      "en": "The task REPORT must run only after LOAD_ORDERS and LOAD_CLIENTS have both succeeded. How do you set this up?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "REPORT-ին տալ 30 րոպե ավելի ուշ ժամանակացույց",
+          "ru": "Задать REPORT расписание на 30 минут позже",
+          "en": "Give REPORT a schedule 30 minutes later"
+        },
+        "why": {
+          "hy": "Եթե բեռնումն ուշանա կամ ձախողվի, հաշվետվությունը դարձյալ կգործարկվի։",
+          "ru": "Если загрузка затянется или упадёт, отчёт всё равно запустится.",
+          "en": "If loading takes longer or fails, the report will still run."
+        }
+      },
+      {
+        "text": {
+          "hy": "REPORT-ում նշել FINALIZE = LOAD_ORDERS",
+          "ru": "Указать в REPORT FINALIZE = LOAD_ORDERS",
+          "en": "Set FINALIZE = LOAD_ORDERS in REPORT"
+        },
+        "why": {
+          "hy": "Finalizer-ը կատարվում է նույնիսկ սխալներից հետո և կապվում է root task-ի հետ։",
+          "ru": "Finalizer выполняется даже после ошибок и относится к root task.",
+          "en": "A finalizer runs even after errors, and it belongs to the root task."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երեք հրամանն էլ դնել մեկ stream-ի մեջ",
+          "ru": "Поместить все три команды в один stream",
+          "en": "Put all three commands into one stream"
+        },
+        "why": {
+          "hy": "Stream-ը ցույց է տալիս տվյալների փոփոխությունները։ Հրամաններ չի կատարում։",
+          "ru": "Stream показывает изменения данных. Команд он не выполняет.",
+          "en": "A stream shows changes in data. It does not run commands."
+        }
+      },
+      {
+        "text": {
+          "hy": "REPORT-ում գրել AFTER LOAD_ORDERS, LOAD_CLIENTS",
+          "ru": "Написать в REPORT AFTER LOAD_ORDERS, LOAD_CLIENTS",
+          "en": "Write AFTER LOAD_ORDERS, LOAD_CLIENTS in REPORT"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մի քանի նախորդ ունեցող task-ը սպասում է բոլորին։",
+          "ru": "Task с несколькими предшественниками ждёт их всех.",
+          "en": "A task with several predecessors waits for all of them."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-25",
+    "ref": "3.2.2#graph",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tasks-graphs",
+    "text": {
+      "hy": "Task graph-ն ավարտվելուց հետո միշտ պետք է ծանուցում ուղարկել, նույնիսկ եթե task-երից մեկը ձախողվել է։ Ի՞նչ օգտագործել։",
+      "ru": "После завершения task graph всегда нужно отправлять уведомление, даже если один из tasks упал. Что использовать?",
+      "en": "After a task graph ends, a notification must always be sent, even if one of the tasks has failed. What do you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Վերջինից հետո ավելացված task",
+          "ru": "Дочерний task после последнего",
+          "en": "A child task after the last task"
+        },
+        "why": {
+          "hy": "Այն չի գործարկվի, եթե նախորդը ձախողվի։",
+          "ru": "Он не запустится, если предыдущий упадёт.",
+          "en": "It would not run if the task before it fails."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկրորդ root task",
+          "ru": "Второй root task",
+          "en": "A second root task"
+        },
+        "why": {
+          "hy": "Գրաֆը մեկ root task ունի, և այն կատարվում է առաջինը։",
+          "ru": "В графе один root task, и он выполняется первым.",
+          "en": "A graph has one root task, and it is the first to run."
+        }
+      },
+      {
+        "text": {
+          "hy": "Finalizer task",
+          "ru": "Finalizer task",
+          "en": "A finalizer task"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն կատարվում է, երբ բոլոր մյուսներն ավարտվել են՝ ցանկացած արդյունքով։",
+          "ru": "Он выполняется, когда закончились все остальные, с любым результатом.",
+          "en": "It runs when all the others have finished, whatever their result."
+        }
+      },
+      {
+        "text": {
+          "hy": "Stream-ով triggered task",
+          "ru": "Triggered task на stream",
+          "en": "A triggered task on the stream"
+        },
+        "why": {
+          "hy": "Այն արձագանքում է նոր տվյալներին, ոչ թե գրաֆի ավարտին։",
+          "ru": "Он реагирует на новые данные, а не на завершение графа.",
+          "en": "It reacts to new data, not to the end of the graph."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-26",
+    "ref": "3.2.2#graph",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tasks-graphs",
+    "text": {
+      "hy": "Task graph-ը գործարկվում է ժամը մեկ։ Պետք է փոխել դրա ոչ առաջին task-երից մեկի SQL-ը։ Ի՞նչ անել սկզբում։",
+      "ru": "Task graph запускается каждый час. Нужно изменить SQL в одном из дочерних tasks. Что сделать сначала?",
+      "en": "A task graph runs every hour. You need to change the SQL of one of its child tasks. What do you do first?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կանգնեցնել root task-ը",
+          "ru": "Приостановить root task",
+          "en": "Suspend the root task"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Քանի դեռ root task-ն աշխատում է ժամանակացույցով, գրաֆը փոխել չի կարելի։ Ընթացիկ գործարկումը կավարտվի։",
+          "ru": "Пока root task работает по расписанию, менять граф нельзя. Текущий запуск при этом завершится.",
+          "en": "While the root task is running on a schedule, the graph can’t be changed. The current run will finish."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ջնջել և նորից ստեղծել գրաֆի բոլոր task-երը",
+          "ru": "Удалить и заново создать все tasks графа",
+          "en": "Drop and recreate all tasks of the graph"
+        },
+        "why": {
+          "hy": "Դա պետք չէ։ Կանգնեցնելուց հետո մեկ ALTER TASK-ը բավական է։",
+          "ru": "Это не нужно. После паузы достаточно одного ALTER TASK.",
+          "en": "That is not needed. One ALTER TASK is enough after the pause."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանգնեցնել warehouse-ը",
+          "ru": "Приостановить warehouse",
+          "en": "Suspend the warehouse"
+        },
+        "why": {
+          "hy": "Warehouse-ը task-ի սահմանման հետ կապ չունի։",
+          "ru": "Warehouse не связан с определением task.",
+          "en": "The warehouse has nothing to do with the definition of a task."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այդ task-ի ժամանակացույցը հանել",
+          "ru": "Убрать расписание у дочернего task",
+          "en": "Remove the schedule from the child task"
+        },
+        "why": {
+          "hy": "Այդ task-ը ժամանակացույց չունի։ Այն ունի միայն root task-ը։",
+          "ru": "У дочернего task расписания нет. Оно есть только у root task.",
+          "en": "A child task has no schedule. Only the root task does."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-27",
+    "ref": "3.2.3#what",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide",
+    "text": {
+      "hy": "DAILY_SALES-ը SELECT-ով սահմանված dynamic table է։ Ո՞ր հրամանը սխալ կտա։",
+      "ru": "DAILY_SALES — dynamic table, заданная через SELECT. Какая команда завершится ошибкой?",
+      "en": "DAILY_SALES is a dynamic table defined with a SELECT. Which command will fail?"
+    },
+    "options": [
+      {
+        "text": "SELECT * FROM daily_sales;",
+        "why": {
+          "hy": "Այն կարդացվում է սովորական աղյուսակի պես։",
+          "ru": "Она читается как обычная таблица.",
+          "en": "It is read like an ordinary table."
+        }
+      },
+      {
+        "text": "UPDATE daily_sales SET total = 0;",
+        "correct": true,
+        "why": {
+          "hy": "Դրա պարունակությունը գալիս է միայն հարցումից։ Տողերն ինքդ փոխել չես կարող։",
+          "ru": "Её содержимое берётся только из запроса. Менять строки самому нельзя.",
+          "en": "Its content comes only from the query. You can’t change the rows yourself."
+        }
+      },
+      {
+        "text": "ALTER DYNAMIC TABLE daily_sales REFRESH;",
+        "why": {
+          "hy": "Սա աղյուսակը կթարմացնի՝ հերթին չսպասելով։",
+          "ru": "Это обновит таблицу, не дожидаясь очереди.",
+          "en": "This refreshes the table without waiting for its turn."
+        }
+      },
+      {
+        "text": "ALTER DYNAMIC TABLE daily_sales SUSPEND;",
+        "why": {
+          "hy": "Սա կկանգնեցնի ավտոմատ թարմացումները։",
+          "ru": "Это приостановит автоматические обновления.",
+          "en": "This pauses automatic refreshes."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-28",
+    "ref": "3.2.3#lag",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/dynamic-tables/target-lag",
+    "text": {
+      "hy": "Ի՞նչ է նշանակում TARGET_LAG = '30 minutes'։",
+      "ru": "Что значит TARGET_LAG = '30 minutes'?",
+      "en": "What does TARGET_LAG = '30 minutes' mean?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակը թարմացվում է ամեն ժամի 00 և 30 րոպեին",
+          "ru": "Таблица обновляется в 00 и 30 минут каждого часа",
+          "en": "The table is refreshed at 00 and 30 minutes of every hour"
+        },
+        "why": {
+          "hy": "Սա ժամանակացույց չէ։ Թարմացման պահն ընտրում է Snowflake-ը։",
+          "ru": "Это не расписание. Момент обновления выбирает Snowflake.",
+          "en": "This is not a schedule. Snowflake chooses the moment of the refresh."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ թարմացումը տևում է ոչ ավելի, քան 30 րոպե",
+          "ru": "Одно обновление длится не больше 30 минут",
+          "en": "One refresh can take no more than 30 minutes"
+        },
+        "why": {
+          "hy": "Պարամետրը տվյալների հնության մասին է, ոչ թե թարմացման տևողության։",
+          "ru": "Параметр говорит о возрасте данных, а не о длительности обновления.",
+          "en": "The parameter is about the age of the data, not the length of a refresh."
+        }
+      },
+      {
+        "text": {
+          "hy": "Փոփոխությունները կարելի է չեղարկել 30 րոպեի ընթացքում",
+          "ru": "Изменения можно отменить в течение 30 минут",
+          "en": "Changes can be undone within 30 minutes"
+        },
+        "why": {
+          "hy": "Դա կլիներ Time Travel-ը։",
+          "ru": "Это был бы Time Travel.",
+          "en": "That would be Time Travel."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տվյալները սկզբնական աղյուսակներից պետք է հետ մնան ոչ ավելի, քան 30 րոպե",
+          "ru": "Данные должны отставать от источников не больше чем на 30 минут",
+          "en": "The data should be no more than 30 minutes behind the sources"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սա նպատակ է։ Եթե թարմացումները դանդաղ են, իրական ուշացումը կարող է ավելի մեծ լինել։",
+          "ru": "Это цель. Если обновления идут медленно, реальное отставание может быть больше.",
+          "en": "It is a goal. If refreshes are slow, the real lag can be larger."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-29",
+    "ref": "3.2.3#lag",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/dynamic-tables/target-lag",
+    "text": {
+      "hy": "CLEAN_ORDERS-ն ունի TARGET_LAG = '1 hour'։ REPORT-ը կարդում է դրանից և ունի TARGET_LAG = DOWNSTREAM։ REPORT-ից ոչ մի աղյուսակ չի կարդում, և դրա տվյալները երբեք չեն փոխվում։ Ինչպե՞ս ուղղել։",
+      "ru": "У CLEAN_ORDERS задано TARGET_LAG = '1 hour'. REPORT читает из неё, и у неё TARGET_LAG = DOWNSTREAM. Из REPORT не читает ни одна таблица, и данные в ней не меняются. Как это исправить?",
+      "en": "CLEAN_ORDERS has TARGET_LAG = '1 hour'. REPORT reads from it and has TARGET_LAG = DOWNSTREAM. No table reads from REPORT, and its data never changes. How do you fix this?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "DOWNSTREAM տալ նաև CLEAN_ORDERS-ին",
+          "ru": "Задать DOWNSTREAM и для CLEAN_ORDERS",
+          "en": "Set DOWNSTREAM for CLEAN_ORDERS too"
+        },
+        "why": {
+          "hy": "Այդ դեպքում ոչ մի աղյուսակ չի թարմացվի։",
+          "ru": "Тогда не будет обновляться ни одна таблица.",
+          "en": "Then neither table would be refreshed."
+        }
+      },
+      {
+        "text": {
+          "hy": "REPORT-ի համար ավելի մեծ warehouse վերցնել",
+          "ru": "Взять для REPORT warehouse побольше",
+          "en": "Use a larger warehouse for REPORT"
+        },
+        "why": {
+          "hy": "REPORT-ը դանդաղ չէ։ Պարզապես դրա թարմացումը ոչ ոք չի գործարկում։",
+          "ru": "REPORT не медленная. Её обновление просто никто не запускает.",
+          "en": "REPORT is not slow. Nothing starts its refresh."
+        }
+      },
+      {
+        "text": {
+          "hy": "REPORT-ին տալ '1 hour', իսկ CLEAN_ORDERS-ին՝ DOWNSTREAM",
+          "ru": "Задать '1 hour' для REPORT, а DOWNSTREAM — для CLEAN_ORDERS",
+          "en": "Set '1 hour' for REPORT and DOWNSTREAM for CLEAN_ORDERS"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տեմպը տալիս է վերջին աղյուսակը, իսկ նախորդը թարմացվում է, երբ պետք է։",
+          "ru": "Темп задаёт последняя таблица, а предыдущая обновляется, когда это нужно.",
+          "en": "The last table sets the pace, and the one before it is refreshed when needed."
+        }
+      },
+      {
+        "text": {
+          "hy": "CLEAN_ORDERS-ին տալ '5 minutes'",
+          "ru": "Задать '5 minutes' для CLEAN_ORDERS",
+          "en": "Set '5 minutes' for CLEAN_ORDERS"
+        },
+        "why": {
+          "hy": "CLEAN_ORDERS-ն ավելի հաճախ կթարմացվի, իսկ REPORT-ը՝ դարձյալ երբեք։",
+          "ru": "CLEAN_ORDERS будет обновляться чаще, а REPORT — по-прежнему никогда.",
+          "en": "CLEAN_ORDERS would be refreshed more often, but REPORT still would not."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-30",
+    "ref": "3.2.3#modes",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/dynamic-tables/refresh-modes",
+    "text": {
+      "hy": "Հարցման մեջ EXCEPT կա, որը incremental թարմացում չի աջակցում։ Ի՞նչ կլինի, եթե դրանով dynamic table ստեղծես REFRESH_MODE = INCREMENTAL-ով։",
+      "ru": "В запросе есть EXCEPT, который не поддерживает инкрементальное обновление. Что будет, если создать по нему dynamic table с REFRESH_MODE = INCREMENTAL?",
+      "en": "A query uses EXCEPT, which does not support incremental refresh. What happens if you create a dynamic table from it with REFRESH_MODE = INCREMENTAL?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակը չի ստեղծվի",
+          "ru": "Таблица не создастся",
+          "en": "The table will not be created"
+        },
+        "correct": true,
+        "why": {
+          "hy": "CREATE-ը սխալ կտա։ Օգտագործիր FULL կամ AUTO, որն այստեղ կընտրի FULL։",
+          "ru": "CREATE вернёт ошибку. Используйте FULL или AUTO, который выберет здесь FULL.",
+          "en": "CREATE returns an error. Use FULL, or AUTO, which will choose FULL here."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ն աննկատ կանցնի FULL-ի",
+          "ru": "Snowflake незаметно перейдёт на FULL",
+          "en": "Snowflake will silently switch to FULL"
+        },
+        "why": {
+          "hy": "Ռեժիմն ընտրում է միայն AUTO-ն։ Հստակ նշվածը չի փոխարինվում։",
+          "ru": "Режим выбирает только AUTO. Явно заданный не заменяется.",
+          "en": "Only AUTO chooses the mode. An explicit mode is not replaced."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը կստեղծվի, բայց չի թարմացվի",
+          "ru": "Таблица создастся, но не будет обновляться",
+          "en": "The table will be created but never refreshed"
+        },
+        "why": {
+          "hy": "Snowflake-ը հարցումը ստուգում է աղյուսակը ստեղծելիս։",
+          "ru": "Snowflake проверяет запрос при создании таблицы.",
+          "en": "Snowflake checks the query when the table is created."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXCEPT-ը կանտեսվի",
+          "ru": "EXCEPT будет проигнорирован",
+          "en": "EXCEPT will be ignored"
+        },
+        "why": {
+          "hy": "Snowflake-ը երբեք չի փոխում հարցման իմաստը։",
+          "ru": "Snowflake никогда не меняет смысл запроса.",
+          "en": "Snowflake never changes the meaning of a query."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-31",
+    "ref": "3.2.3#cost",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/dynamic-tables/cost",
+    "text": {
+      "hy": "Ամբողջ շաբաթ-կիրակի սկզբնական աղյուսակները չեն փոխվել։ Ինչի՞ վրա է այդ ընթացքում ծախս արել 10 րոպե ուշացումով dynamic table-ը։",
+      "ru": "Все выходные исходные таблицы не менялись. На что за это время потратила деньги dynamic table с отставанием в 10 минут?",
+      "en": "The source tables did not change all weekend. What did a dynamic table with a 10-minute lag cost during this time?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "10 րոպեն մեկ միացող warehouse-ի վրա",
+          "ru": "На warehouse, который включался каждые 10 минут",
+          "en": "A warehouse that started every 10 minutes"
+        },
+        "why": {
+          "hy": "Եթե փոփոխություններ չկան, warehouse-ը չի միանում։",
+          "ru": "Если изменений нет, warehouse не включается.",
+          "en": "If there are no changes, the warehouse does not start."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի բանի վրա",
+          "ru": "Ни на что",
+          "en": "Nothing at all"
+        },
+        "why": {
+          "hy": "Արդյունքը տեղ է զբաղեցնում, իսկ փոփոխությունների ստուգումն օգտագործում է cloud services։",
+          "ru": "Результат занимает место, а проверка изменений использует cloud services.",
+          "en": "The result takes up storage, and checking for changes uses cloud services."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցման ամբողջական վերահաշվարկի վրա",
+          "ru": "На полный пересчёт запроса",
+          "en": "A full recalculation of the query"
+        },
+        "why": {
+          "hy": "Առանց փոփոխությունների վերահաշվելու բան չկա։",
+          "ru": "Без изменений пересчитывать нечего.",
+          "en": "Without changes there is nothing to recalculate."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պահման և փոփոխությունները ստուգող cloud services-ի վրա",
+          "ru": "На хранение и cloud services для проверки изменений",
+          "en": "Storage and cloud services for checking changes"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այս երկու ծախսը մնում է նույնիսկ առանց թարմացումների։",
+          "ru": "Эти два расхода остаются даже без обновлений.",
+          "en": "These two costs remain even without refreshes."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-32",
+    "ref": "3.2.3#choose",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide",
+    "text": {
+      "hy": "Ո՞ր երկու պահանջի դեպքում stream-երն ու task-երն ավելի հարմար են, քան dynamic table-ը։",
+      "ru": "Какие два требования означают, что streams и tasks подойдут лучше, чем dynamic table?",
+      "en": "Which two requirements mean that streams and tasks fit better than a dynamic table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցումը միացնում է հինգ աղյուսակ",
+          "ru": "Запрос соединяет пять таблиц",
+          "en": "The query joins five tables"
+        },
+        "why": {
+          "hy": "Dynamic table-ները JOIN աջակցում են։ Միայն մեկ աղյուսակի հետ աշխատում է materialized view-ն։",
+          "ru": "Dynamic tables поддерживают JOIN. С одной таблицей работает только materialized view.",
+          "en": "Dynamic tables support JOIN. It is a materialized view that works with only one table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մշակումը մի քանի հաջորդական քայլ ունի",
+          "ru": "В конвейере несколько шагов подряд",
+          "en": "The pipeline has several steps in a row"
+        },
+        "why": {
+          "hy": "Dynamic table-ները կարող են կարդալ իրար, իսկ հերթականությունը պահում է Snowflake-ը։",
+          "ru": "Dynamic tables могут читать друг друга, а порядок соблюдает Snowflake.",
+          "en": "Dynamic tables can read from each other, and Snowflake keeps the order."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պետք է stored procedure կանչել",
+          "ru": "Нужно вызвать хранимую процедуру",
+          "en": "A stored procedure has to be called"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Dynamic table-ի հարցումը procedure կանչել չի կարող։ Task-ը կարող է։",
+          "ru": "Запрос dynamic table не может вызывать процедуры. Task может.",
+          "en": "The query of a dynamic table can’t call procedures. A task can."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հաշվարկը պետք է սկսվի ուղիղ 06:00-ին",
+          "ru": "Расчёт должен начинаться ровно в 06:00",
+          "en": "The calculation must start at exactly 06:00"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա համար CRON ժամանակացույց է պետք, իսկ dynamic table-ներն այն չեն աջակցում։",
+          "ru": "Для этого нужно расписание CRON, а dynamic tables его не поддерживают.",
+          "en": "This needs a CRON schedule, and dynamic tables don’t support it."
+        }
+      },
+      {
+        "text": {
+          "hy": "10 րոպե ուշացումն ընդունելի է",
+          "ru": "Отставание в 10 минут допустимо",
+          "en": "A lag of 10 minutes is acceptable"
+        },
+        "why": {
+          "hy": "Հենց դրա համար է dynamic table-ը հարմար։",
+          "ru": "Как раз для этого dynamic table и подходит.",
+          "en": "This is just what a dynamic table is good for."
+        }
+      }
+    ]
+  }
+]
