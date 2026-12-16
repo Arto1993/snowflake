@@ -5,11 +5,14 @@ import { AppPermissions } from '@/components/interactive/AppPermissions';
 import { Check } from '@/components/interactive/Check';
 import { CloneStorage } from '@/components/interactive/CloneStorage';
 import { ClusterTimeline } from '@/components/interactive/ClusterTimeline';
+import { CortexChooser } from '@/components/interactive/CortexChooser';
 import { CreditCalculator } from '@/components/interactive/CreditCalculator';
 import { EditionPicker } from '@/components/interactive/EditionPicker';
 import { FrameViewer } from '@/components/interactive/FrameViewer';
+import { InferenceChooser } from '@/components/interactive/InferenceChooser';
 import { LagBuilder } from '@/components/interactive/LagBuilder';
 import { LayerMap } from '@/components/interactive/LayerMap';
+import { LazyFrame } from '@/components/interactive/LazyFrame';
 import { ListingAdvisor } from '@/components/interactive/ListingAdvisor';
 import { LoadSimulator } from '@/components/interactive/LoadSimulator';
 import { LocationChecker } from '@/components/interactive/LocationChecker';
@@ -116,6 +119,9 @@ const components: MDXComponents = {
   NameResolver,
   RightsSimulator,
   ParameterPrecedence,
+  LazyFrame,
+  CortexChooser,
+  InferenceChooser,
   // Wide tables scroll on their own instead of stretching the page.
   table: (props) => (
     <div className="my-5 overflow-x-auto">

@@ -1,0 +1,210 @@
+<Goals>
+- tell apart ML Functions, Snowflake ML and Cortex
+- build a forecast with SQL
+- name the parts of Snowflake ML and say what each is for
+- explain what is stored in the Feature Store and in the Model Registry
+- choose where a model makes predictions
+</Goals>
+
+<Section id="ways" title="Three ways to AI and ML">
+
+Not every prediction needs a language model. How many orders will there be next week? Which customer is about to leave? Ordinary machine learning answers such questions: a model learns from the rows of your tables.
+
+| | ML Functions | Snowflake ML | Cortex |
+|---|---|---|---|
+| Model | Ready-made, you train it on your data | Your own | Ready-made LLM |
+| Language | SQL | Python | SQL, REST, Python |
+| Data | Tables | Tables and files | Text, documents |
+| Who it is for | Analysts | ML engineers | Everyone |
+
+Ask two questions. Is it text or numbers? For text, take Cortex (lesson 1.6.2). If it is numbers, is there a ready function? If there is, take it. If not, build your own model with Snowflake ML.
+
+</Section>
+
+<Section id="functions" title="ML Functions: a forecast without Python">
+
+| Function | What it answers |
+|---|---|
+| `FORECAST` | What the number will be in the coming days |
+| `ANOMALY_DETECTION` | On which days the number is unusual |
+| `CLASSIFICATION` | Which class a row belongs to: will leave or will stay |
+| `TOP_INSIGHTS` | What changed the number: which country, which product |
+
+You work in two steps. First you create a model object, and at that moment it is trained. Then you call its method with an exclamation mark:
+
+```sql
+CREATE SNOWFLAKE.ML.FORECAST sales_forecast(
+  INPUT_DATA => TABLE(shop.sales.daily_sales),
+  TIMESTAMP_COLNAME => 'day',
+  TARGET_COLNAME => 'total'
+);
+
+SELECT * FROM TABLE(
+  sales_forecast!FORECAST(FORECASTING_PERIODS => 7)
+);
+```
+
+- For a forecast, two columns are enough: time and a number. The steps in time should be equal, for example one row a day.
+- The model doesn't learn by itself when new rows appear. To take them into account, create it again.
+- You pay for the warehouse during training and prediction and for storing the model.
+
+</Section>
+
+<Section id="path" title="Snowflake ML: the path of a model">
+
+**Snowflake ML** is a set of tools for your own models. You can take only the ones you need.
+
+| Step | Tool | What it does |
+|---|---|---|
+| Prepare data | **Feature Store** | Stores features and refreshes them |
+| Train | **Container Runtime** | A ready environment with Python and ML libraries, CPU or GPU |
+| Compare | **Experiments** | Keeps the settings and metrics of each attempt |
+| Store | **Model Registry** | Stores models and their versions |
+| Predict | **Inference** | Runs a model on a warehouse or in a container |
+| Watch | **ML Observability** | Shows if predictions are getting worse |
+
+You can write training code in a notebook: its Python already runs in Container Runtime (lesson 1.6.1). If you prefer your own editor, send the code to a compute pool as an **ML Job**. A third way is a stored procedure on a Snowpark-optimized warehouse (lesson 1.4.3).
+
+**ML Lineage** shows the whole chain: which table a feature came from and which model was trained on it. It needs Enterprise Edition.
+
+</Section>
+
+<Section id="features" title="Feature Store: prepare once">
+
+A **feature** is a number or a label that a model learns from, for example "orders in the last 30 days". If everyone calculates it in their own way, the model sees one thing in training and another at work. The **Feature Store** keeps one definition for everyone.
+
+Inside, these are ordinary Snowflake objects:
+
+| In the Feature Store | In Snowflake |
+|---|---|
+| Feature store | Schema |
+| Feature view | Dynamic table or view |
+| Entity, for example a customer | Tag |
+| Feature | Column |
+
+- Snowflake refreshes the features itself, on the schedule you set. If dbt or another tool already does this, register its table as an external feature view.
+- For training you can get the values **as they were at that moment**. This way the model doesn't peek into the future.
+- Access is controlled by the usual roles and privileges.
+
+</Section>
+
+<Section id="registry" title="Model Registry: models with versions">
+
+A trained model is at first only an object in the memory of Python. To make it available to others, save it in the **Model Registry**:
+
+```python
+from snowflake.ml.registry import Registry
+
+reg = Registry(
+    session=session,
+    database_name="ML",
+    schema_name="MODELS",
+)
+reg.log_model(
+    model,
+    model_name="churn",
+    version_name="v2",
+    metrics={"accuracy": 0.91},
+    sample_input_data=train_data,
+)
+```
+
+A model becomes an object in a schema, like a table. It can have many versions, and one of them is the **default**. Anyone who knows SQL can call it:
+
+```sql
+SELECT id, MODEL(ml.models.churn)!PREDICT(age, orders_30d)
+FROM shop.sales.customers;
+
+-- a certain version
+SELECT MODEL(ml.models.churn, v1)!PREDICT(age, orders_30d)
+FROM shop.sales.customers;
+
+ALTER MODEL ml.models.churn SET DEFAULT_VERSION = 'V2';
+```
+
+- The first version becomes the default. A new one doesn't replace it until you say so. So you can test `v2` while everyone else works with `v1`.
+- The model may have been trained anywhere: scikit-learn, XGBoost, PyTorch, Hugging Face and others are supported.
+- `USAGE` on a model lets a role get predictions on a warehouse but not see what is inside. `READ` also gives access to the files and lets a role deploy the model in a container.
+- Models made by ML Functions, such as `FORECAST`, don't appear in the registry.
+
+</Section>
+
+<Section id="inference" title="Where a model predicts">
+
+**Inference** means getting predictions from a trained model. A model from the registry can run in two places.
+
+| | Warehouse | Container (SPCS) |
+|---|---|---|
+| Model | Up to 15 GB | Large, deep learning, LLM |
+| GPU | No | Yes |
+| How to call | `MODEL(…)!PREDICT` in SQL | Service: SQL or REST. Job: files from a stage |
+| When | Rows of a table, pipelines | Answers in real time, files |
+
+Choose the conditions:
+
+<InferenceChooser />
+
+Predictions can become part of a pipeline. If you call a model in a dynamic table, new rows get a prediction by themselves (lesson 3.2.3).
+
+</Section>
+
+<Section id="monitor" title="Watch the model after launch">
+
+Life changes: new products appear, prices grow, and a model trained a year ago makes more mistakes. A **model monitor** notices this. It reads a table with predictions and real results and shows:
+
+- **performance**: how often the model is right
+- **drift**: how much the data has changed compared with training
+- **volume**: how many predictions there were
+
+A monitor doesn't appear by itself. You create one with `CREATE MODEL MONITOR`, separately for each version of a model.
+
+To understand why a model gave a certain answer, there is **explainability**: it shows how much each feature influenced the result.
+
+<Scenarios
+  title="Which tool helps?"
+  options={{ functions: 'ML Functions', features: 'Feature Store', registry: 'Model Registry', runtime: 'Container Runtime', monitor: 'ML Observability', cortex: 'Cortex' }}
+  items={[
+    { text: 'An analyst knows only SQL and wants a sales forecast for two weeks.', answer: 'functions', why: 'FORECAST is trained and called with SQL.' },
+    { text: 'Three teams calculate “orders in 30 days” differently, and the models disagree.', answer: 'features', why: 'One definition is used for all models, in training and at work.' },
+    { text: 'Train a neural network in PyTorch with GPU.', answer: 'runtime', why: 'It has the libraries ready and runs on a compute pool with GPU.' },
+    { text: 'Go back to the previous version of a model without changing the code of the pipeline.', answer: 'registry', why: 'It is enough to change the default version.' },
+    { text: 'Find out that the model has been making more mistakes since spring.', answer: 'monitor', why: 'A monitor compares predictions with real results over time.' },
+    { text: 'Sum up the text of each review in one sentence.', answer: 'cortex', why: 'It is text, and a ready-made LLM can do it.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- ML Functions and Snowflake ML are different things: the first are ready functions in SQL, the second is a platform for your own models.
+- A feature store isn't a separate database. It is a schema with dynamic tables, views and tags.
+- A new version of a model doesn't become the default by itself.
+- A warehouse has no GPU. For GPU you need a compute pool.
+- `AI_CLASSIFY` sorts texts with an LLM. `CLASSIFICATION` learns from labeled rows of a table.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="A model trained outside Snowflake can be saved in the Model Registry.">
+The registry accepts Python models no matter where they were trained.
+</Check>
+
+<Check answer={false} statement="To get predictions from a registered model, a user has to write Python.">
+A model can also be called in SQL: MODEL(name)!PREDICT(…).
+</Check>
+
+<Check answer={false} statement="FORECAST keeps learning as new rows are added to the table.">
+The model is trained when it is created. To take new rows into account, create it again.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowflake ML](https://docs.snowflake.com/en/developer-guide/snowflake-ml/overview)
+- [ML Functions](https://docs.snowflake.com/en/guides-overview-ml-functions)
+- [Forecasting](https://docs.snowflake.com/en/user-guide/ml-functions/forecasting)
+- [Feature Store](https://docs.snowflake.com/en/developer-guide/snowflake-ml/feature-store/overview)
+- [Model Registry](https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/overview)
+- [Model inference](https://docs.snowflake.com/en/developer-guide/snowflake-ml/inference/inference-overview)
+- [ML Observability](https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/model-observability)
+</Docs>

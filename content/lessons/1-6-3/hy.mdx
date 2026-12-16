@@ -1,0 +1,210 @@
+<Goals>
+- տարբերել ML Functions-ը, Snowflake ML-ը և Cortex-ը
+- SQL-ով կանխատեսում կառուցել
+- թվարկել Snowflake ML-ի մասերը և ասել, թե ինչի համար է ամեն մեկը
+- բացատրել, թե ինչ է պահվում Feature Store-ում և Model Registry-ում
+- ընտրել, թե որտեղ է մոդելը կանխատեսում անում
+</Goals>
+
+<Section id="ways" title="Երեք ճանապարհ դեպի AI և ML">
+
+Ամեն կանխատեսման համար չէ, որ լեզվական մոդել է պետք։ Քանի՞ պատվեր կլինի հաջորդ շաբաթ։ Ո՞ր հաճախորդն է շուտով հեռանալու։ Այսպիսի հարցերին պատասխանում է սովորական մեքենայական ուսուցումը. մոդելը սովորում է քո աղյուսակների տողերից։
+
+| | ML Functions | Snowflake ML | Cortex |
+|---|---|---|---|
+| Մոդելը | Պատրաստ, սովորում է քո տողերից | Քոնը | Պատրաստի LLM |
+| Լեզուն | SQL | Python | SQL, REST, Python |
+| Տվյալը | Աղյուսակ | Աղյուսակ, ֆայլ | Տեքստ, ֆայլ |
+| Ում համար | Ով գիտի SQL | ML ինժեներ | Բոլորը |
+
+Տուր երկու հարց։ Տե՞քստ է, թե՞ թվեր։ Տեքստի համար վերցրու Cortex (դաս 1.6.2)։ Եթե թվեր են, պատրաստի ֆունկցիա կա՞։ Եթե կա, վերցրու այն։ Եթե ոչ, քո մոդելը կառուցիր Snowflake ML-ով։
+
+</Section>
+
+<Section id="functions" title="ML Functions՝ կանխատեսում առանց Python-ի">
+
+| Ֆունկցիա | Ինչի՞ն է պատասխանում |
+|---|---|
+| `FORECAST` | Ի՞նչ կլինի թիվը մոտակա օրերին |
+| `ANOMALY_DETECTION` | Ո՞ր օրերին է թիվն անսովոր |
+| `CLASSIFICATION` | Ո՞ր դասին է պատկանում տողը՝ կհեռանա, թե կմնա |
+| `TOP_INSIGHTS` | Ի՞նչն է փոխել թիվը՝ որ երկիրը, որ ապրանքը |
+
+Աշխատում ես երկու քայլով։ Նախ ստեղծում ես մոդելի օբյեկտը, և հենց այդ պահին այն սովորում է։ Հետո կանչում ես դրա մեթոդը բացականչական նշանով.
+
+```sql
+CREATE SNOWFLAKE.ML.FORECAST sales_forecast(
+  INPUT_DATA => TABLE(shop.sales.daily_sales),
+  TIMESTAMP_COLNAME => 'day',
+  TARGET_COLNAME => 'total'
+);
+
+SELECT * FROM TABLE(
+  sales_forecast!FORECAST(FORECASTING_PERIODS => 7)
+);
+```
+
+- Կանխատեսման համար բավական է երկու սյունակ՝ ժամանակ և թիվ։ Ժամանակի քայլը պետք է հավասար լինի, օրինակ՝ օրը մեկ տող։
+- Երբ նոր տողեր են գալիս, մոդելն ինքը չի շարունակում սովորել։ Դրանք հաշվի առնելու համար ստեղծիր այն նորից։
+- Վճարում ես warehouse-ի համար սովորելու և կանխատեսելու ընթացքում, նաև մոդելը պահելու համար։
+
+</Section>
+
+<Section id="path" title="Snowflake ML՝ մոդելի ճանապարհը">
+
+**Snowflake ML**-ը գործիքների հավաքածու է քո սեփական մոդելների համար։ Կարող ես վերցնել միայն այն, ինչ պետք է։
+
+| Քայլ | Գործիք | Ի՞նչ է անում |
+|---|---|---|
+| Պատրաստել | **Feature Store** | Պահում և թարմացնում է հատկանիշները |
+| Սովորեցնել | **Container Runtime** | Պատրաստի միջավայր՝ Python և ML փաթեթներ, CPU կամ GPU |
+| Համեմատել | **Experiments** | Պահում է ամեն փորձի պայմաններն ու արդյունքը |
+| Պահել | **Model Registry** | Պահում է մոդելներն ու դրանց տարբերակները |
+| Կանխատեսել | **Inference** | Մոդելն աշխատեցնում է warehouse-ի վրա կամ կոնտեյներում |
+| Հետևել | **ML Observability** | Ցույց է տալիս, թե արդյոք մոդելը չի վատացել |
+
+Սովորեցնող կոդը կարող ես գրել notebook-ում. դրա Python-ն արդեն աշխատում է Container Runtime-ում (դաս 1.6.1)։ Եթե սովոր ես քո խմբագրիչին, կոդն ուղարկիր compute pool որպես **ML Job**։ Երրորդ ճանապարհը պրոցեդուրան է Snowpark-optimized warehouse-ի վրա (դաս 1.4.3)։
+
+**ML Lineage**-ը ցույց է տալիս ամբողջ շղթան՝ որ աղյուսակից է ստացվել հատկանիշը և որ մոդելն է սովորել դրանով։ Դրա համար պետք է Enterprise Edition։
+
+</Section>
+
+<Section id="features" title="Feature Store՝ պատրաստել մեկ անգամ">
+
+**Հատկանիշը** (feature) թիվ կամ պիտակ է, որից մոդելը սովորում է, օրինակ՝ «պատվերները վերջին 30 օրում»։ Եթե ամեն մեկն իր ձևով է հաշվում այն, մոդելը սովորելիս մի բան է տեսնում, աշխատելիս՝ ուրիշ բան։ **Feature Store**-ը պահում է մեկ սահմանում բոլորի համար։
+
+Ներսում սրանք Snowflake-ի սովորական օբյեկտներ են.
+
+| Feature Store-ում | Snowflake-ում |
+|---|---|
+| Feature store | Schema |
+| Feature view | Dynamic table կամ view |
+| Entity, օրինակ՝ հաճախորդ | Tag |
+| Feature | Սյունակ |
+
+- Հատկանիշները Snowflake-ն ինքն է թարմացնում քո տված ժամանակացույցով։ Եթե դա արդեն անում է dbt-ն կամ ուրիշ գործիք, դրա աղյուսակը գրանցիր որպես արտաքին feature view։
+- Սովորեցնելու համար կարող ես վերցնել արժեքներն **այնպես, ինչպես կային այդ պահին**։ Այդպես մոդելն ապագան չի տեսնում։
+- Հասանելիությունը տալիս ես սովորական դերերով և իրավունքներով։
+
+</Section>
+
+<Section id="registry" title="Model Registry՝ մոդելներ՝ տարբերակներով">
+
+Սովորած մոդելը սկզբում ընդամենը օբյեկտ է Python-ի հիշողության մեջ։ Որպեսզի ուրիշներն էլ կարողանան օգտվել, պահիր այն **Model Registry**-ում.
+
+```python
+from snowflake.ml.registry import Registry
+
+reg = Registry(
+    session=session,
+    database_name="ML",
+    schema_name="MODELS",
+)
+reg.log_model(
+    model,
+    model_name="churn",
+    version_name="v2",
+    metrics={"accuracy": 0.91},
+    sample_input_data=train_data,
+)
+```
+
+Մոդելը դառնում է schema-ի օբյեկտ՝ աղյուսակի պես։ Այն կարող է շատ տարբերակներ ունենալ, և դրանցից մեկը **լռելյայն** տարբերակն է։ Մոդելը կարող է կանչել ամեն ոք, ով SQL գիտի.
+
+```sql
+SELECT id, MODEL(ml.models.churn)!PREDICT(age, orders_30d)
+FROM shop.sales.customers;
+
+-- a certain version
+SELECT MODEL(ml.models.churn, v1)!PREDICT(age, orders_30d)
+FROM shop.sales.customers;
+
+ALTER MODEL ml.models.churn SET DEFAULT_VERSION = 'V2';
+```
+
+- Լռելյայն է դառնում առաջին տարբերակը։ Նորը դրան չի փոխարինում, մինչև դու չասես։ Դրա համար կարող ես ստուգել `v2`-ը, մինչ մյուսներն աշխատում են `v1`-ով։
+- Մոդելը կարող է սովորած լինել որտեղ ասես. աշխատում են scikit-learn-ը, XGBoost-ը, PyTorch-ը, Hugging Face-ը և ուրիշներ։
+- Մոդելի `USAGE`-ը դերին թույլ է տալիս կանխատեսում ստանալ warehouse-ի վրա, բայց չտեսնել, թե ինչ կա ներսում։ `READ`-ը բացում է նաև ֆայլերը և թույլ է տալիս մոդելը տեղադրել կոնտեյներում։
+- ML Functions-ով ստեղծած մոդելները, օրինակ՝ `FORECAST`-ը, registry-ում չեն երևում։
+
+</Section>
+
+<Section id="inference" title="Որտեղ է մոդելը կանխատեսում">
+
+**Inference**-ը սովորած մոդելից կանխատեսումներ ստանալն է։ Registry-ի մոդելը կարող է աշխատել երկու տեղում։
+
+| | Warehouse | Կոնտեյներ (SPCS) |
+|---|---|---|
+| Մոդելը | Մինչև 15 GB | Մեծ, deep learning, LLM |
+| GPU | Ոչ | Այո |
+| Ինչպես կանչել | `MODEL(…)!PREDICT` SQL-ում | Service՝ SQL կամ REST։ Job՝ ֆայլեր stage-ից |
+| Երբ | Աղյուսակի տողեր, pipeline-ներ | Միանգամից պատասխան, ֆայլեր |
+
+Ընտրիր պայմանները.
+
+<InferenceChooser />
+
+Կանխատեսումը կարող է դառնալ pipeline-ի մաս։ Եթե մոդելը կանչես dynamic table-ում, նոր տողերն իրենք կստանան կանխատեսում (դաս 3.2.3)։
+
+</Section>
+
+<Section id="monitor" title="Հետևել մոդելին գործարկելուց հետո">
+
+Կյանքը փոխվում է. նոր ապրանքներ են գալիս, գներն աճում են, և մեկ տարի առաջ սովորած մոդելն ավելի հաճախ է սխալվում։ Դա նկատում է **model monitor**-ը։ Այն կարդում է կանխատեսումների և իրական արդյունքների աղյուսակը և ցույց է տալիս.
+
+- **performance**՝ որքան հաճախ է մոդելը ճիշտ
+- **drift**՝ որքան են տվյալները փոխվել սովորելու ժամանակվա համեմատ
+- **volume**՝ քանի կանխատեսում է եղել
+
+Monitor-ն ինքն իրեն չի հայտնվում։ Այն ստեղծում ես `CREATE MODEL MONITOR`-ով՝ մոդելի ամեն տարբերակի համար առանձին։
+
+Հասկանալու համար, թե ինչու է մոդելն այդպիսի պատասխան տվել, կա **explainability**-ն. այն ցույց է տալիս, թե ամեն հատկանիշ որքան է ազդել արդյունքի վրա։
+
+<Scenarios
+  title="Ո՞ր գործիքը կօգնի"
+  options={{ functions: 'ML Functions', features: 'Feature Store', registry: 'Model Registry', runtime: 'Container Runtime', monitor: 'ML Observability', cortex: 'Cortex' }}
+  items={[
+    { text: 'Վերլուծաբանը միայն SQL գիտի և ուզում է վաճառքի երկու շաբաթվա կանխատեսում։', answer: 'functions', why: 'FORECAST-ը սովորեցնում և կանչում են SQL-ով։' },
+    { text: 'Երեք թիմ «պատվերները 30 օրում» տարբեր ձևով է հաշվում, և մոդելներն իրար չեն համընկնում։', answer: 'features', why: 'Մեկ սահմանում է բոլոր մոդելների համար՝ և՛ սովորելիս, և՛ աշխատելիս։' },
+    { text: 'PyTorch-ով նեյրոնային ցանց սովորեցնել GPU-ի վրա։', answer: 'runtime', why: 'Գրադարաններն այնտեղ պատրաստ են, և այն աշխատում է GPU-ով compute pool-ի վրա։' },
+    { text: 'Վերադառնալ մոդելի նախորդ տարբերակին՝ առանց pipeline-ի կոդը փոխելու։', answer: 'registry', why: 'Բավական է փոխել լռելյայն տարբերակը։' },
+    { text: 'Իմանալ, որ գարնանից մոդելն ավելի հաճախ է սխալվում։', answer: 'monitor', why: 'Monitor-ը կանխատեսումները ժամանակի ընթացքում համեմատում է իրական արդյունքների հետ։' },
+    { text: 'Ամեն կարծիքի տեքստն ամփոփել մեկ նախադասությամբ։', answer: 'cortex', why: 'Սա տեքստ է, և պատրաստի LLM-ը կարող է դա անել։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- ML Functions-ը և Snowflake ML-ը տարբեր բաներ են. առաջինը SQL-ի պատրաստի ֆունկցիաներ են, երկրորդը՝ հարթակ քո մոդելների համար։
+- Feature store-ն առանձին բազա չէ։ Դա schema է՝ dynamic table-ներով, view-երով և tag-երով։
+- Մոդելի նոր տարբերակն ինքն իրեն լռելյայն չի դառնում։
+- Warehouse-ը GPU չունի։ GPU-ի համար պետք է compute pool։
+- `AI_CLASSIFY`-ը տեքստերը բաժանում է LLM-ով։ `CLASSIFICATION`-ը սովորում է աղյուսակի պիտակավորված տողերից։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Snowflake-ից դուրս սովորեցրած մոդելը կարելի է պահել Model Registry-ում։">
+Registry-ն ընդունում է Python-ի մոդելներ, որտեղ էլ դրանք սովորած լինեն։
+</Check>
+
+<Check answer={false} statement="Գրանցված մոդելից կանխատեսում ստանալու համար պետք է Python գրել։">
+Մոդելը կարելի է կանչել նաև SQL-ում՝ MODEL(անուն)!PREDICT(…)։
+</Check>
+
+<Check answer={false} statement="FORECAST-ը շարունակում է սովորել, երբ աղյուսակում նոր տողեր են ավելանում։">
+Մոդելը սովորում է ստեղծվելու պահին։ Նոր տողերը հաշվի առնելու համար ստեղծիր այն նորից։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowflake ML](https://docs.snowflake.com/en/developer-guide/snowflake-ml/overview)
+- [ML Functions](https://docs.snowflake.com/en/guides-overview-ml-functions)
+- [Կանխատեսում](https://docs.snowflake.com/en/user-guide/ml-functions/forecasting)
+- [Feature Store](https://docs.snowflake.com/en/developer-guide/snowflake-ml/feature-store/overview)
+- [Model Registry](https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/overview)
+- [Մոդելի կանխատեսումները (inference)](https://docs.snowflake.com/en/developer-guide/snowflake-ml/inference/inference-overview)
+- [ML Observability](https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/model-observability)
+</Docs>

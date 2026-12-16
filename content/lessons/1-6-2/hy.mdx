@@ -1,0 +1,259 @@
+<Goals>
+- խնդրի համար ընտրել Cortex-ի ճիշտ ծառայությունը
+- AI ֆունկցիաները կանչել SQL-ից և չշփոթել դրանք իրար հետ
+- բացատրել, թե ինչի համար է Cortex Search-ը և ինչ է RAG-ը
+- ասել, թե թվերի մասին հարցերին ինչու է պետք semantic view
+- գնահատել AI-ի ծախսը և սահմանափակել հասանելիությունը
+</Goals>
+
+<Section id="map" title="Ի՞նչ կա Cortex-ում">
+
+**Snowflake Cortex**-ը մեծ լեզվական մոդելների (LLM) վրա հիմնված ծառայությունների հավաքածու է։ Մոդելներ տեղադրել կամ դրանց համար GPU վարձել պետք չէ։ Մոդելներն աշխատում են Snowflake-ի ներսում, և քո տվյալներով ուրիշ հաճախորդների համար մոդելներ չեն սովորեցնում։
+
+| Ծառայություն | Ի՞նչ է անում |
+|---|---|
+| **AI Functions** | SQL-ով մշակում են տեքստ, նկարներ և ֆայլեր՝ տող առ տող |
+| **Cortex Search** | Տեքստերում գտնում է իմաստով հարմար հատվածներ |
+| **Cortex Analyst** | Հարցը դարձնում է SQL քո աղյուսակների համար |
+| **Cortex Agents** | Իրենք են պլանավորում քայլերը և օգտագործում են Search-ը, Analyst-ը և այլ գործիքներ |
+
+Կա նաև երկու պատրաստի օգնական.
+
+- **Snowflake CoWork**-ը chat է բիզնես օգտատերերի համար։ Նրանք հարցնում են ընկերության տվյալների մասին և ստանում են պատասխան՝ գրաֆիկներով։ Ներսում աշխատում են Cortex Agents-ը։
+- **CoCo**-ն (Cortex Code) ծրագրավորողների օգնականն է։ Այն գրում է SQL և Python և փոխարինում է Snowflake Copilot-ին։
+
+</Section>
+
+<Section id="functions" title="AI Functions՝ մոդելը SQL-ի ներսում">
+
+AI ֆունկցիան կանչվում է ցանկացած այլ ֆունկցիայի պես, դրա համար մեկ հարցումով կարող ես մշակել ամբողջ աղյուսակը։
+
+```sql
+SELECT
+  id,
+  AI_CLASSIFY(review, ['delivery', 'price', 'quality']) AS topic,
+  AI_SENTIMENT(review) AS mood,
+  AI_TRANSLATE(review, 'fr', 'en') AS review_en
+FROM shop.sales.reviews
+WHERE AI_FILTER(
+  PROMPT('The customer wants a refund: {0}', review)
+);
+```
+
+| Ֆունկցիա | Ի՞նչ է վերադարձնում |
+|---|---|
+| `AI_COMPLETE` | Մոդելի պատասխանը ցանկացած prompt-ի։ Մոդելն ընտրում ես դու |
+| `AI_CLASSIFY` | Մեկ կամ մի քանի կատեգորիա քո ցուցակից |
+| `AI_FILTER` | `TRUE` կամ `FALSE`, դրա համար հարմար է `WHERE`-ում և `JOIN … ON`-ում |
+| `AI_AGG` | Մեկ պատասխան շատ տողերի մասին, օրինակ՝ գլխավոր բողոքները |
+| `AI_SENTIMENT` | Տրամադրությունը՝ positive, negative, neutral կամ mixed |
+| `AI_EXTRACT` | Քեզ պետք եկող դաշտերը՝ տեքստից կամ ֆայլից |
+| `AI_PARSE_DOCUMENT` | Փաստաթղթի ամբողջ տեքստը |
+| `AI_TRANSCRIBE` | Աուդիոյի և վիդեոյի տեքստը |
+| `AI_REDACT` | Տեքստն առանց անունների, հասցեների և այլ անձնական տվյալների |
+| `AI_EMBED` | Վեկտոր՝ տեքստերն իմաստով համեմատելու համար |
+
+Ամենաընդհանուրը `AI_COMPLETE`-ն է։ Եթե խնդրի համար առանձին ֆունկցիա կա, վերցրու այն. prompt գրել պետք չի լինի։ Երբ պետք են դաշտեր, ոչ թե տեքստ, տուր պատասխանի ձևաչափը.
+
+```sql
+SELECT AI_COMPLETE(
+  model => 'claude-sonnet-5-5',
+  prompt => 'Name the product and the problem: ' || review,
+  response_format => TYPE OBJECT(
+    product STRING, problem STRING
+  )
+) AS answer
+FROM shop.sales.reviews;
+```
+
+`AI_AGG`-ը կարող է կարդալ ավելի շատ տող, քան տեղավորվում է մոդելի context window-ում։ `AI_COMPLETE`-ը չի կարող. մեկ կանչը մեկ prompt է։
+
+Հին անունները, օրինակ՝ `SNOWFLAKE.CORTEX.COMPLETE` և `SNOWFLAKE.CORTEX.SENTIMENT`, նույն ֆունկցիաների նախորդ տարբերակներն են։
+
+</Section>
+
+<Section id="documents" title="Փաստաթղթեր. ամբողջ տեքստը, թե միայն դաշտերը">
+
+Ֆայլերը stage-ում են, իսկ `TO_FILE`-ը ֆունկցիային տալիս է ֆայլի հղումը (դաս 4.4.3)։
+
+```sql
+-- the whole document, with tables and headings
+SELECT AI_PARSE_DOCUMENT(
+  TO_FILE('@docs', 'contract.pdf'),
+  {'mode': 'LAYOUT'}
+);
+
+-- only three fields
+SELECT AI_EXTRACT(
+  file => TO_FILE('@docs', 'invoice.pdf'),
+  responseFormat => ['invoice number', 'date', 'total']
+);
+```
+
+| | `AI_PARSE_DOCUMENT` | `AI_EXTRACT` |
+|---|---|---|
+| Տալիս է | Ամբողջ տեքստը | Միայն քո թվարկած դաշտերը |
+| Երբ | Որոնման, ամփոփման կամ RAG-ի համար | Աղյուսակի տողերի համար՝ հաշիվներ, ձևեր |
+| Վճարում ես | Էջերի համար | Token-ների համար |
+
+`AI_PARSE_DOCUMENT`-ն ունի երեք ռեժիմ։ `OCR`-ը, որը լռելյայն է, տալիս է միայն տեքստը։ `LAYOUT`-ը պահում է նաև աղյուսակներն ու վերնագրերը։ `AGENTIC`-ը նկարագրում է նաև գրաֆիկներն ու սխեմաները։
+
+Հին նյութերում կհանդիպես **Document AI**-ի. մոդելը պատրաստում էին առանձին պատուհանում և կանչում էին `!PREDICT`-ով։ Այն փակվել է 2026-ի մարտին, և տեղը եկել է `AI_EXTRACT`-ը։
+
+</Section>
+
+<Section id="search" title="Cortex Search՝ որոնում իմաստով">
+
+`LIKE`-ով որոնումը գտնում է միայն նույն տառերը։ **Cortex Search**-ը միավորում է երկու եղանակ՝ բառերով և իմաստով։ «Ինտերնետը չի աշխատում» հարցի համար այն կգտնի նաև «առավոտից կապ չկա»-ն։
+
+```sql
+CREATE CORTEX SEARCH SERVICE shop.sales.review_search
+  ON review
+  ATTRIBUTES country
+  WAREHOUSE = etl_wh
+  TARGET_LAG = '1 hour'
+AS
+  SELECT review, country, order_date
+  FROM shop.sales.reviews;
+```
+
+- `ON`-ը սյունակն է, որտեղ որոնում են։ `ATTRIBUTES`-ն այն սյունակներն են, որոնցով կարելի է ֆիլտրել։
+- Վեկտորներն ու index-ը Snowflake-ն ինքն է ստեղծում և թարմացնում։ `TARGET_LAG`-ն ասում է, թե որքան կարող է index-ը հետ մնալ աղյուսակից։
+- Ծառայությանը դիմում են Python-ից կամ REST-ով։ SQL-ի `SEARCH_PREVIEW`-ն ստուգելու համար է։
+- Վճարում ես warehouse-ի համար, երբ index-ը թարմանում է, վեկտորների համար, նաև index-ի չափի համար, քանի դեռ ծառայությունը հասանելի է, նույնիսկ եթե ոչ ոք չի որոնում։
+
+Գլխավոր կիրառությունը **RAG**-ն է՝ retrieval-augmented generation։ Մոդելը քո փաստաթղթերը չգիտի։ Դրա համար նախ որոնումը գտնում է հարմար հատվածները, հետո մոդելը պատասխանում է դրանց հիման վրա։ Պատասխանը հենվում է թարմ տվյալների վրա, և մոդելը սովորեցնել պետք չէ։
+
+</Section>
+
+<Section id="analyst" title="Cortex Analyst՝ հարցեր թվերի մասին">
+
+«Որքա՞ն էր հասույթը Ֆրանսիայում անցած ամիս»։ Որոնումն այստեղ չի օգնի. պատասխանը պետք է հաշվել։ **Cortex Analyst**-ը հարցը դարձնում է SQL, իսկ կատարում է այն քո warehouse-ը։
+
+Սյունակների անունները դրա համար բավական չեն։ Հասույթը զեղչերո՞վ է, թե՞ առանց դրանց։ Ո՞ր ամսաթիվն է հաշվվում։ Այդպիսի բաները նկարագրում են **semantic view**-ում՝ բիզնեսի հասկացությունները, ինչպես հաշվել դրանք և ինչպես են կապված աղյուսակները։
+
+```sql
+CREATE SEMANTIC VIEW shop.sales.sales_model
+  TABLES (
+    orders AS shop.sales.orders PRIMARY KEY (id)
+  )
+  DIMENSIONS (
+    orders.order_country AS country
+      WITH SYNONYMS ('market')
+  )
+  METRICS (
+    orders.revenue AS SUM(price)
+      COMMENT = 'Revenue from all orders'
+  );
+```
+
+- Semantic view-ն տվյալներ չի պահում, միայն նկարագրություններ։ Դրանով տարբերվում է 1.5.3 դասի view-երից։
+- `SYNONYMS`-ի և `COMMENT`-ի բառերն օգնում են մոդելին հասկանալ հարցը։
+- Առաջ նույնը նկարագրում էին stage-ի YAML ֆայլում։ Դա դեռ աշխատում է, բայց խորհուրդ է տրվում semantic view-ն։
+- Analyst-ն իր իրավունքները չունի. դրա հարցումները ենթարկվում են քո դերերի կանոններին։
+
+Հիմա Snowflake-ը խորհուրդ է տալիս Analyst-ն օգտագործել ոչ թե ուղղակի, այլ որպես agent-ի գործիք։
+
+</Section>
+
+<Section id="agents" title="Cortex Agents՝ մի քանի քայլ">
+
+«Ինչո՞ւ ընկավ վաճառքը Ֆրանսիայում»։ Պատասխանի համար պետք են և՛ թվեր աղյուսակներից, և՛ հաճախորդների կարծիքներ։ **Agent**-ը պլանավորում է աշխատանքը, կանչում է գործիքները և ստուգում, թե ինչ ստացվեց։ Եթե արդյունքը քիչ է, անում է ևս մեկ քայլ։
+
+| Գործիք | Ի՞նչ է տալիս agent-ին |
+|---|---|
+| Cortex Analyst | Թվեր աղյուսակներից՝ semantic view-ով |
+| Cortex Search | Հատվածներ տեքստերից |
+| Code execution | Հաշվարկներ Python-ով՝ մեկուսացված միջավայրում |
+| Քո պրոցեդուրան կամ UDF-ը | Գործողություն քո համակարգում, օրինակ՝ հայտ ստեղծել |
+| Web search, MCP | Տվյալներ արտաքին ծառայություններից |
+
+Agent-ը schema-ի օբյեկտ է։ Այն ստեղծում են Snowsight-ում, `CREATE AGENT`-ով կամ REST-ով, իսկ դերերին տալիս են դրա `USAGE`-ը։ Հավելվածները դրան դիմում են REST-ով, իսկ բիզնես օգտատերերը տեսնում են CoWork-ում։
+
+Փորձիր տարբեր խնդիրներ.
+
+<CortexChooser />
+
+</Section>
+
+<Section id="models" title="Երբ պատասխանը բավական լավը չէ">
+
+Սկսիր ամենաէժան եղանակից և առաջ գնա միայն այն դեպքում, եթե արդյունքը քեզ չի բավարարում.
+
+1. **Լավացրու prompt-ը։** Ավելի հստակ գրիր, օրինակ բեր, փորձիր ուրիշ մոդել։
+2. **Ավելացրու քո տվյալները։** Սա RAG-ն է՝ Cortex Search-ով։
+3. **Լրացուցիչ սովորեցրու մոդելը** (fine-tuning) քո հարցերի և լավ պատասխանների օրինակներով։ Օգնում է ոճի, ձևաչափի և նեղ խնդիրների դեպքում։
+
+Fine-tuning-ը մոդելին թարմ փաստեր տալու միջոց չէ. ամեն փոփոխությունից հետո ստիպված կլինես նորից սովորեցնել։ Snowflake-ում դրա համար կա `FINETUNE` ֆունկցիան։ 2027-ի սկզբին այն հայտարարվելու է հնացած, և փոխարինելու է **Cortex Training**-ը։
+
+</Section>
+
+<Section id="cost" title="Ծախս, հասանելիություն և region">
+
+**Ծախս։** AI ֆունկցիաների համար վճարում ես ըստ token-ների։ Token-ը մոտ չորս նիշ է։ Տեքստ գրող ֆունկցիաների դեպքում հաշվվում են և՛ հարցը, և՛ պատասխանը։ Հարցումը կատարող warehouse-ի համար վճարում ես առանձին։
+
+- Մեծ warehouse-ը AI ֆունկցիաները չի արագացնում։ Snowflake-ը խորհուրդ է տալիս Medium-ից մեծ չվերցնել։
+- Նախ ստուգիր 100 տողի վրա, հետո գործարկիր ամբողջ աղյուսակի համար։ `AI_COUNT_TOKENS`-ը ցույց է տալիս, թե տեքստում քանի token կա։
+- Ծախսը երևում է `SNOWFLAKE.ACCOUNT_USAGE.CORTEX_FUNCTIONS_USAGE_HISTORY`-ում։
+
+**Հասանելիություն։** AI ֆունկցիա կանչելու համար դերին պետք է երկու բան՝ account-ի `USE AI FUNCTIONS` իրավունքը և `SNOWFLAKE.CORTEX_USER` database role-ը։ Սկզբում երկուսն էլ ունի `PUBLIC`-ը, դրա համար AI-ը հասանելի է բոլորին։ Սահմանափակելու համար.
+
+```sql
+USE ROLE ACCOUNTADMIN;
+REVOKE USE AI FUNCTIONS ON ACCOUNT FROM ROLE PUBLIC;
+GRANT USE AI FUNCTIONS ON ACCOUNT TO ROLE analyst;
+```
+
+**Region։** Ամեն մոդել չէ, որ կա ամեն region-ում։ `CORTEX_ENABLED_CROSS_REGION` պարամետրը թույլ է տալիս հարցումը մշակել ուրիշ region-ում։ Տվյալներն այնտեղ չեն պահվում։ 2026-ի մարտի 9-ից հետո ստեղծված կազմակերպություններում դա թույլատրված է սկզբից։ Եթե քո ընկերությունում այդպես չի կարելի, դիր `DISABLED`։
+
+**Անվտանգություն։** `AI_COMPLETE`-ի `guardrails` տարբերակը զտում է վնասակար պատասխանները։ Եվ կարևոր պատասխանները միշտ ստուգիր. մոդելը կարող է սխալվել։
+
+<Scenarios
+  title="Ո՞ր ֆունկցիան կամ ծառայությունը"
+  options={{ classify: 'AI_CLASSIFY', agg: 'AI_AGG', extract: 'AI_EXTRACT', search: 'Cortex Search', analyst: 'Cortex Analyst', agent: 'Cortex Agents' }}
+  items={[
+    { text: 'Մեկ միլիոն դիմումից ամեն մեկին տալ հինգ թեմայից մեկը։', answer: 'classify', why: 'Կատեգորիաների ցուցակը հայտնի է, և պատասխան է պետք ամեն տողի համար։' },
+    { text: 'PDF հաշիվներից հանել համարը, ամսաթիվն ու գումարը և դնել աղյուսակի մեջ։', answer: 'extract', why: 'Պետք են որոշակի դաշտեր, ոչ թե ամբողջ տեքստը։' },
+    { text: 'Մեկ պարբերությամբ նկարագրել, թե նոյեմբերին ինչից էին բողոքում հաճախորդները։', answer: 'agg', why: 'Մեկ պատասխան է շատ տողերի մասին։' },
+    { text: 'Որոնման դաշտ հավելվածում. աշխատակիցը հարմար կետ է փնտրում 10 000 հրահանգի մեջ։', answer: 'search', why: 'Հատվածներն արագ գտնում է և՛ բառերով, և՛ իմաստով։' },
+    { text: 'Մենեջերներն իրենց բառերով հարցնում են վաճառքի մասին։ Բոլոր տվյալներն աղյուսակներում են։', answer: 'analyst', why: 'Թվերը պետք է հաշվել SQL-ով։ Հասկացությունները բացատրում է semantic view-ն։' },
+    { text: 'Վաճառքի անկումը համադրել պայմանագրերի տեքստի հետ և մենեջերի համար հայտ ստեղծել։', answer: 'agent', why: 'Կան մի քանի քայլ, տարբեր տվյալներ և գործողություն։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Cortex Search-ն աշխատում է տեքստերի հետ, Cortex Analyst-ը՝ աղյուսակների։ Երբ երկուսն էլ պետք են, վերցրու agent։
+- `AI_PARSE_DOCUMENT`-ը տալիս է ամբողջ տեքստը, `AI_EXTRACT`-ը՝ միայն քո ուզած դաշտերը։
+- `AI_FILTER`-ը վերադարձնում է ճիշտ կամ սխալ։ Մի քանի կատեգորիայից ընտրելու համար վերցրու `AI_CLASSIFY`։
+- Մեծ warehouse-ն ավելի թանկ է, բայց AI ֆունկցիաները չի արագացնում։
+- RAG-ը մոդելը չի փոխում։ Այն փոխում է fine-tuning-ը։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="AI_COMPLETE-ն օգտագործելու համար նախ պետք է ստեղծել GPU-ով compute pool։">
+Մոդելներն աշխատեցնում է Snowflake-ն ինքը։ Հարցման համար սովորական warehouse-ը բավական է։
+</Check>
+
+<Check answer={true} statement="Նոր account-ում ցանկացած օգտատեր կարող է AI ֆունկցիաներ կանչել, մինչև ադմինիստրատորը չսահմանափակի։">
+USE AI FUNCTIONS իրավունքը և CORTEX_USER database role-ը սկզբից տրված են PUBLIC դերին։
+</Check>
+
+<Check answer={false} statement="Cortex Analyst-ը կարդում է աղյուսակների տողերը և պատասխանը հաշվում է մոդելով։">
+Մոդելը միայն SQL է գրում։ Հարցումը կատարում է warehouse-ը, և թիվը գալիս է այնտեղից։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Cortex AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql)
+- [Փաստաթղթերը և AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/ai-documents)
+- [Cortex Search](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview)
+- [Semantic view-եր](https://docs.snowflake.com/en/user-guide/views-semantic/overview)
+- [Cortex Analyst](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst)
+- [Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)
+- [AI Functions-ի արժեքը](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-cost)
+- [AI Functions-ի իրավունքները](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access)
+</Docs>

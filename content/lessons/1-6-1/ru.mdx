@@ -1,0 +1,201 @@
+<Goals>
+- выбирать между Snowpark, notebook и приложением Streamlit
+- понимать, когда Snowpark отправляет запрос и где оказываются строки
+- объяснять, на чём работает notebook и как запускать его по расписанию
+- знать, чьи права использует приложение Streamlit
+- выбирать среду выполнения для приложения Streamlit
+</Goals>
+
+<Section id="tools" title="Три инструмента, одна идея">
+
+Обычно программа забирает данные из базы и обрабатывает их у себя. В Snowflake можно наоборот: **код идёт к данным**. Для этого есть три инструмента, и часто их используют вместе.
+
+| | Что это | Что вы получаете |
+|---|---|---|
+| **Snowpark** | Библиотека для Python, Java и Scala | Таблицы обрабатывает код, без написания SQL |
+| **Notebook** | Документ из ячеек | Код, результаты и заметки рядом |
+| **Streamlit** | Библиотека для веб-приложений на Python | Страница с фильтрами и графиками для других людей |
+
+Например, аналитик изучает заказы в notebook и пишет расчёт на Snowpark. Затем он показывает результат отделу продаж в приложении Streamlit.
+
+</Section>
+
+<Section id="snowpark" title="Snowpark: DataFrame — это запрос">
+
+Главный объект в Snowpark — **DataFrame**. В программе он похож на таблицу, но строк в нём нет. Это описание запроса.
+
+```python
+from snowflake.snowpark.functions import col, sum
+
+orders = session.table("shop.sales.orders")
+big = orders.filter(col("price") > 1000)
+totals = big.group_by("country").agg(
+    sum("price").alias("total")
+)
+
+totals.show()
+```
+
+Первые три команды ничего не отправляют в Snowflake. Это называется **ленивым** (lazy) выполнением: Snowpark собирает шаги и ждёт. `show()` — это **action**: в этот момент все шаги превращаются в один SQL-запрос, и его выполняет warehouse.
+
+| Action | Что возвращает |
+|---|---|
+| `show()` | Печатает первые 10 строк |
+| `count()` | Количество строк |
+| `collect()` | Все строки, списком в вашей программе |
+| `to_pandas()` | Все строки, в виде DataFrame из pandas |
+| `write.save_as_table()` | Ничего: результат остаётся в Snowflake, в таблице |
+
+Соберите цепочку шагов и посмотрите, что отправляется:
+
+<LazyFrame />
+
+- `collect()` и `to_pandas()` переносят все строки туда, где работает программа. Для большой таблицы используйте `save_as_table()`.
+- Можно выполнить и готовый SQL: `session.sql("…")`. Он тоже ждёт action.
+- Ваша функция на Python может стать UDF, а целая программа — процедурой (урок 1.3.2). Тогда она сможет работать по расписанию без вашего компьютера.
+- Если вы привыкли к pandas, есть **pandas on Snowflake**: синтаксис pandas остаётся, а большие данные обрабатываются в Snowflake.
+
+</Section>
+
+<Section id="session" title="Откуда берётся сессия">
+
+Коду на Snowpark нужна **сессия**, то есть соединение со Snowflake. Как её получить, зависит от того, где работает код:
+
+```python
+# On your computer: you connect yourself
+from snowflake.snowpark import Session
+session = Session.builder.config(
+    "connection_name", "dev"
+).create()
+
+# In a notebook: you are already connected
+from snowflake.snowpark.context import get_active_session
+session = get_active_session()
+
+# In a Streamlit app
+session = st.connection("snowflake").session()
+```
+
+Процедура на Python получает сессию первым аргументом.
+
+</Section>
+
+<Section id="notebooks" title="Notebooks: код в ячейках">
+
+**Notebook** состоит из ячеек трёх видов: Python, SQL и Markdown для текста. Ячейки можно запускать по одной и видеть результат под каждой. Notebooks живут в Workspaces, рядом с вашими SQL-файлами (урок 1.2.1). Это обычные файлы Jupyter, `.ipynb`.
+
+В notebook работают два вида вычислительных ресурсов:
+
+| | Что там выполняется |
+|---|---|
+| **Compute pool** | Python из ячеек. Бывают пулы с CPU и с GPU |
+| **Warehouse** | Ячейки SQL и запросы Snowpark |
+
+Когда вы впервые запускаете notebook, Snowflake создаёт для вас **notebook service**. Он занимает один узел пула, и пользуетесь им только вы. Несколько ваших notebooks могут работать на одном сервисе.
+
+- По умолчанию сервис останавливается после 24 часов простоя. Чтобы платить меньше, выберите время покороче.
+- Когда сервис останавливается, переменные и установленные пакеты пропадают. Сам файл остаётся.
+- Базу данных notebook сам не выбирает. Напишите `USE DATABASE` и `USE SCHEMA` или указывайте полные имена.
+- Чтобы хранить историю версий, откройте notebook в Git workspace.
+
+Чтобы запускать notebook **по расписанию**, его нужно развернуть (deploy). Snowflake копирует файлы из workspace в объект схемы, **Code Bundle**, и его запускает task. Дальнейшие изменения в workspace не влияют на запуски по расписанию, пока вы не развернёте их снова.
+
+**Legacy Notebooks** — это предыдущая версия, отдельный объект в схеме. Там выбирали среду выполнения: Warehouse или Container. В аккаунтах, открытых после апреля 2026 года, создать их уже нельзя. В остальных так будет с 30 апреля 2027 года, а 31 мая 2027 года перестанут работать и оставшиеся. Их нужно перенести в Workspaces.
+
+</Section>
+
+<Section id="streamlit" title="Streamlit: приложение без веб-сервера">
+
+**Streamlit** — это библиотека Python с открытым кодом. Каждая строка добавляет что-то на страницу: заголовок, фильтр, график. **Streamlit in Snowflake** запускает такое приложение внутри вашего аккаунта, поэтому свой сервер не нужен, а данные не покидают Snowflake.
+
+```python
+import streamlit as st
+
+session = st.connection("snowflake").session()
+st.title("Sales")
+
+country = st.selectbox("Country", ["AM", "FR"])
+data = session.sql(
+    "SELECT order_date, SUM(price) AS total "
+    "FROM shop.sales.orders "
+    "WHERE country = ? GROUP BY order_date",
+    params=[country],
+)
+st.bar_chart(data, x="ORDER_DATE", y="TOTAL")
+```
+
+Значение фильтра передаётся через `params`. Не вклеивайте его в текст запроса: это открывает путь для SQL injection.
+
+Приложение — это объект в схеме, и доступ к нему дают так же, как к другим объектам:
+
+```sql
+GRANT USAGE ON DATABASE shop TO ROLE support;
+GRANT USAGE ON SCHEMA shop.apps TO ROLE support;
+GRANT USAGE ON STREAMLIT shop.apps.sales_app TO ROLE support;
+```
+
+По умолчанию приложение работает с **правами владельца** (owner's rights), как обычная процедура. Роль `support` видит в нём всё, что оно показывает, даже если к таблицам у неё доступа нет. Поэтому думайте, что вы выводите на страницу. Зритель должен быть пользователем вашего аккаунта.
+
+</Section>
+
+<Section id="runtime" title="Две среды выполнения Streamlit">
+
+| | Warehouse runtime | Container runtime |
+|---|---|---|
+| Python приложения работает | На warehouse | На узле compute pool |
+| Копий приложения | По одной на зрителя | Одна на всех |
+| Открывается | Медленнее | Быстрее |
+| Пакеты берутся | Из канала Snowflake Anaconda | Из PyPI |
+| Restricted caller’s rights | Нет | Да |
+
+SQL приложения в обоих случаях выполняет warehouse.
+
+- С warehouse runtime вы платите, пока страница открыта: warehouse не засыпает ещё примерно 15 минут после последнего действия зрителя. Сократить это время позволяет sleep timer.
+- Container runtime работает всё время и останавливается после трёх дней без зрителей. Если приложение открывают многие, обычно он обходится дешевле.
+
+<Scenarios
+  title="Snowpark, notebook или Streamlit?"
+  options={{ snowpark: 'Snowpark', notebook: 'Notebook', streamlit: 'Streamlit' }}
+  items={[
+    { text: 'Попробовать несколько способов очистки данных и держать заметки и графики рядом с кодом.', answer: 'notebook', why: 'Ячейки позволяют запускать код по частям и сразу видеть результат.' },
+    { text: 'Менеджеры без знания SQL хотят выбирать месяц и видеть график.', answer: 'streamlit', why: 'Это приложение с фильтром. Код зрители не видят.' },
+    { text: 'Программа на Python на вашем компьютере соединяет две таблицы по 1 TB. Строки должны остаться в Snowflake.', answer: 'snowpark', why: 'Шаги превращаются в SQL, и его выполняет warehouse.' },
+    { text: 'Перенести в Snowflake расчёты, написанные на Scala.', answer: 'snowpark', why: 'У Snowpark есть библиотеки для Python, Java и Scala. Notebooks и Streamlit работают с Python.' },
+    { text: 'Дать службе поддержки форму, где можно оставлять комментарии к заказам.', answer: 'streamlit', why: 'Приложение может не только показывать данные, но и записывать их.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `filter()` и `select()` ничего не выполняют. Ошибка, например неверное имя столбца, может проявиться только при action.
+- Сам по себе Snowpark запрос не ускоряет: его выполняет тот же warehouse.
+- Python в notebook работает на compute pool, а SQL — на warehouse. Платите вы за то и другое.
+- Приложение Streamlit работает с правами владельца, а не зрителя.
+- Для notebook не нужен Snowpark-optimized warehouse. Это тип warehouse из урока 1.4.3.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Строка orders.filter(col('price') > 1000) загружает подходящие строки в память программы.">
+Она только описывает шаг. Запрос выполнится, когда будет action, например show() или collect().
+</Check>
+
+<Check answer={true} statement="Чтобы открыть приложение Streamlit, роли не нужен SELECT на таблицы, которые оно читает.">
+Приложение использует права владельца. Зрителю нужен USAGE на приложение, его схему и базу данных.
+</Check>
+
+<Check answer={false} statement="Notebook в Workspaces может целиком работать на warehouse, без compute pool.">
+Ячейки Python всегда выполняются на compute pool. Выбор Warehouse runtime был в Legacy Notebooks.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowpark API](https://docs.snowflake.com/en/developer-guide/snowpark/index)
+- [Работа с DataFrame в Snowpark Python](https://docs.snowflake.com/en/developer-guide/snowpark/python/working-with-dataframes)
+- [Notebooks in Workspaces](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-overview)
+- [Сроки закрытия Legacy Notebooks](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-disable-legacy-notebooks)
+- [Streamlit in Snowflake](https://docs.snowflake.com/en/developer-guide/streamlit/about-streamlit)
+- [Среды выполнения для приложений Streamlit](https://docs.snowflake.com/en/developer-guide/streamlit/app-development/runtime-environments)
+</Docs>

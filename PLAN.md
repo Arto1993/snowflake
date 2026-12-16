@@ -260,7 +260,9 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | Snowflake Copilot | [Փոխարինվում է Cortex Code-ով](https://docs.snowflake.com/en/user-guide/snowflake-copilot) | 1.6.2 |
 | Cortex Fine-tuning | [Կհնանա 2027-ի 1-ին եռամսյակում](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-finetuning), փոխարենը Cortex Training | 1.6.2 |
 | Cortex Analyst | Աշխատում է, բայց [խորհուրդ է տրվում անցնել Cortex Agents-ի](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst) | 1.6.2 |
-| Notebooks | Հինը դարձել է [Legacy Notebooks](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks), 2026 ապրիլից հետո բացված հաշիվներում միայն Notebooks in Workspaces | 1.6.1 |
+| Notebooks | Հինը դարձել է Legacy Notebooks. 2026 ապրիլից հետո բացված հաշիվներում այն արդեն չկա, մյուսներում [նորը չի ստեղծվի 2027-04-30-ից, իսկ 2027-05-31-ին բոլորը կկանգնեն](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-disable-legacy-notebooks)։ Փոխարենը Notebooks in Workspaces | 1.6.1 |
+| Streamlit-ի session-ը | Container runtime-ում `get_active_session()`-ը [չի աշխատում](https://docs.snowflake.com/en/developer-guide/streamlit/app-development/secrets-and-configuration), փոխարենը `st.connection("snowflake").session()`։ Կուրսի `streamlit_app_examples.py`-ը հին ձևով է, աշխատում է միայն warehouse runtime-ում | 1.6.1 |
+| Semantic model (YAML ֆայլ) | Cortex Analyst-ի համար փոխարենը [semantic view](https://docs.snowflake.com/en/user-guide/views-semantic/overview) է. YAML-ը դեռ աշխատում է | 1.6.2 |
 | Worksheets, Dashboards | [Հանված են Snowsight-ից](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-2260), փոխարենը Workspaces և Streamlit | 1.2.1 |
 | SnowSQL | Հին կլիենտ է, [աջակցվում է մինչև 2028-04-16](https://docs.snowflake.com/en/user-guide/snowsql-migrate)։ Նոր գործերի համար Snowflake CLI (`snow sql`) | 1.2.2 |
 | Snowsight-ի մենյուն | [Նոր խմբավորում](https://docs.snowflake.com/en/user-guide/ui-snowsight-navigation). warehouse-ները Compute-ում են, դերերը՝ Governance & security-ում, բազաները՝ Catalog-ում | 1.2.1 |
@@ -314,7 +316,7 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | 3 | 2.1, 2.2, 2.3 | 10 | 4-րդ բաժնի մնացածը (77 ր) |
 | 4 | 4.1, 4.2, 4.3 | 6 | Բաժին 6 (57 ր) |
 
-**Պատրաստ մոդուլներ (12 / 19, 31 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.2 (2 դաս, 27 հարց), 1.3 (3 դաս, 32 հարց), 1.4 (3 դաս, 23 հարց), 1.5 (3 դաս, 33 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց), 5.2 (2 դաս, 29 հարց), 5.3 (1 դաս, 28 հարց)։ Քայլ 1-ն ավարտված է։ Հաջորդը՝ 1.6 (քայլ 2)։
+**Պատրաստ մոդուլներ (13 / 19, 34 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.2 (2 դաս, 27 հարց), 1.3 (3 դաս, 32 հարց), 1.4 (3 դաս, 23 հարց), 1.5 (3 դաս, 33 հարց), 1.6 (3 դաս, 35 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց), 5.2 (2 դաս, 29 հարց), 5.3 (1 դաս, 28 հարց)։ 1-ին և 2-րդ քայլերն ավարտված են։ Հաջորդը՝ 2.1 (քայլ 3)։
 
 Նոր մոդուլ ավելացնելուց հետո `npm run dev`-ը պետք է վերագործարկել, այլապես նրա էջերը չեն բացվի։
 

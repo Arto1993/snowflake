@@ -1,0 +1,259 @@
+<Goals>
+- choose a Cortex service for a task
+- call AI functions from SQL and tell them apart
+- explain what Cortex Search is for and what RAG is
+- say why questions about numbers need a semantic view
+- estimate what AI costs and limit access to it
+</Goals>
+
+<Section id="map" title="What is in Cortex">
+
+**Snowflake Cortex** is a set of services built on large language models (LLMs). You don't install the models or rent GPUs for them. The models run within Snowflake, and your data isn't used to train models for other customers.
+
+| Service | What it does |
+|---|---|
+| **AI Functions** | Process text, images and files with SQL, row by row |
+| **Cortex Search** | Finds suitable passages in texts by meaning |
+| **Cortex Analyst** | Turns a question into SQL on your tables |
+| **Cortex Agents** | Plan the steps themselves and use Search, Analyst and other tools |
+
+There are also two ready-made assistants:
+
+- **Snowflake CoWork** is a chat for business users. They ask about company data and get an answer with charts. Cortex Agents work inside it.
+- **CoCo** (Cortex Code) is an assistant for developers. It writes SQL and Python and replaces Snowflake Copilot.
+
+</Section>
+
+<Section id="functions" title="AI Functions: a model inside SQL">
+
+An AI function is called like any other function, so it can process a whole table with one query.
+
+```sql
+SELECT
+  id,
+  AI_CLASSIFY(review, ['delivery', 'price', 'quality']) AS topic,
+  AI_SENTIMENT(review) AS mood,
+  AI_TRANSLATE(review, 'fr', 'en') AS review_en
+FROM shop.sales.reviews
+WHERE AI_FILTER(
+  PROMPT('The customer wants a refund: {0}', review)
+);
+```
+
+| Function | What it returns |
+|---|---|
+| `AI_COMPLETE` | A model's answer to any prompt. You choose the model |
+| `AI_CLASSIFY` | One or more categories from your list |
+| `AI_FILTER` | `TRUE` or `FALSE`, so it fits in `WHERE` and in `JOIN … ON` |
+| `AI_AGG` | One answer about many rows, for example the main complaints |
+| `AI_SENTIMENT` | The mood: positive, negative, neutral or mixed |
+| `AI_EXTRACT` | The fields you ask for, from text or a file |
+| `AI_PARSE_DOCUMENT` | The whole text of a document |
+| `AI_TRANSCRIBE` | Text from audio and video |
+| `AI_REDACT` | The text without names, addresses and other personal data |
+| `AI_EMBED` | A vector for comparing texts by meaning |
+
+`AI_COMPLETE` is the most general one. If there is a separate function for the task, take it: you don't have to write a prompt. When you need fields rather than text, set the format of the answer:
+
+```sql
+SELECT AI_COMPLETE(
+  model => 'claude-sonnet-5-5',
+  prompt => 'Name the product and the problem: ' || review,
+  response_format => TYPE OBJECT(
+    product STRING, problem STRING
+  )
+) AS answer
+FROM shop.sales.reviews;
+```
+
+`AI_AGG` can read more rows than fit into the model's context window. `AI_COMPLETE` can't: one call is one prompt.
+
+Older names such as `SNOWFLAKE.CORTEX.COMPLETE` and `SNOWFLAKE.CORTEX.SENTIMENT` are previous versions of these functions.
+
+</Section>
+
+<Section id="documents" title="Documents: the whole text or only fields">
+
+Files are on a stage, and `TO_FILE` gives the function a reference to a file (lesson 4.4.3).
+
+```sql
+-- the whole document, with tables and headings
+SELECT AI_PARSE_DOCUMENT(
+  TO_FILE('@docs', 'contract.pdf'),
+  {'mode': 'LAYOUT'}
+);
+
+-- only three fields
+SELECT AI_EXTRACT(
+  file => TO_FILE('@docs', 'invoice.pdf'),
+  responseFormat => ['invoice number', 'date', 'total']
+);
+```
+
+| | `AI_PARSE_DOCUMENT` | `AI_EXTRACT` |
+|---|---|---|
+| Result | All the text | Only the fields you listed |
+| When | For search, a summary or RAG | For rows of a table: invoices, forms |
+| You pay for | Pages | Tokens |
+
+`AI_PARSE_DOCUMENT` has three modes. `OCR`, the default one, gives only the text. `LAYOUT` also keeps tables and headings. `AGENTIC` also describes charts and diagrams.
+
+In older materials you will find **Document AI**, where a model was prepared in a separate window and called with `!PREDICT`. It was closed in March 2026, and `AI_EXTRACT` took its place.
+
+</Section>
+
+<Section id="search" title="Cortex Search: find by meaning">
+
+A search with `LIKE` finds only the same letters. **Cortex Search** combines two ways: by words and by meaning. For the question "the internet is down" it will also find "no connection since morning".
+
+```sql
+CREATE CORTEX SEARCH SERVICE shop.sales.review_search
+  ON review
+  ATTRIBUTES country
+  WAREHOUSE = etl_wh
+  TARGET_LAG = '1 hour'
+AS
+  SELECT review, country, order_date
+  FROM shop.sales.reviews;
+```
+
+- `ON` is the column to search in. `ATTRIBUTES` are the columns you can filter by.
+- Snowflake creates the vectors and the index itself and refreshes them. `TARGET_LAG` says how far the index may fall behind the table.
+- The service is called from Python or through REST. `SEARCH_PREVIEW` in SQL is for checking.
+- You pay for the warehouse when the index is refreshed, for the vectors, and also for the size of the index while the service is available, even if nobody is searching.
+
+The main use is **RAG**, retrieval-augmented generation. A model doesn't know your documents. So first the search finds suitable passages, and then the model answers on the basis of them. The answer is based on fresh data, and the model doesn't have to be trained.
+
+</Section>
+
+<Section id="analyst" title="Cortex Analyst: questions about numbers">
+
+"What was the revenue in France last month?" Search won't help here: the answer has to be calculated. **Cortex Analyst** turns the question into SQL, and your warehouse runs it.
+
+The names of columns aren't enough for this. Is revenue with or without discounts? Which date counts? Such things are described in a **semantic view**: business terms, how to calculate them and how the tables are related.
+
+```sql
+CREATE SEMANTIC VIEW shop.sales.sales_model
+  TABLES (
+    orders AS shop.sales.orders PRIMARY KEY (id)
+  )
+  DIMENSIONS (
+    orders.order_country AS country
+      WITH SYNONYMS ('market')
+  )
+  METRICS (
+    orders.revenue AS SUM(price)
+      COMMENT = 'Revenue from all orders'
+  );
+```
+
+- A semantic view stores no data, only descriptions. It differs from the views in lesson 1.5.3.
+- The words in `SYNONYMS` and `COMMENT` help the model understand a question.
+- Earlier the same thing was described in a YAML file on a stage. That still works, but a semantic view is recommended.
+- Analyst has no rights of its own: its queries follow the rules of your roles.
+
+Snowflake now recommends using Analyst not directly but as a tool of an agent.
+
+</Section>
+
+<Section id="agents" title="Cortex Agents: several steps">
+
+"Why did sales in France fall?" To answer, you need numbers from tables and also reviews from customers. An **agent** plans the work, calls the tools and checks what came out. If the result isn't enough, it takes another step.
+
+| Tool | What it gives the agent |
+|---|---|
+| Cortex Analyst | Numbers from tables, through a semantic view |
+| Cortex Search | Passages from texts |
+| Code execution | Calculations in Python in an isolated environment |
+| Your own procedure or UDF | An action in your system, for example creating a request |
+| Web search, MCP | Data from external services |
+
+An agent is an object in a schema. It is created in Snowsight, with `CREATE AGENT` or through REST, and roles get `USAGE` on it. Applications call it through REST, and business users see it in CoWork.
+
+Try different tasks:
+
+<CortexChooser />
+
+</Section>
+
+<Section id="models" title="When the answer is not good enough">
+
+Start with the cheapest way and go further only if the result doesn't suit you:
+
+1. **Improve the prompt.** Be more precise, give an example, try another model.
+2. **Add your own data.** This is RAG with Cortex Search.
+3. **Fine-tune a model** on your examples of questions and good answers. It helps with style, format and narrow tasks.
+
+Fine-tuning isn't a way to give a model fresh facts: after each change you would have to train it again. In Snowflake this is done with the `FINETUNE` function. It is due to be deprecated in early 2027, and **Cortex Training** will replace it.
+
+</Section>
+
+<Section id="cost" title="Cost, access and region">
+
+**Cost.** AI functions are billed by tokens. A token is about four characters. For functions that write text, both the question and the answer count. The warehouse that runs the query is billed separately.
+
+- A larger warehouse doesn't make AI functions faster. Snowflake recommends no larger than Medium.
+- Check on 100 rows first, then run the whole table. `AI_COUNT_TOKENS` shows how many tokens a text has.
+- Usage is in `SNOWFLAKE.ACCOUNT_USAGE.CORTEX_FUNCTIONS_USAGE_HISTORY`.
+
+**Access.** To call AI functions, a role needs two things: the `USE AI FUNCTIONS` privilege on the account and the `SNOWFLAKE.CORTEX_USER` database role. At first `PUBLIC` has both, so everyone can use AI. To limit it:
+
+```sql
+USE ROLE ACCOUNTADMIN;
+REVOKE USE AI FUNCTIONS ON ACCOUNT FROM ROLE PUBLIC;
+GRANT USE AI FUNCTIONS ON ACCOUNT TO ROLE analyst;
+```
+
+**Region.** Not every model is available in every region. The `CORTEX_ENABLED_CROSS_REGION` parameter allows a request to be processed in another region. The data isn't stored there. In organizations created after March 9, 2026 this is allowed from the start. If it isn't allowed in your company, set `DISABLED`.
+
+**Safety.** The `guardrails` option of `AI_COMPLETE` filters out harmful answers. And always check important answers: a model can make mistakes.
+
+<Scenarios
+  title="Which function or service?"
+  options={{ classify: 'AI_CLASSIFY', agg: 'AI_AGG', extract: 'AI_EXTRACT', search: 'Cortex Search', analyst: 'Cortex Analyst', agent: 'Cortex Agents' }}
+  items={[
+    { text: 'Give each of a million requests one of five topics.', answer: 'classify', why: 'The list of categories is known, and every row needs an answer.' },
+    { text: 'Get the number, date and total from PDF invoices and insert them into a table.', answer: 'extract', why: 'You need certain fields, not the whole text.' },
+    { text: 'In one paragraph, describe what customers complained about in November.', answer: 'agg', why: 'One answer about many rows.' },
+    { text: 'A search box in an app: an employee looks for a suitable point in 10,000 instructions.', answer: 'search', why: 'It finds passages by words and by meaning, and quickly.' },
+    { text: 'Managers ask about sales in their own words. All the data is in tables.', answer: 'analyst', why: 'Numbers have to be calculated with SQL. A semantic view explains the terms.' },
+    { text: 'Compare the fall in sales with the text of contracts and create a request for the manager.', answer: 'agent', why: 'There are several steps, different data and an action.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Cortex Search works with texts, and Cortex Analyst works with tables. When you need both, take an agent.
+- `AI_PARSE_DOCUMENT` gives all the text, and `AI_EXTRACT` gives only the fields you ask for.
+- `AI_FILTER` returns true or false. To choose among several categories, take `AI_CLASSIFY`.
+- A larger warehouse costs more but doesn't speed up AI functions.
+- RAG doesn't change the model. Fine-tuning does.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="To use AI_COMPLETE, you first have to create a compute pool with GPU.">
+Snowflake runs the models itself. An ordinary warehouse is enough for the query.
+</Check>
+
+<Check answer={true} statement="In a new account any user can call AI functions until an administrator limits access.">
+The USE AI FUNCTIONS privilege and the CORTEX_USER database role are granted to PUBLIC from the start.
+</Check>
+
+<Check answer={false} statement="Cortex Analyst reads the rows of the tables and calculates the answer with the model.">
+The model only writes SQL. A warehouse runs the query, and the number comes from there.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Cortex AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql)
+- [Documents and AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/ai-documents)
+- [Cortex Search](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview)
+- [Semantic views](https://docs.snowflake.com/en/user-guide/views-semantic/overview)
+- [Cortex Analyst](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst)
+- [Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)
+- [Cost of AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-cost)
+- [Privileges for AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access)
+</Docs>

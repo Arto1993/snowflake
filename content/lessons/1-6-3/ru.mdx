@@ -1,0 +1,210 @@
+<Goals>
+- различать ML Functions, Snowflake ML и Cortex
+- строить прогноз на SQL
+- называть части Snowflake ML и знать, для чего каждая
+- объяснять, что хранится в Feature Store и в Model Registry
+- выбирать, где модель делает прогнозы
+</Goals>
+
+<Section id="ways" title="Три пути к AI и ML">
+
+Не каждому прогнозу нужна языковая модель. Сколько заказов будет на следующей неделе? Какой клиент вот-вот уйдёт? На такие вопросы отвечает обычное машинное обучение: модель учится на строках ваших таблиц.
+
+| | ML Functions | Snowflake ML | Cortex |
+|---|---|---|---|
+| Модель | Готовая, вы обучаете её на своих данных | Ваша | Готовая LLM |
+| Язык | SQL | Python | SQL, REST, Python |
+| Данные | Таблицы | Таблицы и файлы | Тексты, документы |
+| Для кого | Аналитики | ML-инженеры | Все |
+
+Задайте два вопроса. Это текст или цифры? Для текста берите Cortex (урок 1.6.2). Если цифры, есть ли готовая функция? Если есть, берите её. Если нет, стройте свою модель в Snowflake ML.
+
+</Section>
+
+<Section id="functions" title="ML Functions: прогноз без Python">
+
+| Функция | На что отвечает |
+|---|---|
+| `FORECAST` | Каким будет число в ближайшие дни |
+| `ANOMALY_DETECTION` | В какие дни число необычное |
+| `CLASSIFICATION` | К какому классу относится строка: уйдёт или останется |
+| `TOP_INSIGHTS` | Что изменило число: какая страна, какой товар |
+
+Работа идёт в два шага. Сначала вы создаёте объект модели, и в этот момент она обучается. Затем вызываете её метод через восклицательный знак:
+
+```sql
+CREATE SNOWFLAKE.ML.FORECAST sales_forecast(
+  INPUT_DATA => TABLE(shop.sales.daily_sales),
+  TIMESTAMP_COLNAME => 'day',
+  TARGET_COLNAME => 'total'
+);
+
+SELECT * FROM TABLE(
+  sales_forecast!FORECAST(FORECASTING_PERIODS => 7)
+);
+```
+
+- Для прогноза хватает двух столбцов: время и число. Шаг по времени должен быть равным, например одна строка в день.
+- Когда появляются новые строки, модель сама не доучивается. Чтобы учесть их, создайте её заново.
+- Вы платите за warehouse во время обучения и прогноза и за хранение модели.
+
+</Section>
+
+<Section id="path" title="Snowflake ML: путь модели">
+
+**Snowflake ML** — это набор инструментов для собственных моделей. Можно взять только те, что вам нужны.
+
+| Шаг | Инструмент | Что делает |
+|---|---|---|
+| Подготовить данные | **Feature Store** | Хранит признаки и обновляет их |
+| Обучить | **Container Runtime** | Готовая среда с Python и ML-библиотеками, на CPU или GPU |
+| Сравнить | **Experiments** | Хранит настройки и метрики каждой попытки |
+| Сохранить | **Model Registry** | Хранит модели и их версии |
+| Сделать прогноз | **Inference** | Запускает модель на warehouse или в контейнере |
+| Наблюдать | **ML Observability** | Показывает, не стали ли прогнозы хуже |
+
+Код обучения можно писать в notebook: его Python уже работает в Container Runtime (урок 1.6.1). Если вам привычнее свой редактор, отправьте код на compute pool как **ML Job**. Третий путь — процедура на Snowpark-optimized warehouse (урок 1.4.3).
+
+**ML Lineage** показывает всю цепочку: из какой таблицы получен признак и какая модель на нём обучена. Для него нужна Enterprise Edition.
+
+</Section>
+
+<Section id="features" title="Feature Store: подготовить один раз">
+
+**Признак** (feature) — это число или метка, на которых учится модель, например «заказы за последние 30 дней». Если каждый считает его по-своему, модель видит одно при обучении и другое в работе. **Feature Store** хранит одно определение для всех.
+
+Внутри это обычные объекты Snowflake:
+
+| В Feature Store | В Snowflake |
+|---|---|
+| Feature store | Схема |
+| Feature view | Dynamic table или view |
+| Entity, например клиент | Tag |
+| Feature | Столбец |
+
+- Snowflake сам обновляет признаки по заданному вами расписанию. Если это уже делает dbt или другой инструмент, зарегистрируйте его таблицу как внешний feature view.
+- Для обучения можно взять значения **такими, какими они были в тот момент**. Так модель не подглядывает в будущее.
+- Доступом управляют обычные роли и права.
+
+</Section>
+
+<Section id="registry" title="Model Registry: модели с версиями">
+
+Обученная модель сначала — просто объект в памяти Python. Чтобы ею могли пользоваться другие, сохраните её в **Model Registry**:
+
+```python
+from snowflake.ml.registry import Registry
+
+reg = Registry(
+    session=session,
+    database_name="ML",
+    schema_name="MODELS",
+)
+reg.log_model(
+    model,
+    model_name="churn",
+    version_name="v2",
+    metrics={"accuracy": 0.91},
+    sample_input_data=train_data,
+)
+```
+
+Модель становится объектом в схеме, как таблица. У неё может быть много версий, и одна из них — **версия по умолчанию**. Вызвать модель может любой, кто знает SQL:
+
+```sql
+SELECT id, MODEL(ml.models.churn)!PREDICT(age, orders_30d)
+FROM shop.sales.customers;
+
+-- a certain version
+SELECT MODEL(ml.models.churn, v1)!PREDICT(age, orders_30d)
+FROM shop.sales.customers;
+
+ALTER MODEL ml.models.churn SET DEFAULT_VERSION = 'V2';
+```
+
+- Версией по умолчанию становится первая. Новая её не заменит, пока вы этого не скажете. Поэтому можно проверять `v2`, пока остальные работают с `v1`.
+- Обучить модель можно где угодно: поддерживаются scikit-learn, XGBoost, PyTorch, Hugging Face и другие.
+- `USAGE` на модель позволяет роли получать прогнозы на warehouse, но не видеть, что внутри. `READ` открывает ещё и файлы и позволяет развернуть модель в контейнере.
+- Модели, созданные через ML Functions, например `FORECAST`, в registry не появляются.
+
+</Section>
+
+<Section id="inference" title="Где модель делает прогнозы">
+
+**Inference** — это получение прогнозов от обученной модели. Модель из registry может работать в двух местах.
+
+| | Warehouse | Контейнер (SPCS) |
+|---|---|---|
+| Модель | До 15 GB | Большая, deep learning, LLM |
+| GPU | Нет | Да |
+| Как вызвать | `MODEL(…)!PREDICT` в SQL | Сервис: SQL или REST. Задание: файлы из stage |
+| Когда | Строки таблицы, pipelines | Ответы в реальном времени, файлы |
+
+Выберите условия:
+
+<InferenceChooser />
+
+Прогнозы могут стать частью pipeline. Если вызвать модель в dynamic table, новые строки сами получат прогноз (урок 3.2.3).
+
+</Section>
+
+<Section id="monitor" title="Следить за моделью после запуска">
+
+Жизнь меняется: появляются новые товары, растут цены, и модель, обученная год назад, ошибается чаще. Это замечает **model monitor**. Он читает таблицу с прогнозами и реальными результатами и показывает:
+
+- **performance**: как часто модель права
+- **drift**: насколько данные изменились по сравнению с обучением
+- **volume**: сколько было прогнозов
+
+Сам по себе monitor не появляется. Его создают командой `CREATE MODEL MONITOR`, отдельно для каждой версии модели.
+
+Чтобы понять, почему модель дала такой ответ, есть **explainability**: она показывает, насколько каждый признак повлиял на результат.
+
+<Scenarios
+  title="Какой инструмент поможет?"
+  options={{ functions: 'ML Functions', features: 'Feature Store', registry: 'Model Registry', runtime: 'Container Runtime', monitor: 'ML Observability', cortex: 'Cortex' }}
+  items={[
+    { text: 'Аналитик знает только SQL и хочет прогноз продаж на две недели.', answer: 'functions', why: 'FORECAST обучают и вызывают с помощью SQL.' },
+    { text: 'Три команды считают «заказы за 30 дней» по-разному, и модели расходятся.', answer: 'features', why: 'Одно определение для всех моделей, и при обучении, и в работе.' },
+    { text: 'Обучить нейросеть в PyTorch на GPU.', answer: 'runtime', why: 'Библиотеки там уже готовы, а работает он на compute pool с GPU.' },
+    { text: 'Вернуться к предыдущей версии модели, не меняя код pipeline.', answer: 'registry', why: 'Достаточно сменить версию по умолчанию.' },
+    { text: 'Узнать, что с весны модель ошибается чаще.', answer: 'monitor', why: 'Monitor сравнивает прогнозы с реальными результатами во времени.' },
+    { text: 'Пересказать текст каждого отзыва одним предложением.', answer: 'cortex', why: 'Это текст, и с ним справится готовая LLM.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- ML Functions и Snowflake ML — разные вещи: первые — готовые функции в SQL, второе — платформа для ваших собственных моделей.
+- Feature store — не отдельная база данных. Это схема с dynamic tables, view и тегами.
+- Новая версия модели сама не становится версией по умолчанию.
+- На warehouse нет GPU. Для GPU нужен compute pool.
+- `AI_CLASSIFY` распределяет тексты с помощью LLM. `CLASSIFICATION` учится на размеченных строках таблицы.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Модель, обученную вне Snowflake, можно сохранить в Model Registry.">
+Registry принимает модели на Python, где бы их ни обучили.
+</Check>
+
+<Check answer={false} statement="Чтобы получить прогнозы зарегистрированной модели, нужно писать на Python.">
+Модель можно вызвать и в SQL: MODEL(имя)!PREDICT(…).
+</Check>
+
+<Check answer={false} statement="FORECAST продолжает учиться, когда в таблицу добавляются новые строки.">
+Модель обучается при создании. Чтобы учесть новые строки, создайте её заново.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowflake ML](https://docs.snowflake.com/en/developer-guide/snowflake-ml/overview)
+- [ML Functions](https://docs.snowflake.com/en/guides-overview-ml-functions)
+- [Прогнозирование](https://docs.snowflake.com/en/user-guide/ml-functions/forecasting)
+- [Feature Store](https://docs.snowflake.com/en/developer-guide/snowflake-ml/feature-store/overview)
+- [Model Registry](https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/overview)
+- [Прогнозы модели (inference)](https://docs.snowflake.com/en/developer-guide/snowflake-ml/inference/inference-overview)
+- [ML Observability](https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/model-observability)
+</Docs>

@@ -1,0 +1,201 @@
+<Goals>
+- choose between Snowpark, a notebook and a Streamlit app
+- say when Snowpark sends a query and where the rows end up
+- explain what a notebook runs on and how to schedule it
+- say whose privileges a Streamlit app uses
+- choose a runtime for a Streamlit app
+</Goals>
+
+<Section id="tools" title="Three tools, one idea">
+
+Usually a program takes data out of the database and processes it on its own side. In Snowflake it can be the other way round: **the code goes to the data**. There are three tools for this, and they are often used together.
+
+| | What it is | What you get |
+|---|---|---|
+| **Snowpark** | A library for Python, Java and Scala | Tables are processed by code, without writing SQL |
+| **Notebook** | A document made of cells | Code, results and notes side by side |
+| **Streamlit** | A library for web apps in Python | A page with filters and charts for other people |
+
+For example, an analyst studies orders in a notebook and writes the calculation in Snowpark. Then they show the result to the sales team in a Streamlit app.
+
+</Section>
+
+<Section id="snowpark" title="Snowpark: a DataFrame is a query">
+
+The main object in Snowpark is the **DataFrame**. It looks like a table in the program, but it holds no rows. It is a description of a query.
+
+```python
+from snowflake.snowpark.functions import col, sum
+
+orders = session.table("shop.sales.orders")
+big = orders.filter(col("price") > 1000)
+totals = big.group_by("country").agg(
+    sum("price").alias("total")
+)
+
+totals.show()
+```
+
+The first three statements send nothing to Snowflake. This is called **lazy** evaluation: Snowpark collects the steps and waits. `show()` is an **action**: at that moment all the steps become one SQL query, and a warehouse runs it.
+
+| Action | What it returns |
+|---|---|
+| `show()` | Prints the first 10 rows |
+| `count()` | The number of rows |
+| `collect()` | All rows, as a list in your program |
+| `to_pandas()` | All rows, as a pandas DataFrame |
+| `write.save_as_table()` | Nothing: the result stays in Snowflake, in a table |
+
+Build a chain of steps and see what is sent:
+
+<LazyFrame />
+
+- `collect()` and `to_pandas()` bring every row to where the program runs. For a large table use `save_as_table()`.
+- You can also run ready SQL: `session.sql("…")`. It waits for an action too.
+- Your own Python function can become a UDF, and a whole program can become a stored procedure (lesson 1.3.2). Then it can run on a schedule without your computer.
+- If you are used to pandas, there is **pandas on Snowflake**: the syntax of pandas stays, and large data is processed in Snowflake.
+
+</Section>
+
+<Section id="session" title="Where the session comes from">
+
+Snowpark code needs a **session**, that is, a connection to Snowflake. How you get one depends on where the code runs:
+
+```python
+# On your computer: you connect yourself
+from snowflake.snowpark import Session
+session = Session.builder.config(
+    "connection_name", "dev"
+).create()
+
+# In a notebook: you are already connected
+from snowflake.snowpark.context import get_active_session
+session = get_active_session()
+
+# In a Streamlit app
+session = st.connection("snowflake").session()
+```
+
+A stored procedure in Python gets the session as its first argument.
+
+</Section>
+
+<Section id="notebooks" title="Notebooks: code in cells">
+
+A **notebook** consists of cells of three kinds: Python, SQL and Markdown for text. You run the cells one by one and see each result under its cell. Notebooks live in Workspaces, next to your SQL files (lesson 1.2.1). These are ordinary Jupyter files, `.ipynb`.
+
+Two kinds of compute work in a notebook:
+
+| | What runs there |
+|---|---|
+| **Compute pool** | The Python in the cells. There are pools with CPU and with GPU |
+| **Warehouse** | SQL cells and Snowpark queries |
+
+When you first run a notebook, Snowflake starts a **notebook service** for you. It takes one node of the pool, and only you use it. Several of your notebooks can share it.
+
+- By default the service stops after 24 idle hours. To pay less, choose a shorter timeout.
+- When the service stops, variables and installed packages are lost. The notebook file stays.
+- A notebook doesn't choose a database by itself. Write `USE DATABASE` and `USE SCHEMA`, or use full names.
+- For version control, open the notebook in a Git workspace.
+
+To run a notebook **on a schedule**, you deploy it. Snowflake copies the files of the workspace into a schema object, a **Code Bundle**, and a task runs it. Later changes in the workspace don't affect the scheduled run until you deploy again.
+
+**Legacy Notebooks** are the previous version, a separate object in a schema. There you chose a runtime: Warehouse or Container. In accounts opened after April 2026 they can't be created at all. In the others this will be so from April 30, 2027, and on May 31, 2027 the remaining ones stop working. They have to be moved to Workspaces.
+
+</Section>
+
+<Section id="streamlit" title="Streamlit: an app without a web server">
+
+**Streamlit** is an open-source Python library. Every line adds something to the page: a heading, a filter, a chart. **Streamlit in Snowflake** runs such an app inside your account, so you need no server of your own, and the data doesn't leave Snowflake.
+
+```python
+import streamlit as st
+
+session = st.connection("snowflake").session()
+st.title("Sales")
+
+country = st.selectbox("Country", ["AM", "FR"])
+data = session.sql(
+    "SELECT order_date, SUM(price) AS total "
+    "FROM shop.sales.orders "
+    "WHERE country = ? GROUP BY order_date",
+    params=[country],
+)
+st.bar_chart(data, x="ORDER_DATE", y="TOTAL")
+```
+
+The value of the filter is passed through `params`. Don't glue it into the text of the query: that opens the way to SQL injection.
+
+The app is an object in a schema, and you share it like other objects:
+
+```sql
+GRANT USAGE ON DATABASE shop TO ROLE support;
+GRANT USAGE ON SCHEMA shop.apps TO ROLE support;
+GRANT USAGE ON STREAMLIT shop.apps.sales_app TO ROLE support;
+```
+
+By default an app runs with **owner's rights**, like an ordinary procedure. The `support` role sees in the app everything the app shows, even if it has no access to the tables. So think about what you put on the page. The viewer needs to be a user of your account.
+
+</Section>
+
+<Section id="runtime" title="Two runtimes of a Streamlit app">
+
+| | Warehouse runtime | Container runtime |
+|---|---|---|
+| The app’s Python runs on | A warehouse | A node of a compute pool |
+| Copies of the app | One per viewer | One for everyone |
+| Opening | Slower | Faster |
+| Packages from | The Snowflake Anaconda channel | PyPI |
+| Restricted caller’s rights | No | Yes |
+
+The SQL of the app runs on a warehouse in both cases.
+
+- With a warehouse runtime you pay while the page is open: the warehouse doesn't fall asleep until about 15 minutes after the viewer's last activity. A sleep timer makes this time shorter.
+- A container runtime works all the time and stops after three days without viewers. If many people open the app, it usually costs less.
+
+<Scenarios
+  title="Snowpark, notebook or Streamlit?"
+  options={{ snowpark: 'Snowpark', notebook: 'Notebook', streamlit: 'Streamlit' }}
+  items={[
+    { text: 'Try several ways to clean data and keep notes and charts next to the code.', answer: 'notebook', why: 'Cells let you run the code in parts and see each result.' },
+    { text: 'Managers without SQL want to choose a month and see a chart.', answer: 'streamlit', why: 'This is an app with a filter. Viewers don’t see the code.' },
+    { text: 'A Python program on your computer joins two tables of 1 TB each. The rows must stay in Snowflake.', answer: 'snowpark', why: 'The steps become SQL, and a warehouse runs it.' },
+    { text: 'Move calculations written in Scala into Snowflake.', answer: 'snowpark', why: 'Snowpark has libraries for Python, Java and Scala. Notebooks and Streamlit work with Python.' },
+    { text: 'Let the support team enter comments on orders through a form.', answer: 'streamlit', why: 'An app can also write data, not only show it.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `filter()` and `select()` don't run anything. Errors such as a wrong column name may show up only at the action.
+- Snowpark doesn't speed up a query by itself: the same warehouse runs it.
+- The Python of a notebook runs on a compute pool, and its SQL runs on a warehouse. You pay for both.
+- A Streamlit app runs with the rights of its owner, not of the viewer.
+- A notebook doesn't need a Snowpark-optimized warehouse. That is a warehouse type from lesson 1.4.3.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="The line orders.filter(col('price') > 1000) loads the suitable rows into the memory of the program.">
+It only describes a step. The query runs when there is an action, for example show() or collect().
+</Check>
+
+<Check answer={true} statement="To open a Streamlit app, a role doesn't need SELECT on the tables it reads.">
+The app uses the rights of its owner. The viewer needs USAGE on the app, its schema and its database.
+</Check>
+
+<Check answer={false} statement="A notebook in Workspaces can run completely on a warehouse, without a compute pool.">
+Python cells always run on a compute pool. The choice of a warehouse runtime existed in Legacy Notebooks.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowpark API](https://docs.snowflake.com/en/developer-guide/snowpark/index)
+- [Working with DataFrames in Snowpark Python](https://docs.snowflake.com/en/developer-guide/snowpark/python/working-with-dataframes)
+- [Notebooks in Workspaces](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-overview)
+- [Legacy Notebooks timeline](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-disable-legacy-notebooks)
+- [Streamlit in Snowflake](https://docs.snowflake.com/en/developer-guide/streamlit/about-streamlit)
+- [Runtime environments for Streamlit apps](https://docs.snowflake.com/en/developer-guide/streamlit/app-development/runtime-environments)
+</Docs>

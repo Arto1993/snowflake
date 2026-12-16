@@ -1,0 +1,2198 @@
+[
+  {
+    "id": "1.6-01",
+    "ref": "1.6.1#tools",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/streamlit/about-streamlit",
+    "text": {
+      "hy": "Վաճառքի մենեջերները SQL չգիտեն։ Ուզում են էջի վրա ընտրել ամիսը և տեսնել վաճառքի գրաֆիկը։ Ի՞նչ պատրաստել նրանց համար։",
+      "ru": "Менеджеры по продажам не знают SQL. Они хотят выбирать месяц на странице и видеть график продаж. Что для них сделать?",
+      "en": "Sales managers don’t know SQL. They want to choose a month on a page and see a chart of sales. What should you build?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Notebook՝ SQL և Python բջիջներով",
+          "ru": "Notebook с ячейками SQL и Python",
+          "en": "A notebook with SQL and Python cells"
+        },
+        "why": {
+          "hy": "Notebook-ը կոդ գրողների համար է։ Ամիսը փոխելու համար մենեջերները պիտի բջիջ խմբագրեին։",
+          "ru": "Notebook нужен тем, кто пишет код. Чтобы сменить месяц, менеджерам пришлось бы править ячейку.",
+          "en": "A notebook is for people who write code. To change the month, the managers would have to edit a cell."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պրոցեդուրա՝ «ամիս» պարամետրով",
+          "ru": "Процедуру с параметром «месяц»",
+          "en": "A stored procedure with a month parameter"
+        },
+        "why": {
+          "hy": "Այն կանչում են SQL-ով, և գրաֆիկ այն չի գծում։",
+          "ru": "Её вызывают через SQL, и графиков она не рисует.",
+          "en": "It has to be called with SQL, and it doesn’t draw charts."
+        }
+      },
+      {
+        "text": {
+          "hy": "Streamlit հավելված",
+          "ru": "Приложение Streamlit",
+          "en": "A Streamlit app"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հավելվածն ունի ֆիլտր և գրաֆիկ, իսկ կոդը դիտողները չեն տեսնում։",
+          "ru": "В приложении есть фильтр и график, а код зрители не видят.",
+          "en": "An app has a filter and a chart, and viewers don’t see the code."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowpark ծրագիր ամեն մենեջերի համակարգչում",
+          "ru": "Программу на Snowpark на компьютере каждого менеджера",
+          "en": "A Snowpark program on each manager’s computer"
+        },
+        "why": {
+          "hy": "Snowpark-ը տվյալներ մշակելու գրադարան է։ Էջեր և կոճակներ չունի։",
+          "ru": "Snowpark — библиотека для обработки данных. Страниц и кнопок в ней нет.",
+          "en": "Snowpark is a library for processing data. It has no pages or buttons."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-02",
+    "ref": "1.6.1#snowpark",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowpark/index",
+    "text": {
+      "hy": "Ո՞ր լեզուների համար Snowflake-ն ունի Snowpark գրադարաններ։",
+      "ru": "Для каких языков у Snowflake есть библиотеки Snowpark?",
+      "en": "For which languages does Snowflake provide Snowpark libraries?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Միայն Python-ի",
+          "ru": "Только для Python",
+          "en": "Only Python"
+        },
+        "why": {
+          "hy": "Python-ն ամենատարածվածն է, բայց կան նաև Java-ի և Scala-ի գրադարաններ։",
+          "ru": "Python встречается чаще всего, но есть ещё библиотеки для Java и Scala.",
+          "en": "Python is the most common one, but there are also libraries for Java and Scala."
+        }
+      },
+      {
+        "text": {
+          "hy": "Python-ի, Java-ի և Scala-ի",
+          "ru": "Для Python, Java и Scala",
+          "en": "Python, Java and Scala"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Երեքում էլ աշխատում ես DataFrame-ով, իսկ տվյալները մշակում է Snowflake-ը։",
+          "ru": "Во всех трёх вы работаете с DataFrame, а обрабатывает данные Snowflake.",
+          "en": "In all three you work with a DataFrame, and Snowflake does the processing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Python-ի, R-ի և Julia-ի",
+          "ru": "Для Python, R и Julia",
+          "en": "Python, R and Julia"
+        },
+        "why": {
+          "hy": "R-ի և Julia-ի համար Snowpark գրադարան չկա։",
+          "ru": "Библиотек Snowpark для R и Julia нет.",
+          "en": "There are no Snowpark libraries for R and Julia."
+        }
+      },
+      {
+        "text": {
+          "hy": "JDBC driver ունեցող ցանկացած լեզվի",
+          "ru": "Для любого языка с JDBC-драйвером",
+          "en": "Any language with a JDBC driver"
+        },
+        "why": {
+          "hy": "Driver-ն ուղարկում է պատրաստի SQL։ Snowpark-ն առանձին գրադարան է որոշակի լեզուների համար։",
+          "ru": "Драйвер отправляет готовый SQL. Snowpark — отдельная библиотека для определённых языков.",
+          "en": "A driver sends ready SQL. Snowpark is a separate library for certain languages."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-03",
+    "ref": "1.6.1#snowpark",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowpark/python/working-with-dataframes",
+    "text": {
+      "hy": "Snowpark ծրագիրը չորս տող ունի՝ session.table(), հետո filter(), հետո group_by().agg(), հետո show()։ Ե՞րբ է հարցումը հասնում Snowflake։",
+      "ru": "В программе на Snowpark четыре строки: session.table(), затем filter(), затем group_by().agg(), затем show(). Когда запрос попадёт в Snowflake?",
+      "en": "A Snowpark program has four lines: session.table(), then filter(), then group_by().agg(), then show(). When does a query reach Snowflake?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ամեն տողի վրա, ընդամենը չորս հարցում",
+          "ru": "На каждой строке, всего четыре запроса",
+          "en": "At each line, four queries in total"
+        },
+        "why": {
+          "hy": "Առաջին երեք տողը միայն քայլեր են նկարագրում։ Ոչինչ չեն կատարում։",
+          "ru": "Первые три строки лишь описывают шаги. Они ничего не выполняют.",
+          "en": "The first three lines only describe steps. They don’t run anything."
+        }
+      },
+      {
+        "text": {
+          "hy": "session.table()-ի վրա, որովհետև այդ պահին են կարդացվում տողերը",
+          "ru": "На session.table(), потому что тогда читаются строки",
+          "en": "At session.table(), because that’s when the rows are read"
+        },
+        "why": {
+          "hy": "Այս տողը միայն ասում է, թե որ աղյուսակից են լինելու տվյալները։",
+          "ru": "Эта строка лишь говорит, из какой таблицы будут данные.",
+          "en": "This line only says which table the data will come from."
+        }
+      },
+      {
+        "text": {
+          "hy": "group_by().agg()-ի վրա, որովհետև այնտեղ գումար է հաշվվում",
+          "ru": "На group_by().agg(), потому что там считаются суммы",
+          "en": "At group_by().agg(), because it calculates totals"
+        },
+        "why": {
+          "hy": "Խմբավորումն էլ է ձևափոխում, և այն սպասում է action-ի։",
+          "ru": "Группировка — тоже преобразование, она ждёт action.",
+          "en": "Grouping is also a transformation, and it waits for an action."
+        }
+      },
+      {
+        "text": {
+          "hy": "show()-ի վրա, մեկ հարցում՝ բոլոր քայլերով",
+          "ru": "На show(), один запрос со всеми шагами",
+          "en": "At show(), one query with all the steps"
+        },
+        "correct": true,
+        "why": {
+          "hy": "show()-ն action է։ Բոլոր քայլերը դառնում են մեկ SQL հարցում։",
+          "ru": "show() — это action. Все шаги превращаются в один SQL-запрос.",
+          "en": "show() is an action. All the steps become one SQL query."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-04",
+    "ref": "1.6.1#snowpark",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowpark/python/working-with-dataframes",
+    "text": {
+      "hy": "Նոութբուքի Snowpark ծրագիրը միացնում է մեծ աղյուսակներ և կանչում collect()։ Արդյունքում 500 միլիոն տող կա, և նոութբուքի հիշողությունը չի հերիքում։ Արդյունքը պետք է աղյուսակում։ Ի՞նչ փոխել։",
+      "ru": "Программа на Snowpark на ноутбуке соединяет большие таблицы и вызывает collect(). В результате 500 миллионов строк, и ноутбуку не хватает памяти. Результат нужен в таблице. Что изменить?",
+      "en": "A Snowpark program on a laptop joins large tables and calls collect(). The result has 500 million rows, and the laptop runs out of memory. The result is needed in a table. What should you change?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կանչել write.save_as_table()",
+          "ru": "Вызвать write.save_as_table()",
+          "en": "Call write.save_as_table()"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Արդյունքը միանգամից գրվում է Snowflake-ի աղյուսակի մեջ, և նոութբուք տողեր չեն գալիս։",
+          "ru": "Результат сразу записывается в таблицу в Snowflake, и на ноутбук строки не приходят.",
+          "en": "The result is written straight to a table in Snowflake, and no rows come to the laptop."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը մեծացնել երկու չափով",
+          "ru": "Увеличить warehouse на два размера",
+          "en": "Make the warehouse two sizes larger"
+        },
+        "why": {
+          "hy": "Warehouse-ը հասցնում է։ Հիշողությունը նոութբուքին է պակասում։",
+          "ru": "Warehouse справляется. Памяти не хватает ноутбуку.",
+          "en": "The warehouse copes. It is the laptop that lacks memory."
+        }
+      },
+      {
+        "text": {
+          "hy": "collect()-ը փոխարինել to_pandas()-ով",
+          "ru": "Заменить collect() на to_pandas()",
+          "en": "Replace collect() with to_pandas()"
+        },
+        "why": {
+          "hy": "to_pandas()-ն էլ է բոլոր տողերը բերում նոութբուք։",
+          "ru": "to_pandas() тоже переносит все строки на ноутбук.",
+          "en": "to_pandas() also brings all the rows to the laptop."
+        }
+      },
+      {
+        "text": {
+          "hy": "filter()-ը տեղափոխել ծրագրի սկիզբ",
+          "ru": "Перенести filter() в начало программы",
+          "en": "Move filter() to the beginning of the program"
+        },
+        "why": {
+          "hy": "Բոլոր քայլերն առանց այն էլ մեկ հարցում են դառնում, և արդյունքում կլինի նույնքան տող։",
+          "ru": "Все шаги и так становятся одним запросом, так что строк в результате будет столько же.",
+          "en": "All the steps become one query anyway, so the result will have the same 500 million rows."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-05",
+    "ref": "1.6.1#snowpark",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowpark/python/working-with-dataframes",
+    "text": {
+      "hy": "DataFrame-ի ո՞ր երկու մեթոդն են ստիպում Snowpark-ին հարցում կատարել։",
+      "ru": "Какие два метода DataFrame заставляют Snowpark выполнить запрос?",
+      "en": "Which two DataFrame methods make Snowpark run a query?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "filter()",
+          "ru": "filter()",
+          "en": "filter()"
+        },
+        "why": {
+          "hy": "Այն միայն պայման է ավելացնում նկարագրությանը։",
+          "ru": "Он лишь добавляет условие в описание.",
+          "en": "It only adds a condition to the description."
+        }
+      },
+      {
+        "text": {
+          "hy": "count()",
+          "ru": "count()",
+          "en": "count()"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տողերի քանակը տալու համար հարցումը պետք է կատարել։",
+          "ru": "Чтобы вернуть число строк, запрос нужно выполнить.",
+          "en": "To return the number of rows, the query has to run."
+        }
+      },
+      {
+        "text": {
+          "hy": "select()",
+          "ru": "select()",
+          "en": "select()"
+        },
+        "why": {
+          "hy": "Այն միայն սյունակներ է ընտրում։ Հարցումը սպասում է action-ի։",
+          "ru": "Он лишь выбирает столбцы. Запрос ждёт action.",
+          "en": "It only chooses columns. The query waits for an action."
+        }
+      },
+      {
+        "text": {
+          "hy": "group_by()",
+          "ru": "group_by()",
+          "en": "group_by()"
+        },
+        "why": {
+          "hy": "Սա նկարագրության ևս մեկ քայլ է։",
+          "ru": "Это ещё один шаг описания.",
+          "en": "This is one more step of the description."
+        }
+      },
+      {
+        "text": {
+          "hy": "collect()",
+          "ru": "collect()",
+          "en": "collect()"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն կատարում է հարցումը և բոլոր տողերը բերում ծրագիր։",
+          "ru": "Он выполняет запрос и переносит все строки в программу.",
+          "en": "It runs the query and brings all the rows to the program."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-06",
+    "ref": "1.6.1#notebooks",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-compute-setup",
+    "text": {
+      "hy": "Workspaces-ի notebook-ն ունի SQL բջիջ և Python բջիջ։ Որտե՞ղ է աշխատում ամեն մեկը։",
+      "ru": "В notebook в Workspaces есть ячейка SQL и ячейка Python. Где выполняется каждая?",
+      "en": "A notebook in Workspaces has an SQL cell and a Python cell. Where does each of them run?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "SQL-ը՝ warehouse-ի, Python-ը՝ compute pool-ի վրա",
+          "ru": "SQL на warehouse, Python на compute pool",
+          "en": "SQL on a warehouse, Python on a compute pool"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա համար այդպիսի notebook-ը կարող է credit ծախսել երկու տեղից։",
+          "ru": "Поэтому такой notebook может расходовать credits из двух источников.",
+          "en": "That’s why such a notebook can use credits from two sources."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ՝ warehouse-ի, compute pool պետք չէ",
+          "ru": "Обе на warehouse, compute pool не нужен",
+          "en": "Both on a warehouse, no compute pool is needed"
+        },
+        "why": {
+          "hy": "Այսպես կարող էին աշխատել Legacy Notebooks-ը Warehouse Runtime-ով։ Workspaces-ում kernel-ը compute pool-ի վրա է։",
+          "ru": "Так могли работать Legacy Notebooks с Warehouse Runtime. В Workspaces ядро работает на compute pool.",
+          "en": "Legacy Notebooks could work like this with Warehouse Runtime. In Workspaces the kernel runs on a compute pool."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ՝ compute pool-ի, warehouse պետք չէ",
+          "ru": "Обе на compute pool, warehouse не нужен",
+          "en": "Both on a compute pool, no warehouse is needed"
+        },
+        "why": {
+          "hy": "SQL-ն ուղարկվում է query warehouse։",
+          "ru": "SQL отправляется на query warehouse.",
+          "en": "SQL is sent to the query warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "SQL-ը՝ warehouse-ի վրա, Python-ը՝ քո browser-ում",
+          "ru": "SQL на warehouse, Python в вашем браузере",
+          "en": "SQL on a warehouse, Python in your browser"
+        },
+        "why": {
+          "hy": "Browser-ը միայն ցույց է տալիս արդյունքը։ Կոդն աշխատում է Snowflake-ում։",
+          "ru": "Браузер только показывает результат. Код работает в Snowflake.",
+          "en": "The browser only shows the result. The code runs in Snowflake."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-07",
+    "ref": "1.6.1#notebooks",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-schedule",
+    "text": {
+      "hy": "Notebook-ն ամեն գիշեր աշխատում է ժամանակացույցով։ Workspace-ում ուղղեցիր բջիջը, բայց գիշերը նորից հին կոդն աշխատեց։ Ինչո՞ւ։",
+      "ru": "Notebook запускается по расписанию каждую ночь. Вы исправили ячейку в workspace, но ночью снова выполнился старый код. Почему?",
+      "en": "A notebook runs every night on a schedule. You corrected a cell in the workspace, but at night the old code ran again. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Task-ը պետք է նորից ստեղծել ամեն փոփոխությունից հետո",
+          "ru": "Task нужно создавать заново после каждого изменения",
+          "en": "The task has to be created again after every change"
+        },
+        "why": {
+          "hy": "Task-ը մնում է նույնը։ Թարմացնել պետք է այն, ինչ գործարկում է։",
+          "ru": "Task остаётся прежним. Обновить нужно то, что он запускает.",
+          "en": "The task stays the same. What it runs has to be updated."
+        }
+      },
+      {
+        "text": {
+          "hy": "Notebook service-ը հին կոդը 24 ժամ պահել է cache-ում",
+          "ru": "Notebook service 24 часа держал старый код в кеше",
+          "en": "The notebook service kept the old code in its cache for 24 hours"
+        },
+        "why": {
+          "hy": "24 ժամը պարապ մնալու ժամանակն է, որից հետո service-ը կանգնում է։ Ժամանակացույցի հետ կապ չունի։",
+          "ru": "24 часа — это время простоя, после которого сервис останавливается. С расписанием оно не связано.",
+          "en": "24 hours is the idle time after which the service stops. It has nothing to do with the schedule."
+        }
+      },
+      {
+        "text": {
+          "hy": "Փոփոխությունը չես տեղադրել",
+          "ru": "Изменение не развернули",
+          "en": "The change wasn’t deployed"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Task-ը գործարկում է Code Bundle-ը՝ ֆայլերի պատճենը։ Այն փոխվում է միայն տեղադրելիս։",
+          "ru": "Task запускает Code Bundle, копию файлов. Она меняется, только когда вы разворачиваете изменения.",
+          "en": "The task runs the Code Bundle, a copy of the files. It changes only when you deploy."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ժամանակացույցով notebook-ները կոդը վերցնում են Git-ից, ոչ թե workspace-ից",
+          "ru": "Notebooks по расписанию берут код из Git, а не из workspace",
+          "en": "Scheduled notebooks read the code from Git and not from the workspace"
+        },
+        "why": {
+          "hy": "Ժամանակացույցի համար Git պարտադիր չէ։ Կոդը վերցվում է տեղադրված պատճենից։",
+          "ru": "Для расписания Git не обязателен. Код берётся из развёрнутой копии.",
+          "en": "Git isn’t required for a schedule. The code comes from the deployed copy."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-08",
+    "ref": "1.6.1#streamlit",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/streamlit/object-management/owners-rights",
+    "text": {
+      "hy": "support դերը salaries աղյուսակի SELECT չունի, բայց Streamlit հավելվածում դրա օգտատերերը տեսնում են այդ աղյուսակի միջին աշխատավարձը։ Ինչո՞ւ։",
+      "ru": "У роли support нет SELECT на таблицу salaries, но в приложении Streamlit её пользователи видят среднюю зарплату из этой таблицы. Почему?",
+      "en": "The role support has no SELECT on the table salaries, but in a Streamlit app its users see the average salary from this table. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հավելվածի USAGE-ը տալիս է նաև դրա աղյուսակների SELECT-ը",
+          "ru": "USAGE на приложение даёт и SELECT на его таблицы",
+          "en": "USAGE on an app also gives SELECT on its tables"
+        },
+        "why": {
+          "hy": "Հավելվածից դուրս դերն առաջվա պես չի կարող կարդալ աղյուսակը։",
+          "ru": "Вне приложения роль по-прежнему не может читать таблицу.",
+          "en": "The role still can’t read the table outside the app."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածն աշխատում է իր տիրոջ իրավունքներով",
+          "ru": "Приложение использует права владельца",
+          "en": "The app uses the rights of its owner"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դիտողները տեսնում են այն ամենը, ինչ ցույց է տալիս հավելվածը։ Ինչ ցույց տալ՝ մշակողը պետք է մտածի։",
+          "ru": "Зрители видят всё, что показывает приложение. Думать о том, что выводить, должен разработчик.",
+          "en": "Viewers see everything the app shows. The developer has to think about what is shown."
+        }
+      },
+      {
+        "text": {
+          "hy": "Streamlit-ը պահում է տվյալների պատճեն, որի վրա կանոնները չեն գործում",
+          "ru": "Streamlit хранит копию данных, на которую не действуют правила доступа",
+          "en": "Streamlit stores a copy of the data that has no access rules"
+        },
+        "why": {
+          "hy": "Առանձին պատճեն չկա։ Հավելվածը հարցումներ է ուղարկում աղյուսակին։",
+          "ru": "Отдельной копии нет. Приложение отправляет запросы к таблице.",
+          "en": "There is no separate copy. The app sends queries to the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "AVG-ի նման ֆունկցիաների համար աղյուսակի SELECT պետք չէ",
+          "ru": "Для агрегатов, таких как AVG, SELECT на таблицу не нужен",
+          "en": "Aggregates such as AVG never need SELECT on the table"
+        },
+        "why": {
+          "hy": "Պետք է։ Առանց SELECT-ի հարցումը սխալ կտա։",
+          "ru": "Нужен. Без SELECT запрос вернёт ошибку.",
+          "en": "They do need it. Without SELECT the query returns an error."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-09",
+    "ref": "1.6.1#streamlit",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/streamlit/object-management/privileges",
+    "text": {
+      "hy": "Ի՞նչ է պետք դերին՝ ուրիշի Streamlit հավելվածը բացելու համար։",
+      "ru": "Что нужно роли, чтобы открыть чужое приложение Streamlit?",
+      "en": "What does a role need to open someone else’s Streamlit app?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հավելվածի OWNERSHIP",
+          "ru": "OWNERSHIP на приложение",
+          "en": "OWNERSHIP of the app"
+        },
+        "why": {
+          "hy": "Տերը կարող է փոխել հավելվածը։ Դիտողներին դա պետք չէ։",
+          "ru": "Владелец может менять приложение. Зрителям это не нужно.",
+          "en": "Only the owner can edit the app. Viewers don’t need this."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածի կարդացած բոլոր աղյուսակների SELECT",
+          "ru": "SELECT на все таблицы, которые читает приложение",
+          "en": "SELECT on all tables used by the app"
+        },
+        "why": {
+          "hy": "Աղյուսակները կարդացվում են հավելվածի տիրոջ իրավունքներով։",
+          "ru": "Таблицы читаются с правами владельца приложения.",
+          "en": "The tables are read with the rights of the app’s owner."
+        }
+      },
+      {
+        "text": {
+          "hy": "Schema-ի CREATE STREAMLIT",
+          "ru": "CREATE STREAMLIT на схему",
+          "en": "CREATE STREAMLIT on the schema"
+        },
+        "why": {
+          "hy": "Սա պետք է հավելված ստեղծելու, ոչ թե դիտելու համար։",
+          "ru": "Это нужно, чтобы создавать приложения, а не смотреть их.",
+          "en": "This is needed to create apps, not to view them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածի, դրա schema-ի և բազայի USAGE",
+          "ru": "USAGE на приложение, его схему и базу данных",
+          "en": "USAGE on the app, its schema and database"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հավելվածը schema-ի օբյեկտ է, դրա համար հասանելիությունը նույնն է, ինչ մյուս օբյեկտներինը։",
+          "ru": "Приложение — объект в схеме, поэтому доступ устроен как у других объектов.",
+          "en": "An app is an object in a schema, so access works like for other objects."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-10",
+    "ref": "1.6.1#runtime",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/streamlit/app-development/runtime-environments",
+    "text": {
+      "hy": "Հարյուրավոր աշխատակիցներ ամբողջ օրը բացում են Streamlit հավելվածը, և դրան պետք է փաթեթ, որը միայն PyPI-ում կա։ Ո՞ր runtime-ն է ավելի հարմար։",
+      "ru": "Сотни сотрудников весь день открывают приложение Streamlit, и ему нужен пакет, который есть только в PyPI. Какая среда подойдёт лучше?",
+      "en": "Hundreds of employees open a Streamlit app all day, and it needs a package that exists only on PyPI. Which runtime fits better?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Container runtime",
+          "ru": "Container runtime",
+          "en": "Container runtime"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մեկ աշխատող պատճենը սպասարկում է բոլորին, արագ է բացվում, և փաթեթները տեղադրվում են PyPI-ից։",
+          "ru": "Одна запущенная копия обслуживает всех, открывается быстро, а пакеты ставятся из PyPI.",
+          "en": "One running copy serves everyone, it opens quickly, and packages are installed from PyPI."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse runtime՝ ավելի մեծ warehouse-ով",
+          "ru": "Warehouse runtime с большим warehouse",
+          "en": "Warehouse runtime with a larger warehouse"
+        },
+        "why": {
+          "hy": "Ամեն դիտող առանձին պատճեն կստանար, իսկ փաթեթները միայն Snowflake Anaconda ալիքից են։",
+          "ru": "Каждый зритель получал бы отдельную копию, а пакеты берутся только из канала Snowflake Anaconda.",
+          "en": "Each viewer would get a separate copy of the app, and packages come only from the Snowflake Anaconda channel."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse runtime՝ sleep timer-ով",
+          "ru": "Warehouse runtime со sleep timer",
+          "en": "Warehouse runtime with a sleep timer"
+        },
+        "why": {
+          "hy": "Timer-ը credit է խնայում մոռացված էջերի վրա։ PyPI-ի հասանելիություն չի տալիս։",
+          "ru": "Таймер экономит credits на забытых страницах. Доступа к PyPI он не даёт.",
+          "en": "The timer saves credits on idle pages. It doesn’t give access to PyPI."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ցանկացածը. runtime-ն ազդում է միայն գնի վրա",
+          "ru": "Любая: среда влияет только на цену",
+          "en": "Any: the runtime affects only the price"
+        },
+        "why": {
+          "hy": "Տարբերվում են նաև պատճենների քանակը, բացվելու ժամանակը և փաթեթների աղբյուրը։",
+          "ru": "Различаются ещё число копий, время открытия и источник пакетов.",
+          "en": "The number of copies, the opening time and the source of packages differ too."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-11",
+    "ref": "1.6.1#runtime",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/streamlit/object-management/billing",
+    "text": {
+      "hy": "Հավելվածն աշխատում է warehouse runtime-ով։ Երեկոյան ոչ ոք հաշվետվություն չի նայում, բայց դրա warehouse-ը ժամերով չի կանգնում։ Ո՞րն է ամենահավանական պատճառը։",
+      "ru": "Приложение использует warehouse runtime. Вечером отчёты никто не строит, но его warehouse часами не останавливается. Какая причина вероятнее всего?",
+      "en": "An app uses a warehouse runtime. In the evening no one runs reports, but its warehouse hasn’t been suspended for hours. What is the most likely reason?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Warehouse runtime-ն ինքնին երբեք չի կանգնում",
+          "ru": "Warehouse runtime никогда не останавливается сам",
+          "en": "A warehouse runtime never stops by itself"
+        },
+        "why": {
+          "hy": "Կանգնում է, երբ հավելվածին ոչ ոք միացած չէ։",
+          "ru": "Он останавливается, когда к приложению никто не подключён.",
+          "en": "It stops when no one is connected to the app."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածի տերը մուտք է գործել Snowsight",
+          "ru": "Владелец приложения вошёл в Snowsight",
+          "en": "The owner of the app is signed in to Snowsight"
+        },
+        "why": {
+          "hy": "Մուտքն ինքնին հավելվածի warehouse-ը չի գործարկում։",
+          "ru": "Сам вход в Snowsight warehouse приложения не запускает.",
+          "en": "Being signed in doesn’t start the warehouse of an app."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածն իր տվյալները պահում է warehouse-ի cache-ում",
+          "ru": "Приложение хранит данные в кеше warehouse",
+          "en": "The app keeps its data in the cache of the warehouse"
+        },
+        "why": {
+          "hy": "Cache-ը warehouse-ին կանգնել չի խանգարում։",
+          "ru": "Кеш не мешает warehouse остановиться.",
+          "en": "The cache doesn’t prevent a warehouse from suspending."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ինչ-որ մեկի մոտ էջը դեռ բաց է և ակտիվ",
+          "ru": "У кого-то страница ещё открыта и активна",
+          "en": "Someone still has the page open and active"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բաց էջը կապը պահում է, և նույնիսկ մկնիկի շարժումն ակտիվություն է համարվում։ Կօգնի sleep timer-ը։",
+          "ru": "Открытая страница держит соединение, и даже движение мыши по ней считается активностью. Поможет sleep timer.",
+          "en": "An open page keeps a connection, and even moving the mouse over it counts as activity. A sleep timer helps."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-12",
+    "ref": "1.6.2#map",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork",
+    "text": {
+      "hy": "Snowflake-ի ո՞ր գործիքն է պատրաստի chat, որտեղ բիզնես օգտատերերը հարցնում են ընկերության տվյալների մասին։",
+      "ru": "Какой продукт Snowflake — это готовый чат, где бизнес-пользователи спрашивают о данных компании?",
+      "en": "Which Snowflake product is a ready-made chat where business users ask questions about company data?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Cortex Search",
+          "ru": "Cortex Search",
+          "en": "Cortex Search"
+        },
+        "why": {
+          "hy": "Սա որոնման ծառայություն է։ Ծրագրավորողներն այն միացնում են հավելվածին կամ agent-ին։",
+          "ru": "Это сервис поиска. Разработчики подключают его к приложению или агенту.",
+          "en": "This is a search service. Developers connect it to an app or an agent."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake CoWork",
+          "ru": "Snowflake CoWork",
+          "en": "Snowflake CoWork"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն աշխատում է Cortex Agents-ի վրա և պատասխանում է տեքստով և գրաֆիկներով։",
+          "ru": "Он работает поверх Cortex Agents и отвечает текстом и графиками.",
+          "en": "It works on top of Cortex Agents and answers with text and charts."
+        }
+      },
+      {
+        "text": {
+          "hy": "CoCo (Cortex Code)",
+          "ru": "CoCo (Cortex Code)",
+          "en": "CoCo (Cortex Code)"
+        },
+        "why": {
+          "hy": "Այս օգնականը ծրագրավորողների և ադմինիստրատորների համար է. գրում է SQL և Python։",
+          "ru": "Этот помощник для разработчиков и администраторов: он пишет SQL и Python.",
+          "en": "This assistant is for developers and administrators: it writes SQL and Python."
+        }
+      },
+      {
+        "text": {
+          "hy": "Streamlit in Snowflake",
+          "ru": "Streamlit in Snowflake",
+          "en": "Streamlit in Snowflake"
+        },
+        "why": {
+          "hy": "Դրանով կարող ես քո chat-ը գրել, բայց պատրաստի չէ։",
+          "ru": "С ним можно написать свой чат, но готовым он не будет.",
+          "en": "You can write your own chat with it, but it isn’t ready-made."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-13",
+    "ref": "1.6.2#functions",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/ai_filter",
+    "text": {
+      "hy": "WHERE-ում պետք է թողնել միայն այն կարծիքները, որտեղ հաճախորդը գումարը հետ է ուզում։ Ո՞ր ֆունկցիան է ամենահարմարը։",
+      "ru": "В WHERE нужно оставить только отзывы, где клиент просит вернуть деньги. Какая функция подходит лучше всего?",
+      "en": "You want to keep in WHERE only the reviews in which the customer asks for a refund. Which function fits best?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "AI_SENTIMENT",
+          "ru": "AI_SENTIMENT",
+          "en": "AI_SENTIMENT"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս տրամադրությունը։ Բարկացած կարծիքը միշտ չէ, որ գումարը հետ է ուզում։",
+          "ru": "Она показывает настроение. Сердитый отзыв не всегда просит вернуть деньги.",
+          "en": "It shows the mood. An angry review doesn’t always ask for a refund."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_AGG",
+          "ru": "AI_AGG",
+          "en": "AI_AGG"
+        },
+        "why": {
+          "hy": "Այն մեկ պատասխան է տալիս շատ տողերի մասին և տողեր ընտրել չի կարող։",
+          "ru": "Она даёт один ответ по множеству строк и отбирать строки не умеет.",
+          "en": "It gives one answer about many rows and can’t choose rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_EMBED",
+          "ru": "AI_EMBED",
+          "en": "AI_EMBED"
+        },
+        "why": {
+          "hy": "Այն վերադարձնում է վեկտոր, ոչ թե «այո» կամ «ոչ»։",
+          "ru": "Она возвращает вектор, а не «да» или «нет».",
+          "en": "It returns a vector, not a yes or no."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_FILTER",
+          "ru": "AI_FILTER",
+          "en": "AI_FILTER"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն վերադարձնում է TRUE կամ FALSE, դրա համար կարող է պայման լինել WHERE-ում։",
+          "ru": "Она возвращает TRUE или FALSE, поэтому может быть условием в WHERE.",
+          "en": "It returns TRUE or FALSE, so it can be a condition in WHERE."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-14",
+    "ref": "1.6.2#functions",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/ai_agg",
+    "text": {
+      "hy": "Աղյուսակում 2 միլիոն կարծիք կա։ Պետք է մեկ պարբերություն՝ բոլորի գլխավոր բողոքների մասին։ Ի՞նչ օգտագործել։",
+      "ru": "В таблице 2 миллиона отзывов. Нужен один абзац о главных жалобах во всех отзывах сразу. Что использовать?",
+      "en": "A table has 2 million reviews. You need one paragraph about the main complaints in all of them. What should you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "AI_AGG՝ հրահանգով",
+          "ru": "AI_AGG с инструкцией",
+          "en": "AI_AGG with an instruction"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն միավորում է շատ տողեր և սահմանափակված չէ մոդելի context window-ով։",
+          "ru": "Она объединяет множество строк и не ограничена контекстным окном модели.",
+          "en": "It combines many rows and isn’t limited by the context window of the model."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_COMPLETE՝ LISTAGG-ով միացրած բոլոր կարծիքներով",
+          "ru": "AI_COMPLETE со всеми отзывами, склеенными через LISTAGG",
+          "en": "AI_COMPLETE with all the reviews joined by LISTAGG"
+        },
+        "why": {
+          "hy": "Այդքան տեքստը մեկ prompt-ի մեջ չի տեղավորվի։",
+          "ru": "Столько текста не поместится в один prompt.",
+          "en": "So much text won’t fit into one prompt."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_SUMMARIZE ամեն տողի համար",
+          "ru": "AI_SUMMARIZE для каждой строки",
+          "en": "AI_SUMMARIZE for each row"
+        },
+        "why": {
+          "hy": "Մեկ պատասխանի փոխարեն կստանաս 2 միլիոն կարճ ամփոփում։",
+          "ru": "Получится 2 миллиона кратких пересказов вместо одного ответа.",
+          "en": "You’ll get 2 million short summaries instead of one answer."
+        }
+      },
+      {
+        "text": {
+          "hy": "Cortex Search՝ «բողոքներ» հարցումով",
+          "ru": "Cortex Search с запросом «жалобы»",
+          "en": "Cortex Search with the query “complaints”"
+        },
+        "why": {
+          "hy": "Այն կտա մի քանի հարմար կարծիք, բայց բոլորը չի ամփոփի։",
+          "ru": "Он вернёт несколько подходящих отзывов, но не обобщит все.",
+          "en": "It will return several suitable reviews but won’t sum up all of them."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-15",
+    "ref": "1.6.2#functions",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/ai_redact",
+    "text": {
+      "hy": "Հաճախորդների դիմումներն արտաքին թիմին տալուց առաջ տեքստից պետք է հանել անունները, հասցեներն ու հեռախոսները։ Ո՞ր ֆունկցիան կօգնի։",
+      "ru": "Прежде чем передать обращения клиентов внешней команде, из текста нужно убрать имена, адреса и телефоны. Какая функция поможет?",
+      "en": "Before support requests are given to an outside team, names, addresses and phone numbers must be removed from the text. Which function helps?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "AI_TRANSLATE",
+          "ru": "AI_TRANSLATE",
+          "en": "AI_TRANSLATE"
+        },
+        "why": {
+          "hy": "Այն թարգմանում է տեքստը, իսկ անունները մնում են։",
+          "ru": "Она переводит текст, а имена остаются.",
+          "en": "It translates the text, and the names stay."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_CLASSIFY",
+          "ru": "AI_CLASSIFY",
+          "en": "AI_CLASSIFY"
+        },
+        "why": {
+          "hy": "Այն կատեգորիա է ընտրում և տեքստը չի փոխում։",
+          "ru": "Она выбирает категорию и не меняет текст.",
+          "en": "It chooses a category and doesn’t change the text."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_REDACT",
+          "ru": "AI_REDACT",
+          "en": "AI_REDACT"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն անձնական տվյալները փոխարինում է [NAME]-ի պես նշաններով։ Ստուգիր արդյունքը. մոդելը կարող է ինչ-որ բան բաց թողնել։",
+          "ru": "Она заменяет персональные данные метками вроде [NAME]. Проверяйте результат: модель может что-то пропустить.",
+          "en": "It replaces personal data with labels such as [NAME]. Check the result: the model can miss something."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_PARSE_DOCUMENT",
+          "ru": "AI_PARSE_DOCUMENT",
+          "en": "AI_PARSE_DOCUMENT"
+        },
+        "why": {
+          "hy": "Այն տեքստ է հանում ֆայլերից և մեջը պահում է ամեն ինչ։",
+          "ru": "Она достаёт текст из файлов и сохраняет в нём всё.",
+          "en": "It gets text from files and keeps everything in it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-16",
+    "ref": "1.6.2#documents",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/ai_extract",
+    "text": {
+      "hy": "Stage են գալիս հազարավոր PDF հաշիվներ։ Դրանց համարը, ամսաթիվն ու գումարը պետք է դառնան աղյուսակի սյունակներ։ Ո՞րն է ամենապարզ եղանակը։",
+      "ru": "В stage поступают тысячи счетов в PDF. Их номер, дата и сумма должны стать столбцами таблицы. Какой способ самый простой?",
+      "en": "Thousands of invoices in PDF arrive in a stage. Their number, date and total have to become columns of a table. What is the simplest way?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "COPY INTO՝ PDF ֆայլի ձևաչափով",
+          "ru": "COPY INTO с форматом файла PDF",
+          "en": "COPY INTO with a PDF file format"
+        },
+        "why": {
+          "hy": "COPY INTO-ն PDF ձևաչափ չունի։",
+          "ru": "Формата PDF у COPY INTO нет.",
+          "en": "COPY INTO has no PDF format."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_EXTRACT՝ դաշտերի ցուցակով",
+          "ru": "AI_EXTRACT со списком полей",
+          "en": "AI_EXTRACT with a list of fields"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն վերադարձնում է միայն քո ուզած դաշտերը, և հեշտ է դրանք սյունակների բաժանել։",
+          "ru": "Она возвращает только нужные поля, и их легко разложить по столбцам.",
+          "en": "It returns only the fields you ask for, and they are easy to put into columns."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_PARSE_DOCUMENT՝ OCR ռեժիմով",
+          "ru": "AI_PARSE_DOCUMENT в режиме OCR",
+          "en": "AI_PARSE_DOCUMENT in OCR mode"
+        },
+        "why": {
+          "hy": "Այն տալիս է ամբողջ տեքստը, և դաշտերը դեռ պետք կլիներ գտնել դրա մեջ։",
+          "ru": "Она даёт весь текст, и поля в нём ещё пришлось бы искать.",
+          "en": "It gives the whole text, and you would still have to find the fields in it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Document AI՝ !PREDICT-ով",
+          "ru": "Document AI с !PREDICT",
+          "en": "Document AI with !PREDICT"
+        },
+        "why": {
+          "hy": "Document AI-ը փակվել է 2026-ի մարտին, տեղը եկել է AI_EXTRACT-ը։",
+          "ru": "Document AI закрыли в марте 2026 года, на его место пришёл AI_EXTRACT.",
+          "en": "Document AI was closed in March 2026, and AI_EXTRACT took its place."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-17",
+    "ref": "1.6.2#documents",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/ai-documents",
+    "text": {
+      "hy": "Պատրաստում ես chat սկանավորված պայմանագրերի համար։ Շատ կարևոր բաներ աղյուսակներում են, դրա համար կառուցվածքը պետք է պահպանել։ Քայլերի ո՞ր հերթականությունն է ճիշտ։",
+      "ru": "Вы делаете чат по отсканированным договорам. Многое важное в них записано в таблицах, поэтому структуру нужно сохранить. Какой порядок шагов верный?",
+      "en": "You are building a chat about scanned contracts. Many important details are in tables, so the structure has to be kept. What is the right order of steps?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "AI_PARSE_DOCUMENT՝ OCR ռեժիմով, հետո semantic view, հետո Cortex Analyst",
+          "ru": "AI_PARSE_DOCUMENT в режиме OCR, затем semantic view, затем Cortex Analyst",
+          "en": "AI_PARSE_DOCUMENT in OCR mode, then a semantic view, then Cortex Analyst"
+        },
+        "why": {
+          "hy": "OCR-ը կորցնում է աղյուսակները, իսկ Analyst-ն աշխատում է բազայի աղյուսակների, ոչ թե պայմանագրերի տեքստի հետ։",
+          "ru": "OCR теряет таблицы, а Analyst работает с таблицами базы, а не с текстом договоров.",
+          "en": "OCR loses the tables, and Analyst works with database tables, not with the text of contracts."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_EXTRACT՝ «տեքստ» դաշտով, հետո մոդելի fine-tuning արդյունքի վրա",
+          "ru": "AI_EXTRACT с полем «текст», затем fine-tuning модели на результате",
+          "en": "AI_EXTRACT with the field “text”, then fine-tuning of a model on the result"
+        },
+        "why": {
+          "hy": "Fine-tuning-ը մոդելին փաստեր տալու միջոց չէ։ Ամեն նոր պայմանագիր նորից սովորեցնել կպահանջեր։",
+          "ru": "Fine-tuning — не способ дать модели факты. Каждый новый договор требовал бы обучения заново.",
+          "en": "Fine-tuning isn’t a way to give a model facts. Each new contract would require training again."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_PARSE_DOCUMENT՝ LAYOUT ռեժիմով, հետո Cortex Search, հետո պատասխանում է մոդելը",
+          "ru": "AI_PARSE_DOCUMENT в режиме LAYOUT, затем Cortex Search, затем отвечает модель",
+          "en": "AI_PARSE_DOCUMENT in LAYOUT mode, then Cortex Search, then a model answers"
+        },
+        "correct": true,
+        "why": {
+          "hy": "LAYOUT-ը պահում է աղյուսակներն ու վերնագրերը, որոնումը գտնում է հատվածները, և մոդելը պատասխանում է դրանցով։ Սա RAG-ն է։",
+          "ru": "LAYOUT сохраняет таблицы и заголовки, поиск находит фрагменты, и модель отвечает по ним. Это RAG.",
+          "en": "LAYOUT keeps tables and headings, the search finds passages, and the model answers from them. This is RAG."
+        }
+      },
+      {
+        "text": {
+          "hy": "Cortex Search ուղիղ սկանների վրա, հետո AI_CLASSIFY, հետո պատասխանում է մոդելը",
+          "ru": "Cortex Search прямо по сканам, затем AI_CLASSIFY, затем отвечает модель",
+          "en": "Cortex Search directly on the scans, then AI_CLASSIFY, then a model answers"
+        },
+        "why": {
+          "hy": "Որոնման ծառայությունն աշխատում է տեքստային սյունակի հետ, դրա համար նախ սկաններից տեքստ է պետք։",
+          "ru": "Сервис поиска работает со столбцом текста, поэтому сначала из сканов нужно получить текст.",
+          "en": "A search service works with a text column, so first you need text from the scans."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-18",
+    "ref": "1.6.2#search",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview",
+    "text": {
+      "hy": "Cortex Search ծառայությունը ստեղծվել է TARGET_LAG = '1 hour'-ով։ Ի՞նչ է դա նշանակում։",
+      "ru": "Сервис Cortex Search создан с TARGET_LAG = '1 hour'. Что это значит?",
+      "en": "A Cortex Search service was created with TARGET_LAG = '1 hour'. What does it mean?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Որոնումը կարող է տևել մինչև մեկ ժամ",
+          "ru": "Поиск может длиться до часа",
+          "en": "A search may take up to an hour"
+        },
+        "why": {
+          "hy": "Որոնումն արագ է։ Պարամետրը index-ի թարմության մասին է։",
+          "ru": "Поиск быстрый. Параметр говорит о свежести индекса.",
+          "en": "Searches are fast. The parameter is about how fresh the index is."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ծառայությունը կկանգնի, եթե մեկ ժամ չորոնեն",
+          "ru": "Сервис остановится после часа без запросов",
+          "en": "The service stops after an hour without searches"
+        },
+        "why": {
+          "hy": "Ծառայությունը warehouse-ի պես չի քնում։ Մնում է հասանելի։",
+          "ru": "Сервис не засыпает, как warehouse. Он остаётся доступным.",
+          "en": "The service doesn’t suspend like a warehouse. It remains available."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որոնման արդյունքները մեկ ժամ մնում են cache-ում",
+          "ru": "Результаты поиска час хранятся в кеше",
+          "en": "Search results are kept in the cache for an hour"
+        },
+        "why": {
+          "hy": "TARGET_LAG-ը արդյունքների cache-ի հետ կապ չունի։",
+          "ru": "TARGET_LAG не связан с кешем результатов.",
+          "en": "TARGET_LAG has nothing to do with the cache of results."
+        }
+      },
+      {
+        "text": {
+          "hy": "Index-ը կարող է աղյուսակից հետ մնալ մոտ մեկ ժամ",
+          "ru": "Индекс может отставать от таблицы примерно на час",
+          "en": "The index may be behind the table by about an hour"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ինչպես dynamic table-ներում. Snowflake-ը index-ը թարմացնում է այնպես, որ տեղավորվի այդ ուշացման մեջ։",
+          "ru": "Как у dynamic tables: Snowflake обновляет индекс, чтобы уложиться в эту задержку.",
+          "en": "As with dynamic tables: Snowflake refreshes the index to stay within this lag."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-19",
+    "ref": "1.6.2#search",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-costs",
+    "text": {
+      "hy": "Մեկ ամիս ոչ ոք չի օգտվել Cortex Search ծառայությունից, և դրա աղյուսակը չի փոխվել։ Բայց այն credit է ծախսում։ Ինչի՞ համար։",
+      "ru": "Месяц сервисом Cortex Search никто не пользовался, и его таблица не менялась. Но credits он всё равно расходует. За что?",
+      "en": "For a month no one used a Cortex Search service, and its table didn’t change. The service still uses credits. What for?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Index-ը որոնման պատրաստ պահելու համար",
+          "ru": "За то, что индекс готов к поиску",
+          "en": "For keeping the index ready for searches"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա համար վճարում ես ըստ index արված տվյալների չափի, քանի դեռ ծառայությունը հասանելի է, նույնիսկ առանց հարցումների։",
+          "ru": "Это оплачивается по объёму индексированных данных, пока сервис доступен, даже без запросов.",
+          "en": "This is billed by the size of the indexed data while the service is available, even with no queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրա warehouse-ի համար, որը երբեք չի կանգնում",
+          "ru": "За его warehouse, который никогда не останавливается",
+          "en": "For its warehouse, which never suspends"
+        },
+        "why": {
+          "hy": "Warehouse-ն աշխատում է index-ը թարմացնելիս։ Առանց փոփոխությունների պետք չէ։",
+          "ru": "Warehouse работает при обновлении индекса. Без изменений он не нужен.",
+          "en": "The warehouse works when the index is refreshed. With no changes it isn’t needed."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բոլոր վեկտորներն ամեն օր վերահաշվելու համար",
+          "ru": "За ежедневный пересчёт всех векторов",
+          "en": "For calculating the vectors again every day"
+        },
+        "why": {
+          "hy": "Վեկտորները հաշվվում են միայն նոր և փոխված տողերի համար։",
+          "ru": "Векторы считаются только для новых и изменённых строк.",
+          "en": "Vectors are calculated only for new and changed rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "GPU-ով compute pool-ի համար, որը զբաղեցնում է ծառայությունը",
+          "ru": "За compute pool с GPU, который занимает сервис",
+          "en": "For a compute pool with GPU that the service holds"
+        },
+        "why": {
+          "hy": "Cortex Search-ի համար compute pool չես ստեղծում և դրա համար չես վճարում։",
+          "ru": "Для Cortex Search compute pool не создают и не оплачивают.",
+          "en": "You don’t create or pay for a compute pool for Cortex Search."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-20",
+    "ref": "1.6.2#analyst",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-semantic/overview",
+    "text": {
+      "hy": "Ինչի՞ համար է Cortex Analyst-ին պետք semantic view։",
+      "ru": "Зачем Cortex Analyst нужен semantic view?",
+      "en": "Why does Cortex Analyst need a semantic view?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցումների արդյունքները պահելու և ավելի արագ պատասխանելու համար",
+          "ru": "Чтобы хранить результаты запросов и отвечать быстрее",
+          "en": "To store the results of queries so that answers come faster"
+        },
+        "why": {
+          "hy": "Semantic view-ն տվյալներ չունի։ Արդյունքներ պահում է materialized view-ն։",
+          "ru": "В semantic view нет данных. Результаты хранит materialized view.",
+          "en": "A semantic view holds no data. A materialized view stores results."
+        }
+      },
+      {
+        "text": {
+          "hy": "Իմանալու համար, թե ինչ են նշանակում բիզնեսի հասկացությունները և ինչպես հաշվել դրանք",
+          "ru": "Чтобы знать, что значат бизнес-понятия и как их считать",
+          "en": "To know what business terms mean and how to calculate them"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ նկարագրված են չափումները, կտրվածքները և աղյուսակների կապերը։ Դրանով մոդելը ճիշտ SQL է գրում։",
+          "ru": "В нём описаны метрики, измерения и связи таблиц. С ним модель пишет правильный SQL.",
+          "en": "It describes metrics, dimensions and relationships between tables. With it the model writes the right SQL."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստանալու այն աղյուսակները, որոնք օգտատիրոջ դերը չի կարող կարդալ",
+          "ru": "Чтобы получить доступ к таблицам, которые роль пользователя не читает",
+          "en": "To get access to tables that the user’s role can’t read"
+        },
+        "why": {
+          "hy": "Դրա նպատակն իմաստը նկարագրելն է։ Հարցումները նույն կերպ ենթարկվում են հասանելիության կանոններին։",
+          "ru": "Его задача — описать смысл. Запросы всё так же подчиняются правилам доступа.",
+          "en": "Its purpose is to describe meaning. Queries still follow the rules of access."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկար տեքստերում իմաստով որոնելու համար",
+          "ru": "Чтобы искать в длинных текстах по смыслу",
+          "en": "To search for words in long texts by meaning"
+        },
+        "why": {
+          "hy": "Դա Cortex Search-ի գործն է։",
+          "ru": "Это задача Cortex Search.",
+          "en": "That is the task of Cortex Search."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-21",
+    "ref": "1.6.2#analyst",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-semantic/overview",
+    "text": {
+      "hy": "Մենեջերներն agent-ին հարցնում են հասույթի մասին։ SQL-ն աշխատում է առանց սխալի, բայց թվի մեջ մտնում են նաև չեղարկված պատվերները, իսկ չպետք է։ Ինչպե՞ս է ամենալավը ուղղել դա բոլորի համար։",
+      "ru": "Менеджеры спрашивают у агента о выручке. SQL выполняется без ошибок, но в число попадают отменённые заказы, а не должны. Как лучше исправить это для всех?",
+      "en": "Managers ask an agent for revenue. The SQL runs without errors, but the number includes cancelled orders, and it shouldn’t. What is the best way to correct this for everyone?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Խնդրել ամեն մենեջերի հարցին ավելացնել «առանց չեղարկված պատվերների»",
+          "ru": "Попросить каждого менеджера добавлять к вопросу «без отменённых заказов»",
+          "en": "Ask every manager to add “without cancelled orders” to each question"
+        },
+        "why": {
+          "hy": "Ինչ-որ մեկը կմոռանա, և թվերը նորից կտարբերվեն։",
+          "ru": "Кто-нибудь забудет, и числа снова разойдутся.",
+          "en": "Someone will forget, and the numbers will differ again."
+        }
+      },
+      {
+        "text": {
+          "hy": "Agent-ի համար ընտրել ավելի մեծ լեզվական մոդել",
+          "ru": "Выбрать для агента языковую модель побольше",
+          "en": "Choose a larger language model for the agent"
+        },
+        "why": {
+          "hy": "Ցանկացած մոդել պիտի գուշակեր, թե քո ընկերությունն ինչն է հասույթ համարում։",
+          "ru": "Любой модели пришлось бы угадывать, что в вашей компании считают выручкой.",
+          "en": "Any model would have to guess what your company means by revenue."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ուղղել չափումը semantic view-ում",
+          "ru": "Исправить метрику в semantic view",
+          "en": "Correct the metric in the semantic view"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բանաձևը տրված է մեկ տեղում, և բոլորը նույն թիվն են ստանում։",
+          "ru": "Формула задана в одном месте, и все получают одно и то же число.",
+          "en": "The formula is set in one place, and everyone gets the same number."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պատվերների աղյուսակի վրա ավելացնել Cortex Search ծառայություն",
+          "ru": "Добавить сервис Cortex Search по таблице заказов",
+          "en": "Add a Cortex Search service over the orders table"
+        },
+        "why": {
+          "hy": "Որոնումը տեքստեր է գտնում։ Հասույթի հաշվարկը չի փոխում։",
+          "ru": "Поиск находит тексты. На расчёт выручки он не влияет.",
+          "en": "A search finds texts. It doesn’t change how revenue is calculated."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-22",
+    "ref": "1.6.2#agents",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents",
+    "text": {
+      "hy": "Աշխատակիցները հարցնում են՝ «Ինչո՞ւ մարտին շատացան վերադարձները»։ Պատասխանի համար պետք են և՛ վերադարձների թվերն աղյուսակներից, և՛ կարծիքների տեքստերը։ Ի՞նչն է ամենահարմարը։",
+      "ru": "Сотрудники спрашивают: «Почему в марте выросли возвраты?» Для ответа нужны и цифры возвратов из таблиц, и тексты отзывов. Что подходит лучше всего?",
+      "en": "Employees ask: “Why did returns grow in March?” The answer needs return figures from tables and the texts of reviews. What fits best?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Cortex agent՝ Analyst և Search գործիքներով",
+          "ru": "Агент Cortex с инструментами Analyst и Search",
+          "en": "A Cortex agent with Analyst and Search as tools"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Agent-ը մի գործիքով վերցնում է թվերը, մյուսով՝ տեքստերը, հետո միավորում է։",
+          "ru": "Одним инструментом агент берёт цифры, другим тексты, а потом объединяет их.",
+          "en": "The agent takes numbers with one tool and texts with the other, and then combines them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն Cortex Analyst՝ շատ մանրամասն semantic view-ով",
+          "ru": "Один Cortex Analyst с очень подробным semantic view",
+          "en": "Cortex Analyst alone, with a very detailed semantic view"
+        },
+        "why": {
+          "hy": "Այն հարցը դարձնում է SQL։ Կարծիքների տեքստերից եզրակացություն չի անում։",
+          "ru": "Он превращает вопрос в SQL. Выводов из текстов отзывов он не делает.",
+          "en": "It turns a question into SQL. It doesn’t draw conclusions from texts of reviews."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն Cortex Search՝ կարծիքների և վերադարձների աղյուսակի վրա",
+          "ru": "Один Cortex Search по отзывам и таблице возвратов",
+          "en": "Cortex Search alone, over the reviews and the returns table"
+        },
+        "why": {
+          "hy": "Այն հատվածներ է գտնում, բայց չի հաշվում, թե որքան են շատացել վերադարձները։",
+          "ru": "Он находит фрагменты, но не считает, насколько выросли возвраты.",
+          "en": "It finds passages but doesn’t calculate how returns grew."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_CLASSIFY կարծիքների վրա՝ գիշերային task-ով",
+          "ru": "AI_CLASSIFY по отзывам в ночном task",
+          "en": "AI_CLASSIFY on the reviews in a nightly task"
+        },
+        "why": {
+          "hy": "Կատեգորիաներն օգտակար են, բայց ազատ հարցերի չեն պատասխանում։",
+          "ru": "Категории полезны, но на свободные вопросы они не отвечают.",
+          "en": "Categories are useful, but they don’t answer free questions."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-23",
+    "ref": "1.6.2#models",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview",
+    "text": {
+      "hy": "Մոդելը պատասխանում է աշխատակիցների հարցերին, բայց ընկերության կանոնները չգիտի։ Կանոններն ամեն շաբաթ փոխվում են։ Ո՞րն է լավագույն լուծումը։",
+      "ru": "Модель отвечает на вопросы сотрудников, но не знает правил компании. Правила меняются каждую неделю. Какое решение лучше?",
+      "en": "A model answers employees’ questions but doesn’t know the company’s rules. The rules change every week. What is the best solution?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ամեն շաբաթ մոդելի fine-tuning անել կանոններով",
+          "ru": "Каждую неделю дообучать модель на правилах",
+          "en": "Fine-tune the model on the rules every week"
+        },
+        "why": {
+          "hy": "Fine-tuning-ը ոճի և նեղ խնդիրների համար է։ Թարմ փաստերի համար դանդաղ է և թանկ։",
+          "ru": "Дообучение нужно для стиля и узких задач. Для свежих фактов это долго и дорого.",
+          "en": "Training is needed for style and narrow tasks. For fresh facts it’s slow and expensive."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բարձրացնել մոդելի temperature-ը",
+          "ru": "Повысить temperature модели",
+          "en": "Raise the temperature of the model"
+        },
+        "why": {
+          "hy": "Պատասխանները բազմազան կդառնան, բայց մոդելը կանոնները չի իմանա։",
+          "ru": "Ответы станут разнообразнее, но правил модель не узнает.",
+          "en": "The answers will become more varied, but the model won’t learn the rules."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերցնել հասանելի ամենամեծ մոդելը",
+          "ru": "Взять самую большую из доступных моделей",
+          "en": "Take the largest model available"
+        },
+        "why": {
+          "hy": "Քո ներքին փաստաթղթերը ոչ մի մոդել չի տեսել։",
+          "ru": "Ваших внутренних документов не видела ни одна модель.",
+          "en": "No model has seen your internal documents."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտագործել RAG՝ Cortex Search-ով",
+          "ru": "Использовать RAG с Cortex Search",
+          "en": "Use RAG with Cortex Search"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն հարցին ավելանում են հարմար հատվածները։ Index-ն ինքն է թարմանում, դրա համար կանոնները միշտ թարմ են։",
+          "ru": "К каждому вопросу добавляются подходящие фрагменты. Индекс обновляется сам, поэтому правила всегда актуальны.",
+          "en": "Suitable passages are added to each question. The index refreshes itself, so the rules are always current."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-24",
+    "ref": "1.6.2#cost",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-cost",
+    "text": {
+      "hy": "AI_CLASSIFY-ով հարցումը մեկ միլիոն տողի վրա աշխատում է Medium warehouse-ով։ Գործընկերդ առաջարկում է արագացնելու համար վերցնել 2X-Large։ Ի՞նչ կլինի։",
+      "ru": "Запрос с AI_CLASSIFY по миллиону строк работает на warehouse размера Medium. Коллега предлагает взять 2X-Large, чтобы ускорить его. Что будет?",
+      "en": "A query with AI_CLASSIFY over a million rows runs on a Medium warehouse. A colleague suggests taking a 2X-Large to speed it up. What will happen?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մոտ ութ անգամ կարագանա՝ նույն գնով",
+          "ru": "Он ускорится примерно в восемь раз за те же деньги",
+          "en": "It will run about eight times faster at the same price"
+        },
+        "why": {
+          "hy": "Այդպես լինում է սովորական ծանր հարցումների դեպքում, բայց այստեղ ժամանակը գնում է մոդելի վրա։",
+          "ru": "Так бывает с обычными тяжёлыми запросами, но здесь время уходит на модель.",
+          "en": "This can be true for ordinary heavy queries, but here the time goes to the model."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ կտա, որովհետև AI ֆունկցիաներին GPU-ով warehouse է պետք",
+          "ru": "Он завершится ошибкой: AI-функциям нужен warehouse с GPU",
+          "en": "It will fail, because AI functions need a warehouse with GPU"
+        },
+        "why": {
+          "hy": "Մոդելներն աշխատեցնում է Snowflake-ը, դրա համար ցանկացած warehouse հարմար է։",
+          "ru": "Модели запускает сам Snowflake, поэтому подходит любой warehouse.",
+          "en": "Snowflake runs the models itself, so any warehouse will do."
+        }
+      },
+      {
+        "text": {
+          "hy": "Չի արագանա, իսկ warehouse-ն ավելի թանկ կնստի",
+          "ru": "Быстрее не станет, а warehouse обойдётся дороже",
+          "en": "It won’t get faster, but the warehouse will cost more"
+        },
+        "correct": true,
+        "why": {
+          "hy": "AI ֆունկցիաների համար Snowflake-ը խորհուրդ է տալիս Medium-ից մեծ չվերցնել։",
+          "ru": "Для AI-функций Snowflake рекомендует не больше Medium.",
+          "en": "Snowflake recommends no larger than Medium for AI functions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վճարվող token-ները կքչանան",
+          "ru": "Оплачиваемых токенов станет меньше",
+          "en": "The number of billed tokens will become smaller"
+        },
+        "why": {
+          "hy": "Token-ները կախված են տեքստից, ոչ թե warehouse-ից։",
+          "ru": "Токены зависят от текста, а не от warehouse.",
+          "en": "Tokens depend on the text, not on the warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-25",
+    "ref": "1.6.2#cost",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access",
+    "text": {
+      "hy": "Ադմինիստրատորը PUBLIC-ից վերցրել է AI-ի բոլոր իրավունքները։ Ո՞ր երկու բանն են պետք analyst դերին՝ AI_COMPLETE-ը նորից կանչելու համար։",
+      "ru": "Администратор забрал у PUBLIC все права на AI. Какие две вещи нужны роли analyst, чтобы снова вызывать AI_COMPLETE?",
+      "en": "An administrator took all rights to AI away from PUBLIC. Which two things does the role analyst need to call AI_COMPLETE again?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Account-ի USE AI FUNCTIONS",
+          "ru": "USE AI FUNCTIONS на аккаунт",
+          "en": "USE AI FUNCTIONS on the account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա փոխարեն կարելի է տալ մեկ ֆունկցիայի իրավունք՝ USE AI FUNCTION AI_COMPLETE։",
+          "ru": "Вместо него можно дать право на одну функцию: USE AI FUNCTION AI_COMPLETE.",
+          "en": "Instead, you can give a right to one function: USE AI FUNCTION AI_COMPLETE."
+        }
+      },
+      {
+        "text": {
+          "hy": "GPU-ով compute pool-ի USAGE",
+          "ru": "USAGE на compute pool с GPU",
+          "en": "USAGE on a compute pool with GPU"
+        },
+        "why": {
+          "hy": "AI ֆունկցիաները քո compute pool-երը չեն օգտագործում։",
+          "ru": "AI-функции ваши compute pools не используют.",
+          "en": "AI functions don’t use your compute pools."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցման մեջ նշված մոդելի OWNERSHIP",
+          "ru": "OWNERSHIP на модель, указанную в запросе",
+          "en": "OWNERSHIP of the model that is named in the query"
+        },
+        "why": {
+          "hy": "Մոդելները Snowflake-ինն են, դրանց տերը դառնալ չի կարելի։",
+          "ru": "Модели принадлежат Snowflake, стать их владельцем нельзя.",
+          "en": "The models belong to Snowflake, and you can’t become their owner."
+        }
+      },
+      {
+        "text": {
+          "hy": "SNOWFLAKE.CORTEX_USER database role-ը",
+          "ru": "Database role SNOWFLAKE.CORTEX_USER",
+          "en": "The database role SNOWFLAKE.CORTEX_USER"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն տալիս են սովորական դերին, ոչ թե ուղիղ օգտատիրոջը։",
+          "ru": "Её выдают обычной роли, а не прямо пользователю.",
+          "en": "It is granted to an ordinary role, not directly to a user."
+        }
+      },
+      {
+        "text": {
+          "hy": "ACCOUNTADMIN դերը՝ ամեն վերլուծաբանին",
+          "ru": "Роль ACCOUNTADMIN для каждого аналитика",
+          "en": "The role ACCOUNTADMIN for every analyst"
+        },
+        "why": {
+          "hy": "ACCOUNTADMIN-ը պետք է միայն իրավունքները տալու համար։",
+          "ru": "ACCOUNTADMIN нужна лишь для того, чтобы выдать права.",
+          "en": "ACCOUNTADMIN is only needed to grant the rights."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-26",
+    "ref": "1.6.2#cost",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference",
+    "text": {
+      "hy": "Օրենքով AI մոդելների հարցումները պետք է մշակվեն միայն քո account-ի region-ում։ Ի՞նչ անել։",
+      "ru": "По закону запросы к AI-моделям должны обрабатываться только в регионе вашего аккаунта. Что сделать?",
+      "en": "By law, requests to AI models must be processed only in the region of your account. What should you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ. հարցումները region-ից երբեք դուրս չեն գալիս",
+          "ru": "Ничего: запросы никогда не покидают регион",
+          "en": "Nothing: requests never leave the region"
+        },
+        "why": {
+          "hy": "Կարող են. նոր կազմակերպություններում լռելյայն թույլատրված է մշակումը ցանկացած region-ում։",
+          "ru": "Могут: в новых организациях по умолчанию разрешена обработка в любом регионе.",
+          "en": "They may: in new organizations processing in any region is allowed by default."
+        }
+      },
+      {
+        "text": {
+          "hy": "CORTEX_ENABLED_CROSS_REGION-ին տալ DISABLED",
+          "ru": "Задать CORTEX_ENABLED_CROSS_REGION = DISABLED",
+          "en": "Set CORTEX_ENABLED_CROSS_REGION to DISABLED"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդ դեպքում կաշխատեն միայն քո region-ում հասանելի մոդելները։",
+          "ru": "Тогда будут работать только модели, доступные в вашем регионе.",
+          "en": "Then only the models available in your region will work."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_COMPLETE-ի ամեն կանչում տալ guardrails = TRUE",
+          "ru": "Указывать guardrails = TRUE в каждом вызове AI_COMPLETE",
+          "en": "Set guardrails to TRUE in every call of AI_COMPLETE"
+        },
+        "why": {
+          "hy": "Այս տարբերակը զտում է վնասակար պատասխանները և region-ի վրա չի ազդում։",
+          "ru": "Эта опция отсеивает вредные ответы и на регион не влияет.",
+          "en": "This option filters harmful answers and doesn’t affect the region."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը ստեղծել պետք եղած region-ում",
+          "ru": "Создать warehouse в нужном регионе",
+          "en": "Create the warehouse in the required region"
+        },
+        "why": {
+          "hy": "Warehouse-ը միշտ աշխատում է account-ի region-ում։ Ուրիշն ընտրել չի կարելի։",
+          "ru": "Warehouse всегда работает в регионе аккаунта. Выбрать другой нельзя.",
+          "en": "A warehouse always works in the region of the account. You can’t choose another one."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-27",
+    "ref": "1.6.3#ways",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/guides-overview-ml-functions",
+    "text": {
+      "hy": "Վերլուծաբանը միայն SQL գիտի և ուզում է վաճառքի կանխատեսում հաջորդ երկու շաբաթվա համար։ Ո՞րն է ամենապարզ եղանակը։",
+      "ru": "Аналитик знает только SQL и хочет прогноз продаж на следующие две недели. Какой способ самый простой?",
+      "en": "An analyst knows only SQL and wants a sales forecast for the next two weeks. What is the simplest way?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Notebook-ում մոդել սովորեցնել PyTorch-ով",
+          "ru": "Обучить модель в notebook на PyTorch",
+          "en": "Train a model in a notebook with PyTorch"
+        },
+        "why": {
+          "hy": "Դրա համար պետք են Python և մեքենայական ուսուցման իմացություն։",
+          "ru": "Для этого нужны Python и знание машинного обучения.",
+          "en": "This needs Python and knowledge of machine learning."
+        }
+      },
+      {
+        "text": {
+          "hy": "AI_COMPLETE-ին խնդրել գուշակել թվերն ըստ անցածների",
+          "ru": "Попросить AI_COMPLETE угадать числа по прошлым",
+          "en": "Ask AI_COMPLETE to guess the numbers from the past ones"
+        },
+        "why": {
+          "hy": "Լեզվական մոդելն աշխատում է տեքստի հետ և թվեր կանխատեսելու համար չէ։",
+          "ru": "Языковая модель работает с текстом и для прогноза чисел не предназначена.",
+          "en": "A language model works with text and isn’t meant for forecasts of numbers."
+        }
+      },
+      {
+        "text": {
+          "hy": "FORECAST ML ֆունկցիան",
+          "ru": "ML-функция FORECAST",
+          "en": "The ML function FORECAST"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մոդելը ստեղծում և կանչում ես SQL-ով, իսկ ալգորիթմն ընտրում է Snowflake-ը։",
+          "ru": "Модель создают и вызывают через SQL, а алгоритм выбирает Snowflake.",
+          "en": "The model is created and called with SQL, and Snowflake chooses the algorithm."
+        }
+      },
+      {
+        "text": {
+          "hy": "Cortex Search վաճառքի աղյուսակի վրա",
+          "ru": "Cortex Search по таблице продаж",
+          "en": "Cortex Search over the sales table"
+        },
+        "why": {
+          "hy": "Այն որոնում է տեքստերում և ոչինչ չի կանխատեսում։",
+          "ru": "Он ищет в текстах и ничего не прогнозирует.",
+          "en": "It searches in texts and doesn’t predict anything."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-28",
+    "ref": "1.6.3#functions",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ml-functions/forecasting",
+    "text": {
+      "hy": "FORECAST մոդելը ստեղծվել է հունվարին։ Մայիսին դրա կանխատեսումները գարնան վաճառքը հաշվի չեն առնում։ Ի՞նչ անել։",
+      "ru": "Модель FORECAST создали в январе. В мае её прогнозы не учитывают весенние продажи. Что сделать?",
+      "en": "A FORECAST model was created in January. In May its forecasts don’t take the spring sales into account. What should you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մոդելը նորից ստեղծել նոր տվյալներով",
+          "ru": "Создать модель заново на новых данных",
+          "en": "Create the model again on new data"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սովորած մոդելը չի փոխվում։ Սովորաբար այն պարբերաբար նորից են ստեղծում, օրինակ՝ task-ով։",
+          "ru": "Обученная модель не меняется. Обычно её регулярно пересоздают, например через task.",
+          "en": "A trained model doesn’t change. Usually it’s recreated regularly, for example with a task."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, մեկ օրվա ընթացքում մոդելը կսովորի նոր տողերից",
+          "ru": "Ничего, в течение суток модель доучится на новых строках",
+          "en": "Nothing, the model will learn from the new rows within a day"
+        },
+        "why": {
+          "hy": "Մոդելն աղյուսակին չի հետևում։ Այն սովորել է մեկ անգամ՝ ստեղծվելիս։",
+          "ru": "Модель не следит за таблицей. Она обучилась один раз, при создании.",
+          "en": "The model doesn’t follow the table. It was trained once, when it was created."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կատարել ALTER MODEL … REFRESH",
+          "ru": "Выполнить ALTER MODEL … REFRESH",
+          "en": "Run ALTER MODEL … REFRESH"
+        },
+        "why": {
+          "hy": "Այդպիսի հրաման չկա։ Կանխատեսման մոդելը թարմացնել չի կարելի։",
+          "ru": "Такой команды нет. Обновить модель прогноза нельзя.",
+          "en": "There is no such command. A forecast model can’t be updated."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեծացնել FORECASTING_PERIODS-ը",
+          "ru": "Увеличить FORECASTING_PERIODS",
+          "en": "Increase FORECASTING_PERIODS"
+        },
+        "why": {
+          "hy": "Սա ցույց է տալիս, թե քանի քայլ առաջ կանխատեսել։ Գարնան մասին մոդելը միևնույն է չի իմանա։",
+          "ru": "Это число шагов вперёд. О весне модель так и не узнает.",
+          "en": "This is how many steps ahead to predict. The model will still not know about spring."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-29",
+    "ref": "1.6.3#features",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-ml/feature-store/overview",
+    "text": {
+      "hy": "Snowflake-ի ի՞նչ օբյեկտ է feature view-ն Feature Store-ում։",
+      "ru": "Чем является feature view в Snowflake Feature Store как объект Snowflake?",
+      "en": "What is a feature view in the Snowflake Feature Store, as a Snowflake object?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆայլ՝ internal stage-ում",
+          "ru": "Файлом во внутреннем stage",
+          "en": "A file in an internal stage"
+        },
+        "why": {
+          "hy": "Հատկանիշները պահվում են որպես սյունակներ, ոչ թե ֆայլեր։",
+          "ru": "Признаки хранятся как столбцы, а не как файлы.",
+          "en": "Features are kept as columns and not as files."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մոդելի տարբերակ՝ registry-ում",
+          "ru": "Версией модели в registry",
+          "en": "A version of a model in the registry"
+        },
+        "why": {
+          "hy": "Registry-ն մոդելներ է պահում։ Հատկանիշները պատրաստում են սովորեցնելուց առաջ։",
+          "ru": "Registry хранит модели. Признаки готовят до обучения.",
+          "en": "The registry stores models. Features are prepared before training."
+        }
+      },
+      {
+        "text": {
+          "hy": "Schema՝ tag-երով",
+          "ru": "Схемой с тегами",
+          "en": "A schema with tags"
+        },
+        "why": {
+          "hy": "Schema-ն ամբողջ feature store-ն է։",
+          "ru": "Схема — это весь feature store.",
+          "en": "A schema is the whole feature store."
+        }
+      },
+      {
+        "text": {
+          "hy": "Dynamic table կամ view",
+          "ru": "Dynamic table или view",
+          "en": "A dynamic table or a view"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Եթե հատկանիշները թարմացնում է Snowflake-ը, դա dynamic table է։ Եթե ուրիշ գործիք, դա view է։",
+          "ru": "Если признаки обновляет Snowflake, это dynamic table. Если другой инструмент, это view.",
+          "en": "If Snowflake refreshes the features, it’s a dynamic table. If another tool does, it’s a view."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-30",
+    "ref": "1.6.3#features",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-ml/feature-store/overview",
+    "text": {
+      "hy": "Թեստերում մոդելը ճշգրիտ էր, իսկ աշխատանքի մեջ հաճախ է սխալվում։ Պարզվեց, որ «պատվերները 30 օրում» սովորելիս և հավելվածում տարբեր ձևով են հաշվում։ Ի՞նչը կլուծի խնդիրն արմատից։",
+      "ru": "На тестах модель была точной, а в работе часто ошибается. Оказалось, что «заказы за 30 дней» при обучении и в приложении считают по-разному. Что решит проблему в корне?",
+      "en": "A model was accurate in tests but often makes mistakes in production. It turned out that “orders in 30 days” is calculated differently in training and in the app. What will solve the problem at its root?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մոդելը տեղադրել GPU-ով compute pool-ի վրա",
+          "ru": "Развернуть модель на compute pool с GPU",
+          "en": "Deploying the model on a compute pool with GPU"
+        },
+        "why": {
+          "hy": "Մոդելն ավելի արագ կպատասխանի, բայց նույն սխալ թիվը կստանա։",
+          "ru": "Модель станет отвечать быстрее, но получать будет то же неверное число.",
+          "en": "The model will answer faster, but it will receive the same wrong number."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հատկանիշը մեկ անգամ սահմանել Feature Store-ում",
+          "ru": "Один раз определить признак в Feature Store",
+          "en": "Defining the feature once in the Feature Store"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սովորեցնելը և հավելվածը նույն արժեքը կվերցնեն մեկ տեղից։",
+          "ru": "И обучение, и приложение будут брать одно и то же значение из одного места.",
+          "en": "Training and the app will take the same value from one place."
+        }
+      },
+      {
+        "text": {
+          "hy": "Model Registry-ում ևս մեկ տարբերակ գրանցել",
+          "ru": "Записать ещё одну версию в Model Registry",
+          "en": "Logging one more version in the Model Registry"
+        },
+        "why": {
+          "hy": "Տարբերակների հետ ամեն ինչ կարգին է։ Խնդիրը մուտքային տվյալներն են։",
+          "ru": "С версиями всё в порядке. Проблема во входных данных.",
+          "en": "The versions are in order. The input data is the problem."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստեղծել model monitor, որն ամեն օր հետևում է ճշգրտությանը",
+          "ru": "Создать model monitor, который каждый день следит за точностью",
+          "en": "Creating a model monitor that tracks accuracy every day"
+        },
+        "why": {
+          "hy": "Այն ցույց կտա, որ կանխատեսումները վատացել են, բայց հաշվարկը չի ուղղի։",
+          "ru": "Он покажет, что прогнозы стали хуже, но расчёт не исправит.",
+          "en": "It shows that the predictions got worse but doesn’t correct the calculation."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-31",
+    "ref": "1.6.3#registry",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/overview",
+    "text": {
+      "hy": "Ինչի՞ համար է Model Registry-ն։",
+      "ru": "Для чего нужен Model Registry?",
+      "en": "What is the Model Registry for?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մոդելները տարբերակներով պահելու և աշխատեցնելու համար",
+          "ru": "Хранить модели с версиями и запускать их",
+          "en": "To store models with versions and run them"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մոդելը դառնում է schema-ի օբյեկտ՝ իրավունքներով և չափումներով։",
+          "ru": "Модель становится объектом в схеме, с правами доступа и метриками.",
+          "en": "A model becomes an object in a schema, with access rights and metrics."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սովորեցնելու տվյալները պատրաստելու և թարմացնելու համար",
+          "ru": "Готовить и обновлять данные для обучения",
+          "en": "To prepare and refresh data for training"
+        },
+        "why": {
+          "hy": "Դրանով զբաղվում է Feature Store-ը։",
+          "ru": "Этим занимается Feature Store.",
+          "en": "This is what the Feature Store does."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ընտրելու, թե որ մեծ լեզվական մոդելներն են հասանելի աշխատակիցներին",
+          "ru": "Выбирать, какие большие языковые модели доступны сотрудникам",
+          "en": "To choose which large language models employees may use"
+        },
+        "why": {
+          "hy": "Cortex-ի հասանելիությունը տալիս են իրավունքներով և database role-երով։",
+          "ru": "Доступ к Cortex задают правами и database roles.",
+          "en": "Access to Cortex is set with privileges and database roles."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակները և դրանց կապերը նկարագրելու համար",
+          "ru": "Описывать таблицы и связи между ними",
+          "en": "To describe tables and the relationships between them"
+        },
+        "why": {
+          "hy": "Դա անում են semantic view-ում։ Այստեղ «մոդելը» սովորած ML մոդել է։",
+          "ru": "Это делают в semantic view. Здесь «модель» — обученная ML-модель.",
+          "en": "That is done in a semantic view. Here a “model” is a trained ML model."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-32",
+    "ref": "1.6.3#registry",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/model-management",
+    "text": {
+      "hy": "Registry-ում պահեցիր մոդելի v3 տարբերակը։ Pipeline-ը կանչում է MODEL(churn)!PREDICT(…) և դեռ v1-ի կանխատեսումներն է ստանում։ Ինչո՞ւ։",
+      "ru": "Вы сохранили в registry версию v3 модели. Pipeline вызывает MODEL(churn)!PREDICT(…) и всё ещё получает прогнозы от v1. Почему?",
+      "en": "You saved version v3 of a model in the registry. A pipeline calls MODEL(churn)!PREDICT(…) and still gets predictions from v1. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Warehouse-ի վրա կարող է աշխատել մոդելի միայն մեկ տարբերակ",
+          "ru": "На warehouse может работать только одна версия модели",
+          "en": "A model can have only one version that works on a warehouse"
+        },
+        "why": {
+          "hy": "Կարող են մի քանիսն աշխատել։ Պետք եղածը կարող ես նշել՝ MODEL(churn, v3)։",
+          "ru": "Могут работать несколько. Нужную можно назвать: MODEL(churn, v3).",
+          "en": "Several versions can work. You can name the one you need: MODEL(churn, v3)."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդյունքը գալիս է նախորդ հարցման cache-ից",
+          "ru": "Результат пришёл из кеша прошлого запроса",
+          "en": "The result comes from the cache of the previous query"
+        },
+        "why": {
+          "hy": "Պատճառը տարբերակն է. եթե չես նշում, կանչվում է լռելյայնը։",
+          "ru": "Причина в версии: если её не назвать, вызывается версия по умолчанию.",
+          "en": "The reason is the version: without its name the default one is called."
+        }
+      },
+      {
+        "text": {
+          "hy": "Լռելյայն տարբերակը դեռ v1-ն է",
+          "ru": "Версия по умолчанию — всё ещё v1",
+          "en": "The default version is still v1"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Նոր տարբերակն ինքն իրեն լռելյայն չի դառնում։ Այն փոխում է ALTER MODEL … SET DEFAULT_VERSION-ը։",
+          "ru": "Новая версия сама не становится версией по умолчанию. Её меняет ALTER MODEL … SET DEFAULT_VERSION.",
+          "en": "A new version doesn’t become the default by itself. ALTER MODEL … SET DEFAULT_VERSION changes it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն նոր տարբերակից հետո pipeline-ը պետք է նորից ստեղծել",
+          "ru": "Pipeline нужно пересоздавать после каждой новой версии",
+          "en": "The pipeline has to be created again after every new version"
+        },
+        "why": {
+          "hy": "Կոդը փոխել պետք չէ. բավական է փոխել լռելյայն տարբերակը։",
+          "ru": "Менять код не нужно: достаточно сменить версию по умолчанию.",
+          "en": "No code has to change: it’s enough to change the default version."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-33",
+    "ref": "1.6.3#registry",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/model-management",
+    "text": {
+      "hy": "Վերլուծաբանները պետք է warehouse-ի վրա ստանան մոդելի կանխատեսումները, բայց չտեսնեն դրա ֆայլերը։ Մոդելի ո՞ր իրավունքը տալ։",
+      "ru": "Аналитики должны получать прогнозы модели на warehouse, но не видеть её файлы. Какое право на модель дать?",
+      "en": "Analysts have to get predictions from a model on a warehouse but must not see its files. What do you grant on the model?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "READ",
+          "ru": "READ",
+          "en": "READ"
+        },
+        "why": {
+          "hy": "READ-ը բացում է մոդելի ֆայլերը և թույլ է տալիս այն տեղադրել կոնտեյներում։",
+          "ru": "READ открывает файлы модели и позволяет развернуть её в контейнере.",
+          "en": "READ opens the files of the model and lets a role deploy it in a container."
+        }
+      },
+      {
+        "text": {
+          "hy": "USAGE",
+          "ru": "USAGE",
+          "en": "USAGE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն բավական է մոդելը warehouse-ի վրա կանչելու համար, իսկ ներսը մնում է թաքնված։",
+          "ru": "Его хватает, чтобы вызывать модель на warehouse, а содержимое остаётся скрытым.",
+          "en": "It is enough to call the model on a warehouse, and the inside stays hidden."
+        }
+      },
+      {
+        "text": {
+          "hy": "OWNERSHIP",
+          "ru": "OWNERSHIP",
+          "en": "OWNERSHIP"
+        },
+        "why": {
+          "hy": "Սա լրիվ վերահսկողություն է, նաև տարբերակները փոխելու և ջնջելու։",
+          "ru": "Это полный контроль, в том числе изменение и удаление версий.",
+          "en": "This gives full control, including changing and deleting versions."
+        }
+      },
+      {
+        "text": {
+          "hy": "SELECT",
+          "ru": "SELECT",
+          "en": "SELECT"
+        },
+        "why": {
+          "hy": "SELECT-ն աղյուսակների և view-երի համար է։ Մոդելներն այդպիսի իրավունք չունեն։",
+          "ru": "SELECT бывает у таблиц и view. У моделей такого права нет.",
+          "en": "SELECT is for tables and views. Models have no such privilege."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-34",
+    "ref": "1.6.3#inference",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-ml/inference/native-batch-inference-sql",
+    "text": {
+      "hy": "40 GB-անոց նեյրոնային ցանցին GPU է պետք։ Վերլուծաբաններն ուզում են SQL-ով ստանալ դրա կանխատեսումներն աղյուսակի տողերի համար։ Ինչպե՞ս անել դա։",
+      "ru": "Нейросеть на 40 GB требует GPU. Аналитики хотят получать её прогнозы в SQL для строк таблицы. Как это сделать?",
+      "en": "A 40 GB neural network needs a GPU. Analysts want to get its predictions in SQL for the rows of a table. How can this be done?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կանչել 6X-Large warehouse-ի վրա",
+          "ru": "Вызывать её на warehouse размера 6X-Large",
+          "en": "Call it on a 6X-Large warehouse"
+        },
+        "why": {
+          "hy": "Ոչ մի warehouse GPU չունի, իսկ 15 GB-ից մեծ մոդելներն այնտեղ չեն աշխատում։",
+          "ru": "GPU нет ни у одного warehouse, а модели больше 15 GB там не работают.",
+          "en": "No warehouse has a GPU, and models over 15 GB don’t run there."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանչել ավելի շատ հիշողությամբ Snowpark-optimized warehouse-ի վրա",
+          "ru": "Вызывать её на Snowpark-optimized warehouse с большей памятью",
+          "en": "Call it on a Snowpark-optimized warehouse with more memory"
+        },
+        "why": {
+          "hy": "Այնտեղ հիշողությունը շատ է, բայց GPU միևնույն է չկա։",
+          "ru": "Памяти там больше, но GPU всё равно нет.",
+          "en": "It has more memory but still no GPU."
+        }
+      },
+      {
+        "text": {
+          "hy": "SQL-ով հնարավոր չէ, միայն Python-ով",
+          "ru": "В SQL это невозможно, только в Python",
+          "en": "It can’t be done in SQL, only in Python"
+        },
+        "why": {
+          "hy": "Service-ը կարելի է կանչել նաև SQL-ից։",
+          "ru": "Сервис можно вызвать и из SQL.",
+          "en": "A service can be called from SQL too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տեղադրել որպես service GPU-ով compute pool-ի վրա և կանչել service-ը",
+          "ru": "Развернуть её как сервис на compute pool с GPU и вызывать сервис",
+          "en": "Deploy it as a service on a GPU compute pool and call the service"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումն աշխատում է warehouse-ի վրա, իսկ կանխատեսման համար տողերն ուղարկվում են service-ին։",
+          "ru": "Запрос выполняется на warehouse, а за прогнозами строки отправляются в сервис.",
+          "en": "The query runs on a warehouse, and the rows are sent to the service for predictions."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-35",
+    "ref": "1.6.3#monitor",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/model-observability",
+    "text": {
+      "hy": "Ինչպե՞ս իմանալ, որ աշխատանքի տվյալներն սկսել են տարբերվել նրանցից, որոնցով սովորել է մոդելը։",
+      "ru": "Как узнать, что данные в работе стали отличаться от тех, на которых обучали модель?",
+      "en": "How do you find out that the data in production has become different from the data the model was trained on?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Resource monitor-ով",
+          "ru": "С помощью resource monitor",
+          "en": "With a resource monitor"
+        },
+        "why": {
+          "hy": "Resource monitor-ը հետևում է warehouse-ների credit-ներին։",
+          "ru": "Resource monitor следит за расходом credits у warehouses.",
+          "en": "A resource monitor watches the credits of warehouses."
+        }
+      },
+      {
+        "text": {
+          "hy": "Model monitor-ով՝ drift չափումով",
+          "ru": "С помощью model monitor, по метрике drift",
+          "en": "With a model monitor, by its drift metric"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Drift-ը ցույց է տալիս, թե տվյալները որքան են հեռացել սկզբնականից։",
+          "ru": "Drift показывает, насколько данные отошли от исходных.",
+          "en": "Drift shows how much the data has moved away from the baseline."
+        }
+      },
+      {
+        "text": {
+          "hy": "ML Lineage-ով՝ աղյուսակների ցուցակով",
+          "ru": "С помощью ML Lineage, по списку таблиц",
+          "en": "With ML Lineage, by the list of tables"
+        },
+        "why": {
+          "hy": "Lineage-ը ցույց է տալիս, թե որտեղից են տվյալները, բայց ոչ թե ինչպես են փոխվել։",
+          "ru": "Lineage показывает, откуда пришли данные, но не как они изменились.",
+          "en": "Lineage shows where the data came from but not how it changed."
+        }
+      },
+      {
+        "text": {
+          "hy": "Query History-ում՝ կանխատեսումների ժամանակով",
+          "ru": "В Query History, по времени прогнозов",
+          "en": "In Query History, by the time of the predictions"
+        },
+        "why": {
+          "hy": "Հարցման տևողությունը տվյալների մասին ոչինչ չի ասում։",
+          "ru": "Длительность запроса ничего не говорит о данных.",
+          "en": "The duration of a query says nothing about the data."
+        }
+      }
+    ]
+  }
+]

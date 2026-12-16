@@ -1,0 +1,201 @@
+<Goals>
+- ընտրել Snowpark-ի, notebook-ի և Streamlit հավելվածի միջև
+- ասել, թե երբ է Snowpark-ը հարցում ուղարկում և որտեղ են հայտնվում տողերը
+- բացատրել, թե ինչի վրա է աշխատում notebook-ը և ինչպես գործարկել այն ժամանակացույցով
+- իմանալ, թե ում իրավունքներով է աշխատում Streamlit հավելվածը
+- ընտրել runtime Streamlit հավելվածի համար
+</Goals>
+
+<Section id="tools" title="Երեք գործիք, մեկ գաղափար">
+
+Սովորաբար ծրագիրը տվյալները հանում է բազայից և մշակում է իր մոտ։ Snowflake-ում կարելի է հակառակը. **կոդը գնում է տվյալների մոտ**։ Դրա համար կա երեք գործիք, և հաճախ դրանք օգտագործում են միասին։
+
+| | Ի՞նչ է | Ի՞նչ ես ստանում |
+|---|---|---|
+| **Snowpark** | Գրադարան Python-ի, Java-ի և Scala-ի համար | Աղյուսակները մշակում է կոդը, SQL գրել պետք չէ |
+| **Notebook** | Բջիջներից կազմված փաստաթուղթ | Կոդը, արդյունքներն ու նշումները կողք կողքի |
+| **Streamlit** | Գրադարան Python-ով վեբ հավելվածների համար | Էջ՝ ֆիլտրերով և գրաֆիկներով, ուրիշների համար |
+
+Օրինակ՝ վերլուծաբանը պատվերներն ուսումնասիրում է notebook-ում և հաշվարկը գրում է Snowpark-ով։ Հետո արդյունքը վաճառքի բաժնին ցույց է տալիս Streamlit հավելվածով։
+
+</Section>
+
+<Section id="snowpark" title="Snowpark. DataFrame-ը հարցում է">
+
+Snowpark-ի գլխավոր օբյեկտը **DataFrame**-ն է։ Ծրագրում այն աղյուսակի է նման, բայց տողեր չի պարունակում։ Դա հարցման նկարագրություն է։
+
+```python
+from snowflake.snowpark.functions import col, sum
+
+orders = session.table("shop.sales.orders")
+big = orders.filter(col("price") > 1000)
+totals = big.group_by("country").agg(
+    sum("price").alias("total")
+)
+
+totals.show()
+```
+
+Առաջին երեք հրամանները Snowflake ոչինչ չեն ուղարկում։ Սա կոչվում է **lazy** (ծույլ) կատարում. Snowpark-ը հավաքում է քայլերը և սպասում է։ `show()`-ն **action** է. այդ պահին բոլոր քայլերը դառնում են մեկ SQL հարցում, և warehouse-ը կատարում է այն։
+
+| Action | Ի՞նչ է վերադարձնում |
+|---|---|
+| `show()` | Տպում է առաջին 10 տողը |
+| `count()` | Տողերի քանակը |
+| `collect()` | Բոլոր տողերը՝ ցուցակով, քո ծրագրում |
+| `to_pandas()` | Բոլոր տողերը՝ pandas-ի DataFrame-ով |
+| `write.save_as_table()` | Ոչինչ. արդյունքը մնում է Snowflake-ում, աղյուսակի մեջ |
+
+Կազմիր քայլերի շղթա և տես, թե ինչ է ուղարկվում.
+
+<LazyFrame />
+
+- `collect()`-ը և `to_pandas()`-ը բոլոր տողերը բերում են այնտեղ, որտեղ աշխատում է ծրագիրը։ Մեծ աղյուսակի համար օգտագործիր `save_as_table()`։
+- Կարող ես կատարել նաև պատրաստի SQL՝ `session.sql("…")`։ Այն էլ է սպասում action-ի։
+- Python-ով գրած քո ֆունկցիան կարող է դառնալ UDF, իսկ ամբողջ ծրագիրը՝ պրոցեդուրա (դաս 1.3.2)։ Այդ դեպքում այն կաշխատի ժամանակացույցով՝ առանց քո համակարգչի։
+- Եթե սովոր ես pandas-ին, կա **pandas on Snowflake**. pandas-ի շարահյուսությունը մնում է, իսկ մեծ տվյալները մշակվում են Snowflake-ում։
+
+</Section>
+
+<Section id="session" title="Որտեղից է գալիս session-ը">
+
+Snowpark կոդին պետք է **session**, այսինքն՝ կապ Snowflake-ի հետ։ Ինչպես ստանալ այն, կախված է նրանից, թե որտեղ է աշխատում կոդը.
+
+```python
+# On your computer: you connect yourself
+from snowflake.snowpark import Session
+session = Session.builder.config(
+    "connection_name", "dev"
+).create()
+
+# In a notebook: you are already connected
+from snowflake.snowpark.context import get_active_session
+session = get_active_session()
+
+# In a Streamlit app
+session = st.connection("snowflake").session()
+```
+
+Python-ով գրված պրոցեդուրան session-ը ստանում է որպես առաջին արգումենտ։
+
+</Section>
+
+<Section id="notebooks" title="Notebook-ներ՝ կոդը բջիջներում">
+
+**Notebook**-ը կազմված է երեք տեսակի բջիջներից՝ Python, SQL և Markdown տեքստի համար։ Բջիջները կարող ես գործարկել մեկ առ մեկ և ամեն մեկի տակ տեսնել արդյունքը։ Notebook-ները Workspaces-ում են, քո SQL ֆայլերի կողքին (դաս 1.2.1)։ Դրանք Jupyter-ի սովորական ֆայլեր են՝ `.ipynb`։
+
+Notebook-ում աշխատում է երկու տեսակի compute.
+
+| | Ի՞նչ է աշխատում դրա վրա |
+|---|---|
+| **Compute pool** | Բջիջների Python-ը։ Կան CPU-ով և GPU-ով pool-եր |
+| **Warehouse** | SQL բջիջները և Snowpark-ի հարցումները |
+
+Երբ առաջին անգամ ես գործարկում notebook, Snowflake-ը քեզ համար ստեղծում է **notebook service**։ Այն զբաղեցնում է pool-ի մեկ node, և դրանից օգտվում ես միայն դու։ Քո մի քանի notebook կարող է աշխատել նույն service-ի վրա։
+
+- Լռելյայն service-ը կանգնում է 24 ժամ պարապ մնալուց հետո։ Քիչ վճարելու համար ընտրիր ավելի կարճ ժամանակ։
+- Երբ service-ը կանգնում է, փոփոխականներն ու տեղադրած փաթեթները կորում են։ Notebook-ի ֆայլը մնում է։
+- Notebook-ը բազան ինքը չի ընտրում։ Գրիր `USE DATABASE` և `USE SCHEMA` կամ նշիր լրիվ անունները։
+- Տարբերակների պատմության համար notebook-ը բացիր Git workspace-ում։
+
+Notebook-ը **ժամանակացույցով** գործարկելու համար այն պետք է տեղադրել (deploy)։ Snowflake-ը workspace-ի ֆայլերը պատճենում է schema-ի օբյեկտի՝ **Code Bundle**-ի մեջ, և այն գործարկում է task-ը։ Workspace-ում հետագա փոփոխությունները ժամանակացույցով աշխատանքի վրա չեն ազդում, մինչև նորից չտեղադրես։
+
+**Legacy Notebooks**-ը նախորդ տարբերակն է, schema-ի առանձին օբյեկտ։ Այնտեղ ընտրում էին runtime՝ Warehouse կամ Container։ 2026-ի ապրիլից հետո բացված account-ներում դրանք ստեղծել արդեն չի կարելի։ Մյուսներում այդպես կլինի 2027-ի ապրիլի 30-ից, իսկ 2027-ի մայիսի 31-ին կդադարեն աշխատել նաև մնացածները։ Դրանք պետք է տեղափոխել Workspaces։
+
+</Section>
+
+<Section id="streamlit" title="Streamlit՝ հավելված առանց վեբ սերվերի">
+
+**Streamlit**-ը Python-ի բաց կոդով գրադարան է։ Ամեն տող էջին ինչ-որ բան է ավելացնում՝ վերնագիր, ֆիլտր, գրաֆիկ։ **Streamlit in Snowflake**-ն այդպիսի հավելվածն աշխատեցնում է քո account-ի ներսում, դրա համար քո սերվերը պետք չէ, իսկ տվյալները Snowflake-ից դուրս չեն գալիս։
+
+```python
+import streamlit as st
+
+session = st.connection("snowflake").session()
+st.title("Sales")
+
+country = st.selectbox("Country", ["AM", "FR"])
+data = session.sql(
+    "SELECT order_date, SUM(price) AS total "
+    "FROM shop.sales.orders "
+    "WHERE country = ? GROUP BY order_date",
+    params=[country],
+)
+st.bar_chart(data, x="ORDER_DATE", y="TOTAL")
+```
+
+Ֆիլտրի արժեքը փոխանցվում է `params`-ով։ Մի կպցրու այն հարցման տեքստին. դա ճանապարհ է բացում SQL injection-ի համար։
+
+Հավելվածը schema-ի օբյեկտ է, և հասանելիությունը տալիս ես այնպես, ինչպես մյուս օբյեկտներինը.
+
+```sql
+GRANT USAGE ON DATABASE shop TO ROLE support;
+GRANT USAGE ON SCHEMA shop.apps TO ROLE support;
+GRANT USAGE ON STREAMLIT shop.apps.sales_app TO ROLE support;
+```
+
+Լռելյայն հավելվածն աշխատում է **տիրոջ իրավունքներով** (owner's rights)՝ սովորական պրոցեդուրայի պես։ `support` դերը տեսնում է այն ամենը, ինչ հավելվածը ցույց է տալիս, նույնիսկ եթե աղյուսակները նրան հասանելի չեն։ Դրա համար մտածիր, թե ինչ ես հանում էջին։ Դիտողը պետք է քո account-ի օգտատեր լինի։
+
+</Section>
+
+<Section id="runtime" title="Streamlit հավելվածի երկու runtime">
+
+| | Warehouse runtime | Container runtime |
+|---|---|---|
+| Python-ն աշխատում է | Warehouse-ի վրա | Compute pool-ի node-ի վրա |
+| Հավելվածի պատճեն | Ամեն դիտողին՝ մեկ | Բոլորին՝ մեկ |
+| Բացվում է | Ավելի դանդաղ | Ավելի արագ |
+| Փաթեթները | Snowflake Anaconda ալիքից | PyPI-ից |
+| Restricted caller’s rights | Ոչ | Այո |
+
+Հավելվածի SQL-ը երկու դեպքում էլ կատարում է warehouse-ը։
+
+- Warehouse runtime-ի դեպքում վճարում ես, քանի դեռ էջը բաց է. warehouse-ը չի քնում դիտողի վերջին գործողությունից հետո էլ մոտ 15 րոպե։ Այդ ժամանակը կրճատում է sleep timer-ը։
+- Container runtime-ն աշխատում է ամբողջ ժամանակ և կանգնում է, երբ երեք օր դիտող չկա։ Եթե հավելվածը շատերն են բացում, սովորաբար այն ավելի էժան է։
+
+<Scenarios
+  title="Snowpark, notebook, թե Streamlit"
+  options={{ snowpark: 'Snowpark', notebook: 'Notebook', streamlit: 'Streamlit' }}
+  items={[
+    { text: 'Փորձել տվյալների մաքրման մի քանի եղանակ, նշումներն ու գրաֆիկները պահել կոդի կողքին։', answer: 'notebook', why: 'Բջիջները թույլ են տալիս կոդը գործարկել մաս-մաս և միանգամից տեսնել արդյունքը։' },
+    { text: 'SQL չիմացող մենեջերներն ուզում են ընտրել ամիսը և տեսնել գրաֆիկը։', answer: 'streamlit', why: 'Սա ֆիլտրով հավելված է։ Դիտողները կոդը չեն տեսնում։' },
+    { text: 'Քո համակարգչի Python ծրագիրը միացնում է 1-ական TB երկու աղյուսակ։ Տողերը պետք է մնան Snowflake-ում։', answer: 'snowpark', why: 'Քայլերը դառնում են SQL, և այն կատարում է warehouse-ը։' },
+    { text: 'Snowflake տեղափոխել Scala-ով գրված հաշվարկները։', answer: 'snowpark', why: 'Snowpark-ը գրադարաններ ունի Python-ի, Java-ի և Scala-ի համար։ Notebook-ները և Streamlit-ն աշխատում են Python-ով։' },
+    { text: 'Աջակցության թիմին տալ ձև, որով կարող են մեկնաբանություն թողնել պատվերի մասին։', answer: 'streamlit', why: 'Հավելվածը կարող է ոչ միայն ցույց տալ տվյալները, այլև գրել դրանք։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `filter()`-ը և `select()`-ը ոչինչ չեն կատարում։ Սխալը, օրինակ՝ սյունակի սխալ անունը, կարող է երևալ միայն action-ի պահին։
+- Snowpark-ն ինքնին հարցումը չի արագացնում. այն կատարում է նույն warehouse-ը։
+- Notebook-ի Python-ն աշխատում է compute pool-ի վրա, իսկ SQL-ը՝ warehouse-ի։ Վճարում ես երկուսի համար էլ։
+- Streamlit հավելվածն աշխատում է տիրոջ իրավունքներով, ոչ թե դիտողի։
+- Notebook-ի համար Snowpark-optimized warehouse պետք չէ։ Դա 1.4.3 դասի warehouse-ի տեսակն է։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="orders.filter(col('price') > 1000) տողը հարմար տողերը բեռնում է ծրագրի հիշողության մեջ։">
+Այն միայն նկարագրում է քայլը։ Հարցումը կկատարվի, երբ action լինի, օրինակ՝ show() կամ collect()։
+</Check>
+
+<Check answer={true} statement="Streamlit հավելվածը բացելու համար դերին պետք չէ դրա կարդացած աղյուսակների SELECT-ը։">
+Հավելվածն օգտագործում է իր տիրոջ իրավունքները։ Դիտողին պետք է հավելվածի, դրա schema-ի և բազայի USAGE։
+</Check>
+
+<Check answer={false} statement="Workspaces-ի notebook-ը կարող է ամբողջությամբ աշխատել warehouse-ի վրա՝ առանց compute pool-ի։">
+Python բջիջները միշտ աշխատում են compute pool-ի վրա։ Warehouse runtime-ի ընտրությունը Legacy Notebooks-ում էր։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Snowpark API](https://docs.snowflake.com/en/developer-guide/snowpark/index)
+- [DataFrame-ները Snowpark Python-ում](https://docs.snowflake.com/en/developer-guide/snowpark/python/working-with-dataframes)
+- [Notebooks in Workspaces](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-overview)
+- [Legacy Notebooks-ի փակման ժամկետները](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-disable-legacy-notebooks)
+- [Streamlit in Snowflake](https://docs.snowflake.com/en/developer-guide/streamlit/about-streamlit)
+- [Streamlit հավելվածների runtime-ները](https://docs.snowflake.com/en/developer-guide/streamlit/app-development/runtime-environments)
+</Docs>

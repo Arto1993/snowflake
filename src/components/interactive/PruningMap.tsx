@@ -3,6 +3,7 @@
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import type { Locale } from '@/i18n/routing';
+import { formatNumber } from '@/lib/format';
 import { depth, FILTERS, LAYOUTS, query, scan, type Filter, type Layout, type Scan } from '@/lib/pruning';
 import { Panel, Select } from './Panel';
 
@@ -93,7 +94,6 @@ export function PruningMap() {
   const [filter, setFilter] = useState<Filter>('day');
   const parts = scan(layout, filter);
   const read = parts.filter((part) => part.state !== 'skipped').length;
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 
   return (
     <Panel title={t.title}>
@@ -135,8 +135,8 @@ export function PruningMap() {
           <div>
             <dt className="text-sm text-muted">{t.depth}</dt>
             <dd className="mt-1 tabular-nums">
-              <code>order_date</code> {number.format(depth(layout, 'day'))}, <code>country</code>{' '}
-              {number.format(depth(layout, 'country'))}
+              <code>order_date</code> {formatNumber(locale, depth(layout, 'day'), 1)}, <code>country</code>{' '}
+              {formatNumber(locale, depth(layout, 'country'), 1)}
             </dd>
           </div>
         </dl>
