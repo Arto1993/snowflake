@@ -1,0 +1,1641 @@
+[
+  {
+    "id": "4.2-01",
+    "ref": "4.2.1#measure",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-storage",
+    "text": {
+      "hy": "Պատրաստվում ես մեծ աղյուսակին clustering key տալ։ Ի՞նչ անել նախ։",
+      "ru": "Вы собираетесь задать clustering key большой таблице. Что сделать сначала?",
+      "en": "You are going to set a clustering key on a large table. What should you do first?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կանգնեցնել աղյուսակը կարդացող բոլոր warehouse-ները",
+          "ru": "Остановить все warehouses, которые читают таблицу",
+          "en": "Suspend all the warehouses that read the table"
+        },
+        "why": {
+          "hy": "Clustering-ն աշխատում է ֆոնում և հարցումները չի կողպում։",
+          "ru": "Кластеризация идёт в фоне и запросов не блокирует.",
+          "en": "Clustering runs in the background and doesn’t block queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "Չափել կարևոր հարցումները",
+          "ru": "Измерить важные запросы",
+          "en": "Measure the important queries"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Առանց «առաջվա» ժամանակի ու գնի չես իմանա՝ փոփոխությունն արդարացրե՞ց, թե՞ ոչ։",
+          "ru": "Без времени и стоимости «до» не понять, окупилось ли изменение.",
+          "en": "Without the time and cost before the change you won’t know whether it paid off."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պատճենել աղյուսակը և պատճենը ձեռքով դասավորել",
+          "ru": "Скопировать таблицу и отсортировать копию вручную",
+          "en": "Copy the table and sort the copy by hand"
+        },
+        "why": {
+          "hy": "Key տալուց հետո Snowflake-ն ինքն է դասավորում տվյալները։",
+          "ru": "После того как ключ задан, Snowflake упорядочит данные сам.",
+          "en": "Snowflake orders the data itself after a key is set."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միացնել Search Optimization բոլոր սյունակների համար",
+          "ru": "Включить Search Optimization для всех столбцов",
+          "en": "Turn on Search Optimization for all the columns"
+        },
+        "why": {
+          "hy": "Դա ուրիշ գործիք է՝ իր գնով։ Key-ի համար պետք չէ։",
+          "ru": "Это другой инструмент со своей стоимостью. Для ключа он не нужен.",
+          "en": "That is another tool with its own cost. It isn’t needed for a key."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-02",
+    "ref": "4.2.1#measure",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/system_clustering_information",
+    "text": {
+      "hy": "Ապագա key-ի համար ընտրում ես երկու սյունակից մեկը։ Աղյուսակը դեռ key չունի։ Ինչպե՞ս համեմատել, թե տվյալները որքան լավ են դասավորված ամեն մեկով։",
+      "ru": "Вы выбираете для будущего ключа один из двух столбцов. Ключа у таблицы пока нет. Как сравнить, насколько хорошо данные упорядочены по каждому?",
+      "en": "You are choosing between two columns for a future key. The table has no key yet. How can you compare how well the data is ordered by each of them?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչ մի կերպ, քանի դեռ key չկա",
+          "ru": "Никак, пока ключ не задан",
+          "en": "You can’t until a key is set"
+        },
+        "why": {
+          "hy": "Ֆունկցիան ընդունում է ցանկացած սյունակ, նույնիսկ եթե key չկա։",
+          "ru": "Функция принимает любые столбцы, даже если ключа нет.",
+          "en": "The function accepts any columns, even without a key."
+        }
+      },
+      {
+        "text": {
+          "hy": "Համեմատել COUNT(*)-ի արդյունքը երկու սյունակի համար",
+          "ru": "Сравнить результат COUNT(*) по обоим столбцам",
+          "en": "Compare the results of COUNT(*) for both columns"
+        },
+        "why": {
+          "hy": "Տողերի թիվը դրանց կարգի մասին ոչինչ չի ասում։",
+          "ru": "Число строк ничего не говорит об их порядке.",
+          "en": "The number of rows says nothing about their order."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նայել AUTOMATIC_CLUSTERING_HISTORY-ն",
+          "ru": "Посмотреть AUTOMATIC_CLUSTERING_HISTORY",
+          "en": "Look at AUTOMATIC_CLUSTERING_HISTORY"
+        },
+        "why": {
+          "hy": "Այնտեղ clustering-ի վրա արդեն ծախսած credit-ներն են։ Այստեղ դրանք չկան։",
+          "ru": "Там credits, уже потраченные на кластеризацию. Здесь их нет.",
+          "en": "It shows credits already spent on clustering. There are none here."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանչել SYSTEM$CLUSTERING_INFORMATION",
+          "ru": "Вызвать SYSTEM$CLUSTERING_INFORMATION",
+          "en": "Call SYSTEM$CLUSTERING_INFORMATION"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կանչիր ամեն սյունակի համար և համեմատիր average_depth-ը. որքան փոքր, այնքան լավ։",
+          "ru": "Вызовите её для каждого столбца и сравните average_depth: чем меньше, тем лучше.",
+          "en": "Call it for each column and compare average_depth: the smaller, the better."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-03",
+    "ref": "4.2.1#workload",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-keys",
+    "text": {
+      "hy": "10 TB աղյուսակը բեռնվում է ըստ ամսաթվի։ Հարցումների 90%-ը զտում է ըստ ամսաթվի, 10%-ը՝ ըստ ապրանքի։ Ո՞ր clustering key-ը կտաս։",
+      "ru": "Таблица на 10 TB загружается по датам. 90% запросов фильтруют по дате, 10% — по товару. Какой clustering key задать?",
+      "en": "A 10 TB table is loaded by date. 90% of the queries filter by date, and 10% by product. Which clustering key will you set?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Առայժմ ոչ մեկը",
+          "ru": "Пока никакой",
+          "en": "None for now"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բնական կարգն արդեն հարմար է հարցումների մեծ մասին։ Ապրանքների համար մտածիր Search Optimization-ի կամ materialized view-ի մասին։",
+          "ru": "Естественный порядок уже подходит большинству запросов. Для товаров рассмотрите Search Optimization или materialized view.",
+          "en": "The natural order already suits most queries. For products consider Search Optimization or a materialized view."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ըստ ապրանքի, չէ՞ որ այդ հարցումներն ավելի դանդաղ են",
+          "ru": "По товару, ведь эти запросы медленнее",
+          "en": "By product, because those queries are slower"
+        },
+        "why": {
+          "hy": "Դա կփչացնի ամսաթվի կարգը, որը պետք է հարցումների մեծ մասին։",
+          "ru": "Это испортит порядок по дате, нужный большинству запросов.",
+          "en": "This would spoil the order by date, which most queries need."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու key՝ մեկն ըստ ամսաթվի, մյուսն ըստ ապրանքի",
+          "ru": "Два ключа: один по дате, другой по товару",
+          "en": "Two keys: one by date, another by product"
+        },
+        "why": {
+          "hy": "Աղյուսակը կարող է միայն մեկ clustering key ունենալ։",
+          "ru": "У таблицы может быть только один clustering key.",
+          "en": "A table can have only one clustering key."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ըստ բեռնման ժամանակի՝ նանովայրկյաններով",
+          "ru": "По времени загрузки в наносекундах",
+          "en": "By the time of loading in nanoseconds"
+        },
+        "why": {
+          "hy": "Դրանով ոչ ոք չի զտում, իսկ տարբեր արժեքները չափից շատ են։",
+          "ru": "По нему никто не фильтрует, а разных значений слишком много.",
+          "en": "Nobody filters by it, and there are far too many different values."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-04",
+    "ref": "4.2.1#workload",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-keys",
+    "text": {
+      "hy": "WHERE-ի զտիչներից բացի, clustering key-ի սյունակներով ո՞ր երկու գործողությունը կարող է արագանալ։",
+      "ru": "Какие две операции, кроме фильтров WHERE, могут ускориться на столбцах clustering key?",
+      "en": "Besides WHERE filters, which two operations on the clustering key columns can become faster?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Warehouse-ի հերթում սպասելը",
+          "ru": "Ожидание в очереди warehouse",
+          "en": "Waiting in the warehouse queue"
+        },
+        "why": {
+          "hy": "Հերթը կախված է warehouse-ի բեռից։",
+          "ru": "Очередь зависит от нагрузки на warehouse.",
+          "en": "The queue depends on the load of the warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Join-երը",
+          "ru": "Joins",
+          "en": "Joins"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Եթե տվյալներն արդեն դասավորված են join-ի սյունակով, զույգերն ավելի շուտ են գտնվում։",
+          "ru": "Если данные уже упорядочены по столбцу join, пары находятся быстрее.",
+          "en": "If the data is already sorted by the join column, matching rows are found sooner."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցման կոմպիլացիան",
+          "ru": "Компиляция запроса",
+          "en": "Compiling the query"
+        },
+        "why": {
+          "hy": "Պլանը կազմում է cloud services-ը, key-ը դա չի արագացնում։",
+          "ru": "План строит cloud services, и ключ этого не ускоряет.",
+          "en": "The plan is built by cloud services, and a key doesn’t speed that up."
+        }
+      },
+      {
+        "text": "ORDER BY",
+        "correct": true,
+        "why": {
+          "hy": "Տողերն արդեն գրեթե պետք եղած կարգով են պահվում։",
+          "ru": "Строки уже хранятся почти в нужном порядке.",
+          "en": "The rows are already stored almost in the right order."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-05",
+    "ref": "4.2.1#second",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-storage",
+    "text": {
+      "hy": "Աղյուսակն ունի key ըստ ամսաթվի, և դա հարմար է հարցումների մեծ մասին։ Եվս մեկ խումբ զտում է ըստ հաճախորդի։ Edition-ը Enterprise է։ Ինչպե՞ս նրանց տալ իրենց կարգը՝ առանց աղյուսակը փոխելու։",
+      "ru": "Таблица кластеризована по дате, и большинству запросов это подходит. Ещё одна группа фильтрует по клиенту. Редакция Enterprise. Как дать ей свой порядок, не меняя таблицу?",
+      "en": "A table is clustered by date, and that suits most queries. One more group of queries filters by customer. The edition is Enterprise. How do you give them their own order without changing the table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ստեղծել սովորական view՝ ORDER BY customer_id-ով",
+          "ru": "Создать обычную view с ORDER BY customer_id",
+          "en": "Create an ordinary view with ORDER BY customer_id"
+        },
+        "why": {
+          "hy": "Սովորական view-ն ոչինչ չի պահում, կկարդացվի նույն աղյուսակը։",
+          "ru": "Обычная view ничего не хранит, читаться будет та же таблица.",
+          "en": "An ordinary view stores nothing, so the table will still be read."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակին երկրորդ clustering key ավելացնել",
+          "ru": "Добавить таблице второй clustering key",
+          "en": "Add a second clustering key to the table"
+        },
+        "why": {
+          "hy": "Այն կարող է միայն մեկը լինել։",
+          "ru": "Он может быть только один.",
+          "en": "There can be only one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Materialized view՝ ըստ հաճախորդի key-ով",
+          "ru": "Materialized view с ключом по клиенту",
+          "en": "A materialized view clustered by customer"
+        },
+        "correct": true,
+        "why": {
+          "hy": "View-ն իր պատճենն է պահում իր կարգով, և օպտիմիզատորն ինքն է օգտագործում այն։",
+          "ru": "View хранит свою копию в своём порядке, и оптимизатор использует её сам.",
+          "en": "The view stores its own copy in its own order, and the optimizer uses it by itself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այդ հարցումները կատարել ավելի մեծ warehouse-ում",
+          "ru": "Выполнять эти запросы на большем warehouse",
+          "en": "Run those queries on a larger warehouse"
+        },
+        "why": {
+          "hy": "Նույն partition-ները կկարդացվեն ավելի շատ credit-ով։",
+          "ru": "Прочитаются те же партиции за большее число credits.",
+          "en": "The same partitions will be read for more credits."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-06",
+    "ref": "4.2.1#second",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-materialized",
+    "text": {
+      "hy": "Հարցման մեջ միայն orders աղյուսակն է, իսկ պրոֆիլում կարդացվում է orders_mv materialized view-ն։ Ինչո՞ւ։",
+      "ru": "В запросе названа только таблица orders, а в профиле читается materialized view orders_mv. Почему?",
+      "en": "A query names only the table orders, but its profile shows a scan of the materialized view orders_mv. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ինչ-որ մեկը վերանվանել է աղյուսակը",
+          "ru": "Кто-то переименовал таблицу",
+          "en": "Someone renamed the table"
+        },
+        "why": {
+          "hy": "Այդ դեպքում հին անունով հարցումը սխալ կտար։",
+          "ru": "Тогда запрос со старым именем вернул бы ошибку.",
+          "en": "Then the query with the old name would give an error."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը կասեցված է, և view-ն փոխարինում է դրան",
+          "ru": "Таблица приостановлена, и view её заменяет",
+          "en": "The table is suspended, and the view replaces it"
+        },
+        "why": {
+          "hy": "Աղյուսակները չեն կասեցվում։ Կասեցվել կարող է materialized view-ն։",
+          "ru": "Таблицы не приостанавливают. Приостановить можно materialized view.",
+          "en": "Tables aren’t suspended. A materialized view can be."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդյունքը նախորդ հարցման cache-ից է",
+          "ru": "Результат взят из кэша предыдущего запроса",
+          "en": "The result came from the cache of the previous query"
+        },
+        "why": {
+          "hy": "Այդ դեպքում պրոֆիլում ընթերցում ընդհանրապես չէր լինի։",
+          "ru": "Тогда чтения в профиле вообще не было бы.",
+          "en": "Then there would be no scan in the profile at all."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օպտիմիզատորը վերաշարադրել է հարցումը",
+          "ru": "Оптимизатор переписал запрос",
+          "en": "The optimizer rewrote the query"
+        },
+        "correct": true,
+        "why": {
+          "hy": "View-ում կա ամեն ինչ, որ հարցմանը պետք է, և այն կարդալն ավելի էժան է։",
+          "ru": "Во view есть всё, что нужно запросу, и читать её дешевле.",
+          "en": "The view has everything the query needs and is cheaper to read."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-07",
+    "ref": "4.2.1#second",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-materialized",
+    "text": {
+      "hy": "Աղյուսակն ունի երեք materialized view։ Գրեթե բոլոր հարցումները դրանցով են գնում։ Documentation-ը նախ ինչի՞ն է խորհուրդ տալիս key տալ։",
+      "ru": "У таблицы три materialized views. Почти все запросы идут через них. Что документация советует кластеризовать сначала?",
+      "en": "A table has three materialized views. Almost all queries go through them. What does the documentation recommend clustering first?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Միայն այն view-երին, որոնց պետք է",
+          "ru": "Только те views, которым это нужно",
+          "en": "Only the views that need it"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Եթե հենց աղյուսակը գրեթե չեն կարդում, դրա key-ը ծախս է ավելացնում՝ առանց օգուտի։",
+          "ru": "Если саму таблицу почти не читают, её ключ добавляет расходы без пользы.",
+          "en": "If the table itself is almost never read, its key adds cost and no benefit."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակին, որովհետև view-երը կարգը դրանից են վերցնում",
+          "ru": "Таблицу: views берут порядок у неё",
+          "en": "The table, because the views take the order from it"
+        },
+        "why": {
+          "hy": "View-ն իր կարգն ունի և կարող է իր key-ն ունենալ։",
+          "ru": "У view свой порядок, и у неё может быть свой ключ.",
+          "en": "A view has its own order and can have its own key."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակին և երեք view-ին միաժամանակ",
+          "ru": "Таблицу и все три views одновременно",
+          "en": "The table and all three views at the same time"
+        },
+        "why": {
+          "hy": "Սա ամենաթանկ տարբերակն է։ Սկսիր քչից և չափիր։",
+          "ru": "Это самый дорогой вариант. Начните с малого и измерьте.",
+          "en": "That is the most expensive choice. Begin with little and measure."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկին, view-երը key ունենալ չեն կարող",
+          "ru": "Ничего, views кластеризовать нельзя",
+          "en": "Nothing, views can’t be clustered"
+        },
+        "why": {
+          "hy": "Materialized view-ն կարող է clustering key ունենալ։",
+          "ru": "У materialized view может быть clustering key.",
+          "en": "A materialized view can have a clustering key."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-08",
+    "ref": "4.2.1#cost",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-storage",
+    "text": {
+      "hy": "Այս օպտիմալացումներից ո՞րն է հասանելի Standard Edition-ում։",
+      "ru": "Какая из этих оптимизаций доступна в Standard Edition?",
+      "en": "Which of these optimizations is available in Standard Edition?"
+    },
+    "options": [
+      {
+        "text": "Search Optimization",
+        "why": {
+          "hy": "Պետք է Enterprise կամ ավելի բարձր։",
+          "ru": "Нужна Enterprise или выше.",
+          "en": "It needs Enterprise or higher."
+        }
+      },
+      {
+        "text": "Automatic Clustering",
+        "correct": true,
+        "why": {
+          "hy": "Clustering key կարելի է տալ ցանկացած edition-ում։",
+          "ru": "Clustering key можно задать в любой редакции.",
+          "en": "A clustering key can be set in every edition."
+        }
+      },
+      {
+        "text": "Materialized views",
+        "why": {
+          "hy": "Պետք է Enterprise կամ ավելի բարձր։",
+          "ru": "Нужна Enterprise или выше.",
+          "en": "They need Enterprise or higher."
+        }
+      },
+      {
+        "text": "Query Acceleration",
+        "why": {
+          "hy": "Պետք է Enterprise կամ ավելի բարձր։",
+          "ru": "Нужна Enterprise или выше.",
+          "en": "It needs Enterprise or higher."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-09",
+    "ref": "4.2.1#cost",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/system_estimate_automatic_clustering_costs",
+    "text": {
+      "hy": "Պետք է մոտավոր իմանալ, թե մեծ աղյուսակի clustering key-ը քանի credit կարժենա։ Ի՞նչ կօգտագործես։",
+      "ru": "Нужно примерно узнать, сколько credits будет стоить clustering key на большой таблице. Что использовать?",
+      "en": "You want to know roughly how many credits a clustering key on a large table will cost. What will you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Account-ի resource monitor՝ փոքր քվոտայով",
+          "ru": "Resource monitor на аккаунт с маленькой квотой",
+          "en": "A resource monitor on the account with a small quota"
+        },
+        "why": {
+          "hy": "Այն հաշվում է warehouse-ների credit-ները և ապագան չի գնահատում։",
+          "ru": "Он считает credits warehouses и будущее не оценивает.",
+          "en": "It counts warehouse credits and doesn’t estimate the future."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXPLAIN՝ ALTER TABLE … CLUSTER BY հրամանի համար",
+          "ru": "EXPLAIN для команды ALTER TABLE … CLUSTER BY",
+          "en": "EXPLAIN for the command ALTER TABLE … CLUSTER BY"
+        },
+        "why": {
+          "hy": "EXPLAIN-ը հարցումների պլաններն է ցույց տալիս, ոչ թե ֆոնային աշխատանքի գինը։",
+          "ru": "EXPLAIN показывает планы запросов, а не стоимость фоновой работы.",
+          "en": "EXPLAIN shows query plans, not the cost of background work."
+        }
+      },
+      {
+        "text": "SYSTEM$ESTIMATE_AUTOMATIC_CLUSTERING_COSTS",
+        "correct": true,
+        "why": {
+          "hy": "Գնահատում է սկզբնական գինը, իսկ եթե պատմությունը բավական է, նաև սպասարկումը։ Իրական գինը կարող է շատ տարբերվել։",
+          "ru": "Она оценит начальную стоимость, а если хватит истории, то и обслуживание. Реальная цена может сильно отличаться.",
+          "en": "It estimates the initial cost and, if there is enough history, the maintenance. The real cost may differ a lot."
+        }
+      },
+      {
+        "text": "SYSTEM$CLUSTERING_DEPTH",
+        "why": {
+          "hy": "Այն տվյալների կարգն է ցույց տալիս, ոչ թե գինը։",
+          "ru": "Она показывает порядок данных, а не стоимость.",
+          "en": "It shows the order of the data, not the cost."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-10",
+    "ref": "4.2.1#cost",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-storage",
+    "text": {
+      "hy": "Աղյուսակին clustering key տալուց հետո աճեց նաև դրա materialized view-երի թարմացման գինը, թեև նույնքան տվյալ է բեռնվում։ Ինչո՞ւ։",
+      "ru": "После того как таблице задали clustering key, выросла и стоимость обновления её materialized views, хотя данных загружается столько же. Почему?",
+      "en": "After a clustering key was set on a table, the cost of updating its materialized views also grew, although the same amount of data is loaded. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "View-երն ինքնաբերաբար ստացել են նույն key-ը",
+          "ru": "Views автоматически получили тот же ключ",
+          "en": "The views automatically receive the same key"
+        },
+        "why": {
+          "hy": "View-ն ունի միայն այն key-ը, որը հենց իրեն ես տվել։",
+          "ru": "У view есть только тот ключ, который задали ей самой.",
+          "en": "A view has only the key that you set for it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clustering-ը վերաշարադրում է աղյուսակի partition-ները",
+          "ru": "Кластеризация переписывает партиции таблицы",
+          "en": "Reclustering rewrites the table’s partitions"
+        },
+        "correct": true,
+        "why": {
+          "hy": "View-երի համար դա աղյուսակի փոփոխություն է, և դրանք պետք է թարմացվեն։",
+          "ru": "Для views это изменение таблицы, и их приходится обновлять.",
+          "en": "For the views this is a change of the table, and they have to be updated."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակի հարցումները դանդաղել են և սպասում են view-երին",
+          "ru": "Запросы к таблице замедлились и ждут views",
+          "en": "Queries on the table became slower and wait for the views"
+        },
+        "why": {
+          "hy": "Հարցումները view-երի սպասարկման գնի վրա չեն ազդում։",
+          "ru": "Запросы не влияют на стоимость обслуживания views.",
+          "en": "Queries don’t affect the cost of maintaining views."
+        }
+      },
+      {
+        "text": {
+          "hy": "View-երի Time Travel-ն անջատվել է",
+          "ru": "У views отключился Time Travel",
+          "en": "Time Travel of the views was turned off"
+        },
+        "why": {
+          "hy": "Key-ը պահպանման ժամկետը չի փոխում։",
+          "ru": "Ключ не меняет срок хранения.",
+          "en": "A key doesn’t change the retention period."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-11",
+    "ref": "4.2.1#cost",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-materialized",
+    "text": {
+      "hy": "Ի՞նչ կլինի ALTER MATERIALIZED VIEW … SUSPEND-ից հետո։",
+      "ru": "Что будет после ALTER MATERIALIZED VIEW … SUSPEND?",
+      "en": "What happens after ALTER MATERIALIZED VIEW … SUSPEND?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "View-ն դեռ 24 ժամ հին տվյալներ է վերադարձնում",
+          "ru": "View ещё 24 часа возвращает старые данные",
+          "en": "The view keeps returning old data for 24 hours"
+        },
+        "why": {
+          "hy": "Materialized view-ն երբեք հին տվյալներ չի վերադարձնում։",
+          "ru": "Старых данных materialized view не возвращает никогда.",
+          "en": "A materialized view never returns old data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կդառնա սովորական view և ամեն անգամ կկատարի իր հարցումը",
+          "ru": "Она станет обычной view и будет каждый раз выполнять запрос",
+          "en": "It becomes an ordinary view and runs its query each time"
+        },
+        "why": {
+          "hy": "Օբյեկտի տեսակը չի փոխվում։",
+          "ru": "Тип объекта не меняется.",
+          "en": "The type of the object doesn’t change."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տվյալները կջնջվեն, և պետք կլինի նորից ստեղծել",
+          "ru": "Её данные удалятся, и её придётся создавать заново",
+          "en": "Its data is deleted, and it has to be created again"
+        },
+        "why": {
+          "hy": "Բավական է կատարել RESUME։",
+          "ru": "Достаточно выполнить RESUME.",
+          "en": "It’s enough to run RESUME."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրան հարցում անել չի լինի մինչև RESUME",
+          "ru": "К ней нельзя обратиться до RESUME",
+          "en": "It can’t be queried until RESUME"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բաց թողած թարմացումները հետո պետք է արվեն, դրա համար խնայողությունը փոքր է։",
+          "ru": "Пропущенные обновления придётся выполнить потом, поэтому экономия невелика.",
+          "en": "The skipped updates will have to be done then, so little is saved."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-12",
+    "ref": "4.2.1#decide",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-keys",
+    "text": {
+      "hy": "Ո՞ր աղյուսակի համար clustering key-ն ամենայն հավանականությամբ կարդարացնի իրեն։",
+      "ru": "Для какой таблицы clustering key скорее всего окупится?",
+      "en": "For which table does a clustering key most likely pay off?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "3 GB, հավելվածը կարդում է ամեն վայրկյան",
+          "ru": "3 GB, приложение читает каждую секунду",
+          "en": "3 GB, read every second by an application"
+        },
+        "why": {
+          "hy": "Partition-ները քիչ են, բաց թողնելու բան գրեթե չկա։",
+          "ru": "Партиций мало, и пропускать почти нечего.",
+          "en": "There are few partitions, so there is little to skip."
+        }
+      },
+      {
+        "text": {
+          "hy": "9 TB, փոխվում է ամբողջ օրը, կարդացվում է եռամսյակը մեկ",
+          "ru": "9 TB, меняется весь день, читается раз в квартал",
+          "en": "9 TB, changes all day, read once a quarter"
+        },
+        "why": {
+          "hy": "Սպասարկումն ավելի թանկ կլինի, քան հազվադեպ հարցումների շահածը։",
+          "ru": "Обслуживание обойдётся дороже, чем выиграют редкие запросы.",
+          "en": "Maintenance will cost more than the rare queries gain."
+        }
+      },
+      {
+        "text": {
+          "hy": "8 TB, փոխվում է գիշերը, ամբողջ օրը կարդացվում է ըստ տարածաշրջանի",
+          "ru": "8 TB, меняется ночью, весь день читается по региону",
+          "en": "8 TB, changes at night, read all day by region"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մեծ է, հազվադեպ է փոխվում, և հարցումների զտիչը նույնն է։",
+          "ru": "Она большая, меняется редко, и фильтр у запросов общий.",
+          "en": "It’s large, changes rarely, and the queries share one filter."
+        }
+      },
+      {
+        "text": {
+          "hy": "5 TB, և ամեն հարցում առանց զտիչի կարդում է ամբողջը",
+          "ru": "5 TB, и каждый запрос читает её целиком без фильтра",
+          "en": "5 TB, and every query reads all of it without a filter"
+        },
+        "why": {
+          "hy": "Առանց զտիչի բաց թողնելու բան չկա։",
+          "ru": "Без фильтра пропускать нечего.",
+          "en": "Nothing can be skipped without a filter."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-13",
+    "ref": "4.2.2#search",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/search-optimization-service",
+    "text": {
+      "hy": "Ո՞ր հարցմանն է Search Optimization-ն ամենաշատն օգնում։",
+      "ru": "Какому запросу Search Optimization помогает больше всего?",
+      "en": "Which query does Search Optimization help most?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Գտնել մեկ պատվեր իր համարով",
+          "ru": "Найти один заказ по номеру",
+          "en": "Find one order by its number"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ճշգրիտ արժեք՝ շատ տարբեր արժեքներ ունեցող սյունակում. հենց դրա դեպքն է։",
+          "ru": "Точное значение в столбце, где много разных значений, — как раз её случай.",
+          "en": "An exact value in a column with many different values is exactly its case."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գումարել վերջին երեք տարվա վաճառքը",
+          "ru": "Сложить продажи за последние три года",
+          "en": "Sum the sales of the last three years"
+        },
+        "why": {
+          "hy": "Շատ տող է կարդացվում։ Ավելի հարմար է clustering key-ը կամ materialized view-ն։",
+          "ru": "Читается много строк. Лучше кластеризация или materialized view.",
+          "en": "Many rows are read. Clustering or a materialized view suits better."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միացնել երկու աղյուսակ՝ առանց զտիչի",
+          "ru": "Соединить две таблицы без фильтра",
+          "en": "Join two tables without a filter"
+        },
+        "why": {
+          "hy": "Այստեղ ընտրողական որոնում չկա։",
+          "ru": "Здесь нет избирательного поиска.",
+          "en": "There is no selective search here."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլեր բեռնել COPY INTO-ով",
+          "ru": "Загрузить файлы через COPY INTO",
+          "en": "Load files with COPY INTO"
+        },
+        "why": {
+          "hy": "Այն ընթերցումն է արագացնում։ Բեռնումը միայն թարմացնելու աշխատանք է ավելացնում։",
+          "ru": "Она ускоряет чтение. Загрузка лишь добавляет работы по обновлению её структуры.",
+          "en": "It speeds up reading. Loading only adds work to update its structure."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-14",
+    "ref": "4.2.2#search",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/search-optimization/queries-that-benefit",
+    "text": {
+      "hy": "Ո՞ր երկու որոնմանը կարող է օգնել Search Optimization-ը։",
+      "ru": "Для каких двух поисков Search Optimization может помочь?",
+      "en": "For which two searches can Search Optimization help?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "status = 'active', որտեղ սյունակը երկու արժեք ունի",
+          "ru": "status = 'active', где в столбце два значения",
+          "en": "status = 'active', where the column has two values"
+        },
+        "why": {
+          "hy": "Ամեն արժեքը կա գրեթե ամեն partition-ում։",
+          "ru": "Каждое значение есть почти в каждой партиции.",
+          "en": "Each value is in almost every partition."
+        }
+      },
+      {
+        "text": "message LIKE '%timeout%'",
+        "correct": true,
+        "why": {
+          "hy": "Տեքստի ներսում որոնելու համար կա SUBSTRING մեթոդը։",
+          "ru": "Для поиска внутри текста есть метод SUBSTRING.",
+          "en": "The SUBSTRING method is for searching inside text."
+        }
+      },
+      {
+        "text": "event:device_id = 'a-771'",
+        "correct": true,
+        "why": {
+          "hy": "Այն աշխատում է նաև VARIANT-ի ներսի դաշտերի հետ։",
+          "ru": "Она работает и с полями внутри VARIANT.",
+          "en": "It also works with fields inside VARIANT."
+        }
+      },
+      {
+        "text": {
+          "hy": "weight = 12.5 FLOAT սյունակում",
+          "ru": "weight = 12.5 в столбце FLOAT",
+          "en": "weight = 12.5 in a FLOAT column"
+        },
+        "why": {
+          "hy": "FLOAT տեսակը չի աջակցվում։",
+          "ru": "Тип FLOAT не поддерживается.",
+          "en": "FLOAT isn’t supported."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-15",
+    "ref": "4.2.2#search",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/search-optimization/queries-that-benefit",
+    "text": {
+      "hy": "Ո՞ր աղյուսակի համար չես կարող միացնել Search Optimization։",
+      "ru": "Для какой таблицы нельзя включить Search Optimization?",
+      "en": "For which table can’t you turn on Search Optimization?"
+    },
+    "options": [
+      {
+        "text": "Transient table",
+        "why": {
+          "hy": "Այսպիսի աղյուսակներն աջակցվում են։",
+          "ru": "Такие таблицы поддерживаются.",
+          "en": "These tables are supported."
+        }
+      },
+      {
+        "text": "Dynamic table",
+        "why": {
+          "hy": "Այսպիսի աղյուսակներն աջակցվում են։",
+          "ru": "Такие таблицы поддерживаются.",
+          "en": "These tables are supported."
+        }
+      },
+      {
+        "text": "Iceberg table",
+        "why": {
+          "hy": "Այսպիսի աղյուսակներն աջակցվում են։",
+          "ru": "Такие таблицы поддерживаются.",
+          "en": "These tables are supported."
+        }
+      },
+      {
+        "text": "External table",
+        "correct": true,
+        "why": {
+          "hy": "External, hybrid և temporary table-ները չեն աջակցվում։ External-ի համար կան materialized view-եր։",
+          "ru": "External, hybrid и temporary tables не поддерживаются. Для external есть materialized views.",
+          "en": "External, hybrid and temporary tables aren’t supported. For external ones there are materialized views."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-16",
+    "ref": "4.2.2#enable",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/search-optimization/enabling",
+    "text": {
+      "hy": "Ի՞նչ է անում ALTER TABLE t ADD SEARCH OPTIMIZATION-ն առանց ON-ի։",
+      "ru": "Что делает ALTER TABLE t ADD SEARCH OPTIMIZATION без ON?",
+      "en": "What does ALTER TABLE t ADD SEARCH OPTIMIZATION do without the ON clause?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սխալ է տալիս, որովհետև սյունակները պարտադիր են",
+          "ru": "Вернёт ошибку: столбцы указать обязательно",
+          "en": "It gives an error, because columns are required"
+        },
+        "why": {
+          "hy": "ON-ը պարտադիր չէ։",
+          "ru": "ON не обязателен.",
+          "en": "ON isn’t required."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ընդգրկում է հավասարությամբ որոնումը բոլոր հարմար սյունակներում",
+          "ru": "Охватывает поиск по равенству во всех подходящих столбцах",
+          "en": "Covers equality searches in all suitable columns"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հեշտ է, բայց սովորաբար վճարում ես նաև այն սյունակների համար, որոնցով ոչ ոք չի փնտրում։",
+          "ru": "Это просто, но обычно вы платите и за столбцы, по которым никто не ищет.",
+          "en": "It’s simple, but usually you pay for columns that nobody searches."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ընդգրկում է որոնման բոլոր տեսակները, SUBSTRING-ն ու GEO-ն էլ",
+          "ru": "Охватывает все виды поиска, включая SUBSTRING и GEO",
+          "en": "It covers every kind of search, including SUBSTRING and GEO"
+        },
+        "why": {
+          "hy": "Այդ մեթոդները պետք է նշել ON-ում։",
+          "ru": "Эти методы нужно указать в ON.",
+          "en": "Those methods have to be named in ON."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ընդգրկում է միայն primary key-ը",
+          "ru": "Охватывает только первичный ключ",
+          "en": "It covers only the primary key"
+        },
+        "why": {
+          "hy": "Primary key-ն այստեղ դեր չունի։",
+          "ru": "Первичный ключ здесь роли не играет.",
+          "en": "The primary key plays no role here."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-17",
+    "ref": "4.2.2#enable",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/search-optimization-service",
+    "text": {
+      "hy": "Մեծ աղյուսակի Search Optimization-ը միացրել են հինգ րոպե առաջ, իսկ որոնումը նույնքան դանդաղ է։ Ո՞րն է ամենահավանական պատճառը։",
+      "ru": "Search Optimization включили на большой таблице пять минут назад, а поиск всё такой же медленный. Какая причина вероятнее всего?",
+      "en": "Search Optimization was turned on for a large table five minutes ago, and the searches are still just as slow. What is the most likely reason?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Պետք է վերագործարկել warehouse-ը",
+          "ru": "Нужно перезапустить warehouse",
+          "en": "The warehouse has to be restarted"
+        },
+        "why": {
+          "hy": "Սա աղյուսակի հատկություն է, warehouse-ը կապ չունի։",
+          "ru": "Это свойство таблицы, warehouse ни при чём.",
+          "en": "It’s a property of the table, and the warehouse doesn’t matter."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումներում պետք է նշել search access path-ը",
+          "ru": "В запросах нужно указать search access path",
+          "en": "The queries have to name the search access path"
+        },
+        "why": {
+          "hy": "Հարցումները չեն փոխվում։",
+          "ru": "Запросы не меняются.",
+          "en": "The queries don’t change."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կառուցվածքը դեռ պատրաստ չէ",
+          "ru": "Структура ещё не построена",
+          "en": "The structure isn’t built yet"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Նայիր SHOW TABLES-ի search_optimization_progress-ը։ Պետք է լինի 100։",
+          "ru": "Посмотрите search_optimization_progress в SHOW TABLES. Должно быть 100.",
+          "en": "Look at search_optimization_progress in SHOW TABLES. It should be 100."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն օգտատիրոջ առանձին իրավունք է պետք",
+          "ru": "Каждому пользователю нужно отдельное право",
+          "en": "Each user needs an additional privilege to use it"
+        },
+        "why": {
+          "hy": "Աղյուսակի SELECT-ը բավական է։",
+          "ru": "Достаточно SELECT на таблицу.",
+          "en": "SELECT on the table is enough."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-18",
+    "ref": "4.2.2#enable",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/search-optimization/enabling",
+    "text": {
+      "hy": "Ի՞նչ իրավունքներ են պետք դերին, որ աղյուսակի համար միացնի Search Optimization։",
+      "ru": "Какие права нужны роли, чтобы включить Search Optimization для таблицы?",
+      "en": "Which privileges does a role need to turn on Search Optimization for a table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակի OWNERSHIP և schema-ի ADD SEARCH OPTIMIZATION",
+          "ru": "OWNERSHIP на таблицу и ADD SEARCH OPTIMIZATION на схему",
+          "en": "OWNERSHIP of the table and ADD SEARCH OPTIMIZATION on the schema"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրանցից մեկը բավական չէ։",
+          "ru": "Одного из них недостаточно.",
+          "en": "One of them isn’t enough."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակի SELECT և schema-ի ու database-ի USAGE",
+          "ru": "SELECT на таблицу и USAGE на схему и базу данных",
+          "en": "SELECT on the table and USAGE on the schema and the database"
+        },
+        "why": {
+          "hy": "Սա բավական է միայն ավելի արագ կարդալու համար։",
+          "ru": "Этого хватит только для того, чтобы быстрее читать.",
+          "en": "That is enough only to read faster."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումները կատարող warehouse-ի MODIFY",
+          "ru": "MODIFY на warehouse, где идут запросы",
+          "en": "MODIFY on the warehouse that runs the queries"
+        },
+        "why": {
+          "hy": "Այն պետք է Query Acceleration-ը միացնելու համար։",
+          "ru": "Оно нужно, чтобы включить Query Acceleration.",
+          "en": "It’s needed to turn on Query Acceleration."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամբողջ account-ի MANAGE GRANTS",
+          "ru": "MANAGE GRANTS на весь аккаунт",
+          "en": "MANAGE GRANTS on the whole account"
+        },
+        "why": {
+          "hy": "Այն ուրիշներին իրավունք տալու մասին է։",
+          "ru": "Оно о выдаче прав другим.",
+          "en": "It’s about granting privileges to others."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-19",
+    "ref": "4.2.2#enable",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/search-optimization/cost-estimation",
+    "text": {
+      "hy": "Ո՞ր երկու մասից է կազմված Search Optimization-ի գինը։",
+      "ru": "Из каких двух частей складывается стоимость Search Optimization?",
+      "en": "Which two costs does Search Optimization have?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Լրացուցիչ կառուցվածքի պահպանումը",
+          "ru": "Хранение дополнительной структуры",
+          "en": "Storage of the additional structure"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սովորաբար աղյուսակի մոտ մեկ քառորդն է։",
+          "ru": "Обычно это около четверти таблицы.",
+          "en": "Usually it’s about a quarter of the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հաստատուն վճար ամեն հարցման համար, որն այն օգտագործում է",
+          "ru": "Фиксированная плата за каждый запрос с ней",
+          "en": "A fixed fee for every query that uses it"
+        },
+        "why": {
+          "hy": "Հարցման համար վճար չկա։",
+          "ru": "Платы за запрос нет.",
+          "en": "There is no fee per query."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առանձին warehouse, որը միշտ պետք է աշխատի",
+          "ru": "Отдельный warehouse, который всегда должен работать",
+          "en": "A separate warehouse that must always be running"
+        },
+        "why": {
+          "hy": "Աշխատանքն անում են serverless ռեսուրսները։",
+          "ru": "Работу выполняют serverless-ресурсы.",
+          "en": "The work is done by serverless compute."
+        }
+      },
+      {
+        "text": {
+          "hy": "Serverless credit-ներ՝ կառուցելու և թարմացնելու համար",
+          "ru": "Serverless credits за построение и обновление",
+          "en": "Serverless credits for building and updating"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Որքան հաճախ է փոխվում աղյուսակը, այնքան շատ ես վճարում։",
+          "ru": "Чем чаще меняется таблица, тем больше вы платите.",
+          "en": "The more often the table changes, the more you pay."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-20",
+    "ref": "4.2.2#accelerate",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-acceleration-service",
+    "text": {
+      "hy": "Ի՞նչ է անում Query Acceleration Service-ը։",
+      "ru": "Что делает Query Acceleration Service?",
+      "en": "What does the Query Acceleration Service do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հաճախակի հարցումների արդյունքները պահում է 24 ժամ",
+          "ru": "Хранит результаты частых запросов 24 часа",
+          "en": "Stores the results of frequent queries for 24 hours"
+        },
+        "why": {
+          "hy": "Դա արդյունքների cache-ն է։",
+          "ru": "Это кэш результатов.",
+          "en": "That is the result cache."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը մեկ ժամով մեկ չափ մեծացնում է",
+          "ru": "Увеличивает warehouse на один размер на час",
+          "en": "Makes the warehouse one size larger for an hour"
+        },
+        "why": {
+          "hy": "Warehouse-ի չափը չի փոխվում։",
+          "ru": "Размер warehouse не меняется.",
+          "en": "The size of the warehouse doesn’t change."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դանդաղ SQL-ը վերաշարադրում է ավելի լավ տեսքով",
+          "ru": "Переписывает медленный SQL в лучший вид",
+          "en": "Rewrites slow SQL into a better form"
+        },
+        "why": {
+          "hy": "Հարցումը չի փոխում, միայն սերվերներ է ավելացնում դրա մի մասի համար։",
+          "ru": "Запрос она не меняет, только добавляет серверы для его части.",
+          "en": "It doesn’t change the query, only adds servers for a part of it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեծ ընթերցման մի մասը տալիս է լրացուցիչ սերվերների",
+          "ru": "Отдаёт часть большого чтения дополнительным серверам",
+          "en": "Gives part of a large scan to additional servers"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրանք աշխատում են warehouse-ին զուգահեռ և առանձին են վճարվում։",
+          "ru": "Они работают параллельно с warehouse и оплачиваются отдельно.",
+          "en": "They work in parallel with the warehouse and are paid for separately."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-21",
+    "ref": "4.2.2#accelerate",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-acceleration-service",
+    "text": {
+      "hy": "SYSTEM$ESTIMATE_QUERY_ACCELERATION-ը վերադարձրել է \"ineligibleReason\": \"NO_LARGE_ENOUGH_SCAN\"։ Ի՞նչ է դա նշանակում։",
+      "ru": "SYSTEM$ESTIMATE_QUERY_ACCELERATION вернула \"ineligibleReason\": \"NO_LARGE_ENOUGH_SCAN\". Что это значит?",
+      "en": "SYSTEM$ESTIMATE_QUERY_ACCELERATION returned \"ineligibleReason\": \"NO_LARGE_ENOUGH_SCAN\". What does this mean?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ծառայությունը նախ պետք է միացնել աղյուսակի համար",
+          "ru": "Сначала сервис нужно включить для таблицы",
+          "en": "The service has to be turned on for the table first"
+        },
+        "why": {
+          "hy": "Այն միացնում են warehouse-ի համար, իսկ ֆունկցիան առանց դրա էլ է աշխատում։",
+          "ru": "Его включают для warehouse, а функция работает и без этого.",
+          "en": "It’s turned on for a warehouse, and the function works without that."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումը չափից քիչ է կարդում",
+          "ru": "Запрос читает слишком мало",
+          "en": "The query reads too little"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լրացուցիչ սերվերներ ստանալն ավելի երկար կտևի, քան դրանք կխնայեն։",
+          "ru": "Получить дополнительные серверы дольше, чем сэкономленное ими время.",
+          "en": "Getting additional servers would take longer than they save."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը չափից փոքր է այս հարցման համար",
+          "ru": "Warehouse слишком мал для этого запроса",
+          "en": "The warehouse is too small for this query"
+        },
+        "why": {
+          "hy": "Պատճառն ընթերցման ծավալն է, ոչ թե warehouse-ի չափը։",
+          "ru": "Причина в объёме чтения, а не в размере warehouse.",
+          "en": "The reason is the size of the scan, not of the warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Scale factor-ը չափից փոքր է",
+          "ru": "Scale factor слишком маленький",
+          "en": "The scale factor is set too low"
+        },
+        "why": {
+          "hy": "Scale factor-ը ռեսուրսներն է սահմանափակում, հարցումը հարմար չի դարձնում։",
+          "ru": "Scale factor ограничивает ресурсы, но не делает запрос подходящим.",
+          "en": "The scale factor limits resources. It doesn’t make a query suitable."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-22",
+    "ref": "4.2.2#accelerate",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-acceleration-service",
+    "text": {
+      "hy": "Medium warehouse-ում dashboard-ներ են աշխատում։ Օրական երկու-երեք անգամ վերլուծաբանը նեղ զտիչով հսկայական ընթերցում է սկսում, և ամեն ինչ դանդաղում է։ Ո՞ր փոփոխությունն է ամենահարմարը։",
+      "ru": "На warehouse Medium идут дашборды. Два-три раза в день аналитик запускает огромное чтение с узким фильтром, и всё замедляется. Какое изменение подходит лучше?",
+      "en": "Dashboards run on a Medium warehouse. Two or three times a day an analyst starts a huge scan with a narrow filter, and everything slows down. Which change fits best?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ամբողջ օրը warehouse-ը պահել 2X-Large",
+          "ru": "Весь день держать warehouse 2X-Large",
+          "en": "Keep the warehouse at 2X-Large all day"
+        },
+        "why": {
+          "hy": "Մի քանի հարցման համար ութ անգամ ավելի շատ կվճարես։",
+          "ru": "Платить придётся в восемь раз больше ради нескольких запросов.",
+          "en": "You would pay eight times more for the sake of a few queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "AUTO_SUSPEND-ն իջեցնել 60 վայրկյանի",
+          "ru": "Снизить AUTO_SUSPEND до 60 секунд",
+          "en": "Lower AUTO_SUSPEND to 60 seconds"
+        },
+        "why": {
+          "hy": "Դա պարապուրդի վրա է ազդում, ոչ թե բեռի։",
+          "ru": "Это влияет на простой, а не на нагрузку.",
+          "en": "It affects idle time, not the load."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միացնել Query Acceleration-ը",
+          "ru": "Включить Query Acceleration",
+          "en": "Turn on Query Acceleration"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն իր վրա կվերցնի հազվադեպ մեծ ընթերցման մի մասը։ Վճարում ես միայն օգտագործելիս։",
+          "ru": "Она возьмёт на себя часть редкого большого чтения. Платите только за время работы.",
+          "en": "It takes over part of the rare large scan. It’s paid for only while it’s used."
+        }
+      },
+      {
+        "text": {
+          "hy": "Dashboard-ների աղյուսակներին clustering key տալ",
+          "ru": "Задать clustering key таблицам дашбордов",
+          "en": "Put a clustering key on the dashboards’ tables"
+        },
+        "why": {
+          "hy": "Խնդիրը վերլուծաբանի հարցումն է, ոչ թե dashboard-ները։",
+          "ru": "Дело в запросе аналитика, а не в дашбордах.",
+          "en": "The problem is the analyst’s query, not the dashboards."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-23",
+    "ref": "4.2.2#scale",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-acceleration-service",
+    "text": {
+      "hy": "Large warehouse-ը ժամում 8 credit է ծախսում։ Query Acceleration-ի scale factor-ը 3 է։ Ժամում ամենաշատը քանի՞ credit կարող է ավելացնել արագացումը։",
+      "ru": "Warehouse Large тратит 8 credits в час. Его scale factor для Query Acceleration равен 3. Сколько credits в час ускорение может добавить самое большее?",
+      "en": "A Large warehouse uses 8 credits per hour. Its Query Acceleration scale factor is 3. How many credits per hour can acceleration add at most?"
+    },
+    "options": [
+      {
+        "text": "3",
+        "why": {
+          "hy": "3-ը բազմապատկիչ է, ոչ թե credit-ների թիվ։",
+          "ru": "3 — это множитель, а не число credits.",
+          "en": "3 is a multiplier, not a number of credits."
+        }
+      },
+      {
+        "text": "11",
+        "why": {
+          "hy": "Թվերը բազմապատկվում են, ոչ թե գումարվում։",
+          "ru": "Числа умножаются, а не складываются.",
+          "en": "The numbers are multiplied, not added."
+        }
+      },
+      {
+        "text": "8",
+        "why": {
+          "hy": "Այդպես կլիներ 1 scale factor-ի դեպքում։",
+          "ru": "Так было бы при scale factor 1.",
+          "en": "This would be with a scale factor of 1."
+        }
+      },
+      {
+        "text": "24",
+        "correct": true,
+        "why": {
+          "hy": "8 × 3 = 24։ Սա սահման է. վճարում ես օգտագործածի համար։",
+          "ru": "8 × 3 = 24. Это граница: вы платите за использованное.",
+          "en": "8 × 3 = 24. It’s a limit: you pay for what was used."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-24",
+    "ref": "4.2.2#scale",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-acceleration-service",
+    "text": {
+      "hy": "Ի՞նչ է նշանակում QUERY_ACCELERATION_MAX_SCALE_FACTOR = 0։",
+      "ru": "Что означает QUERY_ACCELERATION_MAX_SCALE_FACTOR = 0?",
+      "en": "What does QUERY_ACCELERATION_MAX_SCALE_FACTOR = 0 mean?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Վերին սահման չկա",
+          "ru": "Верхней границы нет",
+          "en": "There is no upper limit"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումները կարող են վերցնել այնքան ռեսուրս, որքան պետք է և որքան հասանելի է։",
+          "ru": "Запросы могут взять столько ресурсов, сколько нужно и сколько доступно.",
+          "en": "Queries can take as many resources as they need and as are available."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ծառայությունն անջատված է",
+          "ru": "Сервис выключен",
+          "en": "The service is turned off"
+        },
+        "why": {
+          "hy": "Անջատելու համար դիր ENABLE_QUERY_ACCELERATION = FALSE։",
+          "ru": "Чтобы выключить, задайте ENABLE_QUERY_ACCELERATION = FALSE.",
+          "en": "To turn it off, set ENABLE_QUERY_ACCELERATION = FALSE."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտագործվում է լռելյայն արժեքը՝ 8",
+          "ru": "Используется значение по умолчанию, 8",
+          "en": "The default value of 8 is used"
+        },
+        "why": {
+          "hy": "8-ն օգտագործվում է, միայն եթե ոչինչ չես դրել։",
+          "ru": "8 используется, только если ничего не задано.",
+          "en": "8 is used only if nothing is set."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արագացումն անվճար է",
+          "ru": "Ускорение бесплатное",
+          "en": "Acceleration is free of charge"
+        },
+        "why": {
+          "hy": "Այն միշտ վճարվում է վայրկյաններով։",
+          "ru": "Оно всегда оплачивается посекундно.",
+          "en": "It’s always paid for by the second."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-25",
+    "ref": "4.2.2#choose",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-acceleration-service",
+    "text": {
+      "hy": "Սրանցից ո՞րն են միացնում warehouse-ի, ոչ թե աղյուսակի համար։",
+      "ru": "Что из этого включают для warehouse, а не для таблицы?",
+      "en": "Which of these is turned on for a warehouse and not for a table?"
+    },
+    "options": [
+      {
+        "text": "Search Optimization",
+        "why": {
+          "hy": "Այն միացնում են ALTER TABLE-ով։",
+          "ru": "Её включают через ALTER TABLE.",
+          "en": "It’s turned on with ALTER TABLE."
+        }
+      },
+      {
+        "text": "Query Acceleration",
+        "correct": true,
+        "why": {
+          "hy": "ALTER WAREHOUSE … SET ENABLE_QUERY_ACCELERATION = TRUE։",
+          "ru": "ALTER WAREHOUSE … SET ENABLE_QUERY_ACCELERATION = TRUE.",
+          "en": "ALTER WAREHOUSE … SET ENABLE_QUERY_ACCELERATION = TRUE."
+        }
+      },
+      {
+        "text": "Automatic Clustering",
+        "why": {
+          "hy": "Այն սկսում է աշխատել, երբ աղյուսակը clustering key է ստանում։",
+          "ru": "Она начинает работать, когда у таблицы появляется clustering key.",
+          "en": "It begins to work when a table gets a clustering key."
+        }
+      },
+      {
+        "text": "Time Travel",
+        "why": {
+          "hy": "Դրա ժամկետը տալիս են աղյուսակին, schema-ին, database-ին կամ account-ին։",
+          "ru": "Его срок задают для таблицы, схемы, базы данных или аккаунта.",
+          "en": "Its period is set for a table, schema, database or account."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-26",
+    "ref": "4.2.2#choose",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-storage",
+    "text": {
+      "hy": "14 TB աղյուսակի գրեթե բոլոր հարցումներն ամսաթվերի միջակայք են վերցնում, բայց ամսաթվերը խառնված են partition-ներում։ Ո՞ր գործիքն է հարմար։",
+      "ru": "Почти все запросы к таблице на 14 TB берут диапазон дат, но даты перемешаны по партициям. Какой инструмент подходит?",
+      "en": "Nearly all queries on a 14 TB table take a range of dates, but the dates are mixed across the partitions. Which tool fits?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Search Optimization ամսաթվի սյունակի համար",
+          "ru": "Search Optimization для столбца с датой",
+          "en": "Search Optimization on the date column"
+        },
+        "why": {
+          "hy": "Այն մի քանի տողի համար է, իսկ միջակայքը շատ տող է վերադարձնում։",
+          "ru": "Она для нескольких строк, а диапазон возвращает много.",
+          "en": "It’s meant for a few rows, and a range returns many."
+        }
+      },
+      {
+        "text": {
+          "hy": "Multi-cluster warehouse՝ ավելի շատ կլաստերով",
+          "ru": "Multi-cluster warehouse с большим числом кластеров",
+          "en": "A multi-cluster warehouse with more clusters"
+        },
+        "why": {
+          "hy": "Կլաստերներն օգնում են հերթի դեպքում, ոչ թե ավելորդ ընթերցման։",
+          "ru": "Кластеры помогают от очереди, а не от лишнего чтения.",
+          "en": "Clusters help with a queue, not with reading too much."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clustering key ըստ ամսաթվի",
+          "ru": "Clustering key по дате",
+          "en": "A clustering key by date"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարևան ամսաթվերն իրար մոտ կպահվեն, և ամեն միջակայք քիչ partition կկարդա։",
+          "ru": "Соседние даты будут лежать рядом, и каждый диапазон прочитает меньше партиций.",
+          "en": "Neighbouring dates will be stored together, and each range will read fewer partitions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ժամանակավոր աղյուսակ ամեն հարցման համար",
+          "ru": "Временная таблица для каждого запроса",
+          "en": "A temporary table for each query"
+        },
+        "why": {
+          "hy": "Այն ստեղծելու համար նույն լրիվ ընթերցումն է պետք։",
+          "ru": "Чтобы её создать, нужно то же полное чтение.",
+          "en": "Creating it requires the same full read."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-27",
+    "ref": "4.2.2#choose",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-storage",
+    "text": {
+      "hy": "Հավելվածը ցույց է տալիս ըստ տարածաշրջանի գումարը՝ երկու աղյուսակի join-ից։ Հաշվարկը ծանր է և կրկնվում է ամեն րոպե, հինգ րոպե ուշացումն ընդունելի է։ Ի՞նչ կընտրես։",
+      "ru": "Приложение показывает сумму по регионам из join двух таблиц. Вычисление тяжёлое и повторяется каждую минуту, отставание в пять минут допустимо. Что выбрать?",
+      "en": "An application shows the total by region from a join of two tables. The calculation is heavy and is repeated every minute, and a lag of five minutes is acceptable. What will you choose?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Materialized view",
+          "ru": "Materialized view",
+          "en": "Materialized view"
+        },
+        "why": {
+          "hy": "Դրա մեջ join լինել չի կարող։",
+          "ru": "В ней не может быть join.",
+          "en": "It can’t contain a join."
+        }
+      },
+      {
+        "text": {
+          "hy": "Search Optimization երկու աղյուսակի համար",
+          "ru": "Search Optimization для обеих таблиц",
+          "en": "Search Optimization for both tables"
+        },
+        "why": {
+          "hy": "Այն մի քանի տող է փնտրում և գումարներ չի պահում։",
+          "ru": "Она ищет несколько строк и сумм не хранит.",
+          "en": "It looks for a few rows and doesn’t store totals."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սովորական view՝ նույն հարցումով",
+          "ru": "Обычная view с тем же запросом",
+          "en": "An ordinary view with the same query"
+        },
+        "why": {
+          "hy": "Join-ն ամեն անգամ կկատարվեր։",
+          "ru": "Join выполнялся бы каждый раз.",
+          "en": "The join would run every time."
+        }
+      },
+      {
+        "text": {
+          "hy": "Dynamic table",
+          "ru": "Dynamic table",
+          "en": "Dynamic table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն պահում է join-ի արդյունքը և թարմացնում target lag-ի սահմաններում։",
+          "ru": "Она хранит результат join и обновляет его в пределах target lag.",
+          "en": "It stores the result of a join and refreshes it within the target lag."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-28",
+    "ref": "4.2.2#choose",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-optima",
+    "text": {
+      "hy": "Gen2 warehouse-ում պատվերի համարով կրկնվող որոնումն արագացել է, թեև ոչ ոք ոչինչ չի միացրել։ Ի՞նչը կարող էր դա անել։",
+      "ru": "На warehouse Gen2 повторяющийся поиск по номеру заказа ускорился, хотя никто ничего не включал. Что могло это сделать?",
+      "en": "On a Gen2 warehouse repeated searches by order number became faster, although nobody turned anything on. What could have done this?"
+    },
+    "options": [
+      {
+        "text": "Snowflake Optima",
+        "correct": true,
+        "why": {
+          "hy": "Այն թաքնված ինդեքսներ է ստեղծում կրկնվող որոնումների համար՝ առանց հավելավճարի, բայց նաև առանց երաշխիքի։",
+          "ru": "Она создаёт скрытые индексы для повторяющихся поисков: без доплаты, но и без гарантии.",
+          "en": "It creates hidden indexes for repeated searches, at no extra charge and without a guarantee."
+        }
+      },
+      {
+        "text": "Resource monitor",
+        "why": {
+          "hy": "Այն credit-ներին է հետևում։",
+          "ru": "Он следит за credits.",
+          "en": "It watches credits."
+        }
+      },
+      {
+        "text": "Materialized view",
+        "why": {
+          "hy": "Այն ինչ-որ մեկը պետք է ստեղծած լիներ։",
+          "ru": "Её кто-то должен был бы создать.",
+          "en": "Someone would have had to create it."
+        }
+      },
+      {
+        "text": "Automatic Clustering",
+        "why": {
+          "hy": "Այն աշխատում է միայն, եթե key կամ CLUSTER BY AUTO է տրված։",
+          "ru": "Она работает, только если задан ключ или CLUSTER BY AUTO.",
+          "en": "It works only after a key or CLUSTER BY AUTO is set."
+        }
+      }
+    ]
+  }
+]

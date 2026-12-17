@@ -58,6 +58,8 @@
   body {
     @apply bg-bg text-ink font-sans antialiased;
     line-height: 1.6;
+    /* Long Snowflake names, such as SYSTEM$ESTIMATE_QUERY_ACCELERATION, don't fit on a phone. */
+    overflow-wrap: break-word;
   }
   h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
   p { text-wrap: pretty; }

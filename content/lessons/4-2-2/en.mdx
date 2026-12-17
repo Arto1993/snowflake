@@ -1,0 +1,177 @@
+<Goals>
+- recognize queries that Search Optimization makes faster, and turn it on for the right columns
+- understand what Query Acceleration does and what the scale factor limits
+- estimate the benefit and the cost in advance
+- choose one of the optimization tools by the symptom
+</Goals>
+
+<Section id="search" title="Search Optimization: a needle in a haystack">
+
+A query looks for one order among billions. Min and max values don't help: almost every micro-partition could contain that number. The **Search Optimization Service** keeps an additional structure, the **search access path**. It records in which partitions each value may be, and the rest are skipped.
+
+| It helps | It doesn't help |
+|---|---|
+| `=` and `IN` that find a few rows | A query that returns a large part of the table |
+| `LIKE '%text%'`, regular expressions | A query that already takes less than a second |
+| `SEARCH` in text, fields in `VARIANT` | Columns with few different values |
+| Geography: points and areas | `FLOAT` and `GEOMETRY` columns |
+
+A suitable column has about 100,000 different values or more, for example an email or an order number. You can quickly count them with `APPROX_COUNT_DISTINCT`.
+
+It works on standard, transient, dynamic and Iceberg tables. It doesn't work on external, hybrid and temporary ones.
+
+</Section>
+
+<Section id="enable" title="Turn it on for columns">
+
+It's turned on for a **table**, not for a warehouse. Choose the columns and the kind of search:
+
+```sql
+ALTER TABLE shop.sales.orders
+  ADD SEARCH OPTIMIZATION
+  ON EQUALITY(order_no, email), SUBSTRING(comment);
+
+DESCRIBE SEARCH OPTIMIZATION ON shop.sales.orders;
+```
+
+Without `ON` it covers equality searches in all suitable columns. That's simpler but more expensive.
+
+You need `OWNERSHIP` of the table and `ADD SEARCH OPTIMIZATION` on the schema. Those who only read need nothing besides `SELECT`, and they don't have to change their queries.
+
+Queries become faster only when the structure is **completely built**. This is shown by the `search_optimization_progress` column of `SHOW TABLES`.
+
+You pay for two things:
+
+- **Storage.** The structure is usually about a quarter of the table.
+- **Serverless credits.** For building it and for updating it after each change.
+
+Estimate the cost in advance:
+
+```sql
+SELECT SYSTEM$ESTIMATE_SEARCH_OPTIMIZATION_COSTS(
+  'shop.sales.orders', 'EQUALITY(order_no)');
+```
+
+</Section>
+
+<Section id="accelerate" title="Query Acceleration: help with large scans">
+
+Sometimes one unusually large query appears among ordinary ones and takes the whole warehouse. Enlarging the warehouse for it is expensive. The **Query Acceleration Service** gives a part of the work of such a query to additional servers of Snowflake, which do it in parallel.
+
+It suits:
+
+- large scans with a filter or aggregation that leaves few rows
+- `INSERT` and `COPY` with many new rows
+
+It's turned on for a **warehouse**:
+
+```sql
+ALTER WAREHOUSE bi_wh SET
+  ENABLE_QUERY_ACCELERATION = TRUE
+  QUERY_ACCELERATION_MAX_SCALE_FACTOR = 5;
+```
+
+New Gen2 and multi-cluster warehouses already have it turned on. Lesson 1.4.3 covers that.
+
+Snowflake itself decides which queries to accelerate. Frequent reasons for refusing:
+
+- too few partitions to read
+- the filter leaves too many rows, or `GROUP BY` gives too many groups
+- `RANDOM` or `SEQ` functions in the query
+
+You can look for candidates in two ways:
+
+```sql
+-- One finished query
+SELECT SYSTEM$ESTIMATE_QUERY_ACCELERATION(
+  '8cd54bf0-1651-5b1c-ac9c-6a9582ebd20f');
+
+-- The queries that could gain the most
+SELECT query_id, warehouse_name,
+       eligible_query_acceleration_time
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_ACCELERATION_ELIGIBLE
+ORDER BY eligible_query_acceleration_time DESC
+LIMIT 10;
+```
+
+</Section>
+
+<Section id="scale" title="Scale factor: the upper limit">
+
+The **scale factor** says how many times the size of the warehouse may be borrowed. It's a limit, not a fixed amount: you pay by the second, and only for what was used.
+
+<ScaleFactor />
+
+- The default is 8.
+- `0` doesn't mean "off". It means **no limit**.
+- The limit applies to the whole warehouse, however many queries are accelerated at once.
+- These credits are billed separately from the warehouse.
+
+</Section>
+
+<Section id="choose" title="Choose a tool">
+
+We now have all the tools of this domain. Begin with the symptom:
+
+<OptimizationTree />
+
+| Tool | Turned on for | Best for |
+|---|---|---|
+| Clustering key | Table | Ranges, many queries by the same columns |
+| Search Optimization | Table | A few rows by an exact value |
+| Materialized view | Separate object | One repeated heavy calculation |
+| Query Acceleration | Warehouse | Rare, unusually large scans |
+
+All of them except the clustering key need Enterprise or higher.
+
+They can be combined. For example, a table is clustered by date, and Search Optimization is on for the order number. But each change of the table then updates both.
+
+On Gen2 and adaptive warehouses there is also **Snowflake Optima**. It watches repeated queries and creates hidden indexes by itself, at no extra charge. It does this when it can, without a guarantee. If you need a constant speed, turn on Search Optimization yourself.
+
+<Scenarios
+  title="Which tool?"
+  options={{ key: 'Clustering key', search: 'Search Optimization', mv: 'Materialized view', qas: 'Query Acceleration', size: 'Other: size, clusters' }}
+  items={[
+    { text: 'Support finds a customer by email in a 6 TB table. Each search takes 20 seconds.', answer: 'search', why: 'One row by an exact value in a column with many different values.' },
+    { text: 'An analyst sometimes scans the whole year with a narrow filter. The other queries on the warehouse are small.', answer: 'qas', why: 'It helps with the rare large query, and the warehouse stays small.' },
+    { text: 'Almost all reports take a range of dates, and the dates in the table are mixed.', answer: 'key', why: 'Range filters by one column that all the queries share.' },
+    { text: 'Every page of an application shows the same total from one table.', answer: 'mv', why: 'The total is calculated in advance.' },
+    { text: 'Security looks for a fragment of text in logs with LIKE \'%token%\'.', answer: 'search', why: 'SUBSTRING search helps where ordinary pruning can’t.' },
+    { text: 'A large sort writes 400 GB to remote storage.', answer: 'size', why: 'The query lacks memory. Take a larger warehouse or split the work.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Search Optimization is turned on for a table, Query Acceleration for a warehouse.
+- A scale factor of 0 removes the limit. It doesn't turn the service off.
+- Search Optimization is for a few rows. For ranges, clustering is better.
+- Both services need Enterprise, but a clustering key doesn't.
+- Query Acceleration doesn't cure a queue of small queries.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="After Search Optimization is turned on, users don't have to change their queries.">
+Snowflake uses it by itself if it helps. SELECT on the table is enough.
+</Check>
+
+<Check answer={false} statement="With a scale factor of 8, each accelerated query costs 8 times more.">
+It's the maximum that can be borrowed. You pay for what was really used.
+</Check>
+
+<Check answer={false} statement="Search Optimization is useful on a column with the values 'yes' and 'no'.">
+Each value is in almost every partition, so there is nothing to skip. The column needs many different values.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Search Optimization Service](https://docs.snowflake.com/en/user-guide/search-optimization-service)
+- [Queries that benefit from search optimization](https://docs.snowflake.com/en/user-guide/search-optimization/queries-that-benefit)
+- [Enabling search optimization](https://docs.snowflake.com/en/user-guide/search-optimization/enabling)
+- [Search optimization costs](https://docs.snowflake.com/en/user-guide/search-optimization/cost-estimation)
+- [Query Acceleration Service](https://docs.snowflake.com/en/user-guide/query-acceleration-service)
+- [Snowflake Optima](https://docs.snowflake.com/en/user-guide/snowflake-optima)
+</Docs>

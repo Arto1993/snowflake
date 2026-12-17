@@ -1,0 +1,177 @@
+<Goals>
+- ճանաչել հարցումները, որոնք արագացնում է Search Optimization-ը, և միացնել այն ճիշտ սյունակների համար
+- հասկանալ, թե ինչ է անում Query Acceleration-ը և ինչ է սահմանափակում scale factor-ը
+- օգուտն ու գինը գնահատել նախապես
+- ըստ նշանի ընտրել օպտիմալացման գործիքներից մեկը
+</Goals>
+
+<Section id="search" title="Search Optimization. ասեղ խոտի դեզում">
+
+Հարցումը փնտրում է մեկ պատվեր միլիարդների մեջ։ Min-ն ու max-ը չեն օգնում. այդ համարը կարող էր լինել գրեթե ցանկացած micro-partition-ում։ **Search Optimization Service**-ը պահում է լրացուցիչ կառուցվածք՝ **search access path**։ Այնտեղ գրված է, թե ամեն արժեքը որ partition-ներում կարող է լինել, իսկ մնացածը բաց են թողնվում։
+
+| Օգնում է | Չի օգնում |
+|---|---|
+| `=` և `IN`, որոնք մի քանի տող են գտնում | Հարցմանը, որը վերադարձնում է աղյուսակի մեծ մասը |
+| `LIKE '%text%'`, regular expression | Հարցմանը, որն առանց դրա էլ մեկ վայրկյանից քիչ է տևում |
+| `SEARCH` տեքստում, դաշտեր `VARIANT`-ում | Սյունակներին, որտեղ տարբեր արժեքները քիչ են |
+| Աշխարհագրություն՝ կետեր և տարածքներ | `FLOAT` և `GEOMETRY` սյունակներին |
+
+Հարմար սյունակում մոտ 100 000 կամ ավելի տարբեր արժեք կա, օրինակ՝ email կամ պատվերի համար։ Դրանք արագ կհաշվես `APPROX_COUNT_DISTINCT`-ով։
+
+Աշխատում է սովորական, transient, dynamic և Iceberg table-ների համար։ Չի աշխատում external, hybrid և temporary table-ների համար։
+
+</Section>
+
+<Section id="enable" title="Միացրու սյունակների համար">
+
+Այն միացնում են **աղյուսակի**, ոչ թե warehouse-ի համար։ Ընտրիր սյունակներն ու որոնման տեսակը.
+
+```sql
+ALTER TABLE shop.sales.orders
+  ADD SEARCH OPTIMIZATION
+  ON EQUALITY(order_no, email), SUBSTRING(comment);
+
+DESCRIBE SEARCH OPTIMIZATION ON shop.sales.orders;
+```
+
+Առանց `ON`-ի այն կընդգրկի հավասարությամբ որոնումը բոլոր հարմար սյունակներում։ Դա ավելի հեշտ է, բայց ավելի թանկ։
+
+Պետք են աղյուսակի `OWNERSHIP` և schema-ի `ADD SEARCH OPTIMIZATION` իրավունքները։ Ով միայն կարդում է, նրան `SELECT`-ը բավական է, և իր հարցումները փոխել պետք չէ։
+
+Հարցումները կարագանան միայն այն ժամանակ, երբ կառուցվածքը **լրիվ** պատրաստ լինի։ Դա ցույց է տալիս `SHOW TABLES`-ի `search_optimization_progress` սյունակը։
+
+Վճարում ես երկու բանի համար՝
+
+- **Պահպանում։** Կառուցվածքը սովորաբար աղյուսակի մոտ մեկ քառորդն է։
+- **Serverless credit-ներ։** Կառուցելու և ամեն փոփոխությունից հետո թարմացնելու համար։
+
+Գինը գնահատիր նախապես.
+
+```sql
+SELECT SYSTEM$ESTIMATE_SEARCH_OPTIMIZATION_COSTS(
+  'shop.sales.orders', 'EQUALITY(order_no)');
+```
+
+</Section>
+
+<Section id="accelerate" title="Query Acceleration. օգնություն մեծ ընթերցմանը">
+
+Երբեմն սովորական հարցումների մեջ մեկ անսովոր մեծն է հայտնվում և զբաղեցնում ամբողջ warehouse-ը։ Դրա պատճառով warehouse-ը մեծացնելը թանկ է։ **Query Acceleration Service**-ն այդպիսի հարցման աշխատանքի մի մասը տալիս է Snowflake-ի լրացուցիչ սերվերներին, և նրանք այն կատարում են զուգահեռ։
+
+Հարմար է՝
+
+- մեծ ընթերցումների համար, որոնց զտիչից կամ խմբավորումից հետո քիչ տող է մնում
+- `INSERT`-ի և `COPY`-ի համար, երբ նոր տողերը շատ են
+
+Այն միացնում են **warehouse-ի** համար.
+
+```sql
+ALTER WAREHOUSE bi_wh SET
+  ENABLE_QUERY_ACCELERATION = TRUE
+  QUERY_ACCELERATION_MAX_SCALE_FACTOR = 5;
+```
+
+Նոր Gen2 և multi-cluster warehouse-ներում այն արդեն միացված է։ Դրա մասին է 1.4.3 դասը։
+
+Թե որ հարցումներն արագացնել, Snowflake-ն ինքն է որոշում։ Մերժման հաճախակի պատճառներ՝
+
+- պետք է կարդալ չափից քիչ partition
+- զտիչը չափից շատ տող է թողնում, կամ `GROUP BY`-ը չափից շատ խումբ է տալիս
+- հարցման մեջ `RANDOM` կամ `SEQ` ֆունկցիա կա
+
+Թեկնածուներ կարող ես փնտրել երկու ձևով.
+
+```sql
+-- One finished query
+SELECT SYSTEM$ESTIMATE_QUERY_ACCELERATION(
+  '8cd54bf0-1651-5b1c-ac9c-6a9582ebd20f');
+
+-- The queries that could gain the most
+SELECT query_id, warehouse_name,
+       eligible_query_acceleration_time
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_ACCELERATION_ELIGIBLE
+ORDER BY eligible_query_acceleration_time DESC
+LIMIT 10;
+```
+
+</Section>
+
+<Section id="scale" title="Scale factor. վերին սահմանը">
+
+**Scale factor**-ն ասում է, թե warehouse-ի չափից քանի անգամ ավելի ռեսուրս կարող է վերցվել։ Սա սահման է, ոչ թե հաստատուն քանակ. վճարում ես վայրկյաններով և միայն օգտագործածի համար։
+
+<ScaleFactor />
+
+- Լռելյայն 8 է։
+- `0`-ն նշանակում է ոչ թե «անջատված», այլ **անսահման**։
+- Սահմանը ամբողջ warehouse-ի համար է, քանի հարցում էլ միաժամանակ արագանա։
+- Այս credit-ները հաշվվում են warehouse-ից առանձին։
+
+</Section>
+
+<Section id="choose" title="Ընտրիր գործիքը">
+
+Հիմա ունենք այս դոմենի բոլոր գործիքները։ Սկսիր նշանից.
+
+<OptimizationTree />
+
+| Գործիք | Ինչի համար են միացնում | Երբ է լավագույնը |
+|---|---|---|
+| Clustering key | Աղյուսակ | Միջակայքեր, նույն սյունակներով շատ հարցումներ |
+| Search Optimization | Աղյուսակ | Մի քանի տող՝ ճշգրիտ արժեքով |
+| Materialized view | Առանձին օբյեկտ է | Մեկ ծանր, կրկնվող հաշվարկ |
+| Query Acceleration | Warehouse | Հազվադեպ, անսովոր մեծ ընթերցում |
+
+Բացի clustering key-ից, բոլորին Enterprise կամ ավելի բարձր է պետք։
+
+Կարող ես համատեղել դրանք։ Օրինակ՝ աղյուսակն ունի key ըստ ամսաթվի, իսկ պատվերի համարի համար միացված է Search Optimization։ Բայց այդ դեպքում աղյուսակի ամեն փոփոխություն երկուսն էլ թարմացնում է։
+
+Gen2 և adaptive warehouse-ներում կա նաև **Snowflake Optima**։ Այն հետևում է կրկնվող հարցումներին և ինքն է թաքնված ինդեքսներ ստեղծում՝ առանց լրացուցիչ վճարի։ Անում է ըստ հնարավորության, առանց երաշխիքի։ Եթե կայուն արագություն է պետք, Search Optimization-ն ինքդ միացրու։
+
+<Scenarios
+  title="Ո՞ր գործիքը"
+  options={{ key: 'Clustering key', search: 'Search Optimization', mv: 'Materialized view', qas: 'Query Acceleration', size: 'Այլ՝ չափ, կլաստեր' }}
+  items={[
+    { text: 'Աջակցության թիմը հաճախորդին email-ով է փնտրում 6 TB աղյուսակում։ Ամեն որոնում 20 վայրկյան է տևում։', answer: 'search', why: 'Մեկ տող՝ ճշգրիտ արժեքով, շատ տարբեր արժեքներ ունեցող սյունակում։' },
+    { text: 'Վերլուծաբանը երբեմն նեղ զտիչով ամբողջ տարին է կարդում։ Այս warehouse-ի մյուս հարցումները փոքր են։', answer: 'qas', why: 'Օգնում է հազվադեպ մեծ հարցմանը, իսկ warehouse-ը մնում է փոքր։' },
+    { text: 'Գրեթե բոլոր հաշվետվությունները ամսաթվերի միջակայք են վերցնում, իսկ աղյուսակում ամսաթվերը խառն են։', answer: 'key', why: 'Միջակայքով զտիչներ մեկ սյունակով, որը բոլոր հարցումների համար նույնն է։' },
+    { text: 'Հավելվածի ամեն էջ ցույց է տալիս նույն գումարը մեկ աղյուսակից։', answer: 'mv', why: 'Գումարը նախապես հաշված կլինի։' },
+    { text: 'Անվտանգության թիմը log-երում տեքստի հատված է փնտրում LIKE \'%token%\'-ով։', answer: 'search', why: 'SUBSTRING որոնումն օգնում է այնտեղ, որտեղ սովորական pruning-ն անզոր է։' },
+    { text: 'Մեծ դասավորումը 400 GB է գրում հեռավոր պահոց։', answer: 'size', why: 'Հարցմանը հիշողություն է պակասում։ Վերցրու ավելի մեծ warehouse կամ բաժանիր աշխատանքը։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Search Optimization-ը միացնում են աղյուսակի, Query Acceleration-ը՝ warehouse-ի համար։
+- 0 scale factor-ը հանում է սահմանը, ոչ թե անջատում ծառայությունը։
+- Search Optimization-ը մի քանի տողի համար է։ Միջակայքերի համար ավելի լավ է clustering key-ը։
+- Երկու ծառայությանն էլ Enterprise է պետք, clustering key-ին՝ ոչ։
+- Query Acceleration-ը չի լուծում փոքր հարցումների հերթը։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Search Optimization-ը միացնելուց հետո օգտատերերն իրենց հարցումները փոխելու կարիք չունեն։">
+Snowflake-ն ինքն է այն օգտագործում, եթե օգնում է։ Աղյուսակի SELECT-ը բավական է։
+</Check>
+
+<Check answer={false} statement="8 scale factor-ի դեպքում ամեն արագացված հարցում 8 անգամ թանկ է։">
+Դա առավելագույնն է, որ կարող է վերցվել։ Վճարում ես իրոք օգտագործածի համար։
+</Check>
+
+<Check answer={false} statement="Search Optimization-ն օգտակար է «այո» և «ոչ» արժեքներով սյունակի համար։">
+Ամեն արժեքը կա գրեթե ամեն partition-ում, և բաց թողնելու բան չկա։ Պետք է սյունակ, որտեղ շատ տարբեր արժեքներ կան։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Search Optimization Service](https://docs.snowflake.com/en/user-guide/search-optimization-service)
+- [Որ հարցումներին է օգնում search optimization-ը](https://docs.snowflake.com/en/user-guide/search-optimization/queries-that-benefit)
+- [Search optimization-ի միացում](https://docs.snowflake.com/en/user-guide/search-optimization/enabling)
+- [Search optimization-ի գինը](https://docs.snowflake.com/en/user-guide/search-optimization/cost-estimation)
+- [Query Acceleration Service](https://docs.snowflake.com/en/user-guide/query-acceleration-service)
+- [Snowflake Optima](https://docs.snowflake.com/en/user-guide/snowflake-optima)
+</Docs>

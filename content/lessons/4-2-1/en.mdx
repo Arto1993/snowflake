@@ -1,0 +1,159 @@
+<Goals>
+- measure before and after, so that you know whether an optimization paid off
+- choose a clustering key for all the queries on a table, not for one
+- use a materialized view where one key isn't enough
+- know what keeps costing money after the first day
+</Goals>
+
+<Section id="measure" title="Measure first">
+
+Lesson 1.5.1 covered how micro-partitions and clustering keys work, and lesson 1.5.3 covered what a materialized view can contain. Here we decide **when they are worth it**.
+
+Both store data in a different way so that a query reads less. Both cost credits before they bring any benefit, and they keep costing credits afterwards. So begin with three steps:
+
+1. Choose a few important queries and write down their time, partitions read and credits.
+2. Make one change on one or two tables.
+3. Run the same queries and compare. Add the cost of maintenance.
+
+These methods rarely help queries that already finish in a second.
+
+The state of a table is shown by this function:
+
+```sql
+SELECT SYSTEM$CLUSTERING_INFORMATION(
+  'shop.sales.orders', '(country, order_date)');
+```
+
+| Field | What it tells you |
+|---|---|
+| `total_partition_count` | The fewer pieces there are, the less there is to skip |
+| `average_depth` | The larger it is, the worse the order by these columns |
+| `average_overlaps` | How many other pieces overlap with one piece |
+| `notes` | Advice from Snowflake, for example about an unsuitable column |
+
+You can ask about columns that aren't in any key yet. This way you check a candidate before paying for it.
+
+</Section>
+
+<Section id="workload" title="A key for the whole workload">
+
+A table has **one** clustering key, and it stores the rows in one order. So look at all the queries together, not at the slowest one.
+
+A key helps with more than `WHERE`. Joins, `GROUP BY` and `ORDER BY` by the same columns can be faster too. But if you have to choose, take the columns from filters first.
+
+Three teams read one table. The first filters by day, the second by country and day, the third looks for one customer. Try to please everyone:
+
+<ClusterLab />
+
+You'll see that:
+
+- each order is good for some queries and bad for others
+- the less the key is like the order in which data arrives, the more pieces each load rewrites
+
+That's why a table loaded by date and filtered by date usually needs no key.
+
+</Section>
+
+<Section id="second" title="A second order: materialized view">
+
+When two groups of queries need two different orders, leave the table as it is and create a materialized view with its **own** clustering key:
+
+```sql
+CREATE MATERIALIZED VIEW shop.sales.orders_by_customer
+  CLUSTER BY (customer_id)
+AS
+SELECT customer_id, order_date, amount
+FROM shop.sales.orders;
+```
+
+The queries don't have to be rewritten. The optimizer sees that the view has everything it needs and reads it instead of the table. In Query Profile you'll see the name of the view.
+
+It may also decide not to use it. If the table itself is well clustered by the filter, reading the table can be just as fast.
+
+A materialized view is useful in two more cases:
+
+- **A ready calculation.** The query is heavy, its result is small, and it's read often.
+- **External tables.** The data is stored in Snowflake, and the files don't have to be read each time.
+
+If both the table and the view could be clustered, begin with the **view**. If almost all queries go through it, a key on the table only adds cost.
+
+</Section>
+
+<Section id="cost" title="What you pay for">
+
+| | Clustering key | Materialized view |
+|---|---|---|
+| Edition | Any | Enterprise |
+| Extra storage | Old pieces in Time Travel and Fail-safe | The whole result |
+| Credits | At the start and after changes | At the start and after changes |
+| Estimate in advance | There is a function | No tool for it |
+| Whose compute | Serverless | Serverless |
+
+The cost of a key is estimated by this function. Treat the answer as a rough guide: the real cost may be twice as high, and sometimes more.
+
+```sql
+SELECT SYSTEM$ESTIMATE_AUTOMATIC_CLUSTERING_COSTS(
+  'shop.sales.orders', '(country, order_date)');
+```
+
+What has already been spent is in `AUTOMATIC_CLUSTERING_HISTORY` and `MATERIALIZED_VIEW_REFRESH_HISTORY`. A resource monitor doesn't stop these costs, because they don't come from your warehouses.
+
+**Costs add up.** When Automatic Clustering rewrites the pieces of a table, its materialized views have to be updated too, even though the rows are the same. So a key on a table with several views costs more than the key alone.
+
+To save money:
+
+- load in large, rare batches instead of small, frequent ones
+- create the clustered view **after** the first large load
+- keep only the necessary rows and columns in the view
+
+Suspending maintenance saves little. The work piles up and will have to be done later, and a suspended materialized view can't be queried.
+
+</Section>
+
+<Section id="decide" title="Decide">
+
+<Scenarios
+  title="What will you do?"
+  options={{ key: 'Clustering key', mv: 'Materialized view', drop: 'Remove the key', nothing: 'Nothing' }}
+  items={[
+    { text: 'A 12 TB table is clustered by date, and most queries need that. One important dashboard filters by shop.', answer: 'mv', why: 'A second key isn’t possible. A view clustered by shop gives a second order.' },
+    { text: 'A 9 TB table is loaded from many sources with mixed dates. Nearly all queries take one week.', answer: 'key', why: 'One order by date helps almost all the queries.' },
+    { text: 'All the reports read two materialized views. Nobody queries the clustered table directly.', answer: 'drop', why: 'The key on the table only adds cost, for the table and for the views.' },
+    { text: 'The same heavy total by region is calculated from one table every minute. The table changes at night.', answer: 'mv', why: 'The result is calculated once and read many times.' },
+    { text: 'A query runs for 0.6 seconds, and the team wants to add a key.', answer: 'nothing', why: 'Such queries hardly get faster, but the key will cost credits.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- A table can have only one clustering key. A second order needs a materialized view.
+- A clustering key is available in every edition, a materialized view from Enterprise.
+- A materialized view is used even by queries that don't name it.
+- Reclustering a table also updates its materialized views.
+- A resource monitor doesn't limit Automatic Clustering or the updating of views.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="A materialized view can have a different clustering key from its table.">
+This is how the same data gets two orders.
+</Check>
+
+<Check answer={false} statement="SYSTEM$CLUSTERING_INFORMATION works only with the columns of the existing key.">
+You can give it any columns. This is how you compare candidates.
+</Check>
+
+<Check answer={false} statement="If you suspend the updating of a materialized view, queries on it return old data.">
+A suspended materialized view can't be queried until you resume it.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Optimizing storage for performance](https://docs.snowflake.com/en/user-guide/performance-query-storage)
+- [Clustering keys and clustered tables](https://docs.snowflake.com/en/user-guide/tables-clustering-keys)
+- [Materialized views](https://docs.snowflake.com/en/user-guide/views-materialized)
+- [SYSTEM$CLUSTERING_INFORMATION](https://docs.snowflake.com/en/sql-reference/functions/system_clustering_information)
+- [Estimating the cost of clustering](https://docs.snowflake.com/en/sql-reference/functions/system_estimate_automatic_clustering_costs)
+</Docs>

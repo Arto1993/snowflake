@@ -1,0 +1,177 @@
+<Goals>
+- узнавать запросы, которые ускоряет Search Optimization, и включать её для нужных столбцов
+- понимать, что делает Query Acceleration и что ограничивает scale factor
+- заранее оценивать пользу и стоимость
+- по симптому выбирать один из инструментов оптимизации
+</Goals>
+
+<Section id="search" title="Search Optimization: иголка в стоге сена">
+
+Запрос ищет один заказ среди миллиардов. Min и max не помогают: этот номер мог бы оказаться почти в любой micro-partition. **Search Optimization Service** хранит дополнительную структуру — **search access path**. В ней записано, в каких партициях может быть каждое значение, а остальные пропускаются.
+
+| Помогает | Не помогает |
+|---|---|
+| `=` и `IN`, которые находят несколько строк | Запросу, который возвращает большую часть таблицы |
+| `LIKE '%text%'`, регулярные выражения | Запросу, который и так идёт меньше секунды |
+| `SEARCH` в тексте, поля в `VARIANT` | Столбцам, где мало разных значений |
+| География: точки и области | Столбцам `FLOAT` и `GEOMETRY` |
+
+В подходящем столбце примерно 100 000 разных значений или больше: например, email или номер заказа. Быстро посчитать их можно через `APPROX_COUNT_DISTINCT`.
+
+Работает для обычных, transient, dynamic и Iceberg tables. Не работает для external, hybrid и temporary.
+
+</Section>
+
+<Section id="enable" title="Включите для столбцов">
+
+Её включают для **таблицы**, а не для warehouse. Выберите столбцы и вид поиска:
+
+```sql
+ALTER TABLE shop.sales.orders
+  ADD SEARCH OPTIMIZATION
+  ON EQUALITY(order_no, email), SUBSTRING(comment);
+
+DESCRIBE SEARCH OPTIMIZATION ON shop.sales.orders;
+```
+
+Без `ON` она охватит поиск по равенству во всех подходящих столбцах. Это проще, но дороже.
+
+Нужны `OWNERSHIP` на таблицу и `ADD SEARCH OPTIMIZATION` на схему. Тем, кто только читает, хватит `SELECT`, и менять свои запросы им не нужно.
+
+Запросы ускорятся, только когда структура будет построена **полностью**. Это показывает столбец `search_optimization_progress` в `SHOW TABLES`.
+
+Платите вы за две вещи:
+
+- **Хранение.** Структура обычно занимает около четверти таблицы.
+- **Serverless credits.** За построение и за обновление после каждого изменения.
+
+Оцените стоимость заранее:
+
+```sql
+SELECT SYSTEM$ESTIMATE_SEARCH_OPTIMIZATION_COSTS(
+  'shop.sales.orders', 'EQUALITY(order_no)');
+```
+
+</Section>
+
+<Section id="accelerate" title="Query Acceleration: помощь с большим чтением">
+
+Иногда среди обычных запросов появляется один необычно большой и занимает весь warehouse. Увеличивать ради него warehouse дорого. **Query Acceleration Service** отдаёт часть работы такого запроса дополнительным серверам Snowflake, и они выполняют её параллельно.
+
+Подходит для:
+
+- больших чтений с фильтром или агрегацией, после которых остаётся мало строк
+- `INSERT` и `COPY` с большим числом новых строк
+
+Включают её для **warehouse**:
+
+```sql
+ALTER WAREHOUSE bi_wh SET
+  ENABLE_QUERY_ACCELERATION = TRUE
+  QUERY_ACCELERATION_MAX_SCALE_FACTOR = 5;
+```
+
+У новых Gen2 и multi-cluster warehouses она уже включена. Об этом урок 1.4.3.
+
+Какие запросы ускорять, Snowflake решает сам. Частые причины отказа:
+
+- читать нужно слишком мало партиций
+- фильтр оставляет слишком много строк, или `GROUP BY` даёт слишком много групп
+- в запросе есть функции `RANDOM` или `SEQ`
+
+Кандидатов можно искать двумя способами:
+
+```sql
+-- One finished query
+SELECT SYSTEM$ESTIMATE_QUERY_ACCELERATION(
+  '8cd54bf0-1651-5b1c-ac9c-6a9582ebd20f');
+
+-- The queries that could gain the most
+SELECT query_id, warehouse_name,
+       eligible_query_acceleration_time
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_ACCELERATION_ELIGIBLE
+ORDER BY eligible_query_acceleration_time DESC
+LIMIT 10;
+```
+
+</Section>
+
+<Section id="scale" title="Scale factor: верхняя граница">
+
+**Scale factor** говорит, во сколько раз больше размера warehouse можно занять ресурсов. Это граница, а не постоянный объём: вы платите посекундно и только за использованное.
+
+<ScaleFactor />
+
+- По умолчанию 8.
+- `0` означает не «выключено», а **без лимита**.
+- Граница относится ко всему warehouse, сколько бы запросов ни ускорялось одновременно.
+- Эти credits идут в счёт отдельно от warehouse.
+
+</Section>
+
+<Section id="choose" title="Выберите инструмент">
+
+Теперь у нас есть все инструменты этого домена. Начинайте с симптома:
+
+<OptimizationTree />
+
+| Инструмент | Включают для | Лучше всего для |
+|---|---|---|
+| Clustering key | Таблицы | Диапазонов, многих запросов по одним столбцам |
+| Search Optimization | Таблицы | Нескольких строк по точному значению |
+| Materialized view | Отдельный объект | Одного тяжёлого повторяющегося вычисления |
+| Query Acceleration | Warehouse | Редких необычно больших чтений |
+
+Всем, кроме clustering key, нужна Enterprise или выше.
+
+Их можно сочетать. Например, таблица кластеризована по дате, а для номера заказа включена Search Optimization. Но тогда каждое изменение таблицы обновляет и то, и другое.
+
+На Gen2 и adaptive warehouses есть ещё **Snowflake Optima**. Она следит за повторяющимися запросами и сама создаёт скрытые индексы без дополнительной платы. Делает она это по возможности, без гарантии. Если нужна постоянная скорость, включите Search Optimization сами.
+
+<Scenarios
+  title="Какой инструмент?"
+  options={{ key: 'Clustering key', search: 'Search Optimization', mv: 'Materialized view', qas: 'Query Acceleration', size: 'Другое: размер, кластеры' }}
+  items={[
+    { text: 'Поддержка ищет клиента по email в таблице на 6 TB. Каждый поиск занимает 20 секунд.', answer: 'search', why: 'Одна строка по точному значению в столбце, где много разных значений.' },
+    { text: 'Аналитик иногда читает целый год с узким фильтром. Остальные запросы на этом warehouse маленькие.', answer: 'qas', why: 'Она помогает редкому большому запросу, а warehouse остаётся маленьким.' },
+    { text: 'Почти все отчёты берут диапазон дат, а даты в таблице перемешаны.', answer: 'key', why: 'Фильтры с диапазоном по одному столбцу, общему для всех запросов.' },
+    { text: 'Каждая страница приложения показывает одну и ту же сумму из одной таблицы.', answer: 'mv', why: 'Сумма будет посчитана заранее.' },
+    { text: 'Служба безопасности ищет фрагмент текста в логах через LIKE \'%token%\'.', answer: 'search', why: 'Поиск SUBSTRING помогает там, где обычный pruning бессилен.' },
+    { text: 'Большая сортировка записывает 400 GB в удалённое хранилище.', answer: 'size', why: 'Запросу не хватает памяти. Возьмите больший warehouse или разделите работу.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Search Optimization включают для таблицы, Query Acceleration — для warehouse.
+- Scale factor 0 снимает границу, а не выключает сервис.
+- Search Optimization — для нескольких строк. Для диапазонов лучше кластеризация.
+- Обоим сервисам нужна Enterprise, а clustering key — нет.
+- Query Acceleration не лечит очередь из маленьких запросов.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="После включения Search Optimization пользователям не нужно менять свои запросы.">
+Snowflake использует её сам, если она помогает. Достаточно SELECT на таблицу.
+</Check>
+
+<Check answer={false} statement="При scale factor 8 каждый ускоренный запрос стоит в 8 раз дороже.">
+Это максимум, который можно занять. Вы платите за то, что использовано на самом деле.
+</Check>
+
+<Check answer={false} statement="Search Optimization полезна для столбца со значениями «да» и «нет».">
+Каждое значение есть почти в каждой партиции, и пропускать нечего. Нужен столбец, где много разных значений.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Search Optimization Service](https://docs.snowflake.com/en/user-guide/search-optimization-service)
+- [Каким запросам помогает search optimization](https://docs.snowflake.com/en/user-guide/search-optimization/queries-that-benefit)
+- [Включение search optimization](https://docs.snowflake.com/en/user-guide/search-optimization/enabling)
+- [Стоимость search optimization](https://docs.snowflake.com/en/user-guide/search-optimization/cost-estimation)
+- [Query Acceleration Service](https://docs.snowflake.com/en/user-guide/query-acceleration-service)
+- [Snowflake Optima](https://docs.snowflake.com/en/user-guide/snowflake-optima)
+</Docs>

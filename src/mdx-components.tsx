@@ -6,6 +6,7 @@ import { AppPermissions } from '@/components/interactive/AppPermissions';
 import { AuthChooser } from '@/components/interactive/AuthChooser';
 import { Check } from '@/components/interactive/Check';
 import { CloneStorage } from '@/components/interactive/CloneStorage';
+import { ClusterLab } from '@/components/interactive/ClusterLab';
 import { ClusterTimeline } from '@/components/interactive/ClusterTimeline';
 import { CortexChooser } from '@/components/interactive/CortexChooser';
 import { CreditCalculator } from '@/components/interactive/CreditCalculator';
@@ -25,6 +26,7 @@ import { LocationChecker } from '@/components/interactive/LocationChecker';
 import { MonitorSimulator } from '@/components/interactive/MonitorSimulator';
 import { NameResolver } from '@/components/interactive/NameResolver';
 import { NetworkGate } from '@/components/interactive/NetworkGate';
+import { OptimizationTree } from '@/components/interactive/OptimizationTree';
 import { ParameterPrecedence } from '@/components/interactive/ParameterPrecedence';
 import { PathFinder } from '@/components/interactive/PathFinder';
 import { ProfileDoctor } from '@/components/interactive/ProfileDoctor';
@@ -35,6 +37,7 @@ import { RetentionTimeline } from '@/components/interactive/RetentionTimeline';
 import { RightsSimulator } from '@/components/interactive/RightsSimulator';
 import { RoleLens } from '@/components/interactive/RoleLens';
 import { RoleTree } from '@/components/interactive/RoleTree';
+import { ScaleFactor } from '@/components/interactive/ScaleFactor';
 import { Scenarios } from '@/components/interactive/Scenarios';
 import { SessionRoles } from '@/components/interactive/SessionRoles';
 import { ShareSimulator } from '@/components/interactive/ShareSimulator';
@@ -150,6 +153,9 @@ const components: MDXComponents = {
   ProfileReader,
   ProfileDoctor,
   LoadAdvisor,
+  ClusterLab,
+  OptimizationTree,
+  ScaleFactor,
   // Wide tables scroll on their own instead of stretching the page.
   table: (props) => (
     <div className="my-5 overflow-x-auto">
