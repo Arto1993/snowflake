@@ -1,0 +1,163 @@
+<Goals>
+- recognize four common problems by the numbers in the profile
+- choose the right fix for each of them
+- tell a slow query from a query that is waiting
+- know when a bigger warehouse won't help
+</Goals>
+
+<Section id="map" title="Four problems, four signs">
+
+| Problem | What you see | First thing to try |
+|---|---|---|
+| Spilling | `Bytes spilled` above zero | Bigger warehouse or smaller batches |
+| Poor pruning | `Partitions scanned` is close to `Partitions total` | A better filter or order of data |
+| Exploding join | The join gives far more rows than it gets | Fix the join condition |
+| Queuing | The query waited, then ran quickly | More clusters or another warehouse |
+
+Each has its own fix. A bigger warehouse is the right answer to the first one. For the others it costs more and hides the reason at best.
+
+</Section>
+
+<Section id="spilling" title="Spilling: not enough memory">
+
+Sorting, grouping and joins keep intermediate data in memory. If there isn't enough, the warehouse writes the rest to disk. This is **spilling**, and it has two levels:
+
+```text
+memory  →  local disk  →  remote storage
+fast       slower         much slower
+```
+
+- **Local** is the disk of the warehouse itself. A little of it is often acceptable.
+- **Remote** is the cloud storage. It slows a query down a lot, so look for it first.
+
+What to do:
+
+- take a **larger size**: it has more memory and local disk
+- process data in **parts**, for example month by month
+- read less: fewer columns, a filter earlier in the query
+
+More clusters don't help. One query runs on one cluster, and its memory stays the same.
+
+```sql
+SELECT query_id, warehouse_name, warehouse_size,
+       bytes_spilled_to_remote_storage
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE bytes_spilled_to_remote_storage > 0
+  AND start_time > DATEADD('day', -7,
+                           CURRENT_TIMESTAMP())
+ORDER BY bytes_spilled_to_remote_storage DESC
+LIMIT 10;
+```
+
+If Query Acceleration is on, a small remote number is normal: the service writes a little there even if it wasn't used for the query.
+
+</Section>
+
+<Section id="pruning" title="Pruning: too much is read">
+
+Compare two numbers in `TableScan`. If 40 of 5,000 partitions were read, pruning works. If 4,980 were read, almost nothing was skipped.
+
+But first ask: **should** anything have been skipped? A report for the whole period has to read the whole table, and that's fine. Poor pruning is when the `Filter` above the scan throws away almost all the rows that were read.
+
+Usual causes:
+
+- there is no filter, or it's on a column the data isn't ordered by
+- the filter compares with a subquery, so Snowflake can't use it to skip partitions
+- `LIKE '%text'` starts with a wildcard
+
+The fix depends on the cause. Rewrite the filter (lesson 4.4.4), give the table a clustering key or use search optimization (module 4.2). A bigger warehouse will read the same unnecessary data, only faster and for more credits.
+
+</Section>
+
+<Section id="exploding" title="Exploding join: too many rows">
+
+Look at the arrows around `Join`. If 2 million and 1 million rows go in and 3 billion come out, the join multiplied them. There are two causes:
+
+- there is **no condition**: every row is paired with every row
+- the key is **repeated** on both sides
+
+After such a join everything above it is slow too: grouping and sorting process billions of rows, and spilling may appear. So treat the **lowest** problem in the tree first. The others often go away with it.
+
+```sql
+-- How many rows per key are there really?
+SELECT customer_id, COUNT(*) AS n
+FROM customers
+GROUP BY customer_id
+HAVING n > 1;
+```
+
+A related sign is `UnionAll` with an `Aggregate` right above it. This is a `UNION` that removes duplicates. If there can't be any, write `UNION ALL`, and the extra step disappears.
+
+</Section>
+
+<Section id="queuing" title="Queuing: the query is waiting">
+
+A user says: "The query takes a minute". The profile shows two seconds. The rest of the time it **waited**, and you won't find that in the steps of the profile. Look at the columns of `QUERY_HISTORY`:
+
+| Column | What the query waited for |
+|---|---|
+| `QUEUED_OVERLOAD_TIME` | The warehouse is busy with other queries |
+| `QUEUED_PROVISIONING_TIME` | The warehouse is starting or changing size |
+| `TRANSACTION_BLOCKED_TIME` | Another transaction holds a lock |
+
+Only the first one is about too much load. What to do with it:
+
+- add clusters (multi-cluster, Enterprise)
+- move some of the queries to another warehouse
+- use a larger size if the queries themselves are heavy
+
+The second is usually short, after the warehouse resumes. The third has nothing to do with the warehouse: look for a long transaction that changes the same table.
+
+</Section>
+
+<Section id="doctor" title="Find the problem">
+
+Five slow queries. Look at the steps and the numbers, then name the cause:
+
+<ProfileDoctor />
+
+<Scenarios
+  title="Which fix?"
+  options={{ size: 'Larger size', clusters: 'More clusters', filter: 'Change the filter', join: 'Fix the join', none: 'Leave it' }}
+  items={[
+    { text: 'A nightly sort of the whole table wrote 200 GB to remote storage. Nothing is queued.', answer: 'size', why: 'A larger warehouse has more memory and local disk.' },
+    { text: 'Every morning short queries wait for 40 seconds because the warehouse is overloaded.', answer: 'clusters', why: 'The queries are fast, there are just too many at once.' },
+    { text: 'A query for one day reads 99% of the partitions. The date is compared with a subquery.', answer: 'filter', why: 'Put the date itself into the query, and Snowflake will skip partitions.' },
+    { text: 'The join gets 5 million rows and returns 8 billion.', answer: 'join', why: 'Check the condition and whether the key is unique.' },
+    { text: 'The annual report reads all the partitions and finishes in 30 seconds without spilling.', answer: 'none', why: 'It needs the whole table, so there is nothing to skip.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Spilling is cured by **size**, queuing by the number of **clusters**.
+- All partitions read isn't a mistake if the query needs all the data.
+- A slow sort above an exploding join is a consequence. Fix the join.
+- Local spilling is milder than remote spilling.
+- Time in the queue isn't seen in the steps of the profile.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="A query with remote spilling will run faster if you add clusters to the warehouse.">
+One query runs on one cluster. Memory grows with the size of the warehouse.
+</Check>
+
+<Check answer={true} statement="QUEUED_PROVISIONING_TIME can be above zero even if the warehouse is running only one query.">
+This is the wait while the warehouse starts or changes size.
+</Check>
+
+<Check answer={false} statement="If Partitions scanned equals Partitions total, the query is definitely written badly.">
+A query without a filter for the whole period must read the whole table.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Common problems in Query Profile](https://docs.snowflake.com/en/user-guide/ui-snowsight-activity)
+- [Memory and spilling](https://docs.snowflake.com/en/user-guide/performance-query-warehouse-memory)
+- [Reducing queues](https://docs.snowflake.com/en/user-guide/performance-query-warehouse-queue)
+- [Micro-partitions and pruning](https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions)
+- [QUERY_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/query_history)
+</Docs>

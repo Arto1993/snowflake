@@ -105,7 +105,7 @@ Look at two columns first:
 - `partitionsTotal`: how many micro-partitions the table has
 - `partitionsAssigned`: how many are left after the filter
 
-If the numbers are almost the same, the filter doesn't help. This is an upper estimate: during the run Snowflake may skip more. `EXPLAIN` doesn't show the real time. For that there is Query Profile, which is available once the query has started. It is the topic of lesson 4.1.1.
+If the numbers are almost the same, the filter doesn't help. This is an upper estimate: during the run Snowflake may skip more. `EXPLAIN` doesn't show the real time. For that there is Query Profile, which shows how the query really ran. It is the topic of lesson 4.1.1.
 
 </Section>
 

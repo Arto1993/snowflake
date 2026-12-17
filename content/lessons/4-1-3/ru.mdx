@@ -1,0 +1,178 @@
+<Goals>
+- узнать, на какие запросы и каких пользователей уходят credits
+- группировать повторяющиеся запросы по хэшу
+- читать график нагрузки warehouse
+- распределять работу между warehouses
+- ограничивать число одновременных запросов и время их ожидания
+</Goals>
+
+<Section id="cost" title="Сколько стоит запрос">
+
+Warehouse оплачивается за время, а не за запросы. Если одновременно идут десять запросов, минута оплачивается один раз. View `QUERY_ATTRIBUTION_HISTORY` делит эту стоимость между запросами по тем ресурсам, которые они использовали.
+
+```sql
+-- Who used the most credits on queries this month
+SELECT user_name,
+       SUM(credits_attributed_compute) AS credits
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_ATTRIBUTION_HISTORY
+WHERE start_time >= DATE_TRUNC('month', CURRENT_DATE())
+GROUP BY user_name
+ORDER BY credits DESC;
+```
+
+Что входит в это число, а что нет:
+
+| Входит | Не входит |
+|---|---|
+| Работа warehouse над запросом | Простой warehouse |
+| Дополнительные кластеры и смена размера | Cloud services, serverless-функции |
+| | Хранение, передача данных, токены AI |
+
+- Очень коротких запросов, примерно до 100 мс, в этой view нет совсем.
+- Данные появляются с задержкой до 8 часов.
+- Расход Query Acceleration стоит в отдельном столбце `CREDITS_USED_QUERY_ACCELERATION`.
+
+Как помечать отделы с помощью object tags и `QUERY_TAG`, рассказано в уроке 2.3.1. В этой view есть столбец `QUERY_TAG`, и по нему можно группировать.
+
+</Section>
+
+<Section id="hash" title="Один дорогой запрос или тысяча дешёвых">
+
+Запрос на две секунды не похож на проблему. Но если его запускают 50 000 раз в день, это она и есть. Чтобы сложить повторы, используйте **хэш** текста запроса:
+
+| Столбец | Какие запросы считаются одинаковыми |
+|---|---|
+| `QUERY_HASH` | Текст тот же. Пробелы и комментарии не важны |
+| `QUERY_PARAMETERIZED_HASH` | Текст тот же, кроме значений в фильтре |
+
+```sql
+-- Same parameterized hash, different query hash
+SELECT * FROM orders WHERE customer_id = 17;
+SELECT * FROM orders WHERE customer_id = 42;
+```
+
+```sql
+SELECT query_parameterized_hash,
+       COUNT(*) AS runs,
+       SUM(total_elapsed_time) / 1000 AS seconds,
+       ANY_VALUE(query_text) AS example
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time > DATEADD('day', -7,
+                           CURRENT_TIMESTAMP())
+GROUP BY query_parameterized_hash
+ORDER BY seconds DESC
+LIMIT 20;
+```
+
+Тот же хэш покажет, помогло ли изменение: сравните среднее время группы до него и после.
+
+</Section>
+
+<Section id="load" title="Нагрузка warehouse">
+
+В Snowsight откройте `Compute » Warehouses` и выберите warehouse. График **Warehouse Activity** показывает **нагрузку**: сколько запросов в среднем одновременно выполнялось или ждало. Нагрузка — это суммарное время запросов, делённое на длину интервала. Например, 276 секунд запросов за 300 секунд — это 0,92.
+
+| На графике | Что это значит |
+|---|---|
+| Running | Запросы выполняются |
+| Queued | Ждут, потому что warehouse перегружен |
+| Queued (Provisioning) | Ждут, пока warehouse запустится |
+| Blocked | Ждут блокировку другой транзакции |
+
+Меняйте нагрузку и смотрите, что делать:
+
+<LoadAdvisor />
+
+Через SQL те же данные есть в `WAREHOUSE_LOAD_HISTORY`: функция в `INFORMATION_SCHEMA` охватывает 14 дней, view в `ACCOUNT_USAGE` — год.
+
+</Section>
+
+<Section id="separate" title="Разделите работу между warehouses">
+
+Данные в Snowflake общие, поэтому разные команды могут работать с одними таблицами на разных warehouses и не мешать друг другу. На одном warehouse лучше держать **похожие** запросы:
+
+| Работа | Её warehouse |
+|---|---|
+| Загрузка файлов | Маленький, этого часто хватает |
+| Ночные преобразования | Большой, с коротким `AUTO_SUSPEND` |
+| Дашборды, много пользователей | Multi-cluster, `AUTO_SUSPEND` длиннее, чтобы сохранить кэш |
+| Data science с большой памятью | Snowpark-optimized |
+
+Что это даёт:
+
+- тяжёлый запрос не тормозит дашборды
+- у каждого warehouse свой размер и своё время остановки
+- понятно, кто сколько тратит
+- resource monitor и лимиты можно задать отдельно
+
+Есть и цена. У каждого warehouse свой простой и свой кэш. Десять почти пустых warehouses стоят дороже двух занятых.
+
+</Section>
+
+<Section id="limits" title="Лимиты warehouse">
+
+| Параметр | Что ограничивает | По умолчанию |
+|---|---|---|
+| `MAX_CONCURRENCY_LEVEL` | Сколько запросов одновременно идёт на кластере | 8 |
+| `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` | Сколько запрос может ждать в очереди | 0, без лимита |
+| `STATEMENT_TIMEOUT_IN_SECONDS` | Всё время запроса вместе с очередью | 2 дня |
+
+```sql
+ALTER WAREHOUSE etl_wh SET
+  MAX_CONCURRENCY_LEVEL = 4
+  STATEMENT_QUEUED_TIMEOUT_IN_SECONDS = 600;
+```
+
+Если **снизить** `MAX_CONCURRENCY_LEVEL`, каждый запрос получит больше ресурсов, и тяжёлым запросам это может помочь. Зато остальные будут чаще ждать в очереди.
+
+8 — это не точное число запросов. Маленькие считаются как часть одного, поэтому их может идти больше. Больших может быть меньше.
+
+Когда уровень достигнут, один кластер ставит новые запросы в очередь. Multi-cluster warehouse в режиме Auto-scale вместо этого запускает ещё один кластер.
+
+<Scenarios
+  title="Что вы сделаете?"
+  options={{ split: 'Отдельный warehouse', cluster: 'Больше кластеров', conc: 'Снизить concurrency', smaller: 'Меньший размер', hash: 'Группировка по хэшу', timeout: 'Таймаут очереди' }}
+  items={[
+    { text: 'На bi_wh обучают модель data science, и дашборды в это время тормозят.', answer: 'split', why: 'Очень разная работа мешает друг другу. Дайте модели свой warehouse.' },
+    { text: 'На warehouse только дашборды, и каждый день в 9 растёт очередь.', answer: 'cluster', why: 'Работа однородная, просто на пике её слишком много.' },
+    { text: 'Почти весь день нагрузка 0,2, а запросы быстрые.', answer: 'smaller', why: 'Warehouse в основном простаивает. Проверьте и AUTO_SUSPEND.' },
+    { text: 'Каждый запрос идёт секунду, но счёт растёт. Нужно найти тот, который повторяется чаще всех.', answer: 'hash', why: 'QUERY_PARAMETERIZED_HASH складывает повторы.' },
+    { text: 'Если дашборд не запустился за минуту, он уже не нужен.', answer: 'timeout', why: 'STATEMENT_QUEUED_TIMEOUT_IN_SECONDS отменит его прямо в очереди.' },
+    { text: 'Несколько тяжёлых запросов идут на одном warehouse сразу и отнимают друг у друга память. Подождать они могут.', answer: 'conc', why: 'Когда запросов одновременно меньше, каждому достаётся больше ресурсов.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Сумма по запросам в `QUERY_ATTRIBUTION_HISTORY` меньше счёта за warehouse: простоя там нет.
+- `QUERY_HASH` меняется вместе со значением в фильтре, `QUERY_PARAMETERIZED_HASH` — нет.
+- Blocked — не перегрузка. Больший warehouse блокировку не снимет.
+- Если снизить `MAX_CONCURRENCY_LEVEL`, очередь станет длиннее, а не короче.
+- Отдельному warehouse не нужна копия данных.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="У WHERE id = 1 и WHERE id = 2 одинаковый QUERY_PARAMETERIZED_HASH, если остальной текст тот же.">
+Перед расчётом хэша значения в фильтре заменяются параметрами.
+</Check>
+
+<Check answer={false} statement="Нагрузка 0,92 значит, что warehouse занят на 92%.">
+Это среднее число одновременных запросов. По умолчанию на кластере может идти 8.
+</Check>
+
+<Check answer={false} statement="Стоимость запроса в QUERY_ATTRIBUTION_HISTORY включает время, когда warehouse простаивал после него.">
+Простой не относят ни к одному запросу.
+</Check>
+
+</Checks>
+
+<Docs>
+- [QUERY_ATTRIBUTION_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/query_attribution_history)
+- [Хэш запроса](https://docs.snowflake.com/en/user-guide/query-hash)
+- [Мониторинг нагрузки warehouse](https://docs.snowflake.com/en/user-guide/warehouses-load-monitoring)
+- [Рекомендации по warehouses](https://docs.snowflake.com/en/user-guide/warehouses-considerations)
+- [Ограничение одновременных запросов](https://docs.snowflake.com/en/user-guide/performance-query-warehouse-max-concurrency)
+- [Параметры](https://docs.snowflake.com/en/sql-reference/parameters)
+</Docs>

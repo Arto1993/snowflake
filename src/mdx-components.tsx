@@ -19,6 +19,7 @@ import { LagBuilder } from '@/components/interactive/LagBuilder';
 import { LayerMap } from '@/components/interactive/LayerMap';
 import { LazyFrame } from '@/components/interactive/LazyFrame';
 import { ListingAdvisor } from '@/components/interactive/ListingAdvisor';
+import { LoadAdvisor } from '@/components/interactive/LoadAdvisor';
 import { LoadSimulator } from '@/components/interactive/LoadSimulator';
 import { LocationChecker } from '@/components/interactive/LocationChecker';
 import { MonitorSimulator } from '@/components/interactive/MonitorSimulator';
@@ -26,6 +27,8 @@ import { NameResolver } from '@/components/interactive/NameResolver';
 import { NetworkGate } from '@/components/interactive/NetworkGate';
 import { ParameterPrecedence } from '@/components/interactive/ParameterPrecedence';
 import { PathFinder } from '@/components/interactive/PathFinder';
+import { ProfileDoctor } from '@/components/interactive/ProfileDoctor';
+import { ProfileReader } from '@/components/interactive/ProfileReader';
 import { PruningMap } from '@/components/interactive/PruningMap';
 import { QueryAccess } from '@/components/interactive/QueryAccess';
 import { RetentionTimeline } from '@/components/interactive/RetentionTimeline';
@@ -144,6 +147,9 @@ const components: MDXComponents = {
   AlertBuilder,
   MonitorSimulator,
   HistoryFinder,
+  ProfileReader,
+  ProfileDoctor,
+  LoadAdvisor,
   // Wide tables scroll on their own instead of stretching the page.
   table: (props) => (
     <div className="my-5 overflow-x-auto">

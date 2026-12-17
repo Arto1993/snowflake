@@ -1,0 +1,171 @@
+<Goals>
+- find a slow query and open its profile
+- read the profile: operators, rows, percentages
+- tell what the time of a query went to
+- use query insights and know when there won't be any
+- get the same numbers with SQL
+</Goals>
+
+<Section id="find" title="Find the query">
+
+Optimization begins with a question: **which query** is slow, and **where** does its time go? The answer is in several places:
+
+| Tool | What it shows | How far back |
+|---|---|---|
+| Query History | List of queries: status, duration, warehouse | 14 days |
+| Grouped Queries | The same queries with different values, as one group | 14 days |
+| Query Profile | The steps of one query | 14 days |
+| `ACCOUNT_USAGE.QUERY_HISTORY` | All queries of the account, for SQL | 1 year |
+
+In Snowsight open `Monitoring » Query History`, sort by duration and select a query. It has three useful tabs: the details, the results and the **Query Profile**.
+
+You always see your own queries. For other people's queries the role needs `MONITOR` or `OPERATE` on the warehouse, and `ACCOUNTADMIN` sees all of them. But only the person who ran a query can see its **result**.
+
+For an overview of the whole account there is `Monitoring » Performance Explorer`: errors, load, and what has changed in warehouses and tables.
+
+</Section>
+
+<Section id="read" title="Read the profile">
+
+The profile is a tree. Data moves **from the bottom up**: tables are read at the bottom, and the result is at the top. Each box is an **operator**, one step of the work.
+
+- The percentage in a box is its share of the query's time.
+- The number on an arrow is how many rows went from one step to the next.
+
+Here is the profile of a healthy query. Select the steps one by one:
+
+<ProfileReader />
+
+In a large profile, don't read everything in order. Start with the panel **Most Expensive Nodes**: it has the steps in order of time, the longest first.
+
+| Operator | What in SQL it comes from |
+|---|---|
+| `TableScan` | Reading a table |
+| `Filter` | `WHERE`, `HAVING`, `QUALIFY` |
+| `Join` | `JOIN` |
+| `Aggregate` | `GROUP BY`, `DISTINCT`, `UNION` without `ALL` |
+| `WindowFunction` | `OVER (...)` |
+| `SortWithLimit` | `ORDER BY ... LIMIT` |
+| `JoinFilter` | Nothing: Snowflake adds it to drop rows before a join |
+
+If the profile has a single step `Query Result Reuse`, the query wasn't run at all: Snowflake returned a saved result. Lesson 4.3.1 is about that.
+
+</Section>
+
+<Section id="time" title="What the time went to">
+
+The panel **Profile Overview** divides the execution time into parts:
+
+| Part | What was happening |
+|---|---|
+| Processing | The processor was working on the data |
+| Local Disk IO | Waiting for the warehouse's own disk |
+| Remote Disk IO | Waiting for remote storage |
+| Network Communication | Waiting for data from other servers |
+| Synchronization | Processes were waiting for each other |
+| Initialization | The query was being prepared |
+
+A lot of **Processing** is normal: the warehouse is doing its work. A lot of **Remote Disk IO** is a reason to look further. Either too much is being read from tables, or the memory ran out.
+
+The answer is in the **Statistics** panel:
+
+- `Partitions scanned` and `Partitions total`: how much of the table was read
+- `Percentage scanned from cache`: how much came from the local disk
+- `Bytes spilled to local storage` and `to remote storage`: what didn't fit in memory
+
+The next lesson covers what to do with these numbers.
+
+</Section>
+
+<Section id="insights" title="Query insights: hints from Snowflake">
+
+Snowflake looks at the finished query itself and writes **insights**: what it noticed, how that affects the speed, what to try. In the profile they are in the Query Insights panel, and the steps they belong to are highlighted.
+
+| Topic | Examples |
+|---|---|
+| Reading tables | No filter, the filter removes almost nothing, `LIKE '%...'` |
+| Join | No condition, the join multiplies rows |
+| Aggregation, `UNION` | `DISTINCT` or `UNION` that changed nothing |
+| Warehouse | Remote spilling, a long wait in the queue |
+
+There is also good news among them, for example "the filter used the clustering key".
+
+With SQL, insights for the whole account are in the view `QUERY_INSIGHTS`:
+
+```sql
+SELECT query_id, insight_type_id, suggestions
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_INSIGHTS
+WHERE is_opportunity
+  AND start_time > DATEADD('day', -7,
+                           CURRENT_TIMESTAMP());
+```
+
+`is_opportunity` is true for insights that contain advice.
+
+No insights doesn't mean the query is perfect. They aren't created, for example, for queries with **secure** objects, hybrid tables, plans with several steps, `EXPLAIN`, and results taken from the cache.
+
+</Section>
+
+<Section id="sql" title="The profile with SQL">
+
+The function `GET_QUERY_OPERATOR_STATS` returns the same profile as a table, one row per operator. It's convenient when you need to check many queries, or compare before and after.
+
+```sql
+SELECT operator_id,
+       operator_type,
+       operator_statistics:output_rows::NUMBER AS rows_out
+FROM TABLE(GET_QUERY_OPERATOR_STATS(LAST_QUERY_ID()))
+ORDER BY operator_id;
+```
+
+It works for finished queries of the last 14 days.
+
+Don't confuse it with `EXPLAIN` from lesson 4.4.4. `EXPLAIN` shows the plan **before** the query runs, and the profile shows what **really** happened.
+
+<Scenarios
+  title="Where will you look?"
+  options={{ history: 'Query History', grouped: 'Grouped Queries', profile: 'Query Profile', explain: 'EXPLAIN', stats: 'GET_QUERY_OPERATOR_STATS', usage: 'ACCOUNT_USAGE' }}
+  items={[
+    { text: 'You know which query is slow. You need to see which step takes the most time.', answer: 'profile', why: 'The Most Expensive Nodes panel answers this at once.' },
+    { text: 'A large query hasn’t been run yet. How many partitions will it read?', answer: 'explain', why: 'It shows the plan without running the query.' },
+    { text: 'Compare the slowest queries of this month and the same month half a year ago.', answer: 'usage', why: 'The pages in Snowsight go back 14 days, and the view goes back a year.' },
+    { text: 'An application sends thousands of almost identical queries that differ only in the customer’s number.', answer: 'grouped', why: 'One group shows the count, the failures and the latency of all of them.' },
+    { text: 'A script has to find joins with too many rows in fifty finished queries.', answer: 'stats', why: 'It gives the numbers of each operator as a table.' },
+    { text: 'Which queries failed this morning on the warehouse bi_wh?', answer: 'history', why: 'Filter the list by status and warehouse.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- The profile is read from the bottom up: tables are at the bottom, the result is at the top.
+- A step with a high percentage isn't always a problem. Something always takes the most time.
+- The profile in Snowsight is available for 14 days, not a year.
+- `EXPLAIN` is an estimate before the run, the profile is the facts after it.
+- Even an administrator can't see the result of someone else's query.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="An Aggregate operator can appear in a query without GROUP BY.">
+DISTINCT and UNION without ALL also give this operator.
+</Check>
+
+<Check answer={false} statement="If Query Insights is empty, the query can't be made faster.">
+There are no insights for some kinds of queries at all, for example with secure views.
+</Check>
+
+<Check answer={false} statement="GET_QUERY_OPERATOR_STATS shows the plan of a query that hasn't run yet.">
+It works only for finished queries. The plan before the run is shown by EXPLAIN.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Query History and Query Profile](https://docs.snowflake.com/en/user-guide/ui-snowsight-activity)
+- [Query insights](https://docs.snowflake.com/en/user-guide/query-insights)
+- [QUERY_INSIGHTS](https://docs.snowflake.com/en/sql-reference/account-usage/query_insights)
+- [GET_QUERY_OPERATOR_STATS](https://docs.snowflake.com/en/sql-reference/functions/get_query_operator_stats)
+- [Exploring execution times](https://docs.snowflake.com/en/user-guide/performance-query-exploring)
+- [Performance Explorer](https://docs.snowflake.com/en/user-guide/performance-explorer)
+</Docs>

@@ -1,0 +1,171 @@
+<Goals>
+- գտնել դանդաղ հարցումը և բացել դրա պրոֆիլը
+- կարդալ պրոֆիլը՝ օպերատորներ, տողեր, տոկոսներ
+- հասկանալ, թե ինչի վրա է գնացել հարցման ժամանակը
+- օգտվել query insights-ից և իմանալ, թե երբ դրանք չեն լինի
+- նույն թվերը ստանալ SQL-ով
+</Goals>
+
+<Section id="find" title="Գտիր հարցումը">
+
+Օպտիմալացումը սկսվում է հարցից. **ո՞ր հարցումն** է դանդաղ և **ո՞ւր** է գնում դրա ժամանակը։ Պատասխանը մի քանի տեղ կա.
+
+| Գործիք | Ինչ է ցույց տալիս | Ժամկետ |
+|---|---|---|
+| Query History | Հարցումների ցուցակը՝ վիճակ, տևողություն, warehouse | 14 օր |
+| Grouped Queries | Տարբեր արժեքներով նույն հարցումները՝ մեկ խմբով | 14 օր |
+| Query Profile | Մեկ հարցման քայլերը | 14 օր |
+| `ACCOUNT_USAGE.QUERY_HISTORY` | Account-ի բոլոր հարցումները՝ SQL-ի համար | 1 տարի |
+
+Snowsight-ում բացիր `Monitoring » Query History`, դասավորիր ըստ տևողության և ընտրիր հարցումը։ Այն երեք օգտակար ներդիր ունի՝ մանրամասներ, արդյունք և **Query Profile**։
+
+Քո հարցումները միշտ տեսնում ես։ Ուրիշներինը տեսնելու համար դերին պետք է warehouse-ի `MONITOR` կամ `OPERATE` իրավունքը, իսկ `ACCOUNTADMIN`-ը տեսնում է բոլորը։ Բայց հարցման **արդյունքը** տեսնում է միայն նա, ով այն կատարել է։
+
+Ամբողջ account-ի պատկերի համար կա `Monitoring » Performance Explorer`՝ սխալներ, բեռ և ինչ է փոխվել warehouse-ներում ու աղյուսակներում։
+
+</Section>
+
+<Section id="read" title="Կարդա պրոֆիլը">
+
+Պրոֆիլը ծառ է։ Տվյալները գնում են **ներքևից վերև**. ներքևում կարդացվում են աղյուսակները, վերևում արդյունքն է։ Ամեն վանդակ **օպերատոր** է՝ աշխատանքի մեկ քայլ։
+
+- Վանդակի տոկոսը դրա բաժինն է հարցման ժամանակի մեջ։
+- Սլաքի թիվը ցույց է տալիս, թե քանի տող է մի քայլից անցել մյուսին։
+
+Ահա առողջ հարցման պրոֆիլը։ Ընտրիր քայլերը մեկ առ մեկ.
+
+<ProfileReader />
+
+Մեծ պրոֆիլում ամեն ինչ հերթով մի՛ կարդա։ Սկսիր **Most Expensive Nodes** վահանակից. այնտեղ քայլերը դասավորված են ըստ ժամանակի՝ ամենաերկարն առաջինը։
+
+| Օպերատոր | SQL-ի ինչից է գալիս |
+|---|---|
+| `TableScan` | Աղյուսակի ընթերցում |
+| `Filter` | `WHERE`, `HAVING`, `QUALIFY` |
+| `Join` | `JOIN` |
+| `Aggregate` | `GROUP BY`, `DISTINCT`, `UNION` առանց `ALL` |
+| `WindowFunction` | `OVER (...)` |
+| `SortWithLimit` | `ORDER BY ... LIMIT` |
+| `JoinFilter` | Ոչնչից. Snowflake-ն ինքն է ավելացնում, որ join-ից առաջ տողեր հանի |
+
+Եթե պրոֆիլում միայն `Query Result Reuse` քայլն է, հարցումն ընդհանրապես չի կատարվել. Snowflake-ը վերադարձրել է պահած արդյունքը։ Դրա մասին է 4.3.1 դասը։
+
+</Section>
+
+<Section id="time" title="Ինչի վրա է գնացել ժամանակը">
+
+**Profile Overview** վահանակը կատարման ժամանակը մասերի է բաժանում.
+
+| Մաս | Ինչ է կատարվել |
+|---|---|
+| Processing | Պրոցեսորը մշակել է տվյալները |
+| Local Disk IO | Սպասել է warehouse-ի սեփական սկավառակին |
+| Remote Disk IO | Սպասել է հեռավոր պահոցին |
+| Network Communication | Սպասել է այլ սերվերների տվյալներին |
+| Synchronization | Պրոցեսներն իրար են սպասել |
+| Initialization | Հարցումը պատրաստվել է մեկնարկին |
+
+Շատ **Processing**-ը նորմալ է. warehouse-ն իր գործն է անում։ Շատ **Remote Disk IO**-ն առիթ է ավելի խորը նայելու։ Կա՛մ աղյուսակներից չափից շատ բան է կարդացվում, կա՛մ հիշողությունը չի հերիքել։
+
+Պատասխանը **Statistics** վահանակում է՝
+
+- `Partitions scanned` և `Partitions total`՝ աղյուսակի որ մասն է կարդացվել
+- `Percentage scanned from cache`՝ որքանն է եկել տեղական սկավառակից
+- `Bytes spilled to local storage` և `to remote storage`՝ ինչը չի տեղավորվել հիշողության մեջ
+
+Թե ինչ անել այս թվերի հետ, հաջորդ դասում է։
+
+</Section>
+
+<Section id="insights" title="Query insights. հուշումներ Snowflake-ից">
+
+Snowflake-ն ինքն է նայում ավարտված հարցումը և գրում **insights**՝ ինչ է նկատել, ինչպես է դա ազդում արագության վրա, ինչ փորձել։ Պրոֆիլում դրանք Query Insights վահանակում են, իսկ այն քայլերը, որոնց վերաբերում են, ընդգծված են։
+
+| Թեմա | Օրինակներ |
+|---|---|
+| Աղյուսակի ընթերցում | Զտիչ չկա, զտիչը գրեթե ոչինչ չի հանում, `LIKE '%...'` |
+| Join | Պայման չկա, join-ը բազմապատկում է տողերը |
+| Խմբավորում, `UNION` | `DISTINCT` կամ `UNION`, որը ոչինչ չի փոխել |
+| Warehouse | Spilling դեպի հեռավոր պահոց, երկար սպասում հերթում |
+
+Լինում են և լավ լուրեր, օրինակ՝ «զտիչն օգտագործել է clustering key-ը»։
+
+SQL-ով ամբողջ account-ի insights-ը `QUERY_INSIGHTS` view-ում են.
+
+```sql
+SELECT query_id, insight_type_id, suggestions
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_INSIGHTS
+WHERE is_opportunity
+  AND start_time > DATEADD('day', -7,
+                           CURRENT_TIMESTAMP());
+```
+
+`is_opportunity`-ն true է այն insights-ի համար, որոնց մեջ խորհուրդ կա։
+
+Եթե insights չկան, դա չի նշանակում, որ հարցումն իդեալական է։ Դրանք չեն ստեղծվում, օրինակ, **secure** օբյեկտներով հարցումների, hybrid table-ների, մի քանի քայլանոց պլանների, `EXPLAIN`-ի և cache-ից վերցրած արդյունքների համար։
+
+</Section>
+
+<Section id="sql" title="Պրոֆիլը SQL-ով">
+
+`GET_QUERY_OPERATOR_STATS` ֆունկցիան նույն պրոֆիլը վերադարձնում է աղյուսակով՝ ամեն օպերատորի համար մեկ տող։ Դա հարմար է, երբ պետք է շատ հարցում ստուգել կամ համեմատել «առաջն» ու «հետոն»։
+
+```sql
+SELECT operator_id,
+       operator_type,
+       operator_statistics:output_rows::NUMBER AS rows_out
+FROM TABLE(GET_QUERY_OPERATOR_STATS(LAST_QUERY_ID()))
+ORDER BY operator_id;
+```
+
+Աշխատում է վերջին 14 օրվա ավարտված հարցումների համար։
+
+Մի՛ շփոթիր այն 4.4.4 դասի `EXPLAIN`-ի հետ։ `EXPLAIN`-ը ցույց է տալիս պլանը հարցումը կատարելուց **առաջ**, իսկ պրոֆիլը՝ այն, ինչ եղել է **իրականում**։
+
+<Scenarios
+  title="Որտե՞ղ կնայես"
+  options={{ history: 'Query History', grouped: 'Grouped Queries', profile: 'Query Profile', explain: 'EXPLAIN', stats: 'GET_QUERY_OPERATOR_STATS', usage: 'ACCOUNT_USAGE' }}
+  items={[
+    { text: 'Գիտես, թե որ հարցումն է դանդաղ։ Պետք է տեսնել, թե որ քայլն է ամենաշատ ժամանակ խլում։', answer: 'profile', why: 'Most Expensive Nodes վահանակը միանգամից պատասխանում է դրան։' },
+    { text: 'Մեծ հարցումը դեռ չի կատարվել։ Քանի՞ partition է այն կարդալու։', answer: 'explain', why: 'Ցույց է տալիս պլանն առանց հարցումը կատարելու։' },
+    { text: 'Համեմատել այս ամսվա և կես տարի առաջվա նույնպիսի ամսվա ամենադանդաղ հարցումները։', answer: 'usage', why: 'Snowsight-ի էջերը պահում են 14 օր, իսկ view-ն՝ մեկ տարի։' },
+    { text: 'Հավելվածն ուղարկում է հազարավոր գրեթե նույն հարցումներ, որոնք տարբերվում են միայն հաճախորդի համարով։', answer: 'grouped', why: 'Մեկ խումբը ցույց է տալիս բոլորի քանակը, սխալներն ու ուշացումը։' },
+    { text: 'Script-ը հիսուն ավարտված հարցման մեջ պետք է գտնի չափից շատ տող տվող join-երը։', answer: 'stats', why: 'Ամեն օպերատորի թվերը տալիս է աղյուսակով։' },
+    { text: 'Այսօր առավոտյան bi_wh warehouse-ում ո՞ր հարցումներն են սխալ տվել։', answer: 'history', why: 'Ցուցակը զտիր ըստ վիճակի և warehouse-ի։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Պրոֆիլը կարդում են ներքևից վերև. ներքևում աղյուսակներն են, վերևում՝ արդյունքը։
+- Մեծ տոկոսով քայլը միշտ չէ, որ խնդիր է։ Մի բան միշտ ամենաշատ ժամանակն է խլում։
+- Snowsight-ում պրոֆիլը հասանելի է 14 օր, ոչ թե մեկ տարի։
+- `EXPLAIN`-ը գնահատական է մեկնարկից առաջ, պրոֆիլը՝ փաստեր դրանից հետո։
+- Նույնիսկ ադմինիստրատորը չի տեսնում ուրիշի հարցման արդյունքը։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Aggregate օպերատորը կարող է հայտնվել առանց GROUP BY-ի հարցման մեջ։">
+Այն տալիս են նաև DISTINCT-ը և առանց ALL-ի UNION-ը։
+</Check>
+
+<Check answer={false} statement="Եթե Query Insights-ը դատարկ է, հարցումն արագացնել չի լինի։">
+Որոշ տեսակի հարցումների համար insights ընդհանրապես չեն ստեղծվում, օրինակ՝ secure view-երով։
+</Check>
+
+<Check answer={false} statement="GET_QUERY_OPERATOR_STATS-ը ցույց է տալիս դեռ չկատարված հարցման պլանը։">
+Այն աշխատում է միայն ավարտված հարցումների հետ։ Պլանը մեկնարկից առաջ ցույց է տալիս EXPLAIN-ը։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Query History և Query Profile](https://docs.snowflake.com/en/user-guide/ui-snowsight-activity)
+- [Query insights](https://docs.snowflake.com/en/user-guide/query-insights)
+- [QUERY_INSIGHTS](https://docs.snowflake.com/en/sql-reference/account-usage/query_insights)
+- [GET_QUERY_OPERATOR_STATS](https://docs.snowflake.com/en/sql-reference/functions/get_query_operator_stats)
+- [Կատարման ժամանակի ուսումնասիրում](https://docs.snowflake.com/en/user-guide/performance-query-exploring)
+- [Performance Explorer](https://docs.snowflake.com/en/user-guide/performance-explorer)
+</Docs>

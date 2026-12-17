@@ -1,0 +1,178 @@
+<Goals>
+- find out which queries and which users the credits go to
+- group repeated queries with a query hash
+- read the load chart of a warehouse
+- divide work between warehouses
+- limit how many queries run at once and how long they wait
+</Goals>
+
+<Section id="cost" title="How much a query costs">
+
+A warehouse is billed for time, not for queries. If ten queries run at once, the minute is paid for once. The view `QUERY_ATTRIBUTION_HISTORY` divides this cost between the queries according to the resources they used.
+
+```sql
+-- Who used the most credits on queries this month
+SELECT user_name,
+       SUM(credits_attributed_compute) AS credits
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_ATTRIBUTION_HISTORY
+WHERE start_time >= DATE_TRUNC('month', CURRENT_DATE())
+GROUP BY user_name
+ORDER BY credits DESC;
+```
+
+What the number includes and what it doesn't:
+
+| Included | Not included |
+|---|---|
+| The warehouse's work on the query | The warehouse's idle time |
+| Extra clusters and resizing | Cloud services, serverless features |
+| | Storage, data transfer, AI tokens |
+
+- Very short queries, of about 100 ms or less, aren't in the view at all.
+- Data arrives with a delay of up to 8 hours.
+- What Query Acceleration used is in a separate column, `CREDITS_USED_QUERY_ACCELERATION`.
+
+Lesson 2.3.1 explains how to mark departments with object tags and `QUERY_TAG`. The view has the column `QUERY_TAG`, so you can group by it.
+
+</Section>
+
+<Section id="hash" title="One expensive query or a thousand cheap ones">
+
+A query that runs for two seconds doesn't look like a problem. If it's run 50,000 times a day, it is one. To add up repeats, use the **hash** of the query's text:
+
+| Column | Which queries count as the same |
+|---|---|
+| `QUERY_HASH` | The text is the same. Spaces and comments don't matter |
+| `QUERY_PARAMETERIZED_HASH` | The text is the same except for the values in the filter |
+
+```sql
+-- Same parameterized hash, different query hash
+SELECT * FROM orders WHERE customer_id = 17;
+SELECT * FROM orders WHERE customer_id = 42;
+```
+
+```sql
+SELECT query_parameterized_hash,
+       COUNT(*) AS runs,
+       SUM(total_elapsed_time) / 1000 AS seconds,
+       ANY_VALUE(query_text) AS example
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time > DATEADD('day', -7,
+                           CURRENT_TIMESTAMP())
+GROUP BY query_parameterized_hash
+ORDER BY seconds DESC
+LIMIT 20;
+```
+
+The same hash lets you see whether a change helped: compare the average time of a group before and after it.
+
+</Section>
+
+<Section id="load" title="Warehouse load">
+
+In Snowsight open `Compute » Warehouses` and select a warehouse. The **Warehouse Activity** chart shows the **load**: how many queries on average were running or waiting at once. The load is the total time of the queries divided by the length of the interval. For example, 276 seconds of queries in 300 seconds is 0.92.
+
+| In the chart | What it means |
+|---|---|
+| Running | Queries that are running |
+| Queued | Waiting because the warehouse is overloaded |
+| Queued (Provisioning) | Waiting for the warehouse to start |
+| Blocked | Waiting for a lock of another transaction |
+
+Change the load and see what to do:
+
+<LoadAdvisor />
+
+With SQL, the same data is in `WAREHOUSE_LOAD_HISTORY`: the function in `INFORMATION_SCHEMA` covers 14 days, and the view in `ACCOUNT_USAGE` covers a year.
+
+</Section>
+
+<Section id="separate" title="Divide the work between warehouses">
+
+Data in Snowflake is shared, so different teams can work with the same tables on different warehouses without getting in each other's way. It's best to put **similar** queries on one warehouse:
+
+| Work | Its warehouse |
+|---|---|
+| Loading files | Small, that is often enough |
+| Nightly transformations | Large, with a short `AUTO_SUSPEND` |
+| Dashboards, many users | Multi-cluster, with a longer `AUTO_SUSPEND` to keep the cache |
+| Data science with a lot of memory | Snowpark-optimized |
+
+What this gives:
+
+- a heavy query doesn't slow down the dashboards
+- each warehouse gets its own size and suspend time
+- it's clear who spends how much
+- a resource monitor and limits can be set separately
+
+There is a price too. Each warehouse has its own idle time and its own cache. Ten warehouses that are almost empty cost more than two that are busy.
+
+</Section>
+
+<Section id="limits" title="Limits on a warehouse">
+
+| Parameter | What it limits | Default |
+|---|---|---|
+| `MAX_CONCURRENCY_LEVEL` | How many queries run at once on a cluster | 8 |
+| `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` | How long a query may wait in the queue | 0, no limit |
+| `STATEMENT_TIMEOUT_IN_SECONDS` | The whole time of a query, the queue included | 2 days |
+
+```sql
+ALTER WAREHOUSE etl_wh SET
+  MAX_CONCURRENCY_LEVEL = 4
+  STATEMENT_QUEUED_TIMEOUT_IN_SECONDS = 600;
+```
+
+If you **lower** `MAX_CONCURRENCY_LEVEL`, each query gets more resources, and this can help heavy queries. But others will wait in the queue more often.
+
+8 isn't an exact number of queries. Small queries count as a part of one, so more of them can run. Large ones may be fewer.
+
+When the level is reached, one cluster puts new queries in the queue. A multi-cluster warehouse in Auto-scale mode starts another cluster instead.
+
+<Scenarios
+  title="What will you do?"
+  options={{ split: 'Separate warehouse', cluster: 'More clusters', conc: 'Lower concurrency', smaller: 'Smaller size', hash: 'Group by hash', timeout: 'Queue timeout' }}
+  items={[
+    { text: 'A data science model is trained on bi_wh, and during that time the dashboards slow down.', answer: 'split', why: 'Very different work gets in each other’s way. Give the model its own warehouse.' },
+    { text: 'Only dashboards run on the warehouse, and every day at 9 the queue grows.', answer: 'cluster', why: 'The work is of the same kind, there is just too much of it at the peak.' },
+    { text: 'The load is 0.2 almost all day, and the queries are fast.', answer: 'smaller', why: 'The warehouse is mostly idle. Check AUTO_SUSPEND as well.' },
+    { text: 'Each query takes a second, but the bill is growing. You need to find the one that is repeated most.', answer: 'hash', why: 'QUERY_PARAMETERIZED_HASH adds up the repeats.' },
+    { text: 'A dashboard is no longer needed if it hasn’t started within a minute.', answer: 'timeout', why: 'STATEMENT_QUEUED_TIMEOUT_IN_SECONDS will cancel it in the queue.' },
+    { text: 'Several heavy queries run at once on one warehouse and take each other’s memory. They may wait.', answer: 'conc', why: 'With fewer queries at once, each gets more resources.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- The sum over queries in `QUERY_ATTRIBUTION_HISTORY` is smaller than the bill for the warehouse: idle time isn't there.
+- `QUERY_HASH` changes when a value in the filter changes, `QUERY_PARAMETERIZED_HASH` doesn't.
+- Blocked isn't an overload. A bigger warehouse won't release a lock.
+- Lowering `MAX_CONCURRENCY_LEVEL` makes the queue longer, not shorter.
+- A separate warehouse doesn't need a copy of the data.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="WHERE id = 1 and WHERE id = 2 have the same QUERY_PARAMETERIZED_HASH if the rest of the text is the same.">
+The values in the filter are replaced with parameters before the hash is calculated.
+</Check>
+
+<Check answer={false} statement="A load of 0.92 means that the warehouse is 92% full.">
+It's the average number of queries at once. 8 queries can run at once on a cluster by default.
+</Check>
+
+<Check answer={false} statement="The cost of a query in QUERY_ATTRIBUTION_HISTORY includes the time when the warehouse was idle after it.">
+Idle time isn't attributed to any query.
+</Check>
+
+</Checks>
+
+<Docs>
+- [QUERY_ATTRIBUTION_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/query_attribution_history)
+- [Query hash](https://docs.snowflake.com/en/user-guide/query-hash)
+- [Monitoring warehouse load](https://docs.snowflake.com/en/user-guide/warehouses-load-monitoring)
+- [Warehouse considerations](https://docs.snowflake.com/en/user-guide/warehouses-considerations)
+- [Limiting concurrent queries](https://docs.snowflake.com/en/user-guide/performance-query-warehouse-max-concurrency)
+- [Parameters](https://docs.snowflake.com/en/sql-reference/parameters)
+</Docs>

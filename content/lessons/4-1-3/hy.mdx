@@ -1,0 +1,178 @@
+<Goals>
+- իմանալ, թե որ հարցումների և որ օգտատերերի վրա են գնում credit-ները
+- կրկնվող հարցումները խմբավորել ըստ hash-ի
+- կարդալ warehouse-ի բեռի գրաֆիկը
+- աշխատանքը բաշխել warehouse-ների միջև
+- սահմանափակել միաժամանակյա հարցումների թիվը և սպասելու ժամանակը
+</Goals>
+
+<Section id="cost" title="Ինչ արժե մեկ հարցումը">
+
+Warehouse-ի համար վճարում ես ժամանակով, ոչ թե հարցումներով։ Եթե միաժամանակ տասը հարցում է աշխատում, րոպեի համար մեկ անգամ ես վճարում։ `QUERY_ATTRIBUTION_HISTORY` view-ն այդ գումարը բաժանում է հարցումների միջև՝ ըստ նրանց օգտագործած ռեսուրսների։
+
+```sql
+-- Who used the most credits on queries this month
+SELECT user_name,
+       SUM(credits_attributed_compute) AS credits
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_ATTRIBUTION_HISTORY
+WHERE start_time >= DATE_TRUNC('month', CURRENT_DATE())
+GROUP BY user_name
+ORDER BY credits DESC;
+```
+
+Ինչ կա այս թվի մեջ և ինչ չկա.
+
+| Կա | Չկա |
+|---|---|
+| Warehouse-ի աշխատանքը հարցման վրա | Warehouse-ի պարապուրդը |
+| Ավելացած կլաստերները և չափի փոփոխումը | Cloud services, serverless |
+| | Պահպանում, փոխանցում, AI token-ներ |
+
+- Շատ կարճ հարցումները՝ մոտ մինչև 100 մվրկ, այս view-ում ընդհանրապես չկան։
+- Տվյալները գալիս են մինչև 8 ժամ ուշացումով։
+- Query Acceleration-ի ծախսը առանձին սյունակում է՝ `CREDITS_USED_QUERY_ACCELERATION`։
+
+Թե ինչպես բաժինները նշել object tag-երով և `QUERY_TAG`-ով, 2.3.1 դասում է։ Այս view-ում կա `QUERY_TAG` սյունակը, և կարող ես խմբավորել դրանով։
+
+</Section>
+
+<Section id="hash" title="Մեկ թանկ հարցում, թե հազար էժան">
+
+Երկու վայրկյանանոց հարցումը խնդրի նման չէ։ Բայց եթե այն օրական 50 000 անգամ է աշխատում, հենց դա է խնդիրը։ Կրկնությունները գումարելու համար օգտագործիր հարցման տեքստի **hash**-ը.
+
+| Սյունակ | Որ հարցումներն են համարվում նույնը |
+|---|---|
+| `QUERY_HASH` | Տեքստը նույնն է։ Բացատներն ու մեկնաբանությունները կարևոր չեն |
+| `QUERY_PARAMETERIZED_HASH` | Տեքստը նույնն է, բացի զտիչի արժեքներից |
+
+```sql
+-- Same parameterized hash, different query hash
+SELECT * FROM orders WHERE customer_id = 17;
+SELECT * FROM orders WHERE customer_id = 42;
+```
+
+```sql
+SELECT query_parameterized_hash,
+       COUNT(*) AS runs,
+       SUM(total_elapsed_time) / 1000 AS seconds,
+       ANY_VALUE(query_text) AS example
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time > DATEADD('day', -7,
+                           CURRENT_TIMESTAMP())
+GROUP BY query_parameterized_hash
+ORDER BY seconds DESC
+LIMIT 20;
+```
+
+Նույն hash-ով կտեսնես՝ փոփոխությունն օգնե՞ց, թե՞ ոչ. համեմատիր խմբի միջին ժամանակը դրանից առաջ և հետո։
+
+</Section>
+
+<Section id="load" title="Warehouse-ի բեռը">
+
+Snowsight-ում բացիր `Compute » Warehouses` և ընտրիր warehouse-ը։ **Warehouse Activity** գրաֆիկը ցույց է տալիս **բեռը**՝ միջինը քանի հարցում է միաժամանակ աշխատել կամ սպասել։ Բեռը հարցումների ընդհանուր ժամանակն է՝ բաժանած միջակայքի երկարության վրա։ Օրինակ՝ 300 վայրկյանում 276 վայրկյան հարցում՝ 0,92։
+
+| Գրաֆիկում | Ինչ է նշանակում |
+|---|---|
+| Running | Հարցումներն աշխատում են |
+| Queued | Սպասում են, որովհետև warehouse-ը գերբեռնված է |
+| Queued (Provisioning) | Սպասում են, մինչև warehouse-ը մեկնարկի |
+| Blocked | Սպասում են այլ տրանզակցիայի կողպեքի |
+
+Փոխիր բեռը և տես, թե ինչ անել.
+
+<LoadAdvisor />
+
+SQL-ով նույն տվյալները `WAREHOUSE_LOAD_HISTORY`-ում են. `INFORMATION_SCHEMA`-ի ֆունկցիան 14 օր է ընդգրկում, `ACCOUNT_USAGE`-ի view-ն՝ մեկ տարի։
+
+</Section>
+
+<Section id="separate" title="Բաժանիր աշխատանքը warehouse-ների միջև">
+
+Snowflake-ում տվյալներն ընդհանուր են, դրա համար տարբեր թիմեր կարող են նույն աղյուսակների հետ աշխատել տարբեր warehouse-ներով և իրար չխանգարել։ Մեկ warehouse-ում ավելի լավ է պահել **նման** հարցումներ.
+
+| Աշխատանք | Դրա warehouse-ը |
+|---|---|
+| Ֆայլերի բեռնում | Փոքր, հաճախ դա բավական է |
+| Գիշերային վերափոխումներ | Մեծ, կարճ `AUTO_SUSPEND`-ով |
+| Dashboard-ներ, շատ օգտատեր | Multi-cluster, ավելի երկար `AUTO_SUSPEND`, որ cache-ը մնա |
+| Data science՝ մեծ հիշողությամբ | Snowpark-optimized |
+
+Ինչ է դա տալիս՝
+
+- ծանր հարցումը չի դանդաղեցնում dashboard-ները
+- ամեն warehouse իր չափն ու կանգնելու ժամանակն ունի
+- պարզ է, թե ով որքան է ծախսում
+- resource monitor-ն ու սահմանները կարող ես առանձին դնել
+
+Գին էլ կա։ Ամեն warehouse իր պարապուրդն ու իր cache-ն ունի։ Տասը գրեթե դատարկ warehouse-ն ավելի թանկ է, քան երկու զբաղվածը։
+
+</Section>
+
+<Section id="limits" title="Warehouse-ի սահմանները">
+
+| Պարամետր | Ինչի սահմանն է | Լռելյայն |
+|---|---|---|
+| `MAX_CONCURRENCY_LEVEL` | Քանի հարցում է միաժամանակ աշխատում կլաստերում | 8 |
+| `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` | Որքան կարող է հարցումը սպասել հերթում | 0, անսահման |
+| `STATEMENT_TIMEOUT_IN_SECONDS` | Հարցման ամբողջ ժամանակը՝ հերթի հետ միասին | 2 օր |
+
+```sql
+ALTER WAREHOUSE etl_wh SET
+  MAX_CONCURRENCY_LEVEL = 4
+  STATEMENT_QUEUED_TIMEOUT_IN_SECONDS = 600;
+```
+
+Եթե `MAX_CONCURRENCY_LEVEL`-ը **իջեցնես**, ամեն հարցում ավելի շատ ռեսուրս կստանա, և ծանր հարցումներին դա կարող է օգնել։ Բայց մնացածն ավելի հաճախ կսպասեն հերթում։
+
+8-ը հարցումների ճշգրիտ թիվ չէ։ Փոքրերը հաշվվում են որպես մեկի մաս, դրա համար դրանք կարող են ավելի շատ լինել։ Մեծերը կարող են ավելի քիչ լինել։
+
+Երբ մակարդակը լրանում է, մեկ կլաստերը նոր հարցումները հերթ է դնում։ Auto-scale ռեժիմով multi-cluster warehouse-ը դրա փոխարեն ևս մեկ կլաստեր է միացնում։
+
+<Scenarios
+  title="Ի՞նչ կանես"
+  options={{ split: 'Առանձին warehouse', cluster: 'Շատ կլաստեր', conc: 'Իջեցնել concurrency-ն', smaller: 'Փոքր չափ', hash: 'Խմբավորել hash-ով', timeout: 'Հերթի timeout' }}
+  items={[
+    { text: 'bi_wh-ի վրա data science-ի մոդել են ուսուցանում, և այդ ժամանակ dashboard-ները դանդաղում են։', answer: 'split', why: 'Շատ տարբեր աշխատանքներն իրար խանգարում են։ Մոդելին տուր իր warehouse-ը։' },
+    { text: 'Warehouse-ում միայն dashboard-ներ են, և ամեն օր ժամը 9-ին հերթն աճում է։', answer: 'cluster', why: 'Աշխատանքը նույնատեսակ է, պարզապես պիկին չափից շատ է։' },
+    { text: 'Գրեթե ամբողջ օրը բեռը 0,2 է, և հարցումներն արագ են։', answer: 'smaller', why: 'Warehouse-ը հիմնականում պարապ է։ Ստուգիր նաև AUTO_SUSPEND-ը։' },
+    { text: 'Ամեն հարցում մեկ վայրկյան է տևում, բայց հաշիվն աճում է։ Պետք է գտնել ամենաշատ կրկնվողը։', answer: 'hash', why: 'QUERY_PARAMETERIZED_HASH-ը գումարում է կրկնությունները։' },
+    { text: 'Եթե dashboard-ը մեկ րոպեում չի սկսվել, այն այլևս պետք չէ։', answer: 'timeout', why: 'STATEMENT_QUEUED_TIMEOUT_IN_SECONDS-ը կչեղարկի այն հենց հերթում։' },
+    { text: 'Մի քանի ծանր հարցում մեկ warehouse-ում միաժամանակ են աշխատում և իրարից հիշողություն են խլում։ Սպասել կարող են։', answer: 'conc', why: 'Երբ միաժամանակ քիչ հարցում կա, ամեն մեկն ավելի շատ ռեսուրս է ստանում։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `QUERY_ATTRIBUTION_HISTORY`-ում հարցումների գումարը փոքր է warehouse-ի հաշվից. պարապուրդն այնտեղ չկա։
+- `QUERY_HASH`-ը փոխվում է զտիչի արժեքի հետ, `QUERY_PARAMETERIZED_HASH`-ը՝ ոչ։
+- Blocked-ը գերբեռնվածություն չէ։ Ավելի մեծ warehouse-ը կողպեքը չի հանի։
+- `MAX_CONCURRENCY_LEVEL`-ն իջեցնելիս հերթը երկարում է, ոչ թե կարճանում։
+- Առանձին warehouse-ին տվյալների պատճեն պետք չէ։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="WHERE id = 1 և WHERE id = 2 հարցումների QUERY_PARAMETERIZED_HASH-ը նույնն է, եթե մնացած տեքստը նույնն է։">
+Hash-ը հաշվելուց առաջ զտիչի արժեքները փոխարինվում են պարամետրերով։
+</Check>
+
+<Check answer={false} statement="0,92 բեռը նշանակում է, որ warehouse-ը 92%-ով զբաղված է։">
+Դա միաժամանակյա հարցումների միջին թիվն է։ Լռելյայն կլաստերում կարող է 8-ն աշխատել։
+</Check>
+
+<Check answer={false} statement="QUERY_ATTRIBUTION_HISTORY-ում հարցման արժեքի մեջ մտնում է դրանից հետո warehouse-ի պարապ ժամանակը։">
+Պարապուրդը ոչ մի հարցման չի վերագրվում։
+</Check>
+
+</Checks>
+
+<Docs>
+- [QUERY_ATTRIBUTION_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/query_attribution_history)
+- [Հարցման hash](https://docs.snowflake.com/en/user-guide/query-hash)
+- [Warehouse-ի բեռի մոնիթորինգ](https://docs.snowflake.com/en/user-guide/warehouses-load-monitoring)
+- [Խորհուրդներ warehouse-ների մասին](https://docs.snowflake.com/en/user-guide/warehouses-considerations)
+- [Միաժամանակյա հարցումների սահման](https://docs.snowflake.com/en/user-guide/performance-query-warehouse-max-concurrency)
+- [Պարամետրեր](https://docs.snowflake.com/en/sql-reference/parameters)
+</Docs>

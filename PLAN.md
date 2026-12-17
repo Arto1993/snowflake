@@ -286,6 +286,8 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | Serverless-ի և AI-ի ծախսերի սահման | Resource monitor-ը միայն warehouse-ների համար է, մնացածին հետևում է [budget-ը](https://docs.snowflake.com/en/user-guide/budgets), որը կարող է նաև [պրոցեդուրա կանչել](https://docs.snowflake.com/en/user-guide/budgets/custom-actions) | 2.3.1 |
 | Մեկ հարցման արժեքը | Կա պատրաստի view՝ [QUERY_ATTRIBUTION_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/query_attribution_history), պարապ ժամանակը դրանում չի մտնում | 2.3.2 |
 | ACCOUNT_USAGE-ի հասանելիությունը | `IMPORTED PRIVILEGES`-ից բացի կան [database role-եր](https://docs.snowflake.com/en/sql-reference/account-usage)՝ միայն մի մասը բացելու համար | 2.3.2 |
+| Հարցման վերլուծությունը | Snowflake-ն ինքն է խորհուրդներ գրում՝ [query insights](https://docs.snowflake.com/en/user-guide/query-insights), պրոֆիլում և `QUERY_INSIGHTS` view-ում | 4.1.1 |
+| Նման հարցումների խումբը | Query History-ն ունի [Grouped Queries](https://docs.snowflake.com/en/user-guide/ui-snowsight-activity) ներդիր, խմբավորումն ըստ [պարամետրացված hash-ի](https://docs.snowflake.com/en/user-guide/query-hash) է | 4.1.1, 4.1.3 |
 | Snowpipe-ի գինը | Հիմա [credit ամեն GB-ի համար](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing)։ Հին մոդելը (compute-ի ժամանակ և վճար ամեն 1000 ֆայլի համար) Standard և Enterprise հաշիվներում փոխվել է 2025-12-08-ին | 3.2.1 |
 | VARIANT-ի չափը | Մեկ արժեքի սահմանը մոտ [128 MB է](https://docs.snowflake.com/en/user-guide/semistructured-intro), հին աղբյուրներում՝ 16 MB | 4.4.2 |
 | Resharing | Առաջ արգելված էր։ Հիմա [direct share-ով ստացածը](https://docs.snowflake.com/en/user-guide/data-share-consumers) կարելի է secure view-ով փոխանցել կազմակերպության ներսում, listing-ինը՝ նաև դուրս, եթե provider-ը թույլ է տվել | 5.2.2 |
@@ -328,7 +330,7 @@ Firebase-ի web `apiKey`-ը գաղտնիք չէ, պաշտպանությունը 
 | 3 | 2.1, 2.2, 2.3 | 10 | 4-րդ բաժնի մնացածը (77 ր) |
 | 4 | 4.1, 4.2, 4.3 | 6 | Բաժին 6 (57 ր) |
 
-**Պատրաստ մոդուլներ (16 / 19, 44 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.2 (2 դաս, 27 հարց), 1.3 (3 դաս, 32 հարց), 1.4 (3 դաս, 23 հարց), 1.5 (3 դաս, 33 հարց), 1.6 (3 դաս, 35 հարց), 2.1 (4 դաս, 43 հարց), 2.2 (4 դաս, 40 հարց), 2.3 (2 դաս, 27 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց), 5.2 (2 դաս, 29 հարց), 5.3 (1 դաս, 28 հարց)։ 1-ին, 2-րդ և 3-րդ քայլերն ավարտված են։ Հաջորդը՝ 4.1 (քայլ 4)։
+**Պատրաստ մոդուլներ (17 / 19, 47 դաս 50-ից).** 1.1 (2 դաս, 22 հարց), 1.2 (2 դաս, 27 հարց), 1.3 (3 դաս, 32 հարց), 1.4 (3 դաս, 23 հարց), 1.5 (3 դաս, 33 հարց), 1.6 (3 դաս, 35 հարց), 2.1 (4 դաս, 43 հարց), 2.2 (4 դաս, 40 հարց), 2.3 (2 դաս, 27 հարց), 3.1 (4 դաս, 31 հարց), 3.2 (3 դաս, 32 հարց), 3.3 (2 դաս, 23 հարց), 4.1 (3 դաս, 33 հարց), 4.4 (4 դաս, 33 հարց), 5.1 (2 դաս, 29 հարց), 5.2 (2 դաս, 29 հարց), 5.3 (1 դաս, 28 հարց)։ 1-ին, 2-րդ և 3-րդ քայլերն ավարտված են։ Հաջորդը՝ 4.2 (քայլ 4)։
 
 Նոր մոդուլ ավելացնելուց հետո `npm run dev`-ը պետք է վերագործարկել, այլապես նրա էջերը չեն բացվի։
 

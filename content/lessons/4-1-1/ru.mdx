@@ -1,0 +1,171 @@
+<Goals>
+- найти медленный запрос и открыть его профиль
+- читать профиль: операторы, строки, проценты
+- понять, на что ушло время запроса
+- пользоваться query insights и знать, когда их не будет
+- получить те же числа через SQL
+</Goals>
+
+<Section id="find" title="Найдите запрос">
+
+Оптимизация начинается с вопроса: **какой запрос** медленный и **куда** уходит его время? Ответ есть в нескольких местах:
+
+| Инструмент | Что показывает | За какой срок |
+|---|---|---|
+| Query History | Список запросов: статус, длительность, warehouse | 14 дней |
+| Grouped Queries | Одинаковые запросы с разными значениями как одну группу | 14 дней |
+| Query Profile | Шаги одного запроса | 14 дней |
+| `ACCOUNT_USAGE.QUERY_HISTORY` | Все запросы аккаунта, для SQL | 1 год |
+
+В Snowsight откройте `Monitoring » Query History`, отсортируйте по длительности и выберите запрос. У него три полезные вкладки: детали, результат и **Query Profile**.
+
+Свои запросы вы видите всегда. Для чужих роли нужно право `MONITOR` или `OPERATE` на warehouse, а `ACCOUNTADMIN` видит все. Но **результат** запроса видит только тот, кто его выполнил.
+
+Для обзора всего аккаунта есть `Monitoring » Performance Explorer`: ошибки, нагрузка и что изменилось в warehouses и таблицах.
+
+</Section>
+
+<Section id="read" title="Прочитайте профиль">
+
+Профиль — это дерево. Данные идут **снизу вверх**: внизу читаются таблицы, наверху результат. Каждый блок — **оператор**, один шаг работы.
+
+- Процент в блоке — его доля во времени запроса.
+- Число на стрелке — сколько строк перешло с одного шага на другой.
+
+Вот профиль здорового запроса. Выбирайте шаги по одному:
+
+<ProfileReader />
+
+В большом профиле не читайте всё подряд. Начните с панели **Most Expensive Nodes**: там шаги стоят по времени, самые долгие первыми.
+
+| Оператор | Из чего в SQL он берётся |
+|---|---|
+| `TableScan` | Чтение таблицы |
+| `Filter` | `WHERE`, `HAVING`, `QUALIFY` |
+| `Join` | `JOIN` |
+| `Aggregate` | `GROUP BY`, `DISTINCT`, `UNION` без `ALL` |
+| `WindowFunction` | `OVER (...)` |
+| `SortWithLimit` | `ORDER BY ... LIMIT` |
+| `JoinFilter` | Ни из чего: Snowflake добавляет его сам, чтобы отбросить строки до join |
+
+Если в профиле один шаг `Query Result Reuse`, запрос вообще не выполнялся: Snowflake вернул сохранённый результат. Об этом урок 4.3.1.
+
+</Section>
+
+<Section id="time" title="На что ушло время">
+
+Панель **Profile Overview** делит время выполнения на части:
+
+| Часть | Что происходило |
+|---|---|
+| Processing | Процессор обрабатывал данные |
+| Local Disk IO | Ожидание собственного диска warehouse |
+| Remote Disk IO | Ожидание удалённого хранилища |
+| Network Communication | Ожидание данных с других серверов |
+| Synchronization | Процессы ждали друг друга |
+| Initialization | Запрос готовился к запуску |
+
+Много **Processing** — это нормально: warehouse делает свою работу. Много **Remote Disk IO** — повод смотреть дальше. Либо из таблиц читается слишком много, либо не хватило памяти.
+
+Ответ есть в панели **Statistics**:
+
+- `Partitions scanned` и `Partitions total`: какая часть таблицы прочитана
+- `Percentage scanned from cache`: сколько взято с локального диска
+- `Bytes spilled to local storage` и `to remote storage`: что не поместилось в память
+
+Что делать с этими числами, разбирает следующий урок.
+
+</Section>
+
+<Section id="insights" title="Query insights: подсказки от Snowflake">
+
+Snowflake сам просматривает завершённый запрос и пишет **insights**: что он заметил, как это влияет на скорость, что попробовать. В профиле они на панели Query Insights, а шаги, к которым они относятся, подсвечены.
+
+| Тема | Примеры |
+|---|---|
+| Чтение таблиц | Нет фильтра, фильтр почти ничего не убирает, `LIKE '%...'` |
+| Join | Нет условия, join размножает строки |
+| Агрегация, `UNION` | `DISTINCT` или `UNION`, которые ничего не изменили |
+| Warehouse | Spilling в удалённое хранилище, долгое ожидание в очереди |
+
+Бывают и хорошие новости, например «фильтр использовал clustering key».
+
+Через SQL insights всего аккаунта доступны во view `QUERY_INSIGHTS`:
+
+```sql
+SELECT query_id, insight_type_id, suggestions
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_INSIGHTS
+WHERE is_opportunity
+  AND start_time > DATEADD('day', -7,
+                           CURRENT_TIMESTAMP());
+```
+
+`is_opportunity` истинно у тех insights, где есть совет.
+
+Если insights нет, это не значит, что запрос идеален. Их не создают, например, для запросов с **secure**-объектами, hybrid tables, планов из нескольких шагов, `EXPLAIN` и результатов, взятых из кэша.
+
+</Section>
+
+<Section id="sql" title="Профиль через SQL">
+
+Функция `GET_QUERY_OPERATOR_STATS` возвращает тот же профиль в виде таблицы, по строке на оператор. Это удобно, когда нужно проверить много запросов или сравнить «до» и «после».
+
+```sql
+SELECT operator_id,
+       operator_type,
+       operator_statistics:output_rows::NUMBER AS rows_out
+FROM TABLE(GET_QUERY_OPERATOR_STATS(LAST_QUERY_ID()))
+ORDER BY operator_id;
+```
+
+Она работает для завершённых запросов за последние 14 дней.
+
+Не путайте её с `EXPLAIN` из урока 4.4.4. `EXPLAIN` показывает план **до** запуска запроса, а профиль — то, что произошло **на самом деле**.
+
+<Scenarios
+  title="Куда вы посмотрите?"
+  options={{ history: 'Query History', grouped: 'Grouped Queries', profile: 'Query Profile', explain: 'EXPLAIN', stats: 'GET_QUERY_OPERATOR_STATS', usage: 'ACCOUNT_USAGE' }}
+  items={[
+    { text: 'Вы знаете, какой запрос медленный. Нужно увидеть, какой шаг занимает больше всего времени.', answer: 'profile', why: 'Панель Most Expensive Nodes отвечает на это сразу.' },
+    { text: 'Большой запрос ещё не запускали. Сколько партиций он прочитает?', answer: 'explain', why: 'Он показывает план, не выполняя запрос.' },
+    { text: 'Сравнить самые медленные запросы этого месяца и такого же месяца полгода назад.', answer: 'usage', why: 'Страницы Snowsight хранят 14 дней, а view — год.' },
+    { text: 'Приложение отправляет тысячи почти одинаковых запросов, которые отличаются только номером клиента.', answer: 'grouped', why: 'Одна группа показывает количество, ошибки и задержку всех сразу.' },
+    { text: 'Скрипт должен найти в пятидесяти завершённых запросах joins, дающие слишком много строк.', answer: 'stats', why: 'Функция отдаёт числа каждого оператора в виде таблицы.' },
+    { text: 'Какие запросы сегодня утром завершились ошибкой на warehouse bi_wh?', answer: 'history', why: 'Отфильтруйте список по статусу и warehouse.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Профиль читают снизу вверх: внизу таблицы, наверху результат.
+- Шаг с большим процентом не всегда проблема. Что-то всегда занимает больше всего времени.
+- Профиль в Snowsight доступен 14 дней, а не год.
+- `EXPLAIN` — оценка до запуска, профиль — факты после него.
+- Даже администратор не видит результат чужого запроса.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Оператор Aggregate может появиться в запросе без GROUP BY.">
+Его дают также DISTINCT и UNION без ALL.
+</Check>
+
+<Check answer={false} statement="Если панель Query Insights пуста, запрос нельзя ускорить.">
+Для некоторых видов запросов insights вообще не создаются, например для запросов с secure views.
+</Check>
+
+<Check answer={false} statement="GET_QUERY_OPERATOR_STATS показывает план запроса, который ещё не запускали.">
+Она работает только с завершёнными запросами. План до запуска показывает EXPLAIN.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Query History и Query Profile](https://docs.snowflake.com/en/user-guide/ui-snowsight-activity)
+- [Query insights](https://docs.snowflake.com/en/user-guide/query-insights)
+- [QUERY_INSIGHTS](https://docs.snowflake.com/en/sql-reference/account-usage/query_insights)
+- [GET_QUERY_OPERATOR_STATS](https://docs.snowflake.com/en/sql-reference/functions/get_query_operator_stats)
+- [Анализ времени выполнения](https://docs.snowflake.com/en/user-guide/performance-query-exploring)
+- [Performance Explorer](https://docs.snowflake.com/en/user-guide/performance-explorer)
+</Docs>

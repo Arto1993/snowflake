@@ -1,0 +1,1943 @@
+[
+  {
+    "id": "4.1-01",
+    "ref": "4.1.1#find",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Պետք է տեսնել 20 օր առաջ կատարված հարցման Query Profile-ը։ Ի՞նչ կգտնես Snowsight-ում։",
+      "ru": "Нужно посмотреть Query Profile запроса, который выполнялся 20 дней назад. Что вы найдёте в Snowsight?",
+      "en": "You need to see the Query Profile of a query that ran 20 days ago. What will you find in Snowsight?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ամբողջ պրոֆիլը, չէ՞ որ պատմությունը մեկ տարի է պահվում",
+          "ru": "Полный профиль, ведь история хранится год",
+          "en": "The full profile, because history is kept for a year"
+        },
+        "why": {
+          "hy": "Մեկ տարին ACCOUNT_USAGE.QUERY_HISTORY view-ի ժամկետն է, ոչ թե պրոֆիլի։",
+          "ru": "Год — это срок view ACCOUNT_USAGE.QUERY_HISTORY, а не профиля.",
+          "en": "A year is the period of the ACCOUNT_USAGE.QUERY_HISTORY view, not of the profile."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն հարցման արդյունքը",
+          "ru": "Только результат запроса",
+          "en": "Only the result of the query"
+        },
+        "why": {
+          "hy": "Արդյունքը պրոֆիլից երկար չի պահվում։",
+          "ru": "Результат не хранится дольше профиля.",
+          "en": "The result isn’t kept longer than the profile."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, պրոֆիլը հասանելի է 14 օր",
+          "ru": "Ничего, профиль доступен 14 дней",
+          "en": "Nothing, the profile is available for 14 days"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հետո մնում է միայն ACCOUNT_USAGE.QUERY_HISTORY-ի տողը՝ հիմնական թվերով։",
+          "ru": "Дальше остаётся только строка в ACCOUNT_USAGE.QUERY_HISTORY с основными числами.",
+          "en": "After that only the row in ACCOUNT_USAGE.QUERY_HISTORY is left, with the main numbers."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պրոֆիլը, եթե ACCOUNTADMIN ես",
+          "ru": "Профиль, если вы ACCOUNTADMIN",
+          "en": "The profile, if you are ACCOUNTADMIN"
+        },
+        "why": {
+          "hy": "Դերն ազդում է, թե ում հարցումներն են երևում, ոչ թե ժամկետի վրա։",
+          "ru": "Роль влияет на то, чьи запросы видны, а не на срок хранения.",
+          "en": "The role affects whose queries you see, not how long they are kept."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-02",
+    "ref": "4.1.1#find",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Վերլուծաբանը պետք է բացի bi_wh-ում աշխատող ուրիշների հարցումների մանրամասները։ Ավելորդ իրավունքներ պետք չեն։ Ի՞նչ տալ դրա դերին։",
+      "ru": "Аналитик должен открывать детали чужих запросов на bi_wh. Лишних прав ему давать не нужно. Что выдать его роли?",
+      "en": "An analyst should open the details of other people’s queries that run on bi_wh. They shouldn’t get other rights. What will you grant to their role?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "MONITOR bi_wh warehouse-ի վրա",
+          "ru": "MONITOR на warehouse bi_wh",
+          "en": "MONITOR on the warehouse bi_wh"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն բացում է այդ warehouse-ի հարցումները, բայց ոչինչ գործարկել կամ կանգնեցնել թույլ չի տալիս։",
+          "ru": "Право открывает запросы на этом warehouse, но не даёт ничего запускать или останавливать.",
+          "en": "It opens the queries on this warehouse but doesn’t let the role run or stop anything."
+        }
+      },
+      {
+        "text": {
+          "hy": "USAGE bi_wh warehouse-ի վրա",
+          "ru": "USAGE на warehouse bi_wh",
+          "en": "USAGE on the warehouse bi_wh"
+        },
+        "why": {
+          "hy": "Այն թույլ է տալիս այնտեղ սեփական հարցումներ կատարել։",
+          "ru": "Оно позволяет запускать там свои запросы.",
+          "en": "It lets the role run its own queries there."
+        }
+      },
+      {
+        "text": {
+          "hy": "SELECT բոլոր աղյուսակների վրա",
+          "ru": "SELECT на все таблицы",
+          "en": "SELECT on all the tables"
+        },
+        "why": {
+          "hy": "Տվյալների հասանելիությունը չի բացում ուրիշների հարցումների պատմությունը։",
+          "ru": "Доступ к данным не открывает чужую историю запросов.",
+          "en": "Access to data doesn’t open other people’s query history."
+        }
+      },
+      {
+        "text": {
+          "hy": "ACCOUNTADMIN դերը",
+          "ru": "Роль ACCOUNTADMIN",
+          "en": "The role ACCOUNTADMIN"
+        },
+        "why": {
+          "hy": "Կաշխատի, բայց դա շատ ավելին է, քան պետք է։",
+          "ru": "Сработает, но это намного больше, чем нужно.",
+          "en": "It would work, but this is far more than is needed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-03",
+    "ref": "4.1.1#find",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Հավելվածն ուղարկում է հազարավոր արագ հարցումներ, որոնք տարբերվում են միայն պատվերի համարով։ Որտե՞ղ է ամենահեշտը միասին տեսնել դրանց սխալներն ու ուշացումը։",
+      "ru": "Приложение отправляет тысячи быстрых запросов, которые отличаются только номером заказа. Где проще всего увидеть их ошибки и задержку вместе?",
+      "en": "An application sends thousands of fast queries that differ only in the order number. Where is it easiest to see their failures and latency all together?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դրանցից մեկի Query Profile-ում",
+          "ru": "В Query Profile одного из них",
+          "en": "In the Query Profile of one of them"
+        },
+        "why": {
+          "hy": "Պրոֆիլը մեկ հարցման մեկ կատարման մասին է։",
+          "ru": "Профиль описывает один запуск одного запроса.",
+          "en": "The profile is about one run of one query."
+        }
+      },
+      {
+        "text": {
+          "hy": "Grouped Queries ներդիրում",
+          "ru": "На вкладке Grouped Queries",
+          "en": "On the Grouped Queries tab"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումները խմբավորված են պարամետրացված hash-ով. երևում են քանակը, սխալներն ու ուշացումը։",
+          "ru": "Запросы сгруппированы по параметризованному хэшу: видны количество, ошибки и задержка.",
+          "en": "Queries are grouped by the parameterized hash, with the count, failures and latency."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXPLAIN-ի արդյունքում",
+          "ru": "В результате EXPLAIN",
+          "en": "In the result of EXPLAIN"
+        },
+        "why": {
+          "hy": "EXPLAIN-ը պլան է ցույց տալիս և անցած կատարումների մասին ոչինչ չգիտի։",
+          "ru": "EXPLAIN показывает план и ничего не знает о прошлых запусках.",
+          "en": "EXPLAIN shows a plan and knows nothing about past runs."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse Activity գրաֆիկում",
+          "ru": "На графике Warehouse Activity",
+          "en": "In the Warehouse Activity chart"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս warehouse-ի բեռը, ոչ թե հարցումների առանձին տեսակները։",
+          "ru": "Он показывает нагрузку warehouse, а не отдельные виды запросов.",
+          "en": "It shows the load of the warehouse, not separate kinds of queries."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-04",
+    "ref": "4.1.1#read",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Ինչպե՞ս է կարդացվում Query Profile-ի ծառը։",
+      "ru": "Как читать дерево в Query Profile?",
+      "en": "How is the tree in Query Profile read?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Վերևից ներքև՝ նախ արդյունքը, հետո աղյուսակները",
+          "ru": "Сверху вниз: сначала результат, затем таблицы",
+          "en": "From the top down: first the result, then the tables"
+        },
+        "why": {
+          "hy": "Արդյունքը վերևում է, բայց տվյալներն այնտեղ ամենավերջում են հասնում։",
+          "ru": "Результат наверху, но данные приходят туда в последнюю очередь.",
+          "en": "The result is at the top, but the data gets there last."
+        }
+      },
+      {
+        "text": {
+          "hy": "SQL տեքստի բառերի հերթականությամբ",
+          "ru": "В порядке слов в тексте SQL",
+          "en": "In the order of the words in the SQL text"
+        },
+        "why": {
+          "hy": "Քայլերի հերթականությունը Snowflake-ն ինքն է ընտրում։",
+          "ru": "Порядок шагов Snowflake выбирает сам.",
+          "en": "Snowflake chooses the order of the steps itself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամենաերկար քայլից դեպի ամենակարճը",
+          "ru": "От самого долгого шага к самому короткому",
+          "en": "From the longest step to the shortest"
+        },
+        "why": {
+          "hy": "Այդպես է դասավորված Most Expensive Nodes վահանակը, ոչ թե ծառը։",
+          "ru": "Так устроена панель Most Expensive Nodes, а не дерево.",
+          "en": "That is the order of the Most Expensive Nodes panel, not of the tree."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ներքևից վերև՝ նախ աղյուսակները, վերջում արդյունքը",
+          "ru": "Снизу вверх: сначала таблицы, в конце результат",
+          "en": "From the bottom up: tables first, the result last"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սլաքների վրա երևում է, թե քանի տող է բարձրանում հաջորդ քայլին։",
+          "ru": "На стрелках видно, сколько строк поднимается к следующему шагу.",
+          "en": "The arrows show how many rows go up to the next step."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-05",
+    "ref": "4.1.1#read",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Հարցման մեջ GROUP BY չկա, բայց պրոֆիլում Aggregate օպերատոր կա։ SQL-ի ո՞ր երկու բառը կարող էին դա առաջացնել։",
+      "ru": "В запросе нет GROUP BY, но в профиле есть оператор Aggregate. Какие два слова в SQL могли его вызвать?",
+      "en": "There is no GROUP BY in the query, but the profile has an Aggregate operator. Which two words in SQL could have caused it?"
+    },
+    "options": [
+      {
+        "text": "DISTINCT",
+        "correct": true,
+        "why": {
+          "hy": "Կրկնությունները հանելը խմբավորում է բոլոր սյունակներով։",
+          "ru": "Удаление дубликатов — это группировка по всем столбцам.",
+          "en": "Removing duplicates is grouping by all the columns."
+        }
+      },
+      {
+        "text": "UNION ALL",
+        "why": {
+          "hy": "Այն միայն իրար է կպցնում մասերը։",
+          "ru": "Он только склеивает части.",
+          "en": "It only glues the parts together."
+        }
+      },
+      {
+        "text": "LIMIT",
+        "why": {
+          "hy": "Այն թողնում է առաջին տողերը և ոչինչ չի խմբավորում։",
+          "ru": "Он оставляет первые строки и ничего не группирует.",
+          "en": "It leaves the first rows and groups nothing."
+        }
+      },
+      {
+        "text": "UNION",
+        "correct": true,
+        "why": {
+          "hy": "Առանց ALL-ի այն ընդհանուր արդյունքում կրկնություններ է փնտրում։",
+          "ru": "Без ALL он ищет дубликаты в общем результате.",
+          "en": "Without ALL it looks for duplicates in the combined result."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-06",
+    "ref": "4.1.1#read",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Պրոֆիլում երեսուն օպերատոր կա։ Նախ որտե՞ղ նայել, որ ամենադանդաղը գտնես։",
+      "ru": "В профиле тридцать операторов. Куда посмотреть сначала, чтобы найти самый медленный?",
+      "en": "A profile has thirty operators. Where will you look first to find the slowest one?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ամենավերևի օպերատորին",
+          "ru": "На самый верхний оператор",
+          "en": "At the operator on the very top"
+        },
+        "why": {
+          "hy": "Դա վերջին քայլն է, բայց պարտադիր չէ, որ ամենաերկարը լինի։",
+          "ru": "Это последний шаг, но не обязательно самый долгий.",
+          "en": "It’s the last step, but not necessarily the longest."
+        }
+      },
+      {
+        "text": {
+          "hy": "Most Expensive Nodes վահանակին",
+          "ru": "На панель Most Expensive Nodes",
+          "en": "At the Most Expensive Nodes panel"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ քայլերն ըստ ժամանակի են՝ ամենաերկարն առաջինը։",
+          "ru": "Там шаги стоят по времени, самые долгие первыми.",
+          "en": "It lists the steps by time, the longest first."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցման SQL տեքստին",
+          "ru": "На текст SQL запроса",
+          "en": "At the SQL text of the query"
+        },
+        "why": {
+          "hy": "Տեքստում ժամանակը չի երևում։",
+          "ru": "В тексте времени не видно.",
+          "en": "The text doesn’t show the time."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդյունքի ներդիրին",
+          "ru": "На вкладку с результатом",
+          "en": "At the Results tab"
+        },
+        "why": {
+          "hy": "Այնտեղ պատասխանի տողերն են, ոչ թե քայլերի ժամանակը։",
+          "ru": "Там строки ответа, а не время шагов.",
+          "en": "It has the rows of the answer, not the time of the steps."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-07",
+    "ref": "4.1.1#time",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Profile Overview-ում ժամանակի 80%-ը Remote Disk IO է։ Ինչո՞վ էր հարցումը զբաղված ժամանակի մեծ մասը։",
+      "ru": "В Profile Overview 80% времени — это Remote Disk IO. Чем запрос занимался большую часть времени?",
+      "en": "In Profile Overview, 80% of the time is Remote Disk IO. What was the query doing most of the time?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սպասում էր warehouse-ի հերթում",
+          "ru": "Ждал в очереди warehouse",
+          "en": "Waiting in the warehouse queue"
+        },
+        "why": {
+          "hy": "Հերթում սպասելը կատարման ժամանակի մեջ չի մտնում։",
+          "ru": "Ожидание в очереди не входит во время выполнения.",
+          "en": "Waiting in the queue isn’t part of the execution time."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հաշվում էր պրոցեսորով",
+          "ru": "Вычислял на процессоре",
+          "en": "Calculating on the processor"
+        },
+        "why": {
+          "hy": "Դա Processing մասը կլիներ։",
+          "ru": "Это была бы часть Processing.",
+          "en": "That would be Processing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սպասում էր հեռավոր պահոցին",
+          "ru": "Ждал удалённое хранилище",
+          "en": "Waiting for remote storage"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ստուգիր, թե քանի partition է կարդացվել և spilling եղե՞լ է։",
+          "ru": "Проверьте, сколько партиций прочитано и был ли spilling.",
+          "en": "Check how many partitions were read and whether there was spilling."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդյունքն ուղարկում էր օգտատիրոջը",
+          "ru": "Отправлял результат пользователю",
+          "en": "Sending the result to the user"
+        },
+        "why": {
+          "hy": "Այս մասը պահոցում տվյալ կարդալու և գրելու մասին է։",
+          "ru": "Эта часть — о чтении и записи данных в хранилище.",
+          "en": "This part is about reading and writing data in storage."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-08",
+    "ref": "4.1.1#insights",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-insights",
+    "text": {
+      "hy": "Ո՞ր հարցման համար կարող են insights հայտնվել Query Insights վահանակում։",
+      "ru": "Для какого запроса могут появиться insights на панели Query Insights?",
+      "en": "Which query can get insights in the Query Insights panel?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Secure view-ին ուղղված հարցում",
+          "ru": "Запрос к secure view",
+          "en": "A query to a secure view"
+        },
+        "why": {
+          "hy": "Secure օբյեկտներով հարցումների համար insights չեն ստեղծվում։",
+          "ru": "Для запросов с secure-объектами insights не создаются.",
+          "en": "Insights aren’t created for queries with secure objects."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցում, որի արդյունքը cache-ից է եկել",
+          "ru": "Запрос, результат которого взят из кэша",
+          "en": "A query whose result came from the cache"
+        },
+        "why": {
+          "hy": "Ոչինչ չի կատարվել, վերլուծելու բան չկա։",
+          "ru": "Ничего не выполнялось, и разбирать нечего.",
+          "en": "Nothing was executed, so there is nothing to analyze."
+        }
+      },
+      {
+        "text": {
+          "hy": "Hybrid table-ին ուղղված հարցում",
+          "ru": "Запрос к hybrid table",
+          "en": "A query to a hybrid table"
+        },
+        "why": {
+          "hy": "Hybrid table-ները բացառություններից են։",
+          "ru": "Hybrid tables — одно из исключений.",
+          "en": "Hybrid tables are one of the exceptions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու սովորական աղյուսակի join",
+          "ru": "Join двух обычных таблиц",
+          "en": "A join of two regular tables"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Insights ստեղծվում են սովորական հարցումների համար, որոնք warehouse-ն է կատարում։",
+          "ru": "Insights создаются для обычных запросов, которые выполняет warehouse.",
+          "en": "Insights are created for ordinary queries that a warehouse runs."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-09",
+    "ref": "4.1.1#insights",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/query_insights",
+    "text": {
+      "hy": "Ուզում ես շաբաթը մեկ ստանալ account-ի բոլոր այն հարցումների ցուցակը, որոնց համար Snowflake-ը խորհուրդ ունի։ Ի՞նչ կօգտագործես։",
+      "ru": "Вы хотите раз в неделю получать список всех запросов аккаунта, для которых у Snowflake есть совет. Что использовать?",
+      "en": "You want a weekly list of all the queries in the account for which Snowflake has advice. What will you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "ACCOUNT_USAGE.QUERY_INSIGHTS view-ն",
+          "ru": "View ACCOUNT_USAGE.QUERY_INSIGHTS",
+          "en": "The view ACCOUNT_USAGE.QUERY_INSIGHTS"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ ամեն insight-ի համար մեկ տող կա։ Թող նրանք, որտեղ is_opportunity-ն true է։",
+          "ru": "В ней по строке на каждый insight. Оставьте те, где is_opportunity истинно.",
+          "en": "It has a row for each insight. Keep those where is_opportunity is true."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXPLAIN ամեն հարցման համար",
+          "ru": "EXPLAIN для каждого запроса",
+          "en": "EXPLAIN for every query"
+        },
+        "why": {
+          "hy": "Այն պլան է տալիս՝ առանց խորհրդի։",
+          "ru": "Он даёт план без всяких советов.",
+          "en": "It gives a plan without any advice."
+        }
+      },
+      {
+        "text": {
+          "hy": "Resource monitor account-ի վրա",
+          "ru": "Resource monitor на аккаунте",
+          "en": "A resource monitor on the account"
+        },
+        "why": {
+          "hy": "Այն credit-ներին է հետևում, ոչ թե հարցումների որակին։",
+          "ru": "Он следит за credits, а не за качеством запросов.",
+          "en": "It watches the credits, not the text of queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "LOCK_WAIT_HISTORY view-ն",
+          "ru": "View LOCK_WAIT_HISTORY",
+          "en": "The view LOCK_WAIT_HISTORY"
+        },
+        "why": {
+          "hy": "Այն միայն կողպեքի սպասելու մասին է։",
+          "ru": "Она только об ожидании блокировок.",
+          "en": "It’s only about waiting for locks."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-10",
+    "ref": "4.1.1#sql",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/get_query_operator_stats",
+    "text": {
+      "hy": "Script-ը հիսուն ավարտված հարցման մեջ պետք է ստուգի, թե ամեն join քանի տող է տվել։ Ի՞նչ կօգտագործես։",
+      "ru": "Скрипт должен проверить в пятидесяти завершённых запросах, сколько строк дал каждый join. Что использовать?",
+      "en": "A script must check in fifty finished queries how many rows each join produced. What will you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "QUERY_HISTORY-ի ROWS_PRODUCED սյունակը",
+          "ru": "Столбец ROWS_PRODUCED в QUERY_HISTORY",
+          "en": "The ROWS_PRODUCED column in QUERY_HISTORY"
+        },
+        "why": {
+          "hy": "Այն ամբողջ հարցման մասին է, ոչ թե ամեն join-ի։",
+          "ru": "Он относится ко всему запросу, а не к каждому join.",
+          "en": "It’s about the whole query, not about each join."
+        }
+      },
+      {
+        "text": "EXPLAIN USING TABULAR",
+        "why": {
+          "hy": "Այն պլանն է ցույց տալիս, ոչ թե տողերի իրական թիվը։",
+          "ru": "Он показывает план, а не реальное число строк.",
+          "en": "It shows a plan, not the real number of rows."
+        }
+      },
+      {
+        "text": "GET_QUERY_OPERATOR_STATS",
+        "correct": true,
+        "why": {
+          "hy": "Այն ամեն օպերատորի համար մեկ տող է վերադարձնում՝ իրական վիճակագրությամբ։",
+          "ru": "Функция возвращает по строке на оператор с его реальной статистикой.",
+          "en": "It returns a row for each operator with its real statistics."
+        }
+      },
+      {
+        "text": "WAREHOUSE_LOAD_HISTORY",
+        "why": {
+          "hy": "Այն warehouse-ի բեռի մասին է։",
+          "ru": "Она о нагрузке warehouse.",
+          "en": "It’s about the load of a warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-11",
+    "ref": "4.1.1#sql",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Ինչո՞վ է Query Profile-ը տարբերվում EXPLAIN-ից։",
+      "ru": "Чем Query Profile отличается от EXPLAIN?",
+      "en": "How does Query Profile differ from EXPLAIN?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Պրոֆիլը ցույց է տալիս իրական կատարումը, EXPLAIN-ը՝ պլանը",
+          "ru": "Профиль показывает реальный запуск, EXPLAIN — план",
+          "en": "The profile shows the real run, EXPLAIN shows the plan"
+        },
+        "correct": true,
+        "why": {
+          "hy": "EXPLAIN-ը հարցումը չի կատարում, դրա համար այնտեղ ո՛չ ժամանակ կա, ո՛չ spilling։",
+          "ru": "EXPLAIN не выполняет запрос, поэтому в нём нет ни времени, ни spilling.",
+          "en": "EXPLAIN doesn’t run the query, so it has no time and no spilling."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պրոֆիլ ունեն միայն սխալ տված հարցումները",
+          "ru": "Профиль есть только у запросов с ошибкой",
+          "en": "The profile works only for failed queries"
+        },
+        "why": {
+          "hy": "Հակառակը՝ չկատարված հարցումը պրոֆիլ չունի։",
+          "ru": "Наоборот: у запроса, который не смог выполниться, профиля нет.",
+          "en": "It’s the opposite: a query that failed to run has no profile."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXPLAIN-ը հարցումը կատարում է երկու անգամ, որ ժամանակը համեմատի",
+          "ru": "EXPLAIN выполняет запрос дважды, чтобы сравнить время",
+          "en": "EXPLAIN runs the query twice to compare the time"
+        },
+        "why": {
+          "hy": "EXPLAIN-ն այն ընդհանրապես չի կատարում։",
+          "ru": "EXPLAIN не выполняет его вообще.",
+          "en": "EXPLAIN doesn’t run it at all."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչնչով, դրանք նույն գործիքի երկու անունն են",
+          "ru": "Ничем, это два названия одного инструмента",
+          "en": "There is no difference, they are two names for one tool"
+        },
+        "why": {
+          "hy": "Մեկը պլանն է մեկնարկից առաջ, մյուսը՝ փաստերը դրանից հետո։",
+          "ru": "Одно — план до запуска, другое — факты после него.",
+          "en": "One is the plan before the run, the other is the facts after it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-12",
+    "ref": "4.1.2#map",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Պրոֆիլի ո՞ր թիվն է ուղիղ ասում, որ հարցմանը հիշողությունը չի հերիքել։",
+      "ru": "Какое число в профиле прямо говорит, что запросу не хватило памяти?",
+      "en": "Which number in the profile directly says that a query didn’t have enough memory?"
+    },
+    "options": [
+      {
+        "text": "Partitions total",
+        "why": {
+          "hy": "Սա աղյուսակի չափն է partition-ներով։",
+          "ru": "Это размер таблицы в партициях.",
+          "en": "This is the size of the table in partitions."
+        }
+      },
+      {
+        "text": "Percentage scanned from cache",
+        "why": {
+          "hy": "Այն ցույց է տալիս, թե որքանն է կարդացվել տեղական cache-ից։",
+          "ru": "Оно показывает, сколько прочитано из локального кэша.",
+          "en": "It shows how much was read from the local disk cache."
+        }
+      },
+      {
+        "text": "Bytes scanned",
+        "why": {
+          "hy": "Սա կարդացածի չափն է, ոչ թե չտեղավորվածի։",
+          "ru": "Это сколько прочитано, а не сколько не поместилось.",
+          "en": "It’s how much was read, not what didn’t fit."
+        }
+      },
+      {
+        "text": "Bytes spilled to remote storage",
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ են գնում տվյալները, որոնք չեն տեղավորվել ո՛չ հիշողության, ո՛չ տեղական սկավառակի վրա։",
+          "ru": "Туда уходят данные, которые не поместились ни в память, ни на локальный диск.",
+          "en": "Data that doesn’t fit in memory or on the local disk goes there."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-13",
+    "ref": "4.1.2#spilling",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-warehouse-memory",
+    "text": {
+      "hy": "Ի՞նչ հերթականությամբ է warehouse-ը գրում չտեղավորված միջանկյալ տվյալները։",
+      "ru": "В каком порядке warehouse записывает промежуточные данные, которые не помещаются?",
+      "en": "In what order does a warehouse write intermediate data that doesn’t fit?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հեռավոր պահոց, հետո տեղական սկավառակ",
+          "ru": "Удалённое хранилище, затем локальный диск",
+          "en": "Remote storage, then the local disk"
+        },
+        "why": {
+          "hy": "Հակառակը՝ նախ օգտագործվում է ավելի արագ տեղը։",
+          "ru": "Наоборот: сначала используется более быстрое место.",
+          "en": "It’s the other way round: the faster place is used first."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տեղական սկավառակ, հետո հեռավոր պահոց",
+          "ru": "Локальный диск, затем удалённое хранилище",
+          "en": "The local disk, then remote storage"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն հաջորդ մակարդակն ավելի դանդաղ է, հեռավորը՝ ամենավատը։",
+          "ru": "Каждый следующий уровень медленнее, удалённый — худший.",
+          "en": "Each next level is slower, and the remote one is the worst."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդյունքների cache, հետո Fail-safe",
+          "ru": "Кэш результатов, затем Fail-safe",
+          "en": "The result cache, then Fail-safe"
+        },
+        "why": {
+          "hy": "Դրանցից ոչ մեկը հարցման հիշողության հետ կապ չունի։",
+          "ru": "Ни то, ни другое не связано с памятью запроса.",
+          "en": "Neither has anything to do with the memory of a query."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ներքին stage, հետո ժամանակավոր աղյուսակ",
+          "ru": "Внутренний stage, затем временная таблица",
+          "en": "An internal stage, then a temporary table"
+        },
+        "why": {
+          "hy": "Spilling-ը ո՛չ stage է ստեղծում, ո՛չ աղյուսակ։",
+          "ru": "Spilling не создаёт ни stages, ни таблиц.",
+          "en": "Spilling doesn’t create stages or tables."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-14",
+    "ref": "4.1.2#spilling",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-warehouse-memory",
+    "text": {
+      "hy": "Գիշերային հարցումը դասավորում է հսկայական աղյուսակ, և 300 GB գնում է հեռավոր պահոց։ Warehouse-ում ուրիշ բան չի աշխատում։ Ո՞ր երկու քայլը կօգնի։",
+      "ru": "Ночной запрос сортирует огромную таблицу, и 300 GB уходит в удалённое хранилище. Больше на warehouse ничего не идёт. Какие два действия помогут?",
+      "en": "A nightly query sorts a huge table and spills 300 GB to remote storage. The warehouse runs nothing else. Which two actions will help?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Warehouse-ին կլաստերներ ավելացնել",
+          "ru": "Добавить warehouse кластеров",
+          "en": "Add clusters to the warehouse"
+        },
+        "why": {
+          "hy": "Մեկ հարցումը մեկ կլաստերի վրա է աշխատում, հիշողությունը չի ավելանա։",
+          "ru": "Один запрос идёт на одном кластере, памяти у него не прибавится.",
+          "en": "One query runs on one cluster, so it won’t get more memory."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերցնել ավելի մեծ չափի warehouse",
+          "ru": "Взять больший размер warehouse",
+          "en": "Use a larger warehouse size"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ավելի մեծ չափն ավելի շատ հիշողություն և տեղական սկավառակ ունի։",
+          "ru": "У большего размера больше памяти и локального диска.",
+          "en": "A larger size has more memory and local disk."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը մշակել ավելի փոքր մասերով",
+          "ru": "Обрабатывать таблицу меньшими частями",
+          "en": "Process the table in smaller parts"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդ դեպքում ամեն մասը տեղավորվում է հիշողության մեջ։",
+          "ru": "Тогда каждая часть помещается в память.",
+          "en": "Each part then fits in memory."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բարձրացնել MAX_CONCURRENCY_LEVEL-ը",
+          "ru": "Повысить MAX_CONCURRENCY_LEVEL",
+          "en": "Raise MAX_CONCURRENCY_LEVEL"
+        },
+        "why": {
+          "hy": "Դա թույլ կտա միաժամանակ ավելի շատ հարցում, իսկ այստեղ մեկն է։",
+          "ru": "Это разрешит больше запросов одновременно, а здесь он один.",
+          "en": "It lets more queries run at once. There is only one here."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-15",
+    "ref": "4.1.2#spilling",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/query_history",
+    "text": {
+      "hy": "Պետք են շաբաթվա տասը հարցումները, որոնք ամենաշատն են spilling արել հեռավոր պահոց։ Որտեղի՞ց դրանք վերցնել։",
+      "ru": "Нужны десять запросов за неделю, у которых больше всего spilling в удалённое хранилище. Откуда их взять?",
+      "en": "You need the ten queries of the last week that spilled the most to remote storage. Where do you get them?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "ACCOUNT_USAGE.QUERY_HISTORY-ի սյունակից",
+          "ru": "Из столбца ACCOUNT_USAGE.QUERY_HISTORY",
+          "en": "From a column of ACCOUNT_USAGE.QUERY_HISTORY"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դասավորիր ըստ BYTES_SPILLED_TO_REMOTE_STORAGE-ի։",
+          "ru": "Отсортируйте по BYTES_SPILLED_TO_REMOTE_STORAGE.",
+          "en": "Sort by BYTES_SPILLED_TO_REMOTE_STORAGE."
+        }
+      },
+      {
+        "text": {
+          "hy": "TABLE_STORAGE_METRICS-ից՝ ամեն աղյուսակի համար",
+          "ru": "Из TABLE_STORAGE_METRICS по каждой таблице",
+          "en": "From TABLE_STORAGE_METRICS, for each table"
+        },
+        "why": {
+          "hy": "Այն աղյուսակների զբաղեցրած տեղի մասին է, ոչ թե հարցումների։",
+          "ru": "Она о месте, которое занимают таблицы, а не о запросах.",
+          "en": "It’s about the space tables take up, not about queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն հարցման EXPLAIN-ից",
+          "ru": "Из EXPLAIN каждого запроса",
+          "en": "From EXPLAIN of each query"
+        },
+        "why": {
+          "hy": "Spilling-ի մասին հայտնի է դառնում միայն կատարումից հետո։",
+          "ru": "О spilling известно только после выполнения запроса.",
+          "en": "Spilling is known only after the query has run."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ի բեռի գրաֆիկից",
+          "ru": "Из графика нагрузки warehouse",
+          "en": "From the warehouse load chart"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս, թե քանի հարցում է աշխատել ու սպասել։",
+          "ru": "Он показывает, сколько запросов шло и ждало.",
+          "en": "It shows how many queries ran and waited."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-16",
+    "ref": "4.1.2#pruning",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Մեկ օրվա հարցման Partitions scanned-ը 7950 է, Partitions total-ը՝ 8000։ Վերևի Filter-ը թողնում է տողերի 0,2%-ը։ Ի՞նչ է սա նշանակում։",
+      "ru": "У запроса за один день Partitions scanned 7950, а Partitions total 8000. Filter над чтением оставляет 0,2% строк. Что это значит?",
+      "en": "A query for one day shows Partitions scanned 7,950 and Partitions total 8,000. The Filter above keeps 0.2% of the rows. What does this mean?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Pruning-ը հիանալի է աշխատում",
+          "ru": "Pruning работает отлично",
+          "en": "Pruning works very well"
+        },
+        "why": {
+          "hy": "Լավ pruning-ի դեպքում առաջին թիվը երկրորդի փոքր մասն է։",
+          "ru": "При хорошем pruning первое число — малая часть второго.",
+          "en": "With good pruning the first number is a small part of the second."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումը չափից երկար է սպասել հերթում",
+          "ru": "Запрос слишком долго ждал в очереди",
+          "en": "The query waited in the queue for too long"
+        },
+        "why": {
+          "hy": "Partition-ները սպասելու մասին ոչինչ չեն ասում։",
+          "ru": "Партиции ничего не говорят об ожидании.",
+          "en": "Partitions say nothing about waiting."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գրեթե ամեն ինչ իզուր է կարդացվել",
+          "ru": "Почти всё прочитано зря",
+          "en": "Almost everything was read in vain"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Զտիչը չի օգնել partition-ներ բաց թողնել։ Ստուգիր պայմանն ու տվյալների կարգը։",
+          "ru": "Фильтр не помог пропустить партиции. Проверьте условие и порядок данных.",
+          "en": "The filter didn’t help to skip partitions. Check the condition and the order of the data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Join-ը բազմապատկել է տողերը",
+          "ru": "Join размножил строки",
+          "en": "The join multiplied the rows"
+        },
+        "why": {
+          "hy": "Այս թվերն աղյուսակ կարդալու մասին են։",
+          "ru": "Эти числа относятся к чтению таблицы.",
+          "en": "These numbers are about reading a table."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-17",
+    "ref": "4.1.2#pruning",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Հաշվետվությունը գումարում է բոլոր տարիների վաճառքը։ Կարդում է partition-ների 100%-ը և ավարտվում 20 վայրկյանում։ Ի՞նչ անել partition-ների հետ։",
+      "ru": "Отчёт суммирует продажи за все годы. Он читает 100% партиций и завершается за 20 секунд. Что делать с партициями?",
+      "en": "A report sums the sales of all years. It reads 100% of the partitions and finishes in 20 seconds. What should be done about the partitions?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ավելացնել clustering key ըստ ամսաթվի",
+          "ru": "Добавить clustering key по дате",
+          "en": "Add a clustering key by date"
+        },
+        "why": {
+          "hy": "Clustering key-ն օգնում է տվյալ բաց թողնել, իսկ այստեղ բոլորն են պետք։",
+          "ru": "Clustering key помогает пропускать данные, а здесь нужны все.",
+          "en": "A clustering key helps to skip data, and here all of it is needed."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միացնել search optimization",
+          "ru": "Включить search optimization",
+          "en": "Turn on search optimization"
+        },
+        "why": {
+          "hy": "Այն մեծ աղյուսակում մի քանի տող գտնելու համար է։",
+          "ru": "Она нужна, чтобы найти несколько строк в большой таблице.",
+          "en": "It’s for finding a few rows in a large table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերաշարադրել հարցումը ենթահարցումով",
+          "ru": "Переписать запрос с подзапросом",
+          "en": "Rewrite the query with a subquery"
+        },
+        "why": {
+          "hy": "Ենթահարցումը չի քչացնի այն, ինչ պետք է կարդալ։",
+          "ru": "Подзапрос не уменьшит то, что нужно прочитать.",
+          "en": "A subquery doesn’t reduce what has to be read."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ",
+          "ru": "Ничего",
+          "en": "Nothing"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հաշվետվությանն ամբողջ աղյուսակն է պետք։ Pruning-ն օգնում է միայն այն հարցումներին, որոնց տվյալների մի մասն է պետք։",
+          "ru": "Отчёту нужна вся таблица. Pruning помогает только запросам, которым нужна часть данных.",
+          "en": "The report needs the whole table. Pruning helps only queries that need a part of the data."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-18",
+    "ref": "4.1.2#exploding",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Join է մտնում 2 և 3 միլիոն տող, իսկ դուրս է գալիս 9 միլիարդ։ Ինչպե՞ս է կոչվում այս խնդիրը։",
+      "ru": "В Join входит 2 и 3 миллиона строк, а выходит 9 миллиардов. Как называется эта проблема?",
+      "en": "2 million and 3 million rows go into a Join, and 9 billion come out. What is this problem called?"
+    },
+    "options": [
+      {
+        "text": "Spilling",
+        "why": {
+          "hy": "Spilling-ը կարող է հետևանք լինել, բայց այն հիշողության մասին է։",
+          "ru": "Spilling может стать следствием, но это про память.",
+          "en": "Spilling may follow from it, but it’s about memory."
+        }
+      },
+      {
+        "text": "Exploding join",
+        "correct": true,
+        "why": {
+          "hy": "Բանալիները կրկնվում են երկու կողմում, կամ պայման չկա։",
+          "ru": "Ключи повторяются с обеих сторон, или условия нет.",
+          "en": "Keys repeat on both sides, or there is no condition."
+        }
+      },
+      {
+        "text": "Queuing",
+        "why": {
+          "hy": "Դա զբաղված warehouse-ի սպասելն է։",
+          "ru": "Это ожидание занятого warehouse.",
+          "en": "That is waiting for a busy warehouse."
+        }
+      },
+      {
+        "text": "Pruning",
+        "why": {
+          "hy": "Դա partition-ներ բաց թողնելն է, և օգտակար է։",
+          "ru": "Это пропуск партиций, и он полезен.",
+          "en": "That is skipping partitions, and it’s useful."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-19",
+    "ref": "4.1.2#exploding",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Պրոֆիլում Join-ը տողերը հազարապատկում է, իսկ դրա վերևի Sort-ը spilling է անում հեռավոր պահոց։ Նախ ի՞նչն ուղղել։",
+      "ru": "В профиле Join увеличивает число строк в тысячу раз, а Sort над ним делает spilling в удалённое хранилище. Что исправлять первым?",
+      "en": "In the profile, the Join multiplies the rows a thousand times, and the Sort above it spills to remote storage. What should be fixed first?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Join-ի պայմանը",
+          "ru": "Условие join",
+          "en": "The join condition"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դասավորումը դանդաղ է ավելորդ տողերի պատճառով։ Առանց դրանց spilling-ն էլ, ամենայն հավանականությամբ, կանհետանա։",
+          "ru": "Сортировка медленная из-за лишних строк. Без них, скорее всего, исчезнет и spilling.",
+          "en": "The sort is slow because of the extra rows. Without them the spilling will probably go away too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ի չափը",
+          "ru": "Размер warehouse",
+          "en": "The size of the warehouse"
+        },
+        "why": {
+          "hy": "Այն նույն ավելորդ տողերը կմշակի ավելի շատ credit-ով։",
+          "ru": "Он обработает те же лишние строки за большее число credits.",
+          "en": "It would process the same extra rows for more credits."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կլաստերների թիվը",
+          "ru": "Число кластеров",
+          "en": "The number of clusters"
+        },
+        "why": {
+          "hy": "Կլաստերները մեկ հարցումը չեն արագացնում։",
+          "ru": "Один запрос кластеры не ускоряют.",
+          "en": "Clusters don’t speed up one query."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դասավորումը՝ հանել ORDER BY-ը",
+          "ru": "Сортировку: убрать ORDER BY",
+          "en": "The sort, by removing ORDER BY"
+        },
+        "why": {
+          "hy": "Արդյունքի կարգը կարող է պետք լինել, իսկ պատճառն ավելի ներքև է։",
+          "ru": "Порядок в результате может быть нужен, а причина ниже.",
+          "en": "The result may need to be sorted, and the cause is lower."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-20",
+    "ref": "4.1.2#exploding",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Պրոֆիլում UnionAll-ի վրա միանգամից Aggregate է, և այն խլում է ժամանակի 70%-ը։ Մասերում նույն տողերը լինել չեն կարող։ Ի՞նչ կփոխես։",
+      "ru": "В профиле над UnionAll сразу стоит Aggregate, и он занимает 70% времени. Одинаковых строк в частях быть не может. Что изменить?",
+      "en": "In the profile, UnionAll has an Aggregate right above it that takes 70% of the time. The parts can’t contain the same rows. What will you change?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երկու մասում էլ ավելացնել DISTINCT",
+          "ru": "Добавить DISTINCT в обе части",
+          "en": "Add DISTINCT to both parts"
+        },
+        "why": {
+          "hy": "Դա է՛լ ավելի շատ աշխատանք է չեղած կրկնությունները հանելու համար։",
+          "ru": "Это ещё больше работы по удалению дубликатов, которых нет.",
+          "en": "That is even more work to remove duplicates that don’t exist."
+        }
+      },
+      {
+        "text": {
+          "hy": "UNION-ը փոխարինել join-ով",
+          "ru": "Заменить UNION на join",
+          "en": "Replace UNION with a join"
+        },
+        "why": {
+          "hy": "Join-ը սյունակներն է միացնում և ուրիշ արդյունք կտա։",
+          "ru": "Join объединяет столбцы и даст другой результат.",
+          "en": "A join combines columns and would give another result."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գրել UNION ALL",
+          "ru": "Написать UNION ALL",
+          "en": "Write UNION ALL"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կրկնություններ փնտրող քայլը կանհետանա։",
+          "ru": "Шаг, который ищет дубликаты, исчезнет.",
+          "en": "The step that looks for duplicates will disappear."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերջում դնել LIMIT",
+          "ru": "Поставить LIMIT в конце",
+          "en": "Put LIMIT at the end"
+        },
+        "why": {
+          "hy": "Այն կփոխի արդյունքը և պատճառը չի հանի։",
+          "ru": "Он изменит результат и не уберёт причину.",
+          "en": "It changes the result and doesn’t remove the reason."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-21",
+    "ref": "4.1.2#queuing",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/query_history",
+    "text": {
+      "hy": "Օգտատերերը մեկ րոպե են սպասում, իսկ պրոֆիլում 2 վայրկյան է։ QUEUED_OVERLOAD_TIME-ը 58 000 է։ Ի՞նչ է կատարվում։",
+      "ru": "Пользователи ждут минуту, а в профиле 2 секунды. QUEUED_OVERLOAD_TIME равно 58 000. Что происходит?",
+      "en": "Users wait for a minute, but the profile shows 2 seconds. QUEUED_OVERLOAD_TIME is 58,000. What is happening?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցումը չափից շատ partition է կարդում",
+          "ru": "Запрос читает слишком много партиций",
+          "en": "The query reads too many partitions"
+        },
+        "why": {
+          "hy": "Այդ դեպքում հենց կատարումը երկար կլիներ։",
+          "ru": "Тогда долгим было бы само выполнение.",
+          "en": "Then the execution itself would be long."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը գերբեռնված է",
+          "ru": "Warehouse перегружен",
+          "en": "The warehouse is overloaded"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Արժեքը միլիվայրկյաններով է՝ 58 վայրկյան հերթում բեռի պատճառով։",
+          "ru": "Значение в миллисекундах: 58 секунд в очереди из-за нагрузки.",
+          "en": "The value is in milliseconds: 58 seconds in the queue because of the load."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը երկար է մեկնարկում",
+          "ru": "Warehouse долго запускается",
+          "en": "The warehouse takes a long time to start"
+        },
+        "why": {
+          "hy": "Դա QUEUED_PROVISIONING_TIME-ում կլիներ։",
+          "ru": "Это было бы в QUEUED_PROVISIONING_TIME.",
+          "en": "That would be in QUEUED_PROVISIONING_TIME."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այլ տրանզակցիա կողպեք է պահում",
+          "ru": "Другая транзакция держит блокировку",
+          "en": "Another transaction holds a lock"
+        },
+        "why": {
+          "hy": "Դա TRANSACTION_BLOCKED_TIME-ում կլիներ։",
+          "ru": "Это было бы в TRANSACTION_BLOCKED_TIME.",
+          "en": "That would be in TRANSACTION_BLOCKED_TIME."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-22",
+    "ref": "4.1.2#queuing",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-warehouse-queue",
+    "text": {
+      "hy": "Նույնատիպ կարճ հարցումներն ամեն առավոտ հերթ են կանգնում։ Account-ը Enterprise է։ Ի՞նչը կլուծի խնդիրը ձեռքի ամենաքիչ աշխատանքով։",
+      "ru": "Короткие однотипные запросы каждое утро стоят в очереди. Аккаунт Enterprise. Что решит проблему с наименьшим ручным трудом?",
+      "en": "Short queries of the same kind wait in the queue every morning. The account is Enterprise. What solves this with the least manual work?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ամեն առավոտ մեծացնել warehouse-ը",
+          "ru": "Каждое утро увеличивать warehouse",
+          "en": "Make the warehouse larger every morning"
+        },
+        "why": {
+          "hy": "Սա ձեռքի աշխատանք է, իսկ չափը ծանր հարցումների համար է։",
+          "ru": "Это ручной труд, и размер нужен для тяжёлых запросов.",
+          "en": "This is manual, and size is meant for heavy queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "Անջատել auto-suspend-ը",
+          "ru": "Отключить auto-suspend",
+          "en": "Turn off auto-suspend"
+        },
+        "why": {
+          "hy": "Warehouse-ի համար անընդհատ կվճարես, իսկ հերթը կմնա։",
+          "ru": "Warehouse будет оплачиваться постоянно, а очередь останется.",
+          "en": "The warehouse will be billed all the time, and the queue will stay."
+        }
+      },
+      {
+        "text": {
+          "hy": "Իջեցնել MAX_CONCURRENCY_LEVEL-ը",
+          "ru": "Снизить MAX_CONCURRENCY_LEVEL",
+          "en": "Lower MAX_CONCURRENCY_LEVEL"
+        },
+        "why": {
+          "hy": "Հերթը միայն կերկարի։",
+          "ru": "Очередь станет только длиннее.",
+          "en": "The queue will only become longer."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միացնել multi-cluster Auto-scale",
+          "ru": "Включить multi-cluster Auto-scale",
+          "en": "Turn on multi-cluster Auto-scale"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կլաստերները միանում են, երբ հերթ է առաջանում, և անջատվում, երբ պետք չեն։",
+          "ru": "Кластеры запускаются, когда появляется очередь, и останавливаются, когда не нужны.",
+          "en": "Clusters start when a queue appears and stop when they aren’t needed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-23",
+    "ref": "4.1.2#doctor",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Այս խնդիրներից որի՞ համար է ավելի մեծ warehouse-ը ճիշտ առաջին քայլը։",
+      "ru": "Для какой из этих проблем больший warehouse — правильный первый шаг?",
+      "en": "For which of these problems is a larger warehouse the right first step?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Խմբավորումը 100 GB spilling է անում հեռավոր պահոց",
+          "ru": "Группировка делает spilling 100 GB в удалённое хранилище",
+          "en": "Grouping spills 100 GB to remote storage"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հիշողությունն է պակասում, և ավելի մեծ չափն այն ավելացնում է։",
+          "ru": "Не хватает памяти, а больший размер её добавляет.",
+          "en": "It lacks memory, and a larger size gives more of it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առանց պայմանի join-ը միլիարդավոր տողեր է վերադարձնում",
+          "ru": "Join без условия возвращает миллиарды строк",
+          "en": "A join without a condition returns billions of rows"
+        },
+        "why": {
+          "hy": "Նախ ավելացրու պայմանը։",
+          "ru": "Сначала добавьте условие.",
+          "en": "First add the condition."
+        }
+      },
+      {
+        "text": {
+          "hy": "UPDATE-ը սպասում է այլ տրանզակցիայի կողպեքին",
+          "ru": "UPDATE ждёт блокировку другой транзакции",
+          "en": "An UPDATE waits for a lock of another transaction"
+        },
+        "why": {
+          "hy": "Չափը կողպեքը չի հանում։",
+          "ru": "Размер блокировку не снимает.",
+          "en": "The size doesn’t release a lock."
+        }
+      },
+      {
+        "text": {
+          "hy": "LIKE '%abc'-ն կարդում է բոլոր partition-ները",
+          "ru": "LIKE '%abc' читает все партиции",
+          "en": "LIKE '%abc' reads all the partitions"
+        },
+        "why": {
+          "hy": "Նույն տվյալները կկարդացվեն, միայն ավելի շատ credit-ով։ Փոխիր զտիչը կամ որոնման ձևը։",
+          "ru": "Прочитаются те же данные, только за большее число credits. Меняйте фильтр или способ поиска.",
+          "en": "The same data will be read, just for more credits. Change the filter or the access path."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-24",
+    "ref": "4.1.3#cost",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/query_attribution_history",
+    "text": {
+      "hy": "Ի՞նչ է մտնում QUERY_ATTRIBUTION_HISTORY-ի CREDITS_ATTRIBUTED_COMPUTE-ի մեջ։",
+      "ru": "Что входит в CREDITS_ATTRIBUTED_COMPUTE из QUERY_ATTRIBUTION_HISTORY?",
+      "en": "What does CREDITS_ATTRIBUTED_COMPUTE in QUERY_ATTRIBUTION_HISTORY include?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցումից հետո warehouse-ի պարապուրդը",
+          "ru": "Простой warehouse после запроса",
+          "en": "The idle time of the warehouse after the query"
+        },
+        "why": {
+          "hy": "Պարապուրդը հարցումներին չի վերագրվում։",
+          "ru": "Простой к запросам не относят.",
+          "en": "Idle time isn’t attributed to queries."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կարդացված աղյուսակների պահպանումը",
+          "ru": "Хранение прочитанных таблиц",
+          "en": "Storage of the tables that were read"
+        },
+        "why": {
+          "hy": "Պահպանման համար առանձին են վճարում։",
+          "ru": "Хранение оплачивается отдельно.",
+          "en": "Storage is billed separately."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ի աշխատանքը հարցման վրա",
+          "ru": "Работа warehouse над запросом",
+          "en": "The work of the warehouse on the query"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Եթե հարցումները միաժամանակ են աշխատում, արժեքը բաժանվում է ըստ օգտագործած ռեսուրսների։",
+          "ru": "Если запросы идут одновременно, стоимость делится по использованным ресурсам.",
+          "en": "When queries run at once, the cost is divided by the resources each one used."
+        }
+      },
+      {
+        "text": {
+          "hy": "Cloud services-ի credit-ները",
+          "ru": "Credits за cloud services",
+          "en": "Cloud services credits"
+        },
+        "why": {
+          "hy": "Այս view-ն միայն warehouse-ի հաշվարկների մասին է։",
+          "ru": "Эта view только о вычислениях warehouse.",
+          "en": "The view is only about warehouse compute."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-25",
+    "ref": "4.1.3#cost",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/query_attribution_history",
+    "text": {
+      "hy": "Օգտատերը հարցումը կատարել է մեկ ժամ առաջ և այն չի գտնում QUERY_ATTRIBUTION_HISTORY-ում։ Ո՞ր երկու պատճառն է հնարավոր։",
+      "ru": "Пользователь выполнил запрос час назад и не находит его в QUERY_ATTRIBUTION_HISTORY. Какие две причины возможны?",
+      "en": "A user ran a query an hour ago and can’t find it in QUERY_ATTRIBUTION_HISTORY. Which two reasons are possible?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցումը տևել է ընդամենը մի քանի տասնյակ միլիվայրկյան",
+          "ru": "Запрос шёл всего несколько десятков миллисекунд",
+          "en": "The query ran for only a few dozen milliseconds"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մոտ մինչև 100 մվրկ հարցումներն այս view-ում չկան։",
+          "ru": "Запросов примерно до 100 мс в этой view нет.",
+          "en": "Queries of about 100 ms or less aren’t in the view."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումն աշխատել է X-Small warehouse-ում",
+          "ru": "Запрос шёл на warehouse X-Small",
+          "en": "The query ran on an X-Small warehouse"
+        },
+        "why": {
+          "hy": "Չափը կարևոր չէ։",
+          "ru": "Размер не важен.",
+          "en": "The size doesn’t matter."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տվյալները դեռ չեն եկել",
+          "ru": "Данные ещё не появились",
+          "en": "The data hasn’t arrived yet"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ուշացումը մինչև 8 ժամ է։",
+          "ru": "Задержка — до 8 часов.",
+          "en": "The delay is up to 8 hours."
+        }
+      },
+      {
+        "text": {
+          "hy": "Session-ում QUERY_TAG չի եղել",
+          "ru": "В сессии не был задан QUERY_TAG",
+          "en": "The session had no QUERY_TAG"
+        },
+        "why": {
+          "hy": "Առանց tag-ի հարցումներն էլ կան, պարզապես սյունակը դատարկ է։",
+          "ru": "Запросы без тега там тоже есть, просто столбец пуст.",
+          "en": "Queries without a tag are there too, the column is just empty."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-26",
+    "ref": "4.1.3#hash",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-hash",
+    "text": {
+      "hy": "SELECT * FROM t WHERE id = 1 և SELECT * FROM t WHERE id = 2։ Ի՞նչն է այս երկու հարցման մեջ նույնը։",
+      "ru": "SELECT * FROM t WHERE id = 1 и SELECT * FROM t WHERE id = 2. Что у этих двух запросов одинаково?",
+      "en": "SELECT * FROM t WHERE id = 1 and SELECT * FROM t WHERE id = 2. What will be the same for these two queries?"
+    },
+    "options": [
+      {
+        "text": "QUERY_ID",
+        "why": {
+          "hy": "Ամեն կատարում իր ID-ն ունի։",
+          "ru": "У каждого запуска свой ID.",
+          "en": "Every run has its own ID."
+        }
+      },
+      {
+        "text": "QUERY_HASH",
+        "why": {
+          "hy": "Զտիչի արժեքը տարբեր է, դրա համար այս hash-ն էլ է տարբեր։",
+          "ru": "Значение в фильтре другое, поэтому и этот хэш другой.",
+          "en": "The value in the filter is different, so this hash is different too."
+        }
+      },
+      {
+        "text": "QUERY_TEXT",
+        "why": {
+          "hy": "Տեքստերը տարբերվում են վերջին նիշով։",
+          "ru": "Тексты отличаются последним символом.",
+          "en": "The texts differ in the last character."
+        }
+      },
+      {
+        "text": "QUERY_PARAMETERIZED_HASH",
+        "correct": true,
+        "why": {
+          "hy": "Զտիչի արժեքները նախ փոխարինվում են պարամետրերով։",
+          "ru": "Значения в фильтре сначала заменяются параметрами.",
+          "en": "Values in the filter are replaced with parameters first."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-27",
+    "ref": "4.1.3#hash",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-hash",
+    "text": {
+      "hy": "Warehouse-ի ամեն հարցումն արագ է, բայց ինքը երբեք չի հանգստանում։ Ինչպե՞ս գտնել հարցումը, որն ընդհանուր առմամբ ամենաշատն է այն ծանրաբեռնում։",
+      "ru": "Каждый запрос на warehouse быстрый, но сам warehouse не отдыхает. Как найти запрос, который в сумме нагружает его сильнее всех?",
+      "en": "Every query on the warehouse is fast, but the warehouse never rests. How will you find the query that loads it most in total?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բացել ամենաերկար հարցման պրոֆիլը",
+          "ru": "Открыть профиль самого долгого запроса",
+          "en": "Open the profile of the longest query"
+        },
+        "why": {
+          "hy": "Կարճ հարցումը, որը հազարավոր անգամ է աշխատում, ընդհանուր կարող է ավելի շատ խլել։",
+          "ru": "Короткий запрос, который идёт тысячи раз, в сумме может занять больше.",
+          "en": "A short query that runs thousands of times can take more in total."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գումարել ժամանակն ըստ հարցման hash-ի",
+          "ru": "Сложить время по хэшу запроса",
+          "en": "Sum the time by query hash"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կրկնությունները գումարվում են, և երևում է, թե որ խումբն է ամենաթանկը։",
+          "ru": "Повторы складываются, и видно, какая группа самая дорогая.",
+          "en": "Repeats add up, and it’s clear which group is the most expensive."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստեղծել resource monitor",
+          "ru": "Создать resource monitor",
+          "en": "Create a resource monitor"
+        },
+        "why": {
+          "hy": "Այն warehouse-ի credit-ներն է հաշվում և հարցումները չի տարբերում։",
+          "ru": "Он считает credits warehouse и не различает запросы.",
+          "en": "It counts the credits of the warehouse and doesn’t tell queries apart."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումները դասավորել ըստ տեքստի երկարության",
+          "ru": "Отсортировать запросы по длине текста",
+          "en": "Sort the queries by the length of their text"
+        },
+        "why": {
+          "hy": "Տեքստի երկարությունը ժամանակի մասին ոչինչ չի ասում։",
+          "ru": "Длина текста ничего не говорит о времени.",
+          "en": "The length of the text says nothing about the time."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-28",
+    "ref": "4.1.3#load",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/warehouses-load-monitoring",
+    "text": {
+      "hy": "5 րոպեանոց միջակայքում warehouse-ի հարցումները միասին աշխատել են 600 վայրկյան։ Ի՞նչ բեռ ցույց կտա գրաֆիկը։",
+      "ru": "За 5-минутный интервал запросы на warehouse в сумме выполнялись 600 секунд. Какую нагрузку покажет график?",
+      "en": "In a 5-minute interval, the queries on a warehouse ran for 600 seconds in total. What load will the chart show?"
+    },
+    "options": [
+      {
+        "text": "2",
+        "correct": true,
+        "why": {
+          "hy": "600 / 300 = 2. միջինը միաժամանակ երկու հարցում է աշխատել։",
+          "ru": "600 / 300 = 2: в среднем одновременно шло два запроса.",
+          "en": "600 / 300 = 2: on average two queries were running at once."
+        }
+      },
+      {
+        "text": "0.5",
+        "why": {
+          "hy": "Հակառակը՝ հարցումների ժամանակն է բաժանվում միջակայքի վրա։",
+          "ru": "Наоборот: время запросов делится на интервал.",
+          "en": "It’s the other way round: query time is divided by the interval."
+        }
+      },
+      {
+        "text": "5",
+        "why": {
+          "hy": "5-ը միջակայքի երկարությունն է րոպեներով։",
+          "ru": "5 — это длина интервала в минутах.",
+          "en": "5 is the length of the interval in minutes."
+        }
+      },
+      {
+        "text": "600",
+        "why": {
+          "hy": "Սա ընդհանուր ժամանակն է։ Այն դեռ պետք է բաժանել 300 վայրկյանի։",
+          "ru": "Это суммарное время. Его ещё нужно разделить на 300 секунд.",
+          "en": "This is the total time. It still has to be divided by 300 seconds."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-29",
+    "ref": "4.1.3#load",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/warehouses-load-monitoring",
+    "text": {
+      "hy": "Warehouse-ի բեռը մոտ 0,5 է, հերթ ու կողպեք չկա, բայց մեկ բարդ հարցում դանդաղ է։ Ի՞նչ է խորհուրդ տալիս documentation-ը։",
+      "ru": "Нагрузка warehouse около 0,5, очереди и блокировок нет, но один сложный запрос медленный. Что советует документация?",
+      "en": "The load of a warehouse is about 0.5, nothing is queued or blocked, but one complex query is slow. What does the documentation suggest?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ավելացնել կլաստերներ",
+          "ru": "Добавить кластеры",
+          "en": "Add clusters"
+        },
+        "why": {
+          "hy": "Հերթ չկա, դրանք անելիք չունեն։",
+          "ru": "Очереди нет, и делать им нечего.",
+          "en": "There is no queue, so there is nothing for them to do."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մյուս հարցումները տանել առանձին warehouse",
+          "ru": "Перенести другие запросы на отдельный warehouse",
+          "en": "Move other queries to a separate warehouse"
+        },
+        "why": {
+          "hy": "Ուրիշ հարցումներ գրեթե չկան։",
+          "ru": "Других запросов почти нет.",
+          "en": "Almost nothing else is running."
+        }
+      },
+      {
+        "text": {
+          "hy": "Փոքրացնել STATEMENT_TIMEOUT_IN_SECONDS-ը",
+          "ru": "Уменьшить STATEMENT_TIMEOUT_IN_SECONDS",
+          "en": "Shorten STATEMENT_TIMEOUT_IN_SECONDS"
+        },
+        "why": {
+          "hy": "Հարցումը կչեղարկվի, ոչ թե կարագանա։",
+          "ru": "Запрос отменится, а не ускорится.",
+          "en": "It would cancel the query, not speed it up."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեծացնել warehouse-ի չափը",
+          "ru": "Увеличить размер warehouse",
+          "en": "Resize the warehouse up"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ցածր բեռի դեպքում դանդաղ հարցմանը ռեսուրս է պակասում, ոչ թե տեղ։",
+          "ru": "При низкой нагрузке медленному запросу не хватает ресурсов, а не места.",
+          "en": "With a low load a slow query lacks resources, not a free place."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-30",
+    "ref": "4.1.3#load",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/warehouses-load-monitoring",
+    "text": {
+      "hy": "Գրաֆիկում շատ Blocked հարցումներ կան։ Ինչի՞ են դրանք սպասում։",
+      "ru": "На графике много запросов Blocked. Чего они ждут?",
+      "en": "The chart shows many Blocked queries. What are they waiting for?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Warehouse-ում ազատ տեղի",
+          "ru": "Свободного места на warehouse",
+          "en": "A free place on the warehouse"
+        },
+        "why": {
+          "hy": "Դրանք Queued-ն են։",
+          "ru": "Это Queued.",
+          "en": "Those are Queued."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ի մեկնարկի",
+          "ru": "Запуска warehouse",
+          "en": "The start of the warehouse"
+        },
+        "why": {
+          "hy": "Դրանք Queued (Provisioning)-ն են։",
+          "ru": "Это Queued (Provisioning).",
+          "en": "Those are Queued (Provisioning)."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այլ տրանզակցիայի կողպեքի",
+          "ru": "Блокировку другой транзакции",
+          "en": "A lock held by another transaction"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Գտիր տրանզակցիան, որը փոխում է նույն աղյուսակը։ Ավելի մեծ warehouse-ը չի օգնի։",
+          "ru": "Найдите транзакцию, которая меняет ту же таблицу. Больший warehouse не поможет.",
+          "en": "Find the transaction that changes the same table. A larger warehouse won’t help."
+        }
+      },
+      {
+        "text": {
+          "hy": "Credit-ների քվոտայի ավելացման",
+          "ru": "Увеличения квоты credits",
+          "en": "An increase of the credit quota"
+        },
+        "why": {
+          "hy": "Resource monitor-ը կանգնեցնում է warehouse-ը, այդպես հարցում չի կողպում։",
+          "ru": "Resource monitor останавливает warehouse, а не блокирует запросы так.",
+          "en": "A resource monitor suspends the warehouse. It doesn’t block queries this way."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-31",
+    "ref": "4.1.3#separate",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/warehouses-considerations",
+    "text": {
+      "hy": "Ծանր վերափոխումներն ու dashboard-ները մեկ warehouse-ում են և իրար խանգարում են։ Ո՞րն է լավագույն լուծումը։",
+      "ru": "Тяжёлые преобразования и дашборды идут на одном warehouse и мешают друг другу. Какое решение лучшее?",
+      "en": "Heavy nightly transformations and dashboards run on one warehouse and get in each other’s way. What is the best solution?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Պատճենել աղյուսակները dashboard-ների համար",
+          "ru": "Скопировать таблицы для дашбордов",
+          "en": "Copy the tables for the dashboards"
+        },
+        "why": {
+          "hy": "Խնդիրը տվյալները չեն։ Նույն աղյուսակները կարող են կարդալ ցանկացած թվով warehouse-ներ։",
+          "ru": "Дело не в данных. Одни и те же таблицы может читать сколько угодно warehouses.",
+          "en": "The data isn’t the problem. Any number of warehouses can read the same tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն տեսակ աշխատանքին տալ իր warehouse-ը",
+          "ru": "Дать каждому виду работы свой warehouse",
+          "en": "Give each kind of work its own warehouse"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն մեկը կունենա հարմար չափ ու AUTO_SUSPEND, և ծախսերն առանձին կերևան։",
+          "ru": "У каждого будет подходящий размер и AUTO_SUSPEND, а расходы видны отдельно.",
+          "en": "Each gets a suitable size and AUTO_SUSPEND, and the costs are seen separately."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բարձրացնել MAX_CONCURRENCY_LEVEL-ը",
+          "ru": "Повысить MAX_CONCURRENCY_LEVEL",
+          "en": "Raise MAX_CONCURRENCY_LEVEL"
+        },
+        "why": {
+          "hy": "Ամեն հարցմանն է՛լ ավելի քիչ ռեսուրս կհասնի։",
+          "ru": "Каждому запросу достанется ещё меньше ресурсов.",
+          "en": "Each query would get even fewer resources."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստեղծել երկրորդ account",
+          "ru": "Создать второй аккаунт",
+          "en": "Create a second account"
+        },
+        "why": {
+          "hy": "Պետք չէ. warehouse-ներն առանց դրա էլ մեկուսացված են իրարից։",
+          "ru": "Незачем: warehouses и так изолированы друг от друга.",
+          "en": "There is no need: warehouses are already isolated from each other."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-32",
+    "ref": "4.1.3#limits",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-warehouse-max-concurrency",
+    "text": {
+      "hy": "Ի՞նչ կլինի, եթե մեկ կլաստերով warehouse-ի MAX_CONCURRENCY_LEVEL-ը 8-ից իջեցնես 4։",
+      "ru": "Что будет, если на warehouse с одним кластером снизить MAX_CONCURRENCY_LEVEL с 8 до 4?",
+      "en": "What happens when MAX_CONCURRENCY_LEVEL of a single-cluster warehouse is lowered from 8 to 4?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցումը կարող է ավելի շատ ռեսուրս ստանալ, բայց հերթը կաճի",
+          "ru": "Запрос может получить больше ресурсов, но очередь вырастет",
+          "en": "Each query can get more resources, but queues grow"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Միաժամանակ քիչ հարցում է աշխատում, մնացածը սպասում են։",
+          "ru": "Одновременно идёт меньше запросов, а остальные ждут.",
+          "en": "Fewer queries run at once, so the others wait."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը կիսով չափ կէժանանա, չէ՞ որ հարցումները կիսով չափ են",
+          "ru": "Warehouse станет вдвое дешевле, ведь запросов вдвое меньше",
+          "en": "The warehouse becomes half the price, because it runs half as many queries"
+        },
+        "why": {
+          "hy": "Գինը կախված է չափից ու ժամանակից, ոչ թե այս պարամետրից։",
+          "ru": "Цена зависит от размера и времени, а не от этого параметра.",
+          "en": "The price depends on the size and the time, not on this parameter."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սահմանից ավելի հարցումները միանգամից սխալ կտան",
+          "ru": "Запросы сверх лимита сразу завершатся ошибкой",
+          "en": "Queries over the limit fail with an error at once"
+        },
+        "why": {
+          "hy": "Դրանք սպասում են հերթում։",
+          "ru": "Они ждут в очереди.",
+          "en": "They wait in the queue."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ինքն իրեն երկրորդ կլաստեր կմիանա",
+          "ru": "Сам запустится второй кластер",
+          "en": "A second cluster starts by itself"
+        },
+        "why": {
+          "hy": "Այդպես լինում է միայն Auto-scale ռեժիմով multi-cluster warehouse-ում։",
+          "ru": "Так бывает только у multi-cluster warehouse в режиме Auto-scale.",
+          "en": "That happens only in a multi-cluster warehouse in Auto-scale mode."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.1-33",
+    "ref": "4.1.3#limits",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/parameters",
+    "text": {
+      "hy": "Հարցումը պետք է չեղարկվի, եթե հերթի պատճառով երկու րոպեում չի սկսվել։ Ո՞ր պարամետրը կդնես։",
+      "ru": "Запрос нужно отменить, если из-за очереди он не начался за две минуты. Какой параметр задать?",
+      "en": "A query should be cancelled if it hasn’t started within two minutes because of the queue. Which parameter will you set?"
+    },
+    "options": [
+      {
+        "text": "STATEMENT_TIMEOUT_IN_SECONDS",
+        "why": {
+          "hy": "Այն ամբողջ ժամանակն է սահմանափակում՝ հերթն ու կատարումը միասին։ Միանգամից սկսված երկար հարցումն էլ կչեղարկվեր։",
+          "ru": "Он ограничивает всё время: очередь и выполнение вместе. Долгий запрос, который начался сразу, тоже был бы отменён.",
+          "en": "It limits the whole time: the queue and the run together. A long query that started at once would be cancelled too."
+        }
+      },
+      {
+        "text": "AUTO_SUSPEND",
+        "why": {
+          "hy": "Այն կանգնեցնում է պարապ warehouse-ը։",
+          "ru": "Он останавливает простаивающий warehouse.",
+          "en": "It stops an idle warehouse."
+        }
+      },
+      {
+        "text": "MAX_CONCURRENCY_LEVEL",
+        "why": {
+          "hy": "Այն որոշում է, թե քանի հարցում է միաժամանակ աշխատում, ոչ թե որքան են սպասում։",
+          "ru": "Он задаёт, сколько запросов идёт сразу, а не сколько они ждут.",
+          "en": "It sets how many queries run at once, not how long they wait."
+        }
+      },
+      {
+        "text": "STATEMENT_QUEUED_TIMEOUT_IN_SECONDS",
+        "correct": true,
+        "why": {
+          "hy": "120 արժեքով այն հարցումը կչեղարկի հենց հերթում։ Լռելյայն սահման չկա։",
+          "ru": "Со значением 120 он отменит запрос прямо в очереди. По умолчанию лимита нет.",
+          "en": "With the value 120 it cancels the query right in the queue. By default there is no limit."
+        }
+      }
+    ]
+  }
+]
