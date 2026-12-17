@@ -1971,5 +1971,51 @@
         }
       }
     ]
+  },
+  {
+    "id": "4.4-34",
+    "ref": "4.4.4#extra",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/truncate-table",
+    "text": {
+      "hy": "Ամեն գիշեր ժամանակավոր տվյալների մեծ աղյուսակը լրիվ դատարկում են և լցնում նույն անունով նոր ֆայլերից։ Իրավունքները պետք է մնան։ Ո՞րն է ամենահարմար հրամանը դատարկելու համար։",
+      "ru": "Каждую ночь большую таблицу с промежуточными данными полностью очищают и наполняют новыми файлами с теми же именами. Права должны сохраниться. Какая команда лучше всего её очистит?",
+      "en": "Every night a large table with intermediate data is emptied and filled from new files with the same names. The privileges must stay. Which command is best for emptying it?"
+    },
+    "options": [
+      {
+        "text": "DROP TABLE stage_orders;",
+        "why": {
+          "hy": "Աղյուսակի հետ կկորչեն նաև իրավունքները։",
+          "ru": "Вместе с таблицей пропадут и права.",
+          "en": "The privileges would go together with the table."
+        }
+      },
+      {
+        "text": "TRUNCATE TABLE stage_orders;",
+        "correct": true,
+        "why": {
+          "hy": "Միանգամից ջնջում է բոլոր տողերը և մաքրում բեռնումների պատմությունը։",
+          "ru": "Сразу удаляет все строки и очищает историю загрузок.",
+          "en": "It removes all rows at once and clears the load history."
+        }
+      },
+      {
+        "text": "DELETE FROM stage_orders WHERE id > 0;",
+        "why": {
+          "hy": "Պայմանը պետք է ստուգել, իսկ բեռնումների պատմությունը մնում է։",
+          "ru": "Условие нужно проверять, а история загрузок остаётся.",
+          "en": "The condition has to be checked, and the load history stays."
+        }
+      },
+      {
+        "text": "ALTER TABLE stage_orders SUSPEND RECLUSTER;",
+        "why": {
+          "hy": "Սա կանգնեցնում է clustering-ը և տող չի ջնջում։",
+          "ru": "Это останавливает кластеризацию и строк не удаляет.",
+          "en": "This stops clustering and removes no rows."
+        }
+      }
+    ]
   }
 ]

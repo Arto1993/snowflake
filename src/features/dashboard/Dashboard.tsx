@@ -5,14 +5,17 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { authErrorKey, type AuthErrorKey } from '@/features/auth/errors';
 import { RequireAuth } from '@/features/auth/RequireAuth';
+import { useHistory } from '@/features/practice/useHistory';
 import { Readiness } from '@/features/exam/Readiness';
 import { PartitionMap } from '@/features/course/PartitionMap';
 import { useStats } from '@/features/progress/useStats';
 import { Link } from '@/i18n/navigation';
-import { daysUntil } from '@/lib/days';
+import { blueprint } from '@/lib/blueprint';
+import { daysUntil, localDay } from '@/lib/days';
 import { formatDay } from '@/lib/format';
-import { lessonHref, quizHref } from '@/lib/ids';
-import { nextStep } from '@/lib/nextStep';
+import { domainHref, lessonHref, quizHref } from '@/lib/ids';
+import { nextStep, type Step } from '@/lib/nextStep';
+import { dueQuestions, nextReviewDay } from '@/lib/quiz';
 
 /** A module whose lessons are written, with titles in the current language. */
 export type ReadyModule = { id: string; title: string; lessons: { id: string; title: string }[] };
@@ -33,6 +36,7 @@ export function Dashboard({ ready }: { ready: ReadyModule[] }) {
           </h1>
           {!user.emailVerified && <VerifyEmail user={user} />}
           <NextStep ready={ready} />
+          <TodaysReview uid={user.uid} />
           <ExamDate date={profile.examDate} />
           <section className="panel flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
             <div className="max-w-2xl">
@@ -47,6 +51,9 @@ export function Dashboard({ ready }: { ready: ReadyModule[] }) {
             <h2 className="text-2xl font-semibold">{t('progressTitle')}</h2>
             <p className="mt-2 mb-8 text-muted">{t('progressLead')}</p>
             <PartitionMap recent={recent} legend />
+            <Link href="/statistics" className="btn-quiet mt-8">
+              {t('toStatistics')}
+            </Link>
           </section>
         </div>
       )}
@@ -56,26 +63,46 @@ export function Dashboard({ ready }: { ready: ReadyModule[] }) {
 
 function NextStep({ ready }: { ready: ReadyModule[] }) {
   const t = useTranslations('dashboard');
+  const locale = useLocale();
   const stats = useStats();
   if (!stats) return null;
 
   const step = nextStep(ready, stats);
-  const module = ready.find((item) => item.id === step?.module);
-  const label =
-    step?.kind === 'lesson'
-      ? module?.lessons.find((lesson) => lesson.id === step.lesson)?.title
-      : t(step?.kind === 'review' ? 'nextReview' : 'nextQuiz', { module: module?.title ?? '' });
+  const started = Object.keys(stats.lessons).length > 0 || Object.keys(stats.modules).length > 0;
+
+  function describe(step: Step): { href: string; label: string } {
+    if (step.kind === 'domain') {
+      const domain = blueprint.domains.find((item) => item.id === step.domain)!;
+      return { href: domainHref(domain.id), label: t('nextDomain', { domain: domain.title[locale] }) };
+    }
+    const module = ready.find((item) => item.id === step.module)!;
+    if (step.kind === 'lesson') {
+      return { href: lessonHref(step.lesson), label: module.lessons.find(({ id }) => id === step.lesson)!.title };
+    }
+    return {
+      href: quizHref(module.id),
+      label: t(step.kind === 'review' ? 'nextReview' : 'nextQuiz', { module: module.title }),
+    };
+  }
+  const next = step && describe(step);
 
   return (
     <section>
       <h2 className="text-muted">{t('nextTitle')}</h2>
-      {step ? (
-        <Link
-          href={step.kind === 'lesson' ? lessonHref(step.lesson) : quizHref(step.module)}
-          className="btn-primary mt-2"
-        >
-          {label}
-        </Link>
+      {next ? (
+        <>
+          <Link href={next.href} className="btn-primary mt-2">
+            {next.label}
+          </Link>
+          {!started && (
+            <p className="mt-3 max-w-2xl text-muted">
+              {t('diagnosticHint')}{' '}
+              <Link href="/diagnostic" className="link">
+                {t('toDiagnostic')}
+              </Link>
+            </p>
+          )}
+        </>
       ) : (
         <>
           <p className="mt-1 text-xl font-semibold">{t('nextNone')}</p>
@@ -83,6 +110,47 @@ function NextStep({ ready }: { ready: ReadyModule[] }) {
             {t('nextExam')}
           </Link>
         </>
+      )}
+    </section>
+  );
+}
+
+function TodaysReview({ uid }: { uid: string }) {
+  const t = useTranslations('dashboard');
+  const locale = useLocale();
+  const { history, failed, reload } = useHistory(uid);
+  const today = localDay(new Date());
+  const due = history ? dueQuestions(history, today).length : 0;
+  const next = history && nextReviewDay(history, today);
+
+  return (
+    <section className="panel flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+      <div className="max-w-2xl">
+        <h2 className="text-muted">{t('reviewTitle')}</h2>
+        {failed ? (
+          <p role="alert" className="mt-1 text-danger">
+            {t('reviewError')}
+          </p>
+        ) : (
+          history && (
+            <>
+              <p className="mt-1 text-xl font-semibold">{t('reviewDue', { count: due })}</p>
+              <p className="mt-1 text-muted">
+                {due === 0 && next ? t('reviewNext', { day: formatDay(locale, next) }) : t('reviewRule')}
+              </p>
+            </>
+          )
+        )}
+      </div>
+      {failed && (
+        <button type="button" className="btn-quiet" onClick={reload}>
+          {t('reviewRetry')}
+        </button>
+      )}
+      {due > 0 && (
+        <Link href="/review" className="btn-primary">
+          {t('toReview')}
+        </Link>
       )}
     </section>
   );

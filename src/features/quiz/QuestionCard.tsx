@@ -15,9 +15,14 @@ type Props = {
   chosen: string[];
   checked: boolean;
   last: boolean;
+  /** Without explanations the answer is accepted and the next question comes at once. */
+  explain: boolean;
   onChoose: (chosen: string[]) => void;
-  onCheck: () => void;
+  /** Accepts the ticked answer. */
+  onAnswer: () => void;
   onNext: () => void;
+  /** Accepts no answer at all. Without it the question can't be passed over. */
+  onUnknown?: () => void;
 };
 
 export function QuestionCard({
@@ -28,9 +33,11 @@ export function QuestionCard({
   chosen,
   checked,
   last,
+  explain,
   onChoose,
-  onCheck,
+  onAnswer,
   onNext,
+  onUnknown,
 }: Props) {
   const t = useTranslations('quiz');
   const heading = useRef<HTMLHeadingElement>(null);
@@ -49,7 +56,7 @@ export function QuestionCard({
       onSubmit={(event) => {
         event.preventDefault();
         if (checked) onNext();
-        else onCheck();
+        else onAnswer();
       }}
     >
       <p className="text-sm text-muted tabular-nums">{t('question', { n: position, total })}</p>
@@ -80,8 +87,13 @@ export function QuestionCard({
       )}
       <div className="mt-5 flex flex-wrap items-center gap-5">
         <button type="submit" className="btn-primary" disabled={!checked && chosen.length !== question.choose}>
-          {t(!checked ? 'check' : last ? 'finish' : 'next')}
+          {t(explain && !checked ? 'check' : last ? 'finish' : 'next')}
         </button>
+        {onUnknown && !checked && (
+          <button type="button" className="btn-quiet" onClick={onUnknown}>
+            {t('unknown')}
+          </button>
+        )}
         {checked && (
           <a href={question.docs} target="_blank" rel="noreferrer" className="link">
             {t('readMore')}

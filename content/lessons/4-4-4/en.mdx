@@ -64,10 +64,13 @@ Some words in a query cost time, though the result is the same without them.
 | `UNION` | `UNION ALL` | There can't be duplicates, or they don't matter |
 | `DISTINCT` | Nothing | The rows are already unique |
 | `COUNT(DISTINCT x)` | `APPROX_COUNT_DISTINCT(x)` | A small error is acceptable |
+| `DELETE FROM t` | `TRUNCATE TABLE t` | The whole table has to be emptied |
 
 `UNION` without `ALL` glues the parts together and then looks for duplicates in the whole result. `UNION ALL` only glues.
 
 `DISTINCT` often hides a bad join. If duplicates appeared after a join, correct the join, not the result.
+
+`TRUNCATE TABLE` removes all rows at once and keeps the table with its privileges. Time Travel can still bring the rows back. But it also clears the load history, so `COPY INTO` can load the same files again.
 
 `LIMIT` without `ORDER BY` returns arbitrary rows, and next time they may be different. Both must be at the same level of the query: sorting in a subquery isn't kept outside it.
 

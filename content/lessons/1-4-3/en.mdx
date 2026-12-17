@@ -71,6 +71,8 @@ Build a warehouse and see which combinations Snowflake accepts.
 
 Give different workloads different warehouses. Loading then does not slow down dashboards, each warehouse gets a fitting size, and you can see what every team spends.
 
+Every account also has a ready warehouse for legacy notebooks, `SYSTEM$STREAMLIT_NOTEBOOK_WH`: X-Small, up to 10 clusters. It is for their Python, and SQL is better sent to another warehouse. It is still in preview, and the exam doesn’t ask about it until it is generally available.
+
 </Section>
 
 <Traps>

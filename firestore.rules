@@ -29,6 +29,14 @@ service cloud.firestore {
         && data.module is string && data.module.matches('^[1-5][.][1-9]$');
     }
 
+    // A domain test, the diagnostic test or a review. Only the first one says which domain it is about.
+    function validPractice(data) {
+      return data.keys().hasOnly(['kind', 'domain', 'startedAt', 'seconds', 'answers', 'right', 'total', 'finishedAt'])
+        && (data.kind == 'domain'
+          ? data.domain in ['1', '2', '3', '4', '5']
+          : data.kind in ['diagnostic', 'review'] && !('domain' in data));
+    }
+
     function validExam(data) {
       return data.keys().hasOnly(['kind', 'exam', 'domains', 'startedAt', 'seconds', 'answers', 'right', 'total', 'finishedAt'])
         && data.kind == 'exam'
@@ -37,7 +45,7 @@ service cloud.firestore {
     }
 
     function validAttempt(data) {
-      return (validModuleQuiz(data) || validExam(data))
+      return (validModuleQuiz(data) || validPractice(data) || validExam(data))
         && data.startedAt is int
         && data.seconds is int && data.seconds >= 0
         && data.answers is list && data.answers.size() == data.total && data.total <= 100
@@ -46,9 +54,10 @@ service cloud.firestore {
     }
 
     function validStats(data) {
-      return data.keys().hasOnly(['lessons', 'modules', 'updatedAt'])
+      return data.keys().hasOnly(['lessons', 'modules', 'domains', 'updatedAt'])
         && data.get('lessons', {}) is map && data.get('lessons', {}).size() <= 100
         && data.get('modules', {}) is map && data.get('modules', {}).size() <= 50
+        && data.get('domains', {}) is map && data.get('domains', {}).keys().hasOnly(['1', '2', '3', '4', '5'])
         && data.updatedAt == request.time;
     }
 

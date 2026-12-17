@@ -71,6 +71,8 @@ ALTER WAREHOUSE etl_wh SET GENERATION = '2';
 
 Давайте разным нагрузкам разные warehouse. Тогда загрузка не замедлит дашборды, каждый warehouse получит подходящий размер, и будет видно, сколько тратит каждая команда.
 
+В каждом аккаунте есть и готовый warehouse для прежних notebooks, `SYSTEM$STREAMLIT_NOTEBOOK_WH`: X-Small, до 10 кластеров. Он нужен для их Python, а SQL лучше отправлять на другой warehouse. Он пока в preview, и до общего выпуска на экзамене о нём не спрашивают.
+
 </Section>
 
 <Traps>

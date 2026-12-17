@@ -1,5 +1,5 @@
 import { useLocale } from 'next-intl';
-import { levelFill } from '@/features/course/PartitionMap';
+import { LevelBar } from '@/components/LevelBar';
 import { blueprint } from '@/lib/blueprint';
 import { percentOf, type Score } from '@/lib/exam';
 import { levelOf } from '@/lib/mastery';
@@ -23,12 +23,7 @@ export function DomainScores({ domains }: { domains: Record<string, Score> }) {
                 <strong className="ml-2">{percent}%</strong>
               </p>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-sm bg-line" aria-hidden>
-              <div
-                className={`h-full ${levelFill[levelOf(score.right, score.total)]}`}
-                style={{ width: `${percent}%` }}
-              />
-            </div>
+            <LevelBar percent={percent} level={levelOf(score.right, score.total)} />
           </li>
         );
       })}

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Exam } from '@/features/exam/Exam';
 import type { Locale } from '@/i18n/routing';
-import { getExamQuestions, getSections } from '@/lib/content';
+import { getExamQuestions, getSectionTitles } from '@/lib/content';
 import { EXAMS, type ExamId } from '@/lib/exam';
 import { lessonOf } from '@/lib/questions';
 import { SITE_NAME } from '@/lib/site';
@@ -27,11 +27,6 @@ export default async function ExamPage({ params }: Props) {
   setRequestLocale(locale);
   const questions = getExamQuestions(exam, locale);
   const lessons = new Set(questions.map((question) => lessonOf(question.ref)));
-  const sections = Object.fromEntries(
-    [...lessons].flatMap((lesson) =>
-      getSections(lesson, locale).map(({ id, title }) => [`${lesson}#${id}`, title]),
-    ),
-  );
 
-  return <Exam exam={exam} questions={questions} sections={sections} />;
+  return <Exam exam={exam} questions={questions} sections={getSectionTitles(lessons, locale)} />;
 }

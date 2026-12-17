@@ -143,6 +143,25 @@ describe('attempts', () => {
     await assertFails(setDoc(doc(as('ani'), 'users/ani/attempts/bad'), newExam(change)));
   });
 
+  it.each([
+    ['a domain test', { kind: 'domain', domain: '3' }],
+    ['the diagnostic test', { kind: 'diagnostic' }],
+    ['a review', { kind: 'review' }],
+  ])('can be %s', async (_, fields) => {
+    const { module: __, ...common } = newAttempt();
+    await assertSucceeds(setDoc(doc(as('ani'), 'users/ani/attempts/new'), { ...common, ...fields }));
+  });
+
+  it.each([
+    ['an unknown kind', { kind: 'other' }],
+    ['a domain test without a domain', { kind: 'domain' }],
+    ['an unknown domain', { kind: 'domain', domain: '6' }],
+    ['a review with a domain', { kind: 'review', domain: '1' }],
+  ])('are rejected with %s', async (_, fields) => {
+    const { module: __, ...common } = newAttempt();
+    await assertFails(setDoc(doc(as('ani'), 'users/ani/attempts/bad'), { ...common, ...fields }));
+  });
+
   it('are closed to other users', async () => {
     await assertFails(getDoc(doc(as('karen'), 'users/ani/attempts/first')));
     await assertFails(setDoc(doc(as('karen'), 'users/ani/attempts/fake'), newAttempt()));
@@ -155,6 +174,13 @@ describe('stats', () => {
   it('can be written only by their owner', async () => {
     await assertSucceeds(setDoc(doc(as('ani'), 'userStats/ani'), stats, { merge: true }));
     await assertFails(setDoc(doc(as('karen'), 'userStats/ani'), stats, { merge: true }));
+  });
+
+  it('can record a finished domain test, but only of a real domain', async () => {
+    const ref = doc(as('ani'), 'userStats/ani');
+    const updatedAt = serverTimestamp();
+    await assertSucceeds(setDoc(ref, { domains: { 2: updatedAt }, updatedAt }, { merge: true }));
+    await assertFails(setDoc(ref, { domains: { 7: updatedAt }, updatedAt }, { merge: true }));
   });
 
   it('are rejected with an unknown field', async () => {
@@ -170,6 +196,12 @@ describe('admins', () => {
     await assertSucceeds(getDoc(doc(db, 'users/ani/attempts/first')));
     await assertFails(updateDoc(doc(db, 'users/ani'), { locale: 'en' }));
     await assertFails(setDoc(doc(db, 'userStats/ani'), { updatedAt: serverTimestamp() }));
+  });
+
+  it('can check their own appointment, and nobody else’s', async () => {
+    await assertSucceeds(getDoc(doc(as('boss'), 'admins/boss')));
+    await assertSucceeds(getDoc(doc(as('ani'), 'admins/ani')));
+    await assertFails(getDoc(doc(as('ani'), 'admins/boss')));
   });
 
   it('cannot be appointed from a client', async () => {

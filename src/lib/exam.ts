@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n/routing';
-import { moduleOf } from './ids';
+import { domainOf, moduleOf } from './ids';
 import { lessonOf, type Question } from './questions';
 import { isRight, shuffle, type Result } from './quiz';
 
@@ -93,8 +93,6 @@ export function gradeExam(session: ExamSession, byId: ReadonlyMap<string, Questi
 
 export type Score = { right: number; total: number };
 export type ModuleScore = Score & { module: string; missed: string[] };
-
-export const domainOf = (ref: string) => ref.slice(0, 1);
 
 export function scoreByDomain(results: readonly Result[]): Record<string, Score> {
   const scores: Record<string, Score> = {};

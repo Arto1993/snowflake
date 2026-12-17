@@ -1,12 +1,12 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
+import { AnswerReview } from '@/features/practice/AnswerReview';
+import { WeakModules } from '@/features/practice/WeakModules';
 import { saveExam } from '@/features/progress/progress';
 import { SaveStatus } from '@/features/progress/SaveStatus';
-import { OptionList } from '@/features/quiz/OptionList';
 import { Link } from '@/i18n/navigation';
-import { modules } from '@/lib/blueprint';
 import {
   DOMAIN_PERCENT,
   formatClock,
@@ -18,7 +18,7 @@ import {
   type ExamId,
   type ExamSession,
 } from '@/lib/exam';
-import { lessonHref, moduleOf } from '@/lib/ids';
+import { moduleOf } from '@/lib/ids';
 import { lessonOf } from '@/lib/questions';
 import type { Result } from '@/lib/quiz';
 import { DomainScores } from './DomainScores';
@@ -32,12 +32,10 @@ type Props = {
   onAgain: () => void;
 };
 
-const refHref = (ref: string) => `${lessonHref(lessonOf(ref))}#${ref.split('#')[1]}`;
 const seconds = (milliseconds = 0) => Math.round(milliseconds / 1000);
 
 export function ExamResults({ exam, session, results, sections, onSaved, onAgain }: Props) {
   const t = useTranslations('exam');
-  const locale = useLocale();
   const { startedAt, finishedAt, spent } = session;
   const total = results.length;
   const right = results.filter((result) => result.right).length;
@@ -97,29 +95,7 @@ export function ExamResults({ exam, session, results, sections, onSaved, onAgain
         <>
           <h2 className="mt-12 text-2xl font-semibold">{t('toReview')}</h2>
           <p className="mt-2 text-muted">{t('toReviewLead')}</p>
-          <ul className="mt-5 flex flex-col gap-4">
-            {weak.map((score) => (
-              <li key={score.module} className="panel p-5">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="font-semibold">
-                    {modules.find((module) => module.id === score.module)!.title[locale]}
-                  </h3>
-                  <span className="shrink-0 tabular-nums">
-                    {score.right} / {score.total}
-                  </span>
-                </div>
-                <ul className="mt-2 flex flex-col">
-                  {score.missed.map((ref) => (
-                    <li key={ref}>
-                      <Link href={refHref(ref)} className="link inline-block py-1">
-                        {sections[ref]}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
+          <WeakModules scores={weak} sections={sections} />
         </>
       )}
 
@@ -177,34 +153,15 @@ function Review({ session, results, sections }: Pick<Props, 'session' | 'results
       <ul className="mt-5 flex flex-col gap-3">
         {lists[filter].map(({ question, chosen, right, number, order, time }) => (
           <li key={question.id}>
-            <details className="panel">
-              <summary className="cursor-pointer px-5 py-4 marker:text-muted">
-                <span id={`text-${question.id}`} className="font-medium">
-                  {number}. {question.text}
-                </span>
-                <span className="mt-1 block text-sm text-muted">
-                  {t(right ? 'quiz.right' : chosen.length === 0 ? 'exam.skipped' : 'quiz.wrong')} ·{' '}
-                  {formatClock(seconds(time))}
-                </span>
-              </summary>
-              <div className="px-5 pb-5">
-                <OptionList
-                  question={question}
-                  order={order}
-                  chosen={chosen}
-                  checked
-                  labelledBy={`text-${question.id}`}
-                />
-                <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
-                  <Link href={refHref(question.ref)} className="link">
-                    {sections[question.ref]}
-                  </Link>
-                  <a href={question.docs} target="_blank" rel="noreferrer" className="link">
-                    {t('quiz.readMore')}
-                  </a>
-                </p>
-              </div>
-            </details>
+            <AnswerReview
+              number={number}
+              question={question}
+              order={order}
+              chosen={chosen}
+              right={right}
+              time={formatClock(seconds(time))}
+              section={sections[question.ref]!}
+            />
           </li>
         ))}
       </ul>

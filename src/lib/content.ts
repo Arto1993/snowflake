@@ -39,6 +39,14 @@ export const getQuestions = (moduleId: string, locale: Locale) =>
 export const getExamQuestions = (exam: ExamId, locale: Locale) =>
   readQuestions(join(root, 'questions', 'mock', `${exam}.json`), locale);
 
+/** Titles of the sections of these lessons, by `ref` such as "1.4.1#auto". */
+export const getSectionTitles = (lessonIds: Iterable<string>, locale: Locale): Record<string, string> =>
+  Object.fromEntries(
+    [...lessonIds].flatMap((lesson) =>
+      getSections(lesson, locale).map(({ id, title }) => [`${lesson}#${id}`, title]),
+    ),
+  );
+
 export function getSections(lessonId: string, locale: Locale) {
   return readSections(readFileSync(lessonFile(lessonId, locale), 'utf8'));
 }

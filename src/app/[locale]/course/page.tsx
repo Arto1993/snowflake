@@ -2,11 +2,12 @@ import { useTranslations } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { use } from 'react';
 import { ModuleProgress } from '@/features/course/ModuleProgress';
+import { DOMAIN_TEST_LENGTH } from '@/features/practice/length';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { blueprint, lessonCount, modules } from '@/lib/blueprint';
 import { readyModuleIds } from '@/lib/content';
-import { moduleHref } from '@/lib/ids';
+import { domainHref, moduleHref } from '@/lib/ids';
 
 export default function CoursePage({ params }: PageProps<'/[locale]/course'>) {
   const locale = use(params).locale as Locale;
@@ -22,6 +23,13 @@ export default function CoursePage({ params }: PageProps<'/[locale]/course'>) {
           modules: modules.length,
           lessons: lessonCount,
         })}
+      </p>
+
+      <p className="mt-6 max-w-2xl">
+        {t('diagnosticLead')}{' '}
+        <Link href="/diagnostic" className="link">
+          {t('toDiagnostic')}
+        </Link>
       </p>
 
       {blueprint.domains.map((domain) => (
@@ -55,6 +63,9 @@ export default function CoursePage({ params }: PageProps<'/[locale]/course'>) {
               </li>
             ))}
           </ul>
+          <Link href={domainHref(domain.id)} className="btn-quiet mt-5">
+            {t('domainTest', { count: DOMAIN_TEST_LENGTH })}
+          </Link>
         </section>
       ))}
 

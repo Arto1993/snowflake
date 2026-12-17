@@ -2,10 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Question } from '@/lib/questions';
-import { pickQuestions, shuffle, type QuestionHistory } from '@/lib/quiz';
-import { QUIZ_LENGTH } from './length';
-
-
+import { shuffle } from '@/lib/quiz';
 
 /**
  * A quiz in progress. It keeps ids, not texts, so switching the language or
@@ -23,61 +20,62 @@ export type QuizSession = {
   answers: string[][];
 };
 
-const storageKey = (moduleId: string) => `quiz:${moduleId}`;
+const storageKey = (quizId: string) => `quiz:${quizId}`;
 
-function load(moduleId: string, questions: Question[]): QuizSession | null {
+export function loadQuiz(quizId: string): QuizSession | null {
   try {
-    const session = JSON.parse(sessionStorage.getItem(storageKey(moduleId)) ?? 'null');
-    const known = new Set(questions.map((question) => question.id));
-    // Drop a session that refers to questions which no longer exist.
-    return session?.questions.every((item: { id: string }) => known.has(item.id)) ? session : null;
+    return JSON.parse(sessionStorage.getItem(storageKey(quizId)) ?? 'null');
   } catch {
     return null;
   }
 }
 
-export function useQuizSession(moduleId: string, questions: Question[]) {
+/** `questions` are all the questions the quiz could have asked. */
+export function useQuizSession(quizId: string, questions: Question[]) {
   const [session, setSession] = useState<QuizSession | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setSession(load(moduleId, questions));
+    const saved = loadQuiz(quizId);
+    const known = new Set(questions.map((question) => question.id));
+    // Drop a session that refers to questions which no longer exist.
+    setSession(saved?.questions.every((item) => known.has(item.id)) ? saved : null);
     setReady(true);
-  }, [moduleId, questions]);
+  }, [quizId, questions]);
 
   const update = useCallback(
     (change: Partial<QuizSession>) =>
       setSession((current) => {
         if (!current) return current;
         const next = { ...current, ...change };
-        sessionStorage.setItem(storageKey(moduleId), JSON.stringify(next));
+        sessionStorage.setItem(storageKey(quizId), JSON.stringify(next));
         return next;
       }),
-    [moduleId],
+    [quizId],
   );
 
   const start = useCallback(
-    (history: QuestionHistory) => {
+    (picked: Question[]) => {
       const next: QuizSession = {
         startedAt: Date.now(),
         index: 0,
         draft: [],
         answers: [],
-        questions: pickQuestions(questions, QUIZ_LENGTH, history).map((question) => ({
+        questions: picked.map((question) => ({
           id: question.id,
           options: shuffle(question.options.map((option) => option.id)),
         })),
       };
-      sessionStorage.setItem(storageKey(moduleId), JSON.stringify(next));
+      sessionStorage.setItem(storageKey(quizId), JSON.stringify(next));
       setSession(next);
     },
-    [moduleId, questions],
+    [quizId],
   );
 
   const clear = useCallback(() => {
-    sessionStorage.removeItem(storageKey(moduleId));
+    sessionStorage.removeItem(storageKey(quizId));
     setSession(null);
-  }, [moduleId]);
+  }, [quizId]);
 
   return { session, ready, start, update, clear };
 }

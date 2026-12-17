@@ -1808,5 +1808,68 @@
         }
       }
     ]
+  },
+  {
+    "id": "1.3-33",
+    "ref": "1.3.1#place",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-access-control-overview",
+    "text": {
+      "hy": "Ո՞ր երկու օբյեկտն են schema-ի մեջ։",
+      "ru": "Какие два объекта находятся внутри схемы?",
+      "en": "Which two objects live inside a schema?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Model Registry-ում պահված մոդելը",
+          "ru": "Модель, сохранённая в Model Registry",
+          "en": "A model saved in the Model Registry"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մոդելը schema-ի օբյեկտ է, ինչպես աղյուսակը։",
+          "ru": "Модель — объект схемы, как и таблица.",
+          "en": "A model is a schema object, like a table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տեղադրված Native App-ը",
+          "ru": "Установленный Native App",
+          "en": "An installed Native App"
+        },
+        "why": {
+          "hy": "Հավելվածը account-ի մակարդակի օբյեկտ է։",
+          "ru": "Приложение — объект уровня аккаунта.",
+          "en": "An application is an object of the account."
+        }
+      },
+      {
+        "text": {
+          "hy": "File format-ը",
+          "ru": "File format",
+          "en": "A file format"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն ստեղծվում է schema-ում և ունի երեք մասից անուն։",
+          "ru": "Он создаётся в схеме и имеет имя из трёх частей.",
+          "en": "It’s created in a schema and has a name of three parts."
+        }
+      },
+      {
+        "text": {
+          "hy": "Resource monitor-ը",
+          "ru": "Resource monitor",
+          "en": "A resource monitor"
+        },
+        "why": {
+          "hy": "Այն account-ի մակարդակում է, ինչպես warehouse-ը։",
+          "ru": "Он на уровне аккаунта, как и warehouse.",
+          "en": "It’s at the level of the account, like a warehouse."
+        }
+      }
+    ]
   }
 ]

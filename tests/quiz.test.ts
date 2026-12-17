@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Question } from '@/lib/questions';
-import { isRight, pickQuestions, scoreByLesson, updateHistory } from '@/lib/quiz';
+import {
+  dueQuestions,
+  isRight,
+  nextReviewDay,
+  pickQuestions,
+  scoreByLesson,
+  updateHistory,
+  type QuestionHistory,
+} from '@/lib/quiz';
 
 const make = (id: string, ref: string, correct = ['a']): Question => ({
   id,
@@ -71,11 +79,48 @@ it('updateHistory counts right answers in a row and resets on a mistake', () => 
     { id: 'b', right: false },
     { id: 'd', right: true },
   ];
-  expect(updateHistory(before, answers, 'new')).toEqual({
-    a: { streak: 3, on: 'new' },
-    b: { streak: 0, on: 'new' },
+  const today = '2026-12-31';
+  expect(updateHistory(before, answers, today)).toEqual({
+    a: { streak: 3, on: today },
+    b: { streak: 0, on: today, step: 0, due: '2027-01-01' },
     c: { streak: 1, on: 'old' },
-    d: { streak: 1, on: 'new' },
+    d: { streak: 1, on: today },
+  });
+});
+
+describe('repeating missed questions', () => {
+  const answer = (history: QuestionHistory, right: boolean, day: string) => updateHistory(history, [{ id: 'q', right }], day);
+
+  it('brings a question back after 1, 3, 7 and 14 days, then lets it go', () => {
+    let history = answer({}, false, '2026-12-01');
+    const days: string[] = [];
+    for (let due = nextReviewDay(history, '2026-12-01'); due; due = nextReviewDay(history, due)) {
+      days.push(due);
+      expect(dueQuestions(history, due)).toEqual(['q']);
+      history = answer(history, true, due);
+      expect(dueQuestions(history, due)).toEqual([]);
+    }
+    expect(days).toEqual(['2026-12-02', '2026-12-05', '2026-12-12', '2026-12-26']);
+  });
+
+  it('keeps the plan after a right answer that came too soon', () => {
+    const missed = answer({}, false, '2026-12-01');
+    expect(dueQuestions(answer(missed, true, '2026-12-01'), '2026-12-02')).toEqual(['q']);
+  });
+
+  it('starts over after another mistake', () => {
+    const second = answer(answer({}, false, '2026-12-01'), true, '2026-12-02');
+    expect(nextReviewDay(answer(second, false, '2026-12-05'), '2026-12-05')).toBe('2026-12-06');
+  });
+
+  it('never plans a question that was always right', () => {
+    expect(nextReviewDay(answer({}, true, '2026-12-01'), '2026-12-01')).toBeNull();
+  });
+
+  it('asks the longest waiting first', () => {
+    const item = (due: string) => ({ streak: 0, on: '', step: 0, due });
+    const history = { a: item('2026-12-09'), b: item('2026-12-03'), c: item('2026-12-20') };
+    expect(dueQuestions(history, '2026-12-10')).toEqual(['b', 'a']);
   });
 });
 

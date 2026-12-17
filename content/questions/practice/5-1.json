@@ -1771,5 +1771,67 @@
         }
       }
     ]
+  },
+  {
+    "id": "5.1-30",
+    "ref": "5.1.1#copied",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/object-clone",
+    "text": {
+      "hy": "Աղբյուր բազայի stream-ում կա 500 փոփոխություն, որ task-ը դեռ չի կարդացել։ Բազան կլոնավորում են։ Ի՞նչ ցույց կտա clone-ի stream-ը դրանցից։",
+      "ru": "В stream исходной базы 500 изменений, которые task ещё не прочитал. Базу клонируют. Что из них покажет stream клона?",
+      "en": "A stream in the source database has 500 changes that the task hasn’t read yet. The database is cloned. Which of them will the stream in the clone show?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բոլոր 500-ը",
+          "ru": "Все 500",
+          "en": "All 500"
+        },
+        "why": {
+          "hy": "Չկարդացված փոփոխությունները clone-ում հասանելի չեն։",
+          "ru": "Непрочитанные изменения в клоне недоступны.",
+          "en": "Unread changes can’t be reached in the clone."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն վերջին օրվանը",
+          "ru": "Только за последний день",
+          "en": "Only those of the last day"
+        },
+        "why": {
+          "hy": "Այդպիսի սահման չկա։",
+          "ru": "Такого ограничения нет.",
+          "en": "There is no such limit."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկը",
+          "ru": "Ни одного",
+          "en": "None"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Clone-ի պատմությունը սկսվում է կլոնավորման պահից։",
+          "ru": "История клона начинается с момента клонирования.",
+          "en": "The history of a clone begins at the moment of cloning."
+        }
+      },
+      {
+        "text": {
+          "hy": "Clone-ում stream չի լինի",
+          "ru": "Stream в клоне не будет",
+          "en": "There will be no stream in the clone"
+        },
+        "why": {
+          "hy": "Stream-ը կլոնավորվում է բազայի հետ։",
+          "ru": "Stream клонируется вместе с базой.",
+          "en": "The stream is cloned together with the database."
+        }
+      }
+    ]
   }
 ]

@@ -11,7 +11,8 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "language": "Language",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "admin": "Admin"
   },
   "home": {
     "title": "Pass SnowPro Core knowing exactly where you stand",
@@ -43,7 +44,10 @@
     "quizTitle": "Module quiz",
     "quizLead": "{count} questions with an explanation after each one. Questions you miss come back in later quizzes.",
     "startQuiz": "Start the quiz",
-    "lessonsDone": "{done} of {total} lessons done"
+    "lessonsDone": "{done} of {total} lessons done",
+    "diagnosticLead": "Not sure where to begin? The diagnostic test asks two questions from every module.",
+    "toDiagnostic": "Take the diagnostic test",
+    "domainTest": "Domain test, {count} questions"
   },
   "lesson": {
     "position": "Lesson {n} of {total}",
@@ -94,7 +98,8 @@
     "saved": "Saved to your progress",
     "saveError": "The result was not saved.",
     "retry": "Try again",
-    "signIn": "Sign in to save this result"
+    "signIn": "Sign in to save this result",
+    "unknown": "I don’t know"
   },
   "exam": {
     "title": "Mock exams",
@@ -223,7 +228,18 @@
     "nextTitle": "Next step",
     "nextQuiz": "Quiz: {module}",
     "nextReview": "Review: {module}",
-    "progressLead": "A module takes on colour after 10 answered questions. The last 20 answers count."
+    "progressLead": "A module takes on colour after 10 answered questions. The last 20 answers count.",
+    "nextDomain": "Domain test: {domain}",
+    "diagnosticHint": "Already know Snowflake a little?",
+    "toDiagnostic": "Find out where to begin",
+    "reviewTitle": "Today’s review",
+    "reviewDue": "{count, plural, =0 {Nothing to review today} one {# question to review} other {# questions to review}}",
+    "reviewRule": "A question you missed comes back after 1, 3, 7 and 14 days.",
+    "reviewNext": "Next review: {day}",
+    "reviewError": "Could not load the review plan.",
+    "reviewRetry": "Try again",
+    "toReview": "Start the review",
+    "toStatistics": "My statistics"
   },
   "profile": {
     "title": "Profile",
@@ -247,5 +263,91 @@
   },
   "footer": {
     "disclaimer": "An independent study project, not affiliated with or endorsed by Snowflake Inc. Snowflake and SnowPro are trademarks of Snowflake Inc."
+  },
+  "practice": {
+    "loadError": "Could not load the questions.",
+    "mistakes": "Questions you missed",
+    "toDashboard": "To my progress",
+    "again": "New test",
+    "weakAgain": "Practise my weak spots",
+    "byModule": "What to review",
+    "domainTitle": "Domain test: {domain}",
+    "domainLead": "{count} questions from every module of the domain. Explanations come at the end, as in the exam. There is no time limit.",
+    "domainStrong": "You know this domain well.",
+    "domainMid": "Almost there. Close the gaps below and try again.",
+    "domainWeak": "Go through the topics below before you move on.",
+    "diagnosticTitle": "Diagnostic test",
+    "diagnosticLead": "{count} questions, {each} from every module, to show where to begin. If you don’t know the answer, say so: a lucky guess would hide a gap.",
+    "diagnosticNote": "{each} questions per module only give a direction. The module quiz shows how well you really know it.",
+    "reviewTitle": "Review",
+    "reviewLead": "{count, plural, one {# question} other {# questions}} out of {due} due today. After each answer you see why it is right or wrong.",
+    "reviewClean": "No mistakes. These questions will come back later, or never if you have learned them.",
+    "reviewMissed": "The questions you missed come back tomorrow. The topics behind them:",
+    "reviewMore": "Check for more",
+    "reviewNone": "Nothing to review today",
+    "reviewNext": "Next review: {day}",
+    "reviewEmpty": "Questions you miss in the tests will come back here after 1, 3, 7 and 14 days.",
+    "groups": {
+      "learn": {
+        "title": "Begin here",
+        "lead": "No right answers yet. Read the lessons in this order."
+      },
+      "check": {
+        "title": "Something is missing",
+        "lead": "You know part of it. Go through the lessons and look for what is new."
+      },
+      "known": {
+        "title": "Looks familiar",
+        "lead": "Take the module quiz right away to make sure."
+      }
+    }
+  },
+  "statistics": {
+    "title": "My statistics",
+    "loadError": "Could not load the attempts.",
+    "empty": "No finished tests yet. The numbers will appear after the first one.",
+    "toCourse": "To the course",
+    "answers": "Answers",
+    "right": "Right",
+    "time": "Time in tests",
+    "days": "Days with practice",
+    "duration": "{hours, plural, =0 {} other {# h }}{minutes} min",
+    "rule": "Exam questions left without an answer lower the exam result, but are not counted here.",
+    "weeksTitle": "Right answers by week",
+    "weeksLead": "Each column is a week, named by its Monday.",
+    "week": "Week of {day}: {right} of {total} right",
+    "weekNone": "Week of {day}: no answers",
+    "modulesTitle": "Mastery by module",
+    "modulesLead": "The percentage covers the latest 20 answers and appears after 10.",
+    "answered": "{count, plural, =0 {no answers yet} one {# answer} other {# answers}}",
+    "historyTitle": "All attempts",
+    "showAll": "Show all ({count})",
+    "kinds": {
+      "module": "Quiz: {name}",
+      "domain": "Domain test: {name}",
+      "diagnostic": "Diagnostic test",
+      "review": "Review",
+      "exam": "Mock exam {name}"
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "denied": "This page is only for administrators.",
+    "loadError": "Could not load the data.",
+    "users": "Learners",
+    "active": "Active in the last 7 days",
+    "answers": "Answers",
+    "average": "Average result",
+    "averageRule": "The average covers the latest 20 answers of each learner in each module.",
+    "weakest": "Weakest modules",
+    "weakestNone": "No module has 10 answers yet.",
+    "people": "{count, plural, one {# learner} other {# learners}}",
+    "list": "All learners",
+    "name": "Name",
+    "noName": "No name",
+    "lastActive": "Last visit",
+    "lessons": "Lessons",
+    "result": "Result",
+    "examDate": "Exam date"
   }
 }

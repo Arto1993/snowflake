@@ -13,6 +13,12 @@ export function formatNumber(locale: Locale, value: number, maximumFractionDigit
   return new Intl.NumberFormat(locale === 'hy' ? 'ru' : locale, { maximumFractionDigits }).format(value);
 }
 
+/** A day and month in short, for labels where the year is clear: 14.12, or 12/14 in English. */
+export function formatShortDay(locale: Locale, day: string): string {
+  const [, month, date] = day.split('-') as [string, string, string];
+  return locale === 'en' ? `${Number(month)}/${Number(date)}` : `${date}.${month}`;
+}
+
 /** A calendar day such as `2027-02-03`, written out in full. */
 export function formatDay(locale: Locale, day: string): string {
   if (locale === 'hy') {

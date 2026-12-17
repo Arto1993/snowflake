@@ -17,5 +17,12 @@ it.each([
   ['the weakest module once all are tried', all, { '1.1': mid, '1.4': weak }, { kind: 'review', module: '1.4' }],
   ['nothing when all are solid', all, { '1.1': strong, '1.4': strong }, null],
 ])('suggests %s', (_, lessons, modules, step) => {
-  expect(nextStep(ready, { lessons, modules })).toEqual(step);
+  expect(nextStep(ready, { lessons, modules, domains: { 1: 1 } })).toEqual(step);
+});
+
+it('suggests the domain test after the last module of a domain', () => {
+  const two = [...ready, { id: '2.1', lessons: [{ id: '2.1.1' }] }];
+  const stats = { lessons: all, modules: { '1.1': weak, '1.4': mid } };
+  expect(nextStep(two, { ...stats, domains: {} })).toEqual({ kind: 'domain', domain: '1' });
+  expect(nextStep(two, { ...stats, domains: { 1: 1 } })).toEqual({ kind: 'lesson', module: '2.1', lesson: '2.1.1' });
 });

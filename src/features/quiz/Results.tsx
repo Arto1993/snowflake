@@ -1,25 +1,17 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, type ReactNode } from 'react';
+import { useCallback } from 'react';
 import { saveAttempt } from '@/features/progress/progress';
 import { SaveStatus } from '@/features/progress/SaveStatus';
 import { Link } from '@/i18n/navigation';
 import { lessonHref, moduleHref } from '@/lib/ids';
 import { levelOf } from '@/lib/mastery';
-import { scoreByLesson, type Result } from '@/lib/quiz';
+import { scoreByLesson } from '@/lib/quiz';
 import type { QuizLesson } from './Quiz';
-import type { QuizSession } from './useQuizSession';
+import type { Finished } from './QuizRunner';
 
-type Props = {
-  moduleId: string;
-  title: ReactNode;
-  session: QuizSession;
-  results: Result[];
-  lessons: QuizLesson[];
-  onSaved: () => void;
-  onAgain: () => void;
-};
+type Props = Finished & { moduleId: string; title: string; lessons: QuizLesson[] };
 
 const verdicts = { weak: 'verdictWeak', mid: 'verdictMid', strong: 'verdictStrong' } as const;
 
@@ -43,7 +35,7 @@ export function Results({ moduleId, title, session, results, lessons, onSaved, o
 
   return (
     <div className="max-w-3xl">
-      {title}
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
       <p className="mt-6 text-2xl font-semibold">{t('result', { right, total: results.length })}</p>
       <p className="mt-2 text-lg text-muted">{t(verdicts[levelOf(right, results.length)])}</p>
       <SaveStatus saved={session.saved} save={save} onSaved={onSaved} />

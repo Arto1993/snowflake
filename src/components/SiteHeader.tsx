@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useIsAdmin } from '@/features/admin/useIsAdmin';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { SITE_NAME } from '@/lib/site';
 import { LocaleSwitcher } from './LocaleSwitcher';
@@ -12,6 +13,7 @@ const navLink =
 export function SiteHeader() {
   const t = useTranslations('nav');
   const { status, signOut } = useAuth();
+  const isAdmin = useIsAdmin();
   // `trailingSlash` in next.config.ts makes this '/course/', while links are written '/course'.
   const pathname = usePathname().replace(/(.)\/$/, '$1');
   const router = useRouter();
@@ -40,6 +42,7 @@ export function SiteHeader() {
             <>
               {item('/dashboard', t('dashboard'))}
               {item('/profile', t('profile'))}
+              {isAdmin && item('/admin', t('admin'))}
               <button
                 type="button"
                 className={navLink}

@@ -21,7 +21,8 @@ export const questionSchema = z
   .refine((question) => question.options.some((item) => item.correct), 'needs a correct option')
   .refine((question) => question.options.some((item) => !item.correct), 'needs a wrong option');
 
-export type RawQuestion = z.infer<typeof questionSchema>;
+/** A question as written in the file, where wrong options don't say that they are wrong. */
+export type RawQuestion = z.input<typeof questionSchema>;
 
 /** A question in one language, ready to send to the browser. */
 export type Question = {
@@ -48,7 +49,7 @@ export function localize(question: RawQuestion, locale: Locale): Question {
       id: 'abcde'[i]!,
       text: typeof item.text === 'string' ? item.text : item.text[locale],
       code: typeof item.text === 'string' && isCode(item.text),
-      correct: item.correct,
+      correct: item.correct ?? false,
       why: item.why[locale],
     })),
   };

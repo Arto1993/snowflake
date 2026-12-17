@@ -154,6 +154,7 @@ WHERE record_type = 'LOG';
 
 - By default `LOG_LEVEL` is `OFF`, and nothing is saved. First choose a level.
 - `LOG_LEVEL = WARN` saves `WARN`, `ERROR` and `FATAL`, that is, this level and the more severe ones.
+- Traces have their own parameter, `TRACE_LEVEL`, and metrics have `METRIC_LEVEL`.
 - You can set the level on the account, a database, a schema, or one procedure or function.
 - Besides **log** messages, the event table stores **traces** (the steps of the code and their duration) and **metrics** (CPU and memory).
 - You pay for collecting and storing this data, so don't leave `DEBUG` on everywhere.

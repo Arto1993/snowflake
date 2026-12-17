@@ -1,7 +1,18 @@
+import { addDays } from './days';
 import { lessonOf, type Question } from './questions';
 
-/** What is remembered about each question: right answers in a row, and the day of the last answer. */
-export type QuestionHistory = Record<string, { streak: number; on: string }>;
+/** Days between the repetitions of a missed question. After the last one it is considered learned. */
+export const REVIEW_STEPS = [1, 3, 7, 14] as const;
+
+/** What is remembered about a question: right answers in a row, and the day of the last answer. */
+type PastAnswers = {
+  streak: number;
+  on: string;
+  /** Only for a missed question until it is learned: its place in REVIEW_STEPS and the day to repeat it. */
+  step?: number;
+  due?: string;
+};
+export type QuestionHistory = Record<string, PastAnswers>;
 
 export type Result = { question: Question; chosen: string[]; right: boolean };
 
@@ -57,9 +68,34 @@ export function updateHistory(
 ): QuestionHistory {
   const next = { ...history };
   for (const { id, right } of answers) {
-    next[id] = { streak: right ? (next[id]?.streak ?? 0) + 1 : 0, on: today };
+    const past = next[id];
+    next[id] = { streak: right ? (past?.streak ?? 0) + 1 : 0, on: today, ...nextReview(past, right, today) };
   }
   return next;
+}
+
+function nextReview(past: PastAnswers | undefined, right: boolean, today: string): Pick<PastAnswers, 'step' | 'due'> {
+  if (!right) return { step: 0, due: addDays(today, REVIEW_STEPS[0]) };
+  if (past?.due === undefined) return {};
+  const { step = 0, due } = past;
+  // A right answer too soon after the mistake shows short-term memory, so the plan stays as it was.
+  if (today < due) return { step, due };
+  const days = REVIEW_STEPS[step + 1];
+  return days === undefined ? {} : { step: step + 1, due: addDays(today, days) };
+}
+
+/** Ids of the questions to repeat today, the longest waiting first. */
+export function dueQuestions(history: QuestionHistory, today: string): string[] {
+  return Object.entries(history)
+    .filter(([, { due }]) => due !== undefined && due <= today)
+    .sort(([a, x], [b, y]) => x.due!.localeCompare(y.due!) || a.localeCompare(b))
+    .map(([id]) => id);
+}
+
+/** The next day with something to repeat, if any question is waiting. */
+export function nextReviewDay(history: QuestionHistory, today: string): string | null {
+  const days = Object.values(history).flatMap(({ due }) => (due !== undefined && due > today ? [due] : []));
+  return days.sort()[0] ?? null;
 }
 
 export type LessonScore = { lesson: string; right: number; total: number; missed: string[] };
