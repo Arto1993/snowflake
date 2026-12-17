@@ -1,0 +1,194 @@
+<Goals>
+- տարբերել INFORMATION_SCHEMA-ն և ACCOUNT_USAGE-ը
+- ընտրել աղբյուրն ըստ նրա, թե երբ է եղել իրադարձությունը և օբյեկտը դեռ կա, թե ոչ
+- դերին բացել օգտագործման տվյալներն առանց ACCOUNTADMIN-ի
+- գտնել view հարցումների, credit-ների, պահպանման և մուտքերի համար
+- տեսնել ամբողջ կազմակերպության տվյալները
+</Goals>
+
+<Section id="two" title="Երկու տեղ՝ account-իդ մասին տվյալներով">
+
+**INFORMATION_SCHEMA**-ն կա **ամեն բազայում**։ Այն ստեղծում է Snowflake-ը, և կարող ես միայն կարդալ։ Այնտեղ կան՝
+
+- **view-եր** այս բազայի օբյեկտների մասին՝ `TABLES`, `COLUMNS`, `VIEWS`
+- **աղյուսակային ֆունկցիաներ** ամբողջ account-ի պատմությամբ՝ `QUERY_HISTORY()`, `LOGIN_HISTORY()`
+
+**ACCOUNT_USAGE**-ը schema է **SNOWFLAKE** բազայում, որը Snowflake-ը share է անում ամեն account-ի հետ։ Այնտեղ միայն view-եր են (և մեկ ֆունկցիա), և դրանք միանգամից ամբողջ account-ի մասին են։
+
+```sql
+-- Objects of one database, right now
+SELECT table_name, row_count
+FROM shop.INFORMATION_SCHEMA.TABLES
+WHERE table_schema = 'SALES';
+
+-- History through a table function
+SELECT query_text, total_elapsed_time
+FROM TABLE(shop.INFORMATION_SCHEMA.QUERY_HISTORY(
+  RESULT_LIMIT => 50
+));
+
+-- The same for a whole year, through a view
+SELECT query_text, total_elapsed_time
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time > DATEADD('month', -3,
+                           CURRENT_TIMESTAMP());
+```
+
+Երկու բան նկատիր։ Ֆունկցիան կանչում ես `TABLE(...)`-ի մեջ։ Իսկ առանց չակերտի անունները պահվում են մեծատառով, դրա համար գրիր `'SALES'`, ոչ թե `'sales'`։
+
+</Section>
+
+<Section id="differences" title="Երեք տարբերություն">
+
+| | INFORMATION_<wbr />SCHEMA | ACCOUNT_<wbr />USAGE |
+|---|---|---|
+| Ուշացում | Չկա | 45 րոպեից 3 ժամ՝ view-երի մեծ մասում |
+| Պատմություն | 7 օրից 6 ամիս | 1 տարի |
+| Ջնջված օբյեկտներ | Ոչ | Այո |
+
+Այստեղից՝ պարզ կանոն.
+
+- եղել է **հենց նոր** → `INFORMATION_SCHEMA`
+- եղել է **վաղուց**, կամ օբյեկտը **ջնջված է** → `ACCOUNT_USAGE`
+
+Ընտրիր, թե ինչ ես փնտրում և երբ է դա եղել.
+
+<HistoryFinder />
+
+Մեկ տարուց հին իրադարձությունների համար ոչ մեկը չի օգնի։ Եթե դրանք քեզ պետք են, տողերը ժամանակին պատճենիր քո աղյուսակում, օրինակ՝ task-ով։
+
+`ACCOUNT_USAGE`-ում շատ view-եր ունեն `DELETED` սյունակ, որտեղ օբյեկտի ջնջման ժամն է։ Եթե պետք են միայն եղածները, ավելացրու `WHERE deleted IS NULL`։ Առանց դրա այն աղյուսակը, որը ջնջել ու նորից ստեղծել են, երկու անգամ կերևա։
+
+```sql
+SELECT table_name, deleted
+FROM SNOWFLAKE.ACCOUNT_USAGE.TABLES
+WHERE table_catalog = 'SHOP'
+  AND deleted > DATEADD('day', -30,
+                        CURRENT_TIMESTAMP());
+```
+
+`INFORMATION_SCHEMA`-ն օգտագործում է միայն cloud services։ Եթե դրան ուղղված հարցումը չափից շատ բան է ընտրում, Snowflake-ը սխալ կվերադարձնի և ավելի նեղ ֆիլտր կխնդրի։ `ACCOUNT_USAGE`-ի հարցումները կատարվում են warehouse-ի վրա։
+
+</Section>
+
+<Section id="access" title="Ով կարող է տեսնել այս տվյալները">
+
+**INFORMATION_SCHEMA**-ում տեսնում ես միայն այն, ինչի վրա դերդ իրավունք ունի։ Երկու մարդ կարող են նույն հարցումն անել և տարբեր ցուցակներ ստանալ։ Ֆունկցիաներում credit-ների և պահպանման համար պետք է account-ի `MONITOR USAGE` իրավունքը։
+
+**ACCOUNT_USAGE**-ն սկզբում բաց է միայն `ACCOUNTADMIN`-ի համար։ Ուրիշներին բացելու երկու ձև կա.
+
+```sql
+-- Everything in the SNOWFLAKE database
+GRANT IMPORTED PRIVILEGES
+  ON DATABASE SNOWFLAKE TO ROLE monitoring;
+
+-- Only a part of it
+GRANT DATABASE ROLE SNOWFLAKE.USAGE_VIEWER
+  TO ROLE finance;
+```
+
+| Database role | Ինչ է ցույց տալիս |
+|---|---|
+| `OBJECT_VIEWER` | Օբյեկտներ՝ աղյուսակ, սյունակ, schema |
+| `USAGE_VIEWER` | Օգտագործում և credit-ներ |
+| `GOVERNANCE_VIEWER` | Հարցումներ, access, policy-ներ և tag-եր |
+| `SECURITY_VIEWER` | Մուտքեր, օգտատերեր, դերեր |
+
+Ինչո՞ւ `IMPORTED PRIVILEGES` և ոչ թե `SELECT`։ `SNOWFLAKE`-ը share-ից եկած բազա է, իսկ այդպիսի բազաներն ամբողջությամբ են բացում։ Հիշիր, որ դրա մեջ մտնում է նաև account-ի բոլոր հարցումների տեքստը, ուստի ֆինանսական բաժնին ավելի լավ է database role տալ։
+
+</Section>
+
+<Section id="views" title="Որ view-ն որ հարցին է պատասխանում">
+
+Այս բոլորը `ACCOUNT_USAGE`-ում են.
+
+| Հարց | View |
+|---|---|
+| Ո՞ր հարցումներն են եղել դանդաղ, հերթում կամ spill-ով | `QUERY_HISTORY` |
+| Քանի՞ credit է ծախսել ամեն warehouse-ը՝ ըստ ժամերի | `WAREHOUSE_METERING_HISTORY` |
+| Օրվա քանի՞ credit է **մտել հաշվի մեջ** | `METERING_DAILY_HISTORY` |
+| Որքա՞ն է արժեցել մեկ հարցումը | `QUERY_ATTRIBUTION_HISTORY` |
+| Որքա՞ն տեղ է զբաղեցնում աղյուսակն իր պատմությամբ | `TABLE_STORAGE_METRICS` |
+| Ո՞վ է փորձել մուտք գործել | `LOGIN_HISTORY` |
+| Ո՞վ որ սյունակներն է կարդացել | `ACCESS_HISTORY` (Enterprise) |
+
+Երեք մանրամասն credit-ների մասին.
+
+- `WAREHOUSE_METERING_HISTORY`-ն ցույց է տալիս **ծախսված** credit-ները։ Cloud services-ն այնտեղ առանց 10%-ի զեղչի է, դրա համար գումարը կարող է հաշվից մեծ լինել։
+- `METERING_DAILY_HISTORY`-ում կան բոլոր ծառայությունները, serverless-ը՝ նույնպես, և `CREDITS_BILLED` սյունակը, որտեղ զեղչն արդեն հաշված է։
+- `QUERY_ATTRIBUTION_HISTORY`-ն պարապ ժամանակը չի հաշվում։ Դրա համար հարցումների գումարը փոքր է warehouse-ի ծախսածից։
+
+```sql
+-- The five most expensive warehouses this month
+SELECT warehouse_name, SUM(credits_used) AS credits
+FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+WHERE start_time >= DATE_TRUNC('month', CURRENT_DATE())
+GROUP BY warehouse_name
+ORDER BY credits DESC
+LIMIT 5;
+```
+
+Նույն թվերն առանց SQL-ի Snowsight-ում են՝ Admin » Cost management բաժնում։
+
+</Section>
+
+<Section id="organization" title="Կազմակերպության բոլոր account-ները">
+
+`SNOWFLAKE` բազայում այսպիսի ուրիշ schema-ներ էլ կան.
+
+| Schema | Ինչ է ընդգրկում |
+|---|---|
+| `ACCOUNT_USAGE` | Այս account-ը |
+| `ORGANIZATION_USAGE` | Կազմակերպության բոլոր account-ները |
+| `READER_ACCOUNT_USAGE` | Reader account-ները, որոնք ստեղծել ես սպառողների համար |
+
+`ORGANIZATION_USAGE`-ն ընդհանուր հաշվի համար է՝ credit-ներ ըստ account-ների, պահպանում, փոխանցում։ Դրա շատ view-եր ուշանում են մինչև 24 ժամ։ Հասանելի է organization account-ում և այն account-ում, որտեղ միացված է `ORGADMIN` դերը։
+
+<Scenarios
+  title="Որտե՞ղ կնայես"
+  options={{ info: 'INFORMATION_SCHEMA', usage: 'ACCOUNT_USAGE', org: 'ORGANIZATION_USAGE', reader: 'READER_ACCOUNT_USAGE' }}
+  items={[
+    { text: 'Գործընկերդ ասում է, որ երկու րոպե առաջ իր հարցումը սխալ է տվել։', answer: 'info', why: 'Այստեղ ուշացում չկա։ ACCOUNT_USAGE-ում հարցումը կարող է հայտնվել միայն 45 րոպե հետո։' },
+    { text: 'Պետք են անցած եռամսյակի ամենադանդաղ հարցումները։', answer: 'usage', why: 'QUERY_HISTORY ֆունկցիան հիշում է միայն 7 օր, իսկ view-ն՝ մեկ տարի։' },
+    { text: 'Անցած ամիս ինչ-որ մեկն աղյուսակ է ջնջել։ Ե՞րբ է դա եղել։', answer: 'usage', why: 'Ջնջված օբյեկտներն այստեղ մնում են, ժամը DELETED սյունակում է։' },
+    { text: 'Script-ը CREATE TABLE-ից անմիջապես հետո ստուգում է, որ աղյուսակը կա։', answer: 'info', why: 'Բազայի TABLES view-ն ցույց է տալիս ընթացիկ վիճակը։' },
+    { text: 'Ընկերությունը հինգ account ունի, և պետք է մեկ հաշվետվություն՝ բոլորի credit-ներով։', answer: 'org', why: 'Ամեն տողում գրված է account-ի անունը։' },
+    { text: 'Քանի՞ credit է ծախսել reader account-ը, որը գործընկերոջ համար ես ստեղծել։', answer: 'reader', why: 'Այնտեղի WAREHOUSE_METERING_HISTORY view-ն հենց reader account-ների մասին է։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `ACCOUNT_USAGE`-ն իրական ժամանակում չէ։ Հինգ րոպե առաջվա հարցումն այնտեղ կարող է չլինել։
+- Ջնջված օբյեկտները կան միայն `ACCOUNT_USAGE`-ում։
+- `INFORMATION_SCHEMA`-ի ֆունկցիաներին պետք է `TABLE(...)`, `ACCOUNT_USAGE`-ի view-երին՝ ոչ։
+- `SNOWFLAKE`-ը share-ից եկած բազա է. տալիս ես `IMPORTED PRIVILEGES` կամ database role, ոչ թե `SELECT`։
+- Ծախսված credit-ները և հաշվի credit-ները տարբեր թվեր են։ Երկրորդը `METERING_DAILY_HISTORY`-ում է։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="INFORMATION_SCHEMA-ի QUERY_HISTORY() ֆունկցիան ցույց է տալիս վերջին մեկ տարվա հարցումները։">
+Միայն վերջին 7 օրվանը։ Մեկ տարին ACCOUNT_USAGE-ի view-ում է։
+</Check>
+
+<Check answer={true} statement="Երկու դեր INFORMATION_SCHEMA.TABLES-ի նույն հարցումից կարող են տարբեր արդյունք ստանալ։">
+Այնտեղ երևում են միայն այն օբյեկտները, որոնց վրա ընթացիկ դերն իրավունք ունի։
+</Check>
+
+<Check answer={true} statement="Ամեն բազա իր INFORMATION_SCHEMA-ն ունի։">
+Snowflake-ն այն ստեղծում է բազայի հետ։ Իսկ ACCOUNT_USAGE-ը մեկն է ամբողջ account-ի համար։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Account Usage](https://docs.snowflake.com/en/sql-reference/account-usage)
+- [Information Schema](https://docs.snowflake.com/en/sql-reference/info-schema)
+- [SNOWFLAKE բազան](https://docs.snowflake.com/en/sql-reference/snowflake-db)
+- [Organization Usage](https://docs.snowflake.com/en/sql-reference/organization-usage)
+- [QUERY_HISTORY աղյուսակային ֆունկցիան](https://docs.snowflake.com/en/sql-reference/functions/query_history)
+- [METERING_DAILY_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history)
+- [Ծախսերի տվյալների հասանելիությունը](https://docs.snowflake.com/en/user-guide/cost-access-control)
+</Docs>

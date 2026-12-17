@@ -1,0 +1,194 @@
+<Goals>
+- tell INFORMATION_SCHEMA and ACCOUNT_USAGE apart
+- choose the source by the age of the event and by whether the object still exists
+- give a role access to usage data without ACCOUNTADMIN
+- find the view for queries, credits, storage and sign-ins
+- see the data of the whole organization
+</Goals>
+
+<Section id="two" title="Two places with data about your account">
+
+**INFORMATION_SCHEMA** is in **every database**. Snowflake creates it, and you can only read it. It has:
+
+- **views** about the objects of this database: `TABLES`, `COLUMNS`, `VIEWS`
+- **table functions** with history for the whole account: `QUERY_HISTORY()`, `LOGIN_HISTORY()`
+
+**ACCOUNT_USAGE** is a schema in the database **SNOWFLAKE**, which Snowflake shares with every account. It has only views (and one function), and they are about the whole account at once.
+
+```sql
+-- Objects of one database, right now
+SELECT table_name, row_count
+FROM shop.INFORMATION_SCHEMA.TABLES
+WHERE table_schema = 'SALES';
+
+-- History through a table function
+SELECT query_text, total_elapsed_time
+FROM TABLE(shop.INFORMATION_SCHEMA.QUERY_HISTORY(
+  RESULT_LIMIT => 50
+));
+
+-- The same for a whole year, through a view
+SELECT query_text, total_elapsed_time
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time > DATEADD('month', -3,
+                           CURRENT_TIMESTAMP());
+```
+
+Note two things. A function is called inside `TABLE(...)`. And names without quotes are stored in uppercase, so write `'SALES'`, not `'sales'`.
+
+</Section>
+
+<Section id="differences" title="Three differences">
+
+| | INFORMATION_<wbr />SCHEMA | ACCOUNT_<wbr />USAGE |
+|---|---|---|
+| Delay | None | From 45 minutes to 3 hours for most views |
+| History | From 7 days to 6 months | 1 year |
+| Dropped objects | No | Yes |
+
+This gives a simple rule:
+
+- it happened **just now** → `INFORMATION_SCHEMA`
+- it happened **long ago**, or the object has been **dropped** → `ACCOUNT_USAGE`
+
+Choose what you are looking for and when it happened:
+
+<HistoryFinder />
+
+For events older than a year, neither will help. If you need them, copy the rows to your own table in time, for example with a task.
+
+In `ACCOUNT_USAGE` many views have a `DELETED` column with the time the object was dropped. If you need only the existing ones, add `WHERE deleted IS NULL`. Without it, a table that was dropped and created again appears twice.
+
+```sql
+SELECT table_name, deleted
+FROM SNOWFLAKE.ACCOUNT_USAGE.TABLES
+WHERE table_catalog = 'SHOP'
+  AND deleted > DATEADD('day', -30,
+                        CURRENT_TIMESTAMP());
+```
+
+`INFORMATION_SCHEMA` uses only cloud services. If a query to it selects too much, Snowflake returns an error and asks for a narrower filter. Queries to `ACCOUNT_USAGE` run on a warehouse.
+
+</Section>
+
+<Section id="access" title="Who can see this data">
+
+In **INFORMATION_SCHEMA** you see only what your role has rights to. Two people can run the same query and get different lists. Credits and storage in the functions need the privilege `MONITOR USAGE` on the account.
+
+**ACCOUNT_USAGE** is open only to `ACCOUNTADMIN` at first. There are two ways to open it to others:
+
+```sql
+-- Everything in the SNOWFLAKE database
+GRANT IMPORTED PRIVILEGES
+  ON DATABASE SNOWFLAKE TO ROLE monitoring;
+
+-- Only a part of it
+GRANT DATABASE ROLE SNOWFLAKE.USAGE_VIEWER
+  TO ROLE finance;
+```
+
+| Database role | What it shows |
+|---|---|
+| `OBJECT_VIEWER` | Objects: tables, columns, schemas |
+| `USAGE_VIEWER` | Usage and credits |
+| `GOVERNANCE_VIEWER` | Queries, access, policies and tags |
+| `SECURITY_VIEWER` | Sign-ins, users, roles |
+
+Why `IMPORTED PRIVILEGES` and not `SELECT`? `SNOWFLAKE` is a database from a share, and for such databases access is granted as a whole. Remember that this includes the text of all queries in the account, so for the finance team a database role is better.
+
+</Section>
+
+<Section id="views" title="Which view answers which question">
+
+All of these are in `ACCOUNT_USAGE`:
+
+| Question | View |
+|---|---|
+| Which queries were slow, spilled or queued? | `QUERY_HISTORY` |
+| How many credits did each warehouse use by hour? | `WAREHOUSE_METERING_HISTORY` |
+| How many credits were **billed** in a day? | `METERING_DAILY_HISTORY` |
+| How much did one query cost? | `QUERY_ATTRIBUTION_HISTORY` |
+| How much space does a table take, with its history? | `TABLE_STORAGE_METRICS` |
+| Who tried to sign in? | `LOGIN_HISTORY` |
+| Who read which columns? | `ACCESS_HISTORY` (Enterprise) |
+
+Three details about credits:
+
+- `WAREHOUSE_METERING_HISTORY` shows credits **used**. Cloud services are there without the 10% discount, so the sum may be larger than the bill.
+- `METERING_DAILY_HISTORY` has all services, including serverless ones, and the column `CREDITS_BILLED`, where the discount is already applied.
+- `QUERY_ATTRIBUTION_HISTORY` doesn't count idle time. So the sum over queries is smaller than what the warehouse used.
+
+```sql
+-- The five most expensive warehouses this month
+SELECT warehouse_name, SUM(credits_used) AS credits
+FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+WHERE start_time >= DATE_TRUNC('month', CURRENT_DATE())
+GROUP BY warehouse_name
+ORDER BY credits DESC
+LIMIT 5;
+```
+
+You can see the same figures without SQL in Snowsight, under Admin » Cost management.
+
+</Section>
+
+<Section id="organization" title="All accounts of the organization">
+
+The `SNOWFLAKE` database has more schemas of this kind:
+
+| Schema | What it covers |
+|---|---|
+| `ACCOUNT_USAGE` | This account |
+| `ORGANIZATION_USAGE` | All accounts of the organization |
+| `READER_ACCOUNT_USAGE` | The reader accounts you created for your consumers |
+
+`ORGANIZATION_USAGE` is for the overall bill: credits by account, storage, data transfer. Many of its views are updated with a delay of up to 24 hours. It's available in the organization account and in an account where the role `ORGADMIN` is turned on.
+
+<Scenarios
+  title="Where will you look?"
+  options={{ info: 'INFORMATION_SCHEMA', usage: 'ACCOUNT_USAGE', org: 'ORGANIZATION_USAGE', reader: 'READER_ACCOUNT_USAGE' }}
+  items={[
+    { text: 'A colleague says their query failed two minutes ago.', answer: 'info', why: 'There is no delay here. In ACCOUNT_USAGE the query may appear only after 45 minutes.' },
+    { text: 'You need the slowest queries of the last quarter.', answer: 'usage', why: 'The QUERY_HISTORY function remembers only 7 days, and the view remembers a year.' },
+    { text: 'Someone dropped a table last month. When did it happen?', answer: 'usage', why: 'Dropped objects remain here, with the time in the DELETED column.' },
+    { text: 'A script checks right after CREATE TABLE that the table exists.', answer: 'info', why: 'The TABLES view in the database shows the current state.' },
+    { text: 'The company has five accounts, and you need one report with the credits of all of them.', answer: 'org', why: 'Each row has the name of the account.' },
+    { text: 'How many credits did the reader account you made for a partner use?', answer: 'reader', why: 'The WAREHOUSE_METERING_HISTORY view there is about reader accounts.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `ACCOUNT_USAGE` isn't real time. A query from five minutes ago may be missing.
+- Dropped objects are only in `ACCOUNT_USAGE`.
+- Functions of `INFORMATION_SCHEMA` need `TABLE(...)`, views of `ACCOUNT_USAGE` don't.
+- `SNOWFLAKE` is a shared database: you grant `IMPORTED PRIVILEGES` or a database role, not `SELECT`.
+- Credits used and credits billed are different numbers. The billed ones are in `METERING_DAILY_HISTORY`.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="INFORMATION_SCHEMA.QUERY_HISTORY() shows queries for the last year.">
+Only for the last 7 days. The view in ACCOUNT_USAGE covers a year.
+</Check>
+
+<Check answer={true} statement="Two roles can get different results from the same query to INFORMATION_SCHEMA.TABLES.">
+It shows only the objects that the current role has rights to.
+</Check>
+
+<Check answer={true} statement="Each database has its own INFORMATION_SCHEMA.">
+Snowflake creates it together with the database. ACCOUNT_USAGE is one per account.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Account Usage](https://docs.snowflake.com/en/sql-reference/account-usage)
+- [Information Schema](https://docs.snowflake.com/en/sql-reference/info-schema)
+- [The SNOWFLAKE database](https://docs.snowflake.com/en/sql-reference/snowflake-db)
+- [Organization Usage](https://docs.snowflake.com/en/sql-reference/organization-usage)
+- [QUERY_HISTORY, table function](https://docs.snowflake.com/en/sql-reference/functions/query_history)
+- [METERING_DAILY_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history)
+- [Access to cost data](https://docs.snowflake.com/en/user-guide/cost-access-control)
+</Docs>

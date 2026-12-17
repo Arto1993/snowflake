@@ -1,0 +1,203 @@
+<Goals>
+- թվարկել Snowflake-ի հաշվի մասերը և ասել, թե ինչից է աճում ամեն մեկը
+- ստեղծել resource monitor և կապել այն warehouse-ին կամ account-ին
+- տարբերել SUSPEND, SUSPEND_IMMEDIATE և NOTIFY գործողությունները
+- ընտրել resource monitor-ի և budget-ի միջև
+- տեսնել, թե որքան է ծախսում ամեն բաժինը
+</Goals>
+
+<Section id="bill" title="Ինչից է բաղկացած հաշիվը">
+
+| Մաս | Ինչի համար ես վճարում | Միավոր |
+|---|---|---|
+| Warehouse-ներ | Աշխատած ժամանակի, նույնիսկ պարապ | Credit |
+| Serverless | Snowpipe-ի, Automatic Clustering-ի, Search Optimization-ի և ուրիշների աշխատանքի | Credit |
+| Cloud services | Միայն նրա, ինչ անցնում է warehouse-ների օրվա ծախսի 10%-ը | Credit |
+| Պահպանում | Ամսվա միջին ծավալի | Գումար՝ TB-ի համար |
+| Փոխանցում | Այլ region կամ cloud գնացող տվյալների | Գումար՝ TB-ի համար |
+
+Account-ների մեծ մասում արժե սկսել warehouse-ներից. այս մասն ուղիղ քո ձեռքում է՝ չափով, `AUTO_SUSPEND`-ով և կլաստերների թվով։ Թե ինչպես է հաշվվում դրանց ժամանակը, 1.4.1 դասում է։
+
+Serverless հնարավորությունները քո warehouse-ը չեն օգտագործում։ Ամեն մեկը հաշվում առանձին տող է, և 10%-ի կանոնը դրանց վրա չի գործում։
+
+</Section>
+
+<Section id="storage" title="Պահպանում և փոխանցում">
+
+Վճարում ես **սեղմված** տվյալների համար։ Snowflake-ը չափում է դրանք ամեն օր և վերցնում ամսվա միջինը։ Գումարի մեջ մտնում են՝
+
+- աղյուսակների ընթացիկ տվյալները
+- Time Travel-ի և Fail-safe-ի պատմությունը
+- ներքին stage-երի ֆայլերը, մինչև չջնջես դրանք
+- աղյուսակից ջնջված տվյալները, որոնք դեռ պետք են դրա կլոնին
+
+Նոր կլոնը ոչինչ չարժե։ Այն սկսում է տեղ զբաղեցնել, երբ փոխվում է ինքը կամ բնօրինակը։
+
+**Արտաքին** stage-ի ֆայլերը քո cloud պահոցում են, դրա համար դրանց հաշիվը տալիս է cloud մատակարարը, ոչ թե Snowflake-ը։
+
+Փոխանցման դեպքում կարևոր է ուղղությունը.
+
+| Ուր են գնում տվյալները | Snowflake-ը գումար վերցնո՞ւմ է |
+|---|---|
+| Դեպի Snowflake | Ոչ |
+| Դուրս, նույն region-ում | Ոչ |
+| Դուրս, այլ region կամ այլ cloud | Այո |
+
+Ուրեմն `COPY INTO <location>`-ով այլ region-ի bucket արտահանելը գումար արժե, այլ region-ի account ռեպլիկացնելը՝ նույնպես։ Իսկ բեռնելու համար կարող է ինչ-որ բան վերցնել հենց cloud մատակարարը։
+
+</Section>
+
+<Section id="monitor" title="Resource monitor. credit-ների սահման">
+
+**Resource monitor**-ը հաշվում է warehouse-ների credit-ները և գործում, երբ ծախսվել է քվոտայի նշված մասը։
+
+```sql
+USE ROLE ACCOUNTADMIN;
+
+CREATE RESOURCE MONITOR bi_limit WITH
+  CREDIT_QUOTA = 100
+  FREQUENCY = MONTHLY
+  START_TIMESTAMP = IMMEDIATELY
+  TRIGGERS
+    ON 50 PERCENT DO NOTIFY
+    ON 90 PERCENT DO SUSPEND
+    ON 100 PERCENT DO SUSPEND_IMMEDIATE;
+
+ALTER WAREHOUSE bi_wh SET RESOURCE_MONITOR = bi_limit;
+```
+
+| Գործողություն | Նոր հարցումներ | Արդեն ընթացողներ |
+|---|---|---|
+| `NOTIFY` | Կատարվում են | Շարունակվում են |
+| `SUSPEND` | Չեն սկսվում | Հասնում են մինչև վերջ |
+| `SUSPEND_IMMEDIATE` | Չեն սկսվում | Չեղարկվում են |
+
+Ծանուցում ուղարկում են երեքն էլ։ Մեկ monitor-ը կարող է ունենալ մեկ `SUSPEND`, մեկ `SUSPEND_IMMEDIATE` և մինչև հինգ `NOTIFY`։ Շեմը կարող է և 100 տոկոսից բարձր լինել։
+
+Դիր շեմերը և մի քիչ credit ծախսիր.
+
+<MonitorSimulator />
+
+Կանգնեցված warehouse-ը նորից կարող ես օգտագործել, երբ լինի սրանցից մեկը՝
+
+- սկսվի հաջորդ ժամանակահատվածը
+- քվոտան կամ շեմը բարձրացնեն
+- warehouse-ը հանեն monitor-ից կամ ջնջեն հենց monitor-ը
+
+</Section>
+
+<Section id="scope" title="Account, թե warehouse, և ով ինչ կարող է">
+
+- **Account-ի համար monitor-ը մեկն է։** Այն հաշվում է բոլոր warehouse-ները՝ `ALTER ACCOUNT SET RESOURCE_MONITOR = ...`։
+- **Warehouse-ների համար՝ ինչքան ուզես։** Մեկ monitor-ը կարող է մի քանի warehouse ունենալ, և դրանց քվոտան ընդհանուր է։ Մեկ warehouse-ը կարող է միայն մեկ այդպիսի monitor ունենալ։
+- Երկու մակարդակն աշխատում են միասին։ Warehouse-ը կանգնում է, երբ լրանում է սահմաններից **որևէ մեկը**։
+- Ոչ մեկին չկապված monitor-ը ոչինչ չի անում։ Առանց գործողությունների monitor-ը՝ նույնպես։
+
+Monitor ստեղծել կարող է միայն `ACCOUNTADMIN`-ը։ Հետո նա կարող է ուրիշ դերի տալ դրա `MONITOR` և `MODIFY` իրավունքները։
+
+Ծանուցումները **լռելյայն անջատված են**։ Ամեն ադմինիստրատոր միացնում է դրանք իր պրոֆիլում և հաստատում իր էլ. փոստը։ Warehouse-ի monitor-ին կարող ես ավելացնել նաև ուրիշ օգտատերերի՝ `NOTIFY_USERS`-ով։
+
+Եթե ոչինչ չնշես, հաշիվը նորից է սկսվում ամեն օրացուցային ամսի մեկին։ Քո պլանի համար `FREQUENCY`-ն և `START_TIMESTAMP`-ը գրում ես միասին։ Հաշիվը միշտ զրոյանում է 00:00 UTC-ին։
+
+</Section>
+
+<Section id="limits" title="Ինչ չի անում resource monitor-ը">
+
+- Այն **չի տեսնում serverless հնարավորությունները և AI ծառայությունները**։ Snowpipe-ը կշարունակի credit ծախսել։
+- Մինչև վերջին credit-ը ճշգրիտ չէ։ Կանգնելու համար ժամանակ է պետք, նույնիսկ `SUSPEND_IMMEDIATE`-ի դեպքում։ Եթե սահմանը խիստ է, շեմը դիր 90 տոկոս, ոչ թե 100։
+- Հաշվում է իր warehouse-ների ամբողջ cloud services-ը՝ **առանց** 10%-ի զեղչի։ Դրա համար monitor-ը կարող է ավելի շատ ցույց տալ, քան հաշիվը։
+- Չի կարող կանգնեցնել cloud services-ը։ Կանգնեցված warehouse-ին ուղարկված հարցումը, միևնույն է, կարող է մի քիչ դրանից ծախսել։
+
+Այն ամենի համար, ինչ warehouse չէ, կա **budget**-ը.
+
+| | Resource monitor | Budget |
+|---|---|---|
+| Հետևում է | Warehouse-ներին և դրանց cloud services-ին | Warehouse-ներին, serverless-ին, AI-ին |
+| Երբ է գործում | Քվոտայի մի մասն արդեն ծախսված է | Կանխատեսումն ասում է, որ սահմանը կանցնես |
+| Ինչ է անում | Գրում է, կանգնեցնում warehouse-ները | Գրում է, կարող է քո պրոցեդուրան կանչել |
+| Ժամկետ | Օր, շաբաթ, ամիս, տարի կամ առանց զրոյացման | Օրացուցային ամիս |
+| Մակարդակ | Account կամ warehouse-ներ | Account կամ օբյեկտների քո խումբը |
+
+```sql
+CREATE SNOWFLAKE.CORE.BUDGET etl_budget();
+CALL etl_budget!SET_SPENDING_LIMIT(500);
+```
+
+Budget-ը **ինքը** ոչինչ չի կանգնեցնում։ Եթե դա է պետք, գրիր պրոցեդուրա, որը կանգնեցնում է warehouse-ը, և կապիր այն budget-ին։ Տվյալները budget են հասնում մինչև 6,5 ժամ ուշացումով։ Կարող ես այն դարձնել մեկ ժամ, բայց դա ավելի շատ credit արժե։
+
+Բացի դրանից, Snowflake-ն ինքն է փնտրում **ծախսերի շեղումները** (cost anomalies)՝ օրերը, երբ ծախսը դուրս է գալիս սպասելի սահմաններից։
+
+</Section>
+
+<Section id="control" title="Կանխել ծախսը և գտնել, թե ով է ծախսել">
+
+Monitor-ը վերջին պաշտպանությունն է։ Դրանից շուտ աշխատում են՝
+
+- `AUTO_SUSPEND`-ը, որ warehouse-ը պարապ չաշխատի
+- `STATEMENT_TIMEOUT_IN_SECONDS`-ը, որը չեղարկում է չափից երկար հարցումը
+- `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS`-ը, որը չեղարկում է հերթում չափից երկար սպասող հարցումը
+- իրավունքները. `CREATE WAREHOUSE` և `MODIFY` տուր քչերին, մնացածին՝ `USAGE`
+
+Ծախսերը բաժինների միջև բաժանելու համար կա երկու տեսակի tag.
+
+```sql
+-- An object tag: this warehouse belongs to one department
+ALTER WAREHOUSE bi_wh
+  SET TAG admin_db.tags.cost_center = 'finance';
+
+-- A query tag: one application works for several departments
+ALTER SESSION SET QUERY_TAG = 'COST_CENTER=finance';
+```
+
+- Բաժինն **իր** warehouse-ն ունի. object tag-ը դիր warehouse-ի վրա։
+- Բաժինները **կիսում են** նույն warehouse-ը. tag-ը դիր օգտատերերի վրա։
+- Մեկ **հավելվածը** բոլորի փոխարեն է հարցումներ ուղարկում. թող ինքը դնի `QUERY_TAG`-ը։
+
+<Scenarios
+  title="Ի՞նչ կօգտագործես"
+  options={{ monitor: 'Resource monitor', budget: 'Budget', timeout: 'STATEMENT_TIMEOUT', suspend: 'AUTO_SUSPEND', tag: 'Object tag', query: 'QUERY_TAG' }}
+  items={[
+    { text: 'Փորձնական warehouse-ը պետք է կանգնի, երբ ամսում ծախսի 50 credit։', answer: 'monitor', why: 'Միայն resource monitor-ն է ինքը կանգնեցնում warehouse-ը, երբ սահմանը լրանում է։' },
+    { text: 'Պետք է զգուշացում, եթե Snowpipe-ը և Automatic Clustering-ը անցնելու են ամսվա պլանը։', answer: 'budget', why: 'Երկուսն էլ serverless են, resource monitor-ը դրանք չի տեսնում։' },
+    { text: 'Անցած գիշեր վատ join-ով մեկ հարցում ինը ժամ է աշխատել։', answer: 'timeout', why: 'Պարամետրը չեղարկում է այն հարցումը, որը թույլատրածից երկար է աշխատում։' },
+    { text: 'Warehouse-ն ամբողջ օրն աշխատում է, իսկ հարցումները գալիս են ժամը մի քանի անգամ։', answer: 'suspend', why: 'Պարապ ժամանակի համար էլ ես վճարում։ Թող warehouse-ը քնի։' },
+    { text: 'Ամեն բաժին իր warehouse-ն ունի, և պետք են ծախսերն ըստ բաժինների։', answer: 'tag', why: 'Warehouse-ների վրա դիր cost_center և դրանով խմբավորիր credit-ները։' },
+    { text: 'Մեկ հավելված մեկ օգտատիրոջ անունով հաշվետվություններ է անում երեք թիմի համար։', answer: 'query', why: 'Warehouse-ն ու օգտատերը նույնն են, ուստի ումն է հարցումը, կարող է ասել միայն հենց հարցումը։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Resource monitor-ը միայն warehouse-ների մասին է։ Serverless-ի և AI-ի ծախսին հետևում է budget-ը։
+- `SUSPEND`-ը թողնում է, որ ընթացող հարցումներն ավարտվեն, `SUSPEND_IMMEDIATE`-ը չեղարկում է դրանք։
+- Account-ի monitor-ը չի փոխարինում warehouse-ի monitor-ին։ Գործում է այն սահմանը, որն առաջինն է լրանում։
+- Monitor-ը cloud services-ը հաշվում է առանց 10%-ի զեղչի։
+- Տվյալ բեռնելու համար Snowflake-ը գումար չի վերցնում։ Վճարում ես այլ region կամ cloud հանելու համար։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Account-ի resource monitor-ը կկանգնեցնի Snowpipe-ը, երբ քվոտան սպառվի։">
+Snowpipe-ը serverless է։ Monitor-ը տեսնում է միայն warehouse-ներ։
+</Check>
+
+<Check answer={true} statement="SUSPEND-ի դեպքում warehouse-ը կարող է քվոտայից ավելի ծախսել։">
+Արդեն ընթացող հարցումներն ավարտվում են, և դրանց credit-ներն ավելանում են։
+</Check>
+
+<Check answer={false} statement="Մեկ warehouse-ը կարող ես կապել warehouse-ի երկու monitor-ի։">
+Միայն մեկին։ Account-ի monitor-ն աշխատում է դրա հետ միասին։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Ընդհանուր ծախսը](https://docs.snowflake.com/en/user-guide/cost-understanding-overall)
+- [Պահպանման ծախսը](https://docs.snowflake.com/en/user-guide/cost-understanding-data-storage)
+- [Փոխանցման ծախսը](https://docs.snowflake.com/en/user-guide/cost-understanding-data-transfer)
+- [Resource monitor-ներ](https://docs.snowflake.com/en/user-guide/resource-monitors)
+- [Budget-ներ](https://docs.snowflake.com/en/user-guide/budgets)
+- [Warehouse-ների ծախսի վերահսկում](https://docs.snowflake.com/en/user-guide/cost-controlling-controls)
+- [Ծախսերի բաշխում](https://docs.snowflake.com/en/user-guide/cost-attributing)
+</Docs>

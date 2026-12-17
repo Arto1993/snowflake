@@ -1,0 +1,1579 @@
+[
+  {
+    "id": "2.3-01",
+    "ref": "2.3.1#bill",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-compute",
+    "text": {
+      "hy": "Սրանցից ո՞րն է credit ծախսում առանց քո virtual warehouse-ի։",
+      "ru": "Что из этого тратит credits без вашего virtual warehouse?",
+      "en": "Which of these uses credits without a virtual warehouse of yours?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակ բեռնող COPY INTO հրամանը",
+          "ru": "Команда COPY INTO, которая загружает таблицу",
+          "en": "A COPY INTO command that loads a table"
+        },
+        "why": {
+          "hy": "COPY INTO-ն կատարվում է քո ընտրած warehouse-ի վրա։",
+          "ru": "COPY INTO выполняется на выбранном вами warehouse.",
+          "en": "COPY INTO runs on a warehouse that you choose."
+        }
+      },
+      {
+        "text": "Automatic Clustering",
+        "correct": true,
+        "why": {
+          "hy": "Սա serverless հնարավորություն է. ռեսուրսները տալիս է Snowflake-ը։",
+          "ru": "Это serverless-функция: ресурсы даёт Snowflake.",
+          "en": "It’s a serverless feature: Snowflake provides the compute."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու մեծ աղյուսակի join",
+          "ru": "Join двух больших таблиц",
+          "en": "A join of two large tables"
+        },
+        "why": {
+          "hy": "Այդպիսի հարցմանը warehouse է պետք։",
+          "ru": "Такому запросу нужен warehouse.",
+          "en": "Such a query needs a warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ներքին stage-երում պահվող տվյալները",
+          "ru": "Данные во внутренних stages",
+          "en": "Data kept in internal stages"
+        },
+        "why": {
+          "hy": "Դա պահպանում է։ Հաշվվում է գումարով՝ TB-ի համար, ոչ թե credit-ով։",
+          "ru": "Это хранение. Оно считается в деньгах за TB, а не в credits.",
+          "en": "That is storage. It’s billed in money per TB, not in credits."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-02",
+    "ref": "2.3.1#bill",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-compute",
+    "text": {
+      "hy": "Մեկ օրում warehouse-ները ծախսել են 200 credit, Snowpipe-ը՝ 50, cloud services-ը՝ 24։ Cloud services-ի քանի՞ credit կմտնի հաշվի մեջ։",
+      "ru": "За день warehouses потратили 200 credits, Snowpipe — 50, cloud services — 24. Сколько credits за cloud services попадёт в счёт?",
+      "en": "In one day, warehouses used 200 credits, Snowpipe used 50, and cloud services used 24. How many credits of cloud services will be billed?"
+    },
+    "options": [
+      {
+        "text": "0",
+        "why": {
+          "hy": "Կլիներ 0, եթե cloud services-ը ծախսեր ոչ ավելի, քան 20 credit։",
+          "ru": "Было бы 0, если бы cloud services потратили не больше 20 credits.",
+          "en": "It would be 0 if cloud services had used no more than 20 credits."
+        }
+      },
+      {
+        "text": "24",
+        "why": {
+          "hy": "Warehouse-ների ծախսի առաջին 10%-ն անվճար է։",
+          "ru": "Первые 10% от расхода warehouses бесплатны.",
+          "en": "The first 10% of the warehouse usage is free."
+        }
+      },
+      {
+        "text": "4",
+        "correct": true,
+        "why": {
+          "hy": "200-ի 10%-ը 20 է, իսկ 24 − 20 = 4։ Snowpipe-ը serverless է և 10%-ի հաշվարկում չի մտնում։",
+          "ru": "10% от 200 — это 20, а 24 − 20 = 4. Snowpipe — serverless и в расчёт 10% не входит.",
+          "en": "10% of 200 is 20, and 24 − 20 = 4. Snowpipe is serverless and isn’t counted in the 10%."
+        }
+      },
+      {
+        "text": "14",
+        "why": {
+          "hy": "10%-ի կանոնն այդպիսի թիվ չի տալիս։",
+          "ru": "Правило 10% такого числа не даёт.",
+          "en": "Such a number isn’t produced by the 10% rule."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-03",
+    "ref": "2.3.1#storage",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-data-storage",
+    "text": {
+      "hy": "Ո՞ր երկու տեսակի տվյալների համար է Snowflake-ը պահպանման գումար վերցնում։",
+      "ru": "За какие два вида данных Snowflake берёт плату как за хранение?",
+      "en": "Which two kinds of data does Snowflake bill for as storage?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մշտական աղյուսակի Fail-safe պատմությունը",
+          "ru": "История Fail-safe постоянной таблицы",
+          "en": "The Fail-safe history of a permanent table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Time Travel-ի և Fail-safe-ի տվյալներն էլ տեղ են զբաղեցնում։",
+          "ru": "Данные Time Travel и Fail-safe тоже занимают место.",
+          "en": "Time Travel and Fail-safe data take up space too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արտաքին stage-ի ֆայլերը քո S3 bucket-ում",
+          "ru": "Файлы внешнего stage в вашем S3 bucket",
+          "en": "Files in an external stage in your S3 bucket"
+        },
+        "why": {
+          "hy": "Դրանց հաշիվը տալիս է քո cloud մատակարարը։",
+          "ru": "Счёт за них выставляет ваш облачный провайдер.",
+          "en": "Your cloud provider bills you for them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր ստեղծված կլոն, որը դեռ չի փոխվել",
+          "ru": "Только что созданный клон без изменений",
+          "en": "A clone that was just created and hasn’t changed"
+        },
+        "why": {
+          "hy": "Այն օգտագործում է բնօրինակի նույն micro-partition-ները։",
+          "ru": "Он использует те же micro-partitions, что и оригинал.",
+          "en": "It shares the micro-partitions of the original."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդեն բեռնված ֆայլերը, որոնք մնացել են table stage-ում",
+          "ru": "Уже загруженные файлы, оставшиеся в table stage",
+          "en": "Loaded files that are still in a table stage"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ներքին stage-երի ֆայլերի համար վճարում ես, մինչև չջնջես դրանք։",
+          "ru": "Файлы во внутренних stages оплачиваются, пока вы их не удалите.",
+          "en": "Files in internal stages are billed until you remove them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սովորական view՝ երկար հարցումով",
+          "ru": "Обычная view с длинным запросом",
+          "en": "A standard view with a long query"
+        },
+        "why": {
+          "hy": "Սովորական view-ն պահում է միայն իր տեքստը։",
+          "ru": "Обычная view хранит только свой текст.",
+          "en": "A standard view keeps only its text."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-04",
+    "ref": "2.3.1#storage",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-data-transfer",
+    "text": {
+      "hy": "Account-ը AWS eu-central-1-ում է։ Ո՞ր գործողության համար Snowflake-ը փոխանցման գումար կվերցնի։",
+      "ru": "Аккаунт находится в AWS eu-central-1. За какое действие Snowflake возьмёт плату за передачу данных?",
+      "en": "The account is in AWS eu-central-1. Which action will Snowflake charge a data transfer fee for?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ֆայլերի բեռնումը us-east-1-ի bucket-ից",
+          "ru": "Загрузка файлов из bucket в us-east-1",
+          "en": "Loading files from a bucket in us-east-1"
+        },
+        "why": {
+          "hy": "Ներս եկող տվյալների համար Snowflake-ը գումար չի վերցնում։ Bucket-ից դուրս գալու համար կարող է վերցնել AWS-ը։",
+          "ru": "За входящие данные Snowflake плату не берёт. За выход из bucket её может взять AWS.",
+          "en": "Snowflake doesn’t charge for incoming data. AWS may charge for data leaving the bucket."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արտահանումը eu-central-1-ի bucket",
+          "ru": "Выгрузка в bucket в eu-central-1",
+          "en": "Unloading to a bucket in eu-central-1"
+        },
+        "why": {
+          "hy": "Region-ի ներսում փոխանցումն անվճար է։",
+          "ru": "Передача внутри региона бесплатна.",
+          "en": "Transfer within a region is free."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բազայի կլոն ստեղծելը",
+          "ru": "Создание клона базы",
+          "en": "Creating a clone of a database"
+        },
+        "why": {
+          "hy": "Տվյալները ոչ մի տեղ չեն գնում։",
+          "ru": "Данные никуда не уходят.",
+          "en": "The data doesn’t go anywhere."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արտահանումը us-east-1-ի bucket",
+          "ru": "Выгрузка в bucket в us-east-1",
+          "en": "Unloading to a bucket in us-east-1"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տվյալները գնում են այլ region։",
+          "ru": "Данные уходят в другой регион.",
+          "en": "The data leaves for another region."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-05",
+    "ref": "2.3.1#monitor",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/resource-monitors",
+    "text": {
+      "hy": "Monitor-ը պետք է warehouse-ը կանգնեցնի քվոտայի 100 տոկոսին, բայց արդեն ընթացող հարցումները պետք է ավարտվեն։ Ո՞ր գործողությունն է պետք։",
+      "ru": "Monitor должен остановить warehouse на 100 процентах квоты, но уже идущие запросы должны завершиться. Какое действие нужно?",
+      "en": "The monitor has to stop a warehouse at 100 percent of the quota, but queries that are already running must finish. Which action is needed?"
+    },
+    "options": [
+      {
+        "text": "NOTIFY",
+        "why": {
+          "hy": "Այն միայն ծանուցում է ուղարկում։",
+          "ru": "Оно только отправляет уведомление.",
+          "en": "It only sends a notification."
+        }
+      },
+      {
+        "text": "SUSPEND",
+        "correct": true,
+        "why": {
+          "hy": "Նոր հարցումները չեն սկսվում, իսկ ընթացողներն ավարտվում են։",
+          "ru": "Новые запросы не запускаются, а идущие завершаются.",
+          "en": "New queries don’t start, and running ones finish."
+        }
+      },
+      {
+        "text": "SUSPEND_IMMEDIATE",
+        "why": {
+          "hy": "Այն չեղարկում է ընթացող հարցումները։",
+          "ru": "Оно отменяет идущие запросы.",
+          "en": "It cancels running queries."
+        }
+      },
+      {
+        "text": "AUTO_SUSPEND",
+        "why": {
+          "hy": "Դա warehouse-ի հատկություն է՝ պարապ ժամանակի մասին, ոչ թե monitor-ի գործողություն։",
+          "ru": "Это свойство warehouse о простое, а не действие monitor.",
+          "en": "It’s a warehouse property about idle time, not a monitor action."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-06",
+    "ref": "2.3.1#monitor",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-resource-monitor",
+    "text": {
+      "hy": "Ադմինիստրատորը կատարել է միայն այս հրամանը. CREATE RESOURCE MONITOR m WITH CREDIT_QUOTA = 100 TRIGGERS ON 100 PERCENT DO SUSPEND։ Մեկ ամսում warehouse-ները ծախսել են 300 credit, և ոչինչ չի կանգնել։ Ինչո՞ւ։",
+      "ru": "Администратор выполнил только эту команду: CREATE RESOURCE MONITOR m WITH CREDIT_QUOTA = 100 TRIGGERS ON 100 PERCENT DO SUSPEND. За месяц warehouses потратили 300 credits, и ничего не остановилось. Почему?",
+      "en": "An administrator ran only this command: CREATE RESOURCE MONITOR m WITH CREDIT_QUOTA = 100 TRIGGERS ON 100 PERCENT DO SUSPEND. A month later the warehouses have used 300 credits, and nothing has stopped. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Monitor-ը կապված չէ ոչ account-ին, ոչ warehouse-ի",
+          "ru": "Monitor не назначен ни аккаунту, ни warehouse",
+          "en": "The monitor isn’t assigned to the account or to any warehouse"
+        },
+        "correct": true,
+        "why": {
+          "hy": "SQL-ում կապելն առանձին քայլ է՝ ALTER WAREHOUSE կամ ALTER ACCOUNT։",
+          "ru": "В SQL назначение — отдельный шаг: ALTER WAREHOUSE или ALTER ACCOUNT.",
+          "en": "In SQL, assigning is a separate step: ALTER WAREHOUSE or ALTER ACCOUNT."
+        }
+      },
+      {
+        "text": {
+          "hy": "FREQUENCY չկա, ուստի monitor-ը ժամկետ չունի",
+          "ru": "Нет FREQUENCY, поэтому у monitor нет интервала",
+          "en": "FREQUENCY is missing, so the monitor has no interval"
+        },
+        "why": {
+          "hy": "Առանց դրա հաշիվը զրոյանում է ամեն օրացուցային ամիս։",
+          "ru": "Без него счёт обнуляется каждый календарный месяц.",
+          "en": "Without it, the count starts over each calendar month."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր monitor-ը կանգնեցված է մինչև RESUME",
+          "ru": "Новый monitor приостановлен до RESUME",
+          "en": "The new monitor is suspended until RESUME"
+        },
+        "why": {
+          "hy": "Այդպես են աշխատում alert-ներն ու task-երը, ոչ թե monitor-ները։",
+          "ru": "Так ведут себя alerts и tasks, а не monitors.",
+          "en": "That’s how alerts and tasks work, not monitors."
+        }
+      },
+      {
+        "text": {
+          "hy": "SUSPEND-ն աշխատում է միայն NOTIFY-ի հետ",
+          "ru": "SUSPEND работает только вместе с NOTIFY",
+          "en": "SUSPEND works only together with NOTIFY"
+        },
+        "why": {
+          "hy": "Ամեն գործողություն ինքնուրույն է, իսկ SUSPEND-ն էլ է ծանուցում ուղարկում։",
+          "ru": "Каждое действие работает само, а SUSPEND тоже шлёт уведомление.",
+          "en": "Each action works by itself, and SUSPEND sends a notification too."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-07",
+    "ref": "2.3.1#monitor",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/resource-monitors",
+    "text": {
+      "hy": "Monitor-ը warehouse-ը կանգնեցրել է ամսի 20-ին, իսկ քվոտան զրոյանում է 1-ին։ Ո՞ր երկու գործողությունից հետո warehouse-ը կաշխատի հենց այսօր։",
+      "ru": "Monitor остановил warehouse 20-го числа, а квота обнуляется 1-го. Какие два действия позволят warehouse работать уже сегодня?",
+      "en": "A monitor suspended the warehouse on the 20th, and the quota resets on the 1st. Which two actions let the warehouse work again today?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Գրել ALTER WAREHOUSE ... RESUME",
+          "ru": "Выполнить ALTER WAREHOUSE ... RESUME",
+          "en": "Run ALTER WAREHOUSE ... RESUME"
+        },
+        "why": {
+          "hy": "Քանի դեռ սահմանը գործում է, այն միացնել չի լինի։",
+          "ru": "Пока лимит действует, запустить его нельзя.",
+          "en": "It can’t be resumed while the limit is in force."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բարձրացնել monitor-ի CREDIT_QUOTA-ն",
+          "ru": "Поднять CREDIT_QUOTA у monitor",
+          "en": "Raise the CREDIT_QUOTA of the monitor"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդ դեպքում ծախսը նորից շեմից ցածր է։",
+          "ru": "Тогда расход снова ниже порога.",
+          "en": "Then usage is below the threshold again."
+        }
+      },
+      {
+        "text": {
+          "hy": "Փոքրացնել warehouse-ը",
+          "ru": "Уменьшить размер warehouse",
+          "en": "Make the warehouse smaller"
+        },
+        "why": {
+          "hy": "Արդեն ծախսված credit-ները չեն անհետանում։",
+          "ru": "Уже потраченные credits никуда не денутся.",
+          "en": "Credits that have been used don’t go away."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միացնել AUTO_RESUME-ը",
+          "ru": "Включить AUTO_RESUME",
+          "en": "Turn on AUTO_RESUME"
+        },
+        "why": {
+          "hy": "Monitor-ի սահմանի դեմ այն չի գործում։",
+          "ru": "Против лимита monitor он не действует.",
+          "en": "It doesn’t work against the limit of a monitor."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը հանել monitor-ից",
+          "ru": "Снять warehouse с monitor",
+          "en": "Take the warehouse off the monitor"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Monitor-ը սահմանափակում է միայն իրեն կապված warehouse-ները։",
+          "ru": "Monitor ограничивает только назначенные ему warehouses.",
+          "en": "A monitor limits only the warehouses assigned to it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-08",
+    "ref": "2.3.1#scope",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/resource-monitors",
+    "text": {
+      "hy": "Account-ի monitor-ի քվոտան 1000 credit է, etl_wh-ի monitor-ինը՝ 300։ Երկուսն էլ կանգնեցնում են 100 տոկոսին։ Account-ը ծախսել է 1000 credit, որից etl_wh-ը՝ միայն 200։ Ի՞նչ կլինի etl_wh-ի հետ։",
+      "ru": "У monitor аккаунта квота 1000 credits, у monitor для etl_wh — 300. Оба останавливают на 100 процентах. Аккаунт потратил 1000 credits, из них etl_wh только 200. Что будет с etl_wh?",
+      "en": "The account monitor has a quota of 1000 credits, and the monitor of the warehouse etl_wh has 300. Both suspend at 100 percent. The account has used 1000 credits, and etl_wh only 200 of them. What will happen to etl_wh?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կաշխատի, որովհետև իր monitor-ն ավելի ուժեղ է",
+          "ru": "Будет работать: собственный monitor сильнее",
+          "en": "It will work, because its own monitor is stronger"
+        },
+        "why": {
+          "hy": "Մի monitor-ը մյուսին չի չեղարկում։",
+          "ru": "Один monitor не отменяет другой.",
+          "en": "One monitor doesn’t override the other."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կաշխատի, մինչև ծախսի 300 credit",
+          "ru": "Будет работать, пока не потратит 300 credits",
+          "en": "It will work until it has used 300 credits"
+        },
+        "why": {
+          "hy": "Account-ի սահմանն ավելի շուտ է լրացել։",
+          "ru": "Лимит аккаунта достигнут раньше.",
+          "en": "The limit of the account has been reached earlier."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կկանգնեցվի",
+          "ru": "Он будет остановлен",
+          "en": "It will be suspended"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բավական է, որ երկու սահմանից որևէ մեկը լրանա։",
+          "ru": "Достаточно, чтобы был достигнут любой из двух лимитов.",
+          "en": "It’s enough that either of the two limits is reached."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն ծանուցում կուղարկվի",
+          "ru": "Он только отправит уведомление",
+          "en": "It will only send a notification"
+        },
+        "why": {
+          "hy": "Երկու monitor-ն էլ SUSPEND ունեն։",
+          "ru": "У обоих monitors есть действие SUSPEND.",
+          "en": "Both monitors have a SUSPEND action."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-09",
+    "ref": "2.3.1#scope",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/resource-monitors",
+    "text": {
+      "hy": "Ո՞վ կարող է resource monitor ստեղծել։",
+      "ru": "Кто может создать resource monitor?",
+      "en": "Who can create a resource monitor?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "SYSADMIN-ը, որովհետև warehouse-ները նա է կառավարում",
+          "ru": "SYSADMIN, ведь он управляет warehouses",
+          "en": "SYSADMIN, because it manages warehouses"
+        },
+        "why": {
+          "hy": "SYSADMIN-ը ստեղծում է warehouse-ներ, բայց ոչ monitor-ներ։",
+          "ru": "SYSADMIN создаёт warehouses, но не monitors.",
+          "en": "SYSADMIN creates warehouses, but not monitors."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ի տերը",
+          "ru": "Владелец warehouse",
+          "en": "The owner of the warehouse"
+        },
+        "why": {
+          "hy": "Warehouse-ի տեր լինելն այդ իրավունքը չի տալիս։",
+          "ru": "Владение warehouse такого права не даёт.",
+          "en": "Ownership of a warehouse doesn’t give this right."
+        }
+      },
+      {
+        "text": {
+          "hy": "MONITOR իրավունքով դերը",
+          "ru": "Роль с правом MONITOR",
+          "en": "A role with the privilege MONITOR"
+        },
+        "why": {
+          "hy": "Monitor-ի վրա այս իրավունքը թույլ է տալիս միայն տեսնել այն։",
+          "ru": "Это право на monitor позволяет только его видеть.",
+          "en": "On a monitor, this privilege only allows viewing it."
+        }
+      },
+      {
+        "text": "ACCOUNTADMIN",
+        "correct": true,
+        "why": {
+          "hy": "Միայն այս դերը։ Հետո այն կարող է ուրիշներին տալ MONITOR և MODIFY։",
+          "ru": "Только эта роль. Потом она может выдать другим MONITOR и MODIFY.",
+          "en": "Only this role. It can then grant MONITOR and MODIFY to others."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-10",
+    "ref": "2.3.1#limits",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/resource-monitors",
+    "text": {
+      "hy": "Account-ի resource monitor-ը հասել է 100 տոկոսի և կանգնեցրել բոլոր warehouse-ները։ Ո՞ր ծախսը կշարունակվի։",
+      "ru": "Resource monitor аккаунта дошёл до 100 процентов и остановил все warehouses. Какие расходы продолжатся?",
+      "en": "An account-level resource monitor reached 100 percent and suspended all the warehouses. Which spending will continue?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowpipe-ի բեռնումները",
+          "ru": "Загрузки Snowpipe",
+          "en": "Snowpipe loads"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Serverless հնարավորությունները resource monitor-ը չի կառավարում։",
+          "ru": "Serverless-функциями resource monitor не управляет.",
+          "en": "Serverless features aren’t controlled by a resource monitor."
+        }
+      },
+      {
+        "text": {
+          "hy": "WAREHOUSE = etl_wh-ով task-երը",
+          "ru": "Tasks с WAREHOUSE = etl_wh",
+          "en": "Tasks with WAREHOUSE = etl_wh"
+        },
+        "why": {
+          "hy": "Դրանց warehouse-ը կանգնեցված է։",
+          "ru": "Их warehouse остановлен.",
+          "en": "Their warehouse is suspended."
+        }
+      },
+      {
+        "text": {
+          "hy": "bi_wh-ի վրա աշխատող dashboard-ները",
+          "ru": "Дашборды на bi_wh",
+          "en": "Dashboards on bi_wh"
+        },
+        "why": {
+          "hy": "Դրանց էլ է warehouse պետք։",
+          "ru": "Им тоже нужен warehouse.",
+          "en": "They need a warehouse too."
+        }
+      },
+      {
+        "text": {
+          "hy": "COPY INTO հրամանները",
+          "ru": "Команды COPY INTO",
+          "en": "COPY INTO commands"
+        },
+        "why": {
+          "hy": "Դրանք կատարվում են warehouse-ի վրա։",
+          "ru": "Они выполняются на warehouse.",
+          "en": "They run on a warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-11",
+    "ref": "2.3.1#limits",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/budgets",
+    "text": {
+      "hy": "Պետք է զգուշացում, երբ Cortex ֆունկցիաների և Search Optimization-ի ամսվա ծախսը հավանաբար կանցնի պլանը։ Ի՞նչ օգտագործել։",
+      "ru": "Нужно предупреждение, когда месячный расход на функции Cortex и Search Optimization, вероятно, превысит план. Что использовать?",
+      "en": "You need a warning when the monthly spending on Cortex functions and Search Optimization is likely to exceed the plan. What will you use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Resource monitor account-ի վրա",
+          "ru": "Resource monitor на аккаунте",
+          "en": "A resource monitor on the account"
+        },
+        "why": {
+          "hy": "Այն հաշվում է միայն warehouse-ները։",
+          "ru": "Он считает только warehouses.",
+          "en": "It counts only warehouses."
+        }
+      },
+      {
+        "text": {
+          "hy": "Budget",
+          "ru": "Budget",
+          "en": "A budget"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն տեսնում է serverless-ը և AI-ը և զգուշացնում է կանխատեսումով։",
+          "ru": "Он видит serverless- и AI-сервисы и предупреждает по прогнозу.",
+          "en": "It sees serverless and AI services and warns by forecast."
+        }
+      },
+      {
+        "text": {
+          "hy": "STATEMENT_TIMEOUT_IN_SECONDS",
+          "ru": "STATEMENT_TIMEOUT_IN_SECONDS",
+          "en": "STATEMENT_TIMEOUT_IN_SECONDS"
+        },
+        "why": {
+          "hy": "Այն սահմանափակում է մեկ հարցման ժամանակը, ոչ թե ամսվա ծախսը։",
+          "ru": "Он ограничивает время одного запроса, а не расход за месяц.",
+          "en": "It limits the time of one query, not the monthly spending."
+        }
+      },
+      {
+        "text": {
+          "hy": "Object tag",
+          "ru": "Object tag",
+          "en": "An object tag"
+        },
+        "why": {
+          "hy": "Այն ծախսերը խմբերի է բաժանում, բայց ոչնչից չի զգուշացնում։",
+          "ru": "Он делит расходы по группам, но ни о чём не предупреждает.",
+          "en": "It splits costs into groups, but doesn’t warn about anything."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-12",
+    "ref": "2.3.1#limits",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/resource-monitors",
+    "text": {
+      "hy": "Քվոտան խիստ է. warehouse-ը ամսում 500 credit-ից չպետք է անցնի։ Ո՞ր կարգավորումն է դրան ամենամոտը։",
+      "ru": "Квота строгая: warehouse не должен выйти за 500 credits в месяц. Какая настройка ближе всего к этому?",
+      "en": "The quota is strict: the warehouse must not go over 500 credits a month. Which setup is the closest to that?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "CREDIT_QUOTA = 500, SUSPEND՝ 100 տոկոսին",
+          "ru": "CREDIT_QUOTA = 500, SUSPEND на 100 процентах",
+          "en": "CREDIT_QUOTA = 500, SUSPEND at 100 percent"
+        },
+        "why": {
+          "hy": "Ընթացող հարցումները կավարտվեն և քվոտան կանցնեն։",
+          "ru": "Идущие запросы завершатся и выйдут за квоту.",
+          "en": "Running queries will finish and go over the quota."
+        }
+      },
+      {
+        "text": {
+          "hy": "Budget՝ 500 credit",
+          "ru": "Budget на 500 credits",
+          "en": "A budget of 500 credits"
+        },
+        "why": {
+          "hy": "Budget-ն ինքը warehouse չի կանգնեցնում։",
+          "ru": "Сам budget warehouse не останавливает.",
+          "en": "A budget doesn’t stop a warehouse by itself."
+        }
+      },
+      {
+        "text": {
+          "hy": "CREDIT_QUOTA = 500, SUSPEND_IMMEDIATE՝ 90 տոկոսին",
+          "ru": "CREDIT_QUOTA = 500, SUSPEND_IMMEDIATE на 90 процентах",
+          "en": "CREDIT_QUOTA = 500, SUSPEND_IMMEDIATE at 90 percent"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կանգնելը ժամանակ է պահանջում, դրա համար մինչև քվոտան պաշար է թողնված։",
+          "ru": "Остановка занимает время, поэтому до квоты оставлен запас.",
+          "en": "Stopping takes time, so a reserve is left before the quota."
+        }
+      },
+      {
+        "text": {
+          "hy": "CREDIT_QUOTA = 500, SUSPEND_IMMEDIATE՝ 100 տոկոսին",
+          "ru": "CREDIT_QUOTA = 500, SUSPEND_IMMEDIATE на 100 процентах",
+          "en": "CREDIT_QUOTA = 500, SUSPEND_IMMEDIATE at 100 percent"
+        },
+        "why": {
+          "hy": "Մինչև warehouse-ը կանգնի, կարող է մի քիչ էլ ծախսվել։",
+          "ru": "Пока warehouse останавливается, может уйти ещё немного credits.",
+          "en": "A little more may be used while the warehouse stops."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-13",
+    "ref": "2.3.1#limits",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/resource-monitors",
+    "text": {
+      "hy": "Resource monitor-ը օրվա համար ցույց է տալիս 110 credit, իսկ նույն warehouse-ների հաշվում 105 է։ Ինչո՞վ է դա բացատրվում։",
+      "ru": "Resource monitor показывает за день 110 credits, а в счёте за те же warehouses — 105. Чем это объяснить?",
+      "en": "The resource monitor shows 110 credits for a day, but the bill for the same warehouses has 105. What explains this?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Monitor-ը հաշվում է նաև Snowpipe-ը",
+          "ru": "Monitor считает ещё и Snowpipe",
+          "en": "The monitor also counts Snowpipe"
+        },
+        "why": {
+          "hy": "Serverless հնարավորությունները այն չի տեսնում։",
+          "ru": "Serverless-функций он не видит.",
+          "en": "It doesn’t see serverless features."
+        }
+      },
+      {
+        "text": {
+          "hy": "Monitor-ն ավելացնում է պահպանման գումարը",
+          "ru": "Monitor прибавляет стоимость хранения",
+          "en": "The monitor adds the cost of storage"
+        },
+        "why": {
+          "hy": "Պահպանումը credit-ով չի չափվում։",
+          "ru": "Хранение измеряется не в credits.",
+          "en": "Storage isn’t measured in credits."
+        }
+      },
+      {
+        "text": {
+          "hy": "Monitor-ը կանխատեսում է ցույց տալիս",
+          "ru": "Monitor показывает прогноз",
+          "en": "The monitor shows a forecast"
+        },
+        "why": {
+          "hy": "Կանխատեսումը budget-ինն է։ Monitor-ը հաշվում է արդեն ծախսածը։",
+          "ru": "Прогноз использует budget. Monitor считает уже потраченные credits.",
+          "en": "A forecast is used by a budget. A monitor counts credits already used."
+        }
+      },
+      {
+        "text": {
+          "hy": "Monitor-ը cloud services-ը հաշվում է առանց 10%-ի զեղչի",
+          "ru": "Monitor считает cloud services без скидки 10%",
+          "en": "The monitor counts cloud services without the 10% discount"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հաշվում warehouse-ների ծախսի 10%-ի սահմանում cloud services-ն անվճար է։",
+          "ru": "В счёте cloud services в пределах 10% расхода warehouses бесплатны.",
+          "en": "On the bill, cloud services within 10% of warehouse usage are free."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-14",
+    "ref": "2.3.1#control",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-attributing",
+    "text": {
+      "hy": "Մեկ հավելված՝ մեկ օգտատիրոջով և մեկ warehouse-ով, հարցումներ է անում հինգ բաժնի համար։ Ինչպե՞ս իմանալ ամեն բաժնի ծախսը։",
+      "ru": "Одно приложение с одним пользователем и одним warehouse выполняет запросы пяти отделов. Как узнать расход каждого отдела?",
+      "en": "One application with one user and one warehouse runs queries for five departments. How do you find the cost of each department?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հավելվածը հարցումներից առաջ դնում է QUERY_TAG",
+          "ru": "Приложение задаёт QUERY_TAG перед запросами",
+          "en": "The application sets QUERY_TAG before the queries"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդ դեպքում credit-ները կարող ես խմբավորել query_tag-ով QUERY_ATTRIBUTION_HISTORY-ում։",
+          "ru": "Тогда credits можно сгруппировать по query_tag в QUERY_ATTRIBUTION_HISTORY.",
+          "en": "Then credits can be grouped by query_tag in QUERY_ATTRIBUTION_HISTORY."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ի վրա դնել cost_center tag",
+          "ru": "Поставить тег cost_center на warehouse",
+          "en": "Put the tag cost_center on the warehouse"
+        },
+        "why": {
+          "hy": "Warehouse-ը բոլորի համար մեկն է, tag-ն էլ նույնը կլիներ։",
+          "ru": "Warehouse один на всех, и тег был бы одинаковым.",
+          "en": "The warehouse is one for all, so the tag would be the same."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտատիրոջ վրա դնել cost_center tag",
+          "ru": "Поставить тег cost_center на пользователя",
+          "en": "Put the tag cost_center on the user"
+        },
+        "why": {
+          "hy": "Օգտատերն էլ է բոլորի համար մեկը։",
+          "ru": "Пользователь тоже один на всех.",
+          "en": "The user is one for all too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այս warehouse-ի համար ստեղծել հինգ resource monitor",
+          "ru": "Создать пять resource monitors для этого warehouse",
+          "en": "Create five resource monitors for this warehouse"
+        },
+        "why": {
+          "hy": "Warehouse-ը կարող է միայն մեկն ունենալ, և այն բաժինների մասին չգիտի։",
+          "ru": "У warehouse он может быть только один, и об отделах он не знает.",
+          "en": "A warehouse can have only one, and it doesn’t know about departments."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-15",
+    "ref": "2.3.1#control",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-controlling-controls",
+    "text": {
+      "hy": "Վերլուծաբանները հաճախ մեծացնում են warehouse-ը և մոռանում հետ դարձնել։ Բայց դրա վրա հարցումներ անել նրանց պետք է։ Ի՞նչ անել։",
+      "ru": "Аналитики часто увеличивают warehouse и забывают вернуть размер. Выполнять запросы на нём им всё равно нужно. Что сделать?",
+      "en": "Analysts often make a warehouse bigger and forget to change it back. They still have to run queries on it. What should be done?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հետ վերցնել USAGE-ը, թողնել MODIFY-ը",
+          "ru": "Отозвать USAGE, оставить MODIFY",
+          "en": "Revoke USAGE, leave MODIFY"
+        },
+        "why": {
+          "hy": "Առանց USAGE-ի հարցում չեն անի, իսկ չափը հենց MODIFY-ով են փոխում։",
+          "ru": "Без USAGE запросы не выполнить, а размер меняют как раз через MODIFY.",
+          "en": "Without USAGE they can’t run queries, and MODIFY is what lets them resize."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հետ վերցնել MODIFY-ը, թողնել USAGE-ը",
+          "ru": "Отозвать MODIFY, оставить USAGE",
+          "en": "Revoke MODIFY, leave USAGE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումների համար USAGE-ը բավական է, իսկ MODIFY-ը թույլ է տալիս չափը փոխել։",
+          "ru": "Для запросов хватает USAGE, а MODIFY позволяет менять размер.",
+          "en": "USAGE is enough for queries, and MODIFY allows changing the size."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հետ վերցնել CREATE WAREHOUSE-ը",
+          "ru": "Отозвать CREATE WAREHOUSE",
+          "en": "Revoke CREATE WAREHOUSE"
+        },
+        "why": {
+          "hy": "Այն նոր warehouse-ների մասին է, ոչ թե այս մեկի չափի։",
+          "ru": "Оно касается новых warehouses, а не размера этого.",
+          "en": "It’s about new warehouses, not about the size of this one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Փոքրացնել AUTO_SUSPEND-ը",
+          "ru": "Уменьшить AUTO_SUSPEND",
+          "en": "Set a shorter AUTO_SUSPEND"
+        },
+        "why": {
+          "hy": "Դա պարապ ժամանակն է խնայում, բայց չափը մեծ կմնա։",
+          "ru": "Это экономит простой, но размер останется большим.",
+          "en": "It saves idle time, but the size stays large."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-16",
+    "ref": "2.3.2#two",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage",
+    "text": {
+      "hy": "Որտե՞ղ է ACCOUNT_USAGE schema-ն։",
+      "ru": "Где находится схема ACCOUNT_USAGE?",
+      "en": "Where is the schema ACCOUNT_USAGE?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Account-ի ամեն բազայում",
+          "ru": "В каждой базе аккаунта",
+          "en": "In every database of the account"
+        },
+        "why": {
+          "hy": "Դա INFORMATION_SCHEMA-ն է։",
+          "ru": "Это INFORMATION_SCHEMA.",
+          "en": "That’s INFORMATION_SCHEMA."
+        }
+      },
+      {
+        "text": {
+          "hy": "Քո ստեղծած առաջին բազայում",
+          "ru": "В первой созданной вами базе",
+          "en": "In the first database you created"
+        },
+        "why": {
+          "hy": "Քո բազաներում Snowflake-ն այն չի ավելացնում։",
+          "ru": "В ваши базы Snowflake её не добавляет.",
+          "en": "Snowflake doesn’t add it to your databases."
+        }
+      },
+      {
+        "text": {
+          "hy": "SNOWFLAKE ընդհանուր բազայում",
+          "ru": "В общей базе SNOWFLAKE",
+          "en": "In the shared database SNOWFLAKE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այս բազան Snowflake-ը share է անում ամեն account-ի հետ։",
+          "ru": "Этой базой Snowflake делится с каждым аккаунтом.",
+          "en": "Snowflake shares this database with every account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն organization account-ում",
+          "ru": "Только в organization account",
+          "en": "Only in the organization account"
+        },
+        "why": {
+          "hy": "Այն կա ամեն account-ում։",
+          "ru": "Она есть в каждом аккаунте.",
+          "en": "It exists in every account."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-17",
+    "ref": "2.3.2#two",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/info-schema",
+    "text": {
+      "hy": "INFORMATION_SCHEMA-ի պատմության ո՞ր հարցումն է ճիշտ գրված։",
+      "ru": "Какой запрос к истории в INFORMATION_SCHEMA написан правильно?",
+      "en": "Which query to the history in INFORMATION_SCHEMA is written correctly?"
+    },
+    "options": [
+      {
+        "text": "SELECT * FROM INFORMATION_SCHEMA.QUERY_HISTORY",
+        "why": {
+          "hy": "QUERY_HISTORY-ն այստեղ ֆունկցիա է, ոչ թե view։",
+          "ru": "QUERY_HISTORY здесь функция, а не view.",
+          "en": "QUERY_HISTORY here is a function, not a view."
+        }
+      },
+      {
+        "text": "CALL INFORMATION_SCHEMA.QUERY_HISTORY()",
+        "why": {
+          "hy": "CALL-ը պրոցեդուրաների համար է։",
+          "ru": "CALL нужен для процедур.",
+          "en": "CALL is for procedures."
+        }
+      },
+      {
+        "text": "SHOW QUERY_HISTORY IN INFORMATION_SCHEMA",
+        "why": {
+          "hy": "Այդպիսի հրաման չկա։",
+          "ru": "Такой команды нет.",
+          "en": "There is no such command."
+        }
+      },
+      {
+        "text": "SELECT * FROM TABLE(INFORMATION_SCHEMA.QUERY_HISTORY())",
+        "correct": true,
+        "why": {
+          "hy": "Աղյուսակային ֆունկցիաները կանչում ես TABLE(...)-ի մեջ։",
+          "ru": "Табличные функции вызывают внутри TABLE(...).",
+          "en": "Table functions are called inside TABLE(...)."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-18",
+    "ref": "2.3.2#differences",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage",
+    "text": {
+      "hy": "Օգտատիրոջ հարցումը երեք րոպե առաջ սխալ է տվել։ Որտե՞ղ այն հաստատ կգտնես հենց հիմա։",
+      "ru": "Запрос пользователя завершился ошибкой три минуты назад. Где вы наверняка найдёте его прямо сейчас?",
+      "en": "A user’s query failed three minutes ago. Where will you surely find it right now?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "INFORMATION_SCHEMA.QUERY_HISTORY()",
+          "ru": "INFORMATION_SCHEMA.QUERY_HISTORY()",
+          "en": "INFORMATION_SCHEMA.QUERY_HISTORY()"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այստեղի ֆունկցիաներն ուշացում չունեն։",
+          "ru": "У функций здесь нет задержки.",
+          "en": "The functions here have no delay."
+        }
+      },
+      {
+        "text": "ACCOUNT_USAGE.QUERY_HISTORY",
+        "why": {
+          "hy": "Նոր տողերն այնտեղ կարող են հայտնվել միայն 45 րոպե հետո։",
+          "ru": "Новые строки там могут появиться только через 45 минут.",
+          "en": "New rows may appear there only after 45 minutes."
+        }
+      },
+      {
+        "text": "ORGANIZATION_USAGE.ACCOUNTS",
+        "why": {
+          "hy": "Դա account-ների ցուցակ է, ոչ թե հարցումների։",
+          "ru": "Это список аккаунтов, а не запросов.",
+          "en": "It’s a list of accounts, not of queries."
+        }
+      },
+      {
+        "text": "ACCOUNT_USAGE.TASK_HISTORY",
+        "why": {
+          "hy": "Այնտեղ միայն task-երի գործարկումներն են, և դրանք էլ ուշացումով։",
+          "ru": "Там только запуски tasks, и тоже с задержкой.",
+          "en": "It has only task runs, and also with a delay."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-19",
+    "ref": "2.3.2#differences",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage",
+    "text": {
+      "hy": "Աղյուսակը ջնջել են երեք շաբաթ առաջ։ Որտե՞ղ տեսնել, թե երբ է դա եղել։",
+      "ru": "Таблицу удалили три недели назад. Где посмотреть, когда это произошло?",
+      "en": "A table was dropped three weeks ago. Where can you see when it happened?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "INFORMATION_SCHEMA-ի TABLES view-ում",
+          "ru": "Во view TABLES в INFORMATION_SCHEMA",
+          "en": "In the TABLES view of INFORMATION_SCHEMA"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս միայն այն օբյեկտները, որոնք հիմա կան։",
+          "ru": "Она показывает только существующие объекты.",
+          "en": "It shows only the objects that exist now."
+        }
+      },
+      {
+        "text": {
+          "hy": "ACCOUNT_USAGE-ի TABLES view-ում",
+          "ru": "Во view TABLES в ACCOUNT_USAGE",
+          "en": "In the TABLES view of ACCOUNT_USAGE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ջնջված օբյեկտներն այնտեղ մնում են, ժամը DELETED սյունակում է։",
+          "ru": "Удалённые объекты там остаются, время — в столбце DELETED.",
+          "en": "Dropped objects remain there, with the time in the column DELETED."
+        }
+      },
+      {
+        "text": {
+          "hy": "INFORMATION_SCHEMA-ի QUERY_HISTORY ֆունկցիայում",
+          "ru": "В функции QUERY_HISTORY из INFORMATION_SCHEMA",
+          "en": "In the function QUERY_HISTORY of INFORMATION_SCHEMA"
+        },
+        "why": {
+          "hy": "Այն ընդգրկում է միայն 7 օր։",
+          "ru": "Она охватывает только 7 дней.",
+          "en": "It covers only 7 days."
+        }
+      },
+      {
+        "text": {
+          "hy": "SHOW TABLES-ի արդյունքում",
+          "ru": "В выводе SHOW TABLES",
+          "en": "In the output of SHOW TABLES"
+        },
+        "why": {
+          "hy": "Առանց HISTORY-ի այնտեղ միայն գոյություն ունեցող աղյուսակներն են։",
+          "ru": "Без HISTORY там только существующие таблицы.",
+          "en": "Without HISTORY it lists only existing tables."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-20",
+    "ref": "2.3.2#differences",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/info-schema",
+    "text": {
+      "hy": "INFORMATION_SCHEMA-ի և ACCOUNT_USAGE-ի մասին ո՞ր երկու պնդումն է ճիշտ։",
+      "ru": "Какие два утверждения об INFORMATION_SCHEMA и ACCOUNT_USAGE верны?",
+      "en": "Which two statements about INFORMATION_SCHEMA and ACCOUNT_USAGE are true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "INFORMATION_SCHEMA-ն հարցումների պատմությունը պահում է մեկ տարի",
+          "ru": "INFORMATION_SCHEMA хранит историю запросов год",
+          "en": "INFORMATION_SCHEMA keeps query history for a year"
+        },
+        "why": {
+          "hy": "Միայն 7 օր։ Մեկ տարին ACCOUNT_USAGE-ում է։",
+          "ru": "Только 7 дней. Год — в ACCOUNT_USAGE.",
+          "en": "Only 7 days. A year is in ACCOUNT_USAGE."
+        }
+      },
+      {
+        "text": {
+          "hy": "ACCOUNT_USAGE-ում կան նաև ջնջված օբյեկտները",
+          "ru": "В ACCOUNT_USAGE есть и удалённые объекты",
+          "en": "ACCOUNT_USAGE also has dropped objects"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ շատ view-եր ունեն DELETED սյունակ։",
+          "ru": "У многих views там есть столбец DELETED.",
+          "en": "Many views there have a DELETED column."
+        }
+      },
+      {
+        "text": {
+          "hy": "ACCOUNT_USAGE-ը թարմացվում է ակնթարթորեն",
+          "ru": "ACCOUNT_USAGE обновляется мгновенно",
+          "en": "ACCOUNT_USAGE is updated instantly"
+        },
+        "why": {
+          "hy": "View-երի մեծ մասն ուշանում է 45 րոպեից մինչև 3 ժամ։",
+          "ru": "Задержка у большинства views — от 45 минут до 3 часов.",
+          "en": "The delay is from 45 minutes to 3 hours for most views."
+        }
+      },
+      {
+        "text": {
+          "hy": "INFORMATION_SCHEMA-ն ցույց է տալիս միայն այն, ինչի վրա դերն իրավունք ունի",
+          "ru": "INFORMATION_SCHEMA показывает только то, на что у роли есть права",
+          "en": "INFORMATION_SCHEMA shows only what the role has rights to"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա համար երկու դեր կարող են տարբեր ցուցակներ ստանալ։",
+          "ru": "Поэтому две роли могут получить разные списки.",
+          "en": "So two roles can get different lists."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ ստեղծվում են ամեն նոր բազայում",
+          "ru": "Обе создаются в каждой новой базе",
+          "en": "Both are created in every new database"
+        },
+        "why": {
+          "hy": "Միայն INFORMATION_SCHEMA-ն։",
+          "ru": "Только INFORMATION_SCHEMA.",
+          "en": "Only INFORMATION_SCHEMA is."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-21",
+    "ref": "2.3.2#differences",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage",
+    "text": {
+      "hy": "Աուդիտորին պետք են վերջին երեք տարվա մուտքերը, իսկ account-ը հինգ տարեկան է։ Ի՞նչն է ճիշտ։",
+      "ru": "Аудитору нужны входы за последние три года, а аккаунту пять лет. Что верно?",
+      "en": "An auditor needs the sign-ins of the last three years, and the account has existed for five. What is true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դրանք ACCOUNT_USAGE.LOGIN_HISTORY-ում են",
+          "ru": "Они есть в ACCOUNT_USAGE.LOGIN_HISTORY",
+          "en": "They are in ACCOUNT_USAGE.LOGIN_HISTORY"
+        },
+        "why": {
+          "hy": "Այնտեղ պահվում է մեկ տարի։",
+          "ru": "Там хранится один год.",
+          "en": "It keeps one year."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրանք կարելի է վերականգնել Time Travel-ով",
+          "ru": "Их можно вернуть через Time Travel",
+          "en": "They can be restored with Time Travel"
+        },
+        "why": {
+          "hy": "Time Travel-ը քո աղյուսակների համար է, և առավելագույնը 90 օր։",
+          "ru": "Time Travel работает для ваших таблиц и не дольше 90 дней.",
+          "en": "Time Travel works for your tables, and for 90 days at most."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրանք LOGIN_HISTORY() ֆունկցիայում են",
+          "ru": "Они есть в функции LOGIN_HISTORY()",
+          "en": "They are in the function LOGIN_HISTORY()"
+        },
+        "why": {
+          "hy": "Այն հիշում է 7 օր։",
+          "ru": "Она помнит 7 дней.",
+          "en": "It remembers 7 days."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կա միայն վերջին տարին, եթե պատմությունը ոչ ոք չի պատճենել",
+          "ru": "Доступен только последний год, если историю никто не копировал",
+          "en": "Only the last year is available if nobody copied the history"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ավելի երկար ժամկետի համար տողերը պետք է պարբերաբար պահել քո աղյուսակում։",
+          "ru": "Для большего срока строки нужно регулярно сохранять в свою таблицу.",
+          "en": "For a longer period, rows have to be saved to your own table regularly."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-22",
+    "ref": "2.3.2#access",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage",
+    "text": {
+      "hy": "monitoring դերը պետք է դիմի ACCOUNT_USAGE-ի բոլոր view-երին։ Ո՞ր հրամանն է դա տալիս։",
+      "ru": "Роль monitoring должна обращаться ко всем views в ACCOUNT_USAGE. Какая команда даёт ей этот доступ?",
+      "en": "The role monitoring has to query all the views of ACCOUNT_USAGE. Which command gives it this access?"
+    },
+    "options": [
+      {
+        "text": "GRANT IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE TO ROLE monitoring",
+        "correct": true,
+        "why": {
+          "hy": "SNOWFLAKE-ը share-ից եկած բազա է, և հենց այսպես են դրա հասանելիությունը տալիս։",
+          "ru": "SNOWFLAKE — база из share, и доступ к ней выдают именно так.",
+          "en": "SNOWFLAKE is a database from a share, and access to it is granted this way."
+        }
+      },
+      {
+        "text": "GRANT SELECT ON ALL VIEWS IN SCHEMA SNOWFLAKE.ACCOUNT_USAGE TO ROLE monitoring",
+        "why": {
+          "hy": "Share-ից եկած բազայի առանձին օբյեկտների վրա իրավունք չես տալիս։",
+          "ru": "На отдельные объекты базы из share права не выдают.",
+          "en": "You can’t grant privileges on separate objects of a shared database."
+        }
+      },
+      {
+        "text": "GRANT OWNERSHIP ON DATABASE SNOWFLAKE TO ROLE monitoring",
+        "why": {
+          "hy": "Այս բազայի տերը Snowflake-ն է։",
+          "ru": "Владелец этой базы — Snowflake.",
+          "en": "Snowflake owns this database."
+        }
+      },
+      {
+        "text": "GRANT MONITOR USAGE ON ACCOUNT TO ROLE monitoring",
+        "why": {
+          "hy": "Այս իրավունքը INFORMATION_SCHEMA-ի ծախսի ֆունկցիաների համար է։",
+          "ru": "Это право помогает с функциями расхода в INFORMATION_SCHEMA.",
+          "en": "This helps with the usage functions of INFORMATION_SCHEMA."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-23",
+    "ref": "2.3.2#access",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage",
+    "text": {
+      "hy": "Ֆինանսական բաժինը ACCOUNT_USAGE-ում պետք է տեսնի credit-ներն ու պահպանումը, բայց ոչ ուրիշների հարցումների տեքստը։ Ի՞նչ տալ դրա դերին։",
+      "ru": "Финансовый отдел должен видеть в ACCOUNT_USAGE credits и хранение, но не тексты чужих запросов. Что выдать его роли?",
+      "en": "The finance team must see credits and storage in ACCOUNT_USAGE, but not the text of other people’s queries. What should its role get?"
+    },
+    "options": [
+      {
+        "text": "IMPORTED PRIVILEGES",
+        "why": {
+          "hy": "Կբացի ամեն ինչ, հարցումների տեքստն էլ։",
+          "ru": "Откроют всё, включая тексты запросов.",
+          "en": "They open everything, including query texts."
+        }
+      },
+      {
+        "text": {
+          "hy": "GOVERNANCE_VIEWER database role",
+          "ru": "Database role GOVERNANCE_VIEWER",
+          "en": "The database role GOVERNANCE_VIEWER"
+        },
+        "why": {
+          "hy": "Հենց այս դերն է բացում QUERY_HISTORY-ն։",
+          "ru": "Именно эта роль открывает QUERY_HISTORY.",
+          "en": "This is the role that opens QUERY_HISTORY."
+        }
+      },
+      {
+        "text": {
+          "hy": "USAGE_VIEWER database role",
+          "ru": "Database role USAGE_VIEWER",
+          "en": "The database role USAGE_VIEWER"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն բացում է ծախսի view-երը, օրինակ՝ WAREHOUSE_METERING_HISTORY և STORAGE_USAGE։",
+          "ru": "Она открывает views о расходе, например WAREHOUSE_METERING_HISTORY и STORAGE_USAGE.",
+          "en": "It opens views about usage, such as WAREHOUSE_METERING_HISTORY and STORAGE_USAGE."
+        }
+      },
+      {
+        "text": {
+          "hy": "OBJECT_VIEWER database role",
+          "ru": "Database role OBJECT_VIEWER",
+          "en": "The database role OBJECT_VIEWER"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս աղյուսակներ ու schema-ներ, ոչ թե credit-ներ։",
+          "ru": "Она показывает таблицы и схемы, а не credits.",
+          "en": "It shows tables and schemas, not credits."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-24",
+    "ref": "2.3.2#views",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history",
+    "text": {
+      "hy": "Պետք է իմանալ, թե օրվա քանի credit է իրոք մտել հաշվի մեջ՝ cloud services-ի զեղչը հաշված։ Որտե՞ղ նայել։",
+      "ru": "Нужно узнать, сколько credits за день действительно попало в счёт, с учётом скидки на cloud services. Куда смотреть?",
+      "en": "You need to know how many credits were actually billed for a day, with the discount for cloud services. Where will you look?"
+    },
+    "options": [
+      {
+        "text": "WAREHOUSE_METERING_HISTORY",
+        "why": {
+          "hy": "Այնտեղ ծախսված credit-ներն են՝ առանց զեղչի և միայն warehouse-ների համար։",
+          "ru": "Там потраченные credits без скидки и только по warehouses.",
+          "en": "It has credits used, without the discount, and only for warehouses."
+        }
+      },
+      {
+        "text": "QUERY_HISTORY",
+        "why": {
+          "hy": "Այն հարցումների մասին է, ոչ թե հաշվի։",
+          "ru": "Она описывает запросы, а не счёт.",
+          "en": "It describes queries, not the bill."
+        }
+      },
+      {
+        "text": "METERING_DAILY_HISTORY",
+        "correct": true,
+        "why": {
+          "hy": "Դրա CREDITS_BILLED սյունակում զեղչը հաշված է։",
+          "ru": "В её столбце CREDITS_BILLED скидка учтена.",
+          "en": "Its column CREDITS_BILLED takes the discount into account."
+        }
+      },
+      {
+        "text": "RESOURCE_MONITORS",
+        "why": {
+          "hy": "Այնտեղ monitor-ների ցուցակն է և դրանց քվոտաները։",
+          "ru": "Там список monitors и их квоты.",
+          "en": "It lists monitors and their quotas."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-25",
+    "ref": "2.3.2#views",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/query_attribution_history",
+    "text": {
+      "hy": "QUERY_ATTRIBUTION_HISTORY-ում warehouse-ի բոլոր հարցումները միասին 60 credit են, իսկ WAREHOUSE_METERING_HISTORY-ն նույն ժամանակի համար ցույց է տալիս 100։ Ո՞րն է ամենահավանական պատճառը։",
+      "ru": "В QUERY_ATTRIBUTION_HISTORY все запросы warehouse в сумме дают 60 credits, а WAREHOUSE_METERING_HISTORY за то же время показывает 100. Какая причина вероятнее всего?",
+      "en": "In QUERY_ATTRIBUTION_HISTORY, all the queries of a warehouse add up to 60 credits, but WAREHOUSE_METERING_HISTORY shows 100 for the same time. What is the most likely reason?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Warehouse-ը երկար պարապ է աշխատել",
+          "ru": "Warehouse долго простаивал",
+          "en": "The warehouse was idle for a long time"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պարապ ժամանակը ոչ մի հարցման չի վերագրվում, բայց վճարվում է։ Ստուգիր AUTO_SUSPEND-ը։",
+          "ru": "Простой не относят ни к одному запросу, но он оплачивается. Проверьте AUTO_SUSPEND.",
+          "en": "Idle time isn’t attributed to any query, but it’s billed. Check AUTO_SUSPEND."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումները չափից շատ տվյալ են կարդացել",
+          "ru": "Запросы читали слишком много данных",
+          "en": "The queries read too much data"
+        },
+        "why": {
+          "hy": "Այդ դեպքում հենց հարցումների արժեքը կաճեր։",
+          "ru": "Тогда выросла бы стоимость самих запросов.",
+          "en": "That would raise the cost of the queries themselves."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տարբերությունը պահպանման գումարն է",
+          "ru": "Разница — это стоимость хранения",
+          "en": "The difference is the cost of storage"
+        },
+        "why": {
+          "hy": "Պահպանումն այս երկու view-երից ոչ մեկում չկա։",
+          "ru": "Хранения нет ни в одной из этих views.",
+          "en": "Storage isn’t in either view."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowpipe-ը տվյալ է բեռնել",
+          "ru": "Snowpipe загружал данные",
+          "en": "Snowpipe was loading data"
+        },
+        "why": {
+          "hy": "Snowpipe-ն այս warehouse-ը չի օգտագործում։",
+          "ru": "Snowpipe этот warehouse не использует.",
+          "en": "Snowpipe doesn’t use this warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-26",
+    "ref": "2.3.2#views",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/table_storage_metrics",
+    "text": {
+      "hy": "Աղյուսակը փոքր է, բայց պահպանումը թանկ է։ Որտե՞ղ է երևում, թե որքան են զբաղեցնում դրա Time Travel-ն ու Fail-safe-ը։",
+      "ru": "Таблица маленькая, а хранение стоит дорого. Где видно, сколько занимают её Time Travel и Fail-safe?",
+      "en": "The table is small, but its storage cost is high. Where can you see how much its Time Travel and Fail-safe take?"
+    },
+    "options": [
+      {
+        "text": "WAREHOUSE_LOAD_HISTORY",
+        "why": {
+          "hy": "Այն warehouse-ների բեռնվածության մասին է։",
+          "ru": "Она о нагрузке warehouses.",
+          "en": "It’s about the load of warehouses."
+        }
+      },
+      {
+        "text": "TABLE_STORAGE_METRICS",
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ առանձին սյունակներ կան ակտիվ տվյալների, Time Travel-ի, Fail-safe-ի և կլոնների համար։",
+          "ru": "В ней отдельные столбцы для активных данных, Time Travel, Fail-safe и клонов.",
+          "en": "It has separate columns for active bytes, Time Travel, Fail-safe and clones."
+        }
+      },
+      {
+        "text": "COPY_HISTORY",
+        "why": {
+          "hy": "Դա բեռնումների պատմությունն է։",
+          "ru": "Это история загрузок.",
+          "en": "It’s the history of data loads."
+        }
+      },
+      {
+        "text": "ACCESS_HISTORY",
+        "why": {
+          "hy": "Այն ցույց է տալիս, թե ով է տվյալները կարդացել։",
+          "ru": "Она показывает, кто читал данные.",
+          "en": "It shows who read the data."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-27",
+    "ref": "2.3.2#organization",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/organization-usage",
+    "text": {
+      "hy": "Ընկերությունը վեց account ունի և ուզում է մեկ հաշվետվություն՝ բոլորի credit-ներով։ Ո՞ր schema-ն է դրա համար։",
+      "ru": "У компании шесть аккаунтов, и ей нужен один отчёт с credits по всем. Какая схема для этого предназначена?",
+      "en": "A company has six accounts and wants one report with the credits of all of them. Which schema is made for this?"
+    },
+    "options": [
+      {
+        "text": "ACCOUNT_USAGE",
+        "why": {
+          "hy": "Այն մեկ account-ի մասին է։",
+          "ru": "Она охватывает один аккаунт.",
+          "en": "It covers one account."
+        }
+      },
+      {
+        "text": "READER_ACCOUNT_USAGE",
+        "why": {
+          "hy": "Այն սպառողների reader account-ների մասին է։",
+          "ru": "Она о reader-аккаунтах для потребителей.",
+          "en": "It’s about reader accounts made for consumers."
+        }
+      },
+      {
+        "text": "INFORMATION_SCHEMA",
+        "why": {
+          "hy": "Այն ուրիշ account-ներ չի տեսնում։",
+          "ru": "Других аккаунтов она не видит.",
+          "en": "It doesn’t see other accounts."
+        }
+      },
+      {
+        "text": "ORGANIZATION_USAGE",
+        "correct": true,
+        "why": {
+          "hy": "Դրա view-երում կազմակերպության բոլոր account-ների տողերն են։",
+          "ru": "В её views есть строки всех аккаунтов организации.",
+          "en": "Its views have rows from all accounts of the organization."
+        }
+      }
+    ]
+  }
+]

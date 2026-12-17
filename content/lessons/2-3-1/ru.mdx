@@ -1,0 +1,203 @@
+<Goals>
+- назвать части счёта Snowflake и сказать, от чего растёт каждая
+- создать resource monitor и назначить его warehouse или аккаунту
+- различать SUSPEND, SUSPEND_IMMEDIATE и NOTIFY
+- выбрать между resource monitor и budget
+- увидеть, сколько тратит каждый отдел
+</Goals>
+
+<Section id="bill" title="Из чего состоит счёт">
+
+| Часть | За что вы платите | Единица |
+|---|---|---|
+| Warehouses | За время работы, даже вхолостую | Credits |
+| Serverless | За работу Snowpipe, Automatic Clustering, Search Optimization и других | Credits |
+| Cloud services | Только за то, что выше 10% дневного расхода warehouses | Credits |
+| Хранение | За средний объём данных за месяц | Деньги за TB |
+| Передача данных | За данные, уходящие в другой регион или облако | Деньги за TB |
+
+У большинства аккаунтов начинать стоит с warehouses: этой частью вы управляете напрямую через размер, `AUTO_SUSPEND` и число кластеров. Как считается их время, разобрано в уроке 1.4.1.
+
+Serverless-функции не используют ваш warehouse. Каждая идёт в счёте отдельной строкой, и правило 10% на них не распространяется.
+
+</Section>
+
+<Section id="storage" title="Хранение и передача данных">
+
+Вы платите за **сжатые** данные. Snowflake измеряет их каждый день и берёт среднее за месяц. В сумму входят:
+
+- текущие данные таблиц
+- история для Time Travel и Fail-safe
+- файлы во внутренних stages, пока вы их не удалите
+- данные, удалённые из таблицы, но ещё нужные её клону
+
+Новый клон ничего не стоит. Он начинает занимать место, когда меняется он сам или оригинал.
+
+Файлы во **внешнем** stage лежат в вашем облачном хранилище, поэтому счёт за них выставляет облачный провайдер, а не Snowflake.
+
+При передаче данных важно направление:
+
+| Куда идут данные | Берёт ли плату Snowflake? |
+|---|---|
+| В Snowflake | Нет |
+| Наружу, в том же регионе | Нет |
+| Наружу, в другой регион или другое облако | Да |
+
+Значит, выгрузка через `COPY INTO <location>` в bucket другого региона стоит денег, и репликация в аккаунт другого региона тоже. А за загрузку может что-то взять сам облачный провайдер.
+
+</Section>
+
+<Section id="monitor" title="Resource monitor: лимит credits">
+
+**Resource monitor** считает credits warehouses и действует, когда потрачена заданная доля квоты.
+
+```sql
+USE ROLE ACCOUNTADMIN;
+
+CREATE RESOURCE MONITOR bi_limit WITH
+  CREDIT_QUOTA = 100
+  FREQUENCY = MONTHLY
+  START_TIMESTAMP = IMMEDIATELY
+  TRIGGERS
+    ON 50 PERCENT DO NOTIFY
+    ON 90 PERCENT DO SUSPEND
+    ON 100 PERCENT DO SUSPEND_IMMEDIATE;
+
+ALTER WAREHOUSE bi_wh SET RESOURCE_MONITOR = bi_limit;
+```
+
+| Действие | Новые запросы | Уже идущие запросы |
+|---|---|---|
+| `NOTIFY` | Выполняются | Выполняются |
+| `SUSPEND` | Не запускаются | Завершаются |
+| `SUSPEND_IMMEDIATE` | Не запускаются | Отменяются |
+
+Уведомление отправляют все три. У одного monitor может быть один `SUSPEND`, один `SUSPEND_IMMEDIATE` и до пяти действий `NOTIFY`. Порог может быть и выше 100 процентов.
+
+Задайте пороги и потратьте немного credits:
+
+<MonitorSimulator />
+
+Остановленный warehouse снова можно использовать, когда произойдёт что-то из этого:
+
+- начнётся следующий интервал
+- квоту или порог поднимут
+- warehouse снимут с monitor или удалят сам monitor
+
+</Section>
+
+<Section id="scope" title="Аккаунт или warehouse, и кому что можно">
+
+- **На аккаунт один monitor.** Он считает все warehouses: `ALTER ACCOUNT SET RESOURCE_MONITOR = ...`.
+- **Для warehouses их сколько угодно.** У одного monitor может быть несколько warehouses, и квота у них общая. У одного warehouse такой monitor может быть только один.
+- Оба уровня работают вместе. Warehouse остановится, когда будет достигнут **любой** из лимитов.
+- Monitor, который никому не назначен, ничего не делает. Monitor без действий тоже.
+
+Создать monitor может только `ACCOUNTADMIN`. Потом он может выдать другой роли права `MONITOR` и `MODIFY` на него.
+
+Уведомления **по умолчанию выключены**. Каждый администратор включает их в своём профиле и подтверждает почту. Для monitor на warehouse можно добавить и других пользователей через `NOTIFY_USERS`.
+
+Если ничего не задать, счёт начинается заново первого числа каждого календарного месяца. Для своего расписания `FREQUENCY` и `START_TIMESTAMP` указывают вместе. Обнуление всегда происходит в 00:00 UTC.
+
+</Section>
+
+<Section id="limits" title="Чего resource monitor не делает">
+
+- Он **не видит serverless-функции и AI-сервисы**. Snowpipe продолжит тратить credits.
+- Он не точен до одного credit. На остановку нужно время, даже с `SUSPEND_IMMEDIATE`. Если лимит строгий, ставьте порог 90 процентов, а не 100.
+- Он считает все cloud services своих warehouses, **без** скидки 10%. Поэтому monitor может показать больше, чем счёт.
+- Он не может остановить cloud services. Запрос к остановленному warehouse всё равно может немного их потратить.
+
+Для всего, что не warehouse, есть **budget**:
+
+| | Resource monitor | Budget |
+|---|---|---|
+| За чем следит | Warehouses и их cloud services | Warehouses, serverless-функции, AI-сервисы |
+| Когда реагирует | Доля квоты уже потрачена | По прогнозу лимит будет превышен |
+| Что делает | Уведомляет, останавливает warehouses | Уведомляет, может вызвать вашу процедуру |
+| Интервал | День, неделя, месяц, год или без сброса | Календарный месяц |
+| Уровень | Аккаунт или warehouses | Аккаунт или своя группа объектов |
+
+```sql
+CREATE SNOWFLAKE.CORE.BUDGET etl_budget();
+CALL etl_budget!SET_SPENDING_LIMIT(500);
+```
+
+**Сам** budget ничего не останавливает. Если это нужно, напишите процедуру, которая останавливает warehouse, и подключите её к budget. Данные попадают в budget с задержкой до 6,5 часа. Её можно сократить до часа, но это стоит больше credits.
+
+Ещё Snowflake сам ищет **аномалии расходов** (cost anomalies): дни, когда траты выходят за ожидаемые границы.
+
+</Section>
+
+<Section id="control" title="Не допустить расход и найти, кто потратил">
+
+Monitor — последняя линия защиты. Раньше него работают:
+
+- `AUTO_SUSPEND`, чтобы warehouse не работал вхолостую
+- `STATEMENT_TIMEOUT_IN_SECONDS`, который отменяет слишком долгий запрос
+- `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS`, который отменяет запрос, слишком долго ждущий в очереди
+- права: `CREATE WAREHOUSE` и `MODIFY` дайте немногим, остальным — `USAGE`
+
+Чтобы разделить расходы между отделами, используют два вида тегов:
+
+```sql
+-- An object tag: this warehouse belongs to one department
+ALTER WAREHOUSE bi_wh
+  SET TAG admin_db.tags.cost_center = 'finance';
+
+-- A query tag: one application works for several departments
+ALTER SESSION SET QUERY_TAG = 'COST_CENTER=finance';
+```
+
+- У отдела **свой** warehouse: поставьте object tag на warehouse.
+- Отделы **делят** один warehouse: поставьте тег на пользователей.
+- Одно **приложение** отправляет запросы за всех: пусть оно задаёт `QUERY_TAG`.
+
+<Scenarios
+  title="Что вы используете?"
+  options={{ monitor: 'Resource monitor', budget: 'Budget', timeout: 'STATEMENT_TIMEOUT', suspend: 'AUTO_SUSPEND', tag: 'Object tag', query: 'QUERY_TAG' }}
+  items={[
+    { text: 'Тестовый warehouse должен остановиться, когда за месяц потратит 50 credits.', answer: 'monitor', why: 'Только resource monitor сам останавливает warehouse при достижении лимита.' },
+    { text: 'Нужно предупреждение, если Snowpipe и Automatic Clustering выходят за месячный план.', answer: 'budget', why: 'Это serverless-функции, resource monitor их не видит.' },
+    { text: 'Прошлой ночью один запрос с неудачным join шёл девять часов.', answer: 'timeout', why: 'Параметр отменяет запрос, который идёт дольше, чем вы разрешили.' },
+    { text: 'Warehouse работает весь день, а запросы приходят несколько раз в час.', answer: 'suspend', why: 'За простой вы тоже платите. Пусть warehouse засыпает.' },
+    { text: 'У каждого отдела свой warehouse, и нужны расходы по отделам.', answer: 'tag', why: 'Поставьте cost_center на warehouses и сгруппируйте по нему credits.' },
+    { text: 'Одно приложение под одним пользователем строит отчёты для трёх команд.', answer: 'query', why: 'Warehouse и пользователь одни и те же, поэтому чей это запрос, может сказать только сам запрос.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Resource monitor — только про warehouses. За serverless и AI следит budget.
+- `SUSPEND` даёт идущим запросам закончиться, `SUSPEND_IMMEDIATE` их отменяет.
+- Monitor аккаунта не заменяет monitor warehouse. Действует тот лимит, который достигнут первым.
+- Monitor считает cloud services без скидки 10%.
+- За загрузку данных Snowflake плату не берёт. Платите вы за вывод в другой регион или облако.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Resource monitor на аккаунте остановит Snowpipe, когда квота закончится.">
+Snowpipe — serverless. Monitor видит только warehouses.
+</Check>
+
+<Check answer={true} statement="При SUSPEND warehouse может потратить больше квоты.">
+Уже идущие запросы завершаются, и их credits добавляются.
+</Check>
+
+<Check answer={false} statement="Один warehouse можно назначить двум monitors уровня warehouse.">
+Только одному. Monitor аккаунта работает дополнительно.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Общая стоимость](https://docs.snowflake.com/en/user-guide/cost-understanding-overall)
+- [Стоимость хранения](https://docs.snowflake.com/en/user-guide/cost-understanding-data-storage)
+- [Стоимость передачи данных](https://docs.snowflake.com/en/user-guide/cost-understanding-data-transfer)
+- [Resource monitors](https://docs.snowflake.com/en/user-guide/resource-monitors)
+- [Budgets](https://docs.snowflake.com/en/user-guide/budgets)
+- [Контроль расходов warehouses](https://docs.snowflake.com/en/user-guide/cost-controlling-controls)
+- [Распределение расходов](https://docs.snowflake.com/en/user-guide/cost-attributing)
+</Docs>

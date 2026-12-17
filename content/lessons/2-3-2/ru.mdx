@@ -1,0 +1,194 @@
+<Goals>
+- различать INFORMATION_SCHEMA и ACCOUNT_USAGE
+- выбирать источник по давности события и по тому, существует ли ещё объект
+- открыть роли данные об использовании без ACCOUNTADMIN
+- найти view для запросов, credits, хранения и входов
+- увидеть данные всей организации
+</Goals>
+
+<Section id="two" title="Два места с данными о вашем аккаунте">
+
+**INFORMATION_SCHEMA** есть в **каждой базе**. Её создаёт Snowflake, и она только для чтения. В ней:
+
+- **views** об объектах этой базы: `TABLES`, `COLUMNS`, `VIEWS`
+- **табличные функции** с историей всего аккаунта: `QUERY_HISTORY()`, `LOGIN_HISTORY()`
+
+**ACCOUNT_USAGE** — схема в базе **SNOWFLAKE**, которой Snowflake делится с каждым аккаунтом. В ней только views (и одна функция), и они сразу обо всём аккаунте.
+
+```sql
+-- Objects of one database, right now
+SELECT table_name, row_count
+FROM shop.INFORMATION_SCHEMA.TABLES
+WHERE table_schema = 'SALES';
+
+-- History through a table function
+SELECT query_text, total_elapsed_time
+FROM TABLE(shop.INFORMATION_SCHEMA.QUERY_HISTORY(
+  RESULT_LIMIT => 50
+));
+
+-- The same for a whole year, through a view
+SELECT query_text, total_elapsed_time
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time > DATEADD('month', -3,
+                           CURRENT_TIMESTAMP());
+```
+
+Обратите внимание на две вещи. Функцию вызывают внутри `TABLE(...)`. А имена без кавычек хранятся в верхнем регистре, поэтому пишите `'SALES'`, а не `'sales'`.
+
+</Section>
+
+<Section id="differences" title="Три отличия">
+
+| | INFORMATION_<wbr />SCHEMA | ACCOUNT_<wbr />USAGE |
+|---|---|---|
+| Задержка | Нет | От 45 минут до 3 часов у большинства views |
+| История | От 7 дней до 6 месяцев | 1 год |
+| Удалённые объекты | Нет | Да |
+
+Отсюда простое правило:
+
+- это было **только что** → `INFORMATION_SCHEMA`
+- это было **давно** или объект **удалён** → `ACCOUNT_USAGE`
+
+Выберите, что вы ищете и когда это было:
+
+<HistoryFinder />
+
+Для событий старше года не поможет ни то ни другое. Если они вам нужны, вовремя копируйте строки в свою таблицу, например через task.
+
+В `ACCOUNT_USAGE` у многих views есть столбец `DELETED` со временем удаления объекта. Если нужны только существующие, добавьте `WHERE deleted IS NULL`. Без этого таблица, которую удалили и создали заново, встретится дважды.
+
+```sql
+SELECT table_name, deleted
+FROM SNOWFLAKE.ACCOUNT_USAGE.TABLES
+WHERE table_catalog = 'SHOP'
+  AND deleted > DATEADD('day', -30,
+                        CURRENT_TIMESTAMP());
+```
+
+`INFORMATION_SCHEMA` использует только cloud services. Если запрос к ней выбирает слишком много, Snowflake вернёт ошибку и попросит более узкий фильтр. Запросы к `ACCOUNT_USAGE` выполняются на warehouse.
+
+</Section>
+
+<Section id="access" title="Кто может видеть эти данные">
+
+В **INFORMATION_SCHEMA** вы видите только то, на что у вашей роли есть права. Два человека могут выполнить один запрос и получить разные списки. Для credits и хранения в функциях нужно право `MONITOR USAGE` на аккаунт.
+
+**ACCOUNT_USAGE** сначала открыта только `ACCOUNTADMIN`. Открыть её другим можно двумя способами:
+
+```sql
+-- Everything in the SNOWFLAKE database
+GRANT IMPORTED PRIVILEGES
+  ON DATABASE SNOWFLAKE TO ROLE monitoring;
+
+-- Only a part of it
+GRANT DATABASE ROLE SNOWFLAKE.USAGE_VIEWER
+  TO ROLE finance;
+```
+
+| Database role | Что показывает |
+|---|---|
+| `OBJECT_VIEWER` | Объекты: таблицы, столбцы, схемы |
+| `USAGE_VIEWER` | Использование и credits |
+| `GOVERNANCE_VIEWER` | Запросы, доступ, политики и теги |
+| `SECURITY_VIEWER` | Входы, пользователи, роли |
+
+Почему `IMPORTED PRIVILEGES`, а не `SELECT`? `SNOWFLAKE` — база из share, а доступ к таким базам выдают целиком. Помните, что туда входит и текст всех запросов аккаунта, поэтому финансовому отделу лучше выдать database role.
+
+</Section>
+
+<Section id="views" title="Какая view отвечает на какой вопрос">
+
+Всё это есть в `ACCOUNT_USAGE`:
+
+| Вопрос | View |
+|---|---|
+| Какие запросы были медленными, ждали в очереди, делали spill? | `QUERY_HISTORY` |
+| Сколько credits по часам потратил каждый warehouse? | `WAREHOUSE_METERING_HISTORY` |
+| Сколько credits за день **попало в счёт**? | `METERING_DAILY_HISTORY` |
+| Сколько стоил один запрос? | `QUERY_ATTRIBUTION_HISTORY` |
+| Сколько места занимает таблица вместе с историей? | `TABLE_STORAGE_METRICS` |
+| Кто пытался войти? | `LOGIN_HISTORY` |
+| Кто какие столбцы читал? | `ACCESS_HISTORY` (Enterprise) |
+
+Три детали про credits:
+
+- `WAREHOUSE_METERING_HISTORY` показывает **потраченные** credits. Cloud services там без скидки 10%, поэтому сумма может быть больше счёта.
+- В `METERING_DAILY_HISTORY` есть все сервисы, включая serverless, и столбец `CREDITS_BILLED`, где скидка уже учтена.
+- `QUERY_ATTRIBUTION_HISTORY` не считает простой. Поэтому сумма по запросам меньше того, что потратил warehouse.
+
+```sql
+-- The five most expensive warehouses this month
+SELECT warehouse_name, SUM(credits_used) AS credits
+FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+WHERE start_time >= DATE_TRUNC('month', CURRENT_DATE())
+GROUP BY warehouse_name
+ORDER BY credits DESC
+LIMIT 5;
+```
+
+Те же цифры без SQL есть в Snowsight, раздел Admin » Cost management.
+
+</Section>
+
+<Section id="organization" title="Все аккаунты организации">
+
+В базе `SNOWFLAKE` есть и другие схемы такого рода:
+
+| Схема | Что охватывает |
+|---|---|
+| `ACCOUNT_USAGE` | Этот аккаунт |
+| `ORGANIZATION_USAGE` | Все аккаунты организации |
+| `READER_ACCOUNT_USAGE` | Reader-аккаунты, которые вы создали для потребителей |
+
+`ORGANIZATION_USAGE` нужна для общего счёта: credits по аккаунтам, хранение, передача данных. Многие её views обновляются с задержкой до 24 часов. Она доступна в organization account и в аккаунте, где включена роль `ORGADMIN`.
+
+<Scenarios
+  title="Где вы посмотрите?"
+  options={{ info: 'INFORMATION_SCHEMA', usage: 'ACCOUNT_USAGE', org: 'ORGANIZATION_USAGE', reader: 'READER_ACCOUNT_USAGE' }}
+  items={[
+    { text: 'Коллега говорит, что две минуты назад его запрос завершился ошибкой.', answer: 'info', why: 'Здесь нет задержки. В ACCOUNT_USAGE запрос может появиться только через 45 минут.' },
+    { text: 'Нужны самые медленные запросы прошлого квартала.', answer: 'usage', why: 'Функция QUERY_HISTORY помнит только 7 дней, а view — год.' },
+    { text: 'Кто-то удалил таблицу в прошлом месяце. Когда это было?', answer: 'usage', why: 'Удалённые объекты здесь остаются, время указано в столбце DELETED.' },
+    { text: 'Скрипт сразу после CREATE TABLE проверяет, что таблица существует.', answer: 'info', why: 'View TABLES в самой базе показывает текущее состояние.' },
+    { text: 'У компании пять аккаунтов, и нужен один отчёт с credits по всем.', answer: 'org', why: 'В каждой строке есть имя аккаунта.' },
+    { text: 'Сколько credits потратил reader-аккаунт, который вы создали для партнёра?', answer: 'reader', why: 'View WAREHOUSE_METERING_HISTORY там именно о reader-аккаунтах.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- `ACCOUNT_USAGE` не работает в реальном времени. Запроса пятиминутной давности там может не быть.
+- Удалённые объекты есть только в `ACCOUNT_USAGE`.
+- Функциям `INFORMATION_SCHEMA` нужен `TABLE(...)`, views из `ACCOUNT_USAGE` — нет.
+- `SNOWFLAKE` — база из share: выдают `IMPORTED PRIVILEGES` или database role, а не `SELECT`.
+- Потраченные credits и credits в счёте — разные числа. Вторые есть в `METERING_DAILY_HISTORY`.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="INFORMATION_SCHEMA.QUERY_HISTORY() показывает запросы за последний год.">
+Только за последние 7 дней. Год охватывает view в ACCOUNT_USAGE.
+</Check>
+
+<Check answer={true} statement="Две роли могут получить разный результат одного и того же запроса к INFORMATION_SCHEMA.TABLES.">
+Там видны только объекты, на которые у текущей роли есть права.
+</Check>
+
+<Check answer={true} statement="У каждой базы своя INFORMATION_SCHEMA.">
+Snowflake создаёт её вместе с базой. А ACCOUNT_USAGE одна на аккаунт.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Account Usage](https://docs.snowflake.com/en/sql-reference/account-usage)
+- [Information Schema](https://docs.snowflake.com/en/sql-reference/info-schema)
+- [База SNOWFLAKE](https://docs.snowflake.com/en/sql-reference/snowflake-db)
+- [Organization Usage](https://docs.snowflake.com/en/sql-reference/organization-usage)
+- [QUERY_HISTORY, табличная функция](https://docs.snowflake.com/en/sql-reference/functions/query_history)
+- [METERING_DAILY_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history)
+- [Доступ к данным о расходах](https://docs.snowflake.com/en/user-guide/cost-access-control)
+</Docs>

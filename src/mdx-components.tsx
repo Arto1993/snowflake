@@ -12,6 +12,7 @@ import { CreditCalculator } from '@/components/interactive/CreditCalculator';
 import { EditionPicker } from '@/components/interactive/EditionPicker';
 import { FrameViewer } from '@/components/interactive/FrameViewer';
 import { GrantChecklist } from '@/components/interactive/GrantChecklist';
+import { HistoryFinder } from '@/components/interactive/HistoryFinder';
 import { InferenceChooser } from '@/components/interactive/InferenceChooser';
 import { KeyLife } from '@/components/interactive/KeyLife';
 import { LagBuilder } from '@/components/interactive/LagBuilder';
@@ -20,6 +21,7 @@ import { LazyFrame } from '@/components/interactive/LazyFrame';
 import { ListingAdvisor } from '@/components/interactive/ListingAdvisor';
 import { LoadSimulator } from '@/components/interactive/LoadSimulator';
 import { LocationChecker } from '@/components/interactive/LocationChecker';
+import { MonitorSimulator } from '@/components/interactive/MonitorSimulator';
 import { NameResolver } from '@/components/interactive/NameResolver';
 import { NetworkGate } from '@/components/interactive/NetworkGate';
 import { ParameterPrecedence } from '@/components/interactive/ParameterPrecedence';
@@ -140,6 +142,8 @@ const components: MDXComponents = {
   TagShield,
   KeyLife,
   AlertBuilder,
+  MonitorSimulator,
+  HistoryFinder,
   // Wide tables scroll on their own instead of stretching the page.
   table: (props) => (
     <div className="my-5 overflow-x-auto">

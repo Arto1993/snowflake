@@ -1,0 +1,203 @@
+<Goals>
+- name the parts of a Snowflake bill and say what makes each of them grow
+- create a resource monitor and attach it to a warehouse or to the account
+- tell SUSPEND, SUSPEND_IMMEDIATE and NOTIFY apart
+- choose between a resource monitor and a budget
+- see how much each department spends
+</Goals>
+
+<Section id="bill" title="What the bill consists of">
+
+| Part | What you pay for | Unit |
+|---|---|---|
+| Warehouses | The time they run, even when idle | Credits |
+| Serverless | The work of Snowpipe, Automatic Clustering, Search Optimization and others | Credits |
+| Cloud services | Only what is above 10% of the day's warehouse usage | Credits |
+| Storage | The average amount of data per month | Money per TB |
+| Data transfer | Data that leaves for another region or cloud | Money per TB |
+
+For most accounts, warehouses are the first place to look: they are the part you control directly with size, `AUTO_SUSPEND` and the number of clusters. Lesson 1.4.1 covers how their time is billed.
+
+Serverless features don't use your warehouse. Each one is a separate line on the bill, and the 10% rule doesn't apply to them.
+
+</Section>
+
+<Section id="storage" title="Storage and data transfer">
+
+You pay for **compressed** data. Snowflake measures it every day and takes the average for the month. The total includes:
+
+- the current data in tables
+- the history kept for Time Travel and Fail-safe
+- files in internal stages, until you remove them
+- data that was deleted from a table but is still used by its clone
+
+A new clone costs nothing. It starts to take up space when it or the original changes.
+
+Files in an **external** stage sit in your own cloud storage, so your cloud provider bills you for them, not Snowflake.
+
+With data transfer, direction matters:
+
+| Where the data goes | Does Snowflake charge? |
+|---|---|
+| Into Snowflake | No |
+| Out, within the same region | No |
+| Out, to another region or another cloud | Yes |
+
+So unloading with `COPY INTO <location>` to a bucket in another region costs money, and so does replication to an account in another region. Loading may still cost something on the side of the cloud provider.
+
+</Section>
+
+<Section id="monitor" title="Resource monitor: a credit limit">
+
+A **resource monitor** counts the credits of warehouses and acts when they reach a set share of the quota.
+
+```sql
+USE ROLE ACCOUNTADMIN;
+
+CREATE RESOURCE MONITOR bi_limit WITH
+  CREDIT_QUOTA = 100
+  FREQUENCY = MONTHLY
+  START_TIMESTAMP = IMMEDIATELY
+  TRIGGERS
+    ON 50 PERCENT DO NOTIFY
+    ON 90 PERCENT DO SUSPEND
+    ON 100 PERCENT DO SUSPEND_IMMEDIATE;
+
+ALTER WAREHOUSE bi_wh SET RESOURCE_MONITOR = bi_limit;
+```
+
+| Action | New queries | Queries already running |
+|---|---|---|
+| `NOTIFY` | Run | Run |
+| `SUSPEND` | Don't start | Finish |
+| `SUSPEND_IMMEDIATE` | Don't start | Are canceled |
+
+All three send a notification. One monitor can have one `SUSPEND`, one `SUSPEND_IMMEDIATE` and up to five `NOTIFY` actions. A threshold can be above 100 percent.
+
+Set the thresholds and spend some credits:
+
+<MonitorSimulator />
+
+A suspended warehouse can be used again when one of these happens:
+
+- the next interval starts
+- the quota or the threshold is raised
+- the warehouse is taken off the monitor, or the monitor is dropped
+
+</Section>
+
+<Section id="scope" title="Account or warehouse, and who may do what">
+
+- **One monitor per account.** It counts all the warehouses: `ALTER ACCOUNT SET RESOURCE_MONITOR = ...`.
+- **Any number of monitors for warehouses.** One monitor can have several warehouses, and they share its quota. One warehouse can have only one such monitor.
+- Both levels work together. The warehouse stops when **either** limit is reached.
+- A monitor that isn't attached to anything does nothing. Neither does a monitor without actions.
+
+Only `ACCOUNTADMIN` can create a monitor. It can then give another role the privileges `MONITOR` and `MODIFY` on it.
+
+Notifications are **off by default**. Each administrator turns them on in their own profile and verifies their email. For a warehouse monitor you can also add other users with `NOTIFY_USERS`.
+
+If you set nothing, the count starts over on the first day of each calendar month. With your own schedule you set `FREQUENCY` and `START_TIMESTAMP` together. The count always resets at 00:00 UTC.
+
+</Section>
+
+<Section id="limits" title="What a resource monitor doesn't do">
+
+- It **doesn't see serverless features or AI services**. Snowpipe will keep spending credits.
+- It isn't exact to the credit. Warehouses need some time to stop, even with `SUSPEND_IMMEDIATE`. For a strict limit, set the threshold to 90 percent, not 100.
+- It counts all the cloud services of its warehouses, **without** the 10% discount. So the monitor may show more than the bill.
+- It can't stop cloud services. A query sent to a suspended warehouse may still use a little of them.
+
+For everything that isn't a warehouse there is the **budget**:
+
+| | Resource monitor | Budget |
+|---|---|---|
+| What it watches | Warehouses and their cloud services | Warehouses, serverless features, AI services |
+| When it reacts | A share of the quota is already spent | The forecast says the limit will be exceeded |
+| What it does | Notifies, stops warehouses | Notifies, can call your procedure |
+| Interval | Day, week, month, year or never reset | Calendar month |
+| Level | Account or warehouses | Account or your own group of objects |
+
+```sql
+CREATE SNOWFLAKE.CORE.BUDGET etl_budget();
+CALL etl_budget!SET_SPENDING_LIMIT(500);
+```
+
+A budget doesn't stop anything **by itself**. If you want it to, write a procedure that suspends the warehouse and attach it to the budget. The data reaches a budget with a delay of up to 6.5 hours, and you can shorten it to one hour for more credits.
+
+Snowflake also looks for **cost anomalies** on its own: days when spending falls outside the expected range.
+
+</Section>
+
+<Section id="control" title="Prevent the spending and find who spent">
+
+A monitor is the last line of defense. These work earlier:
+
+- `AUTO_SUSPEND`, so that a warehouse doesn't run idle
+- `STATEMENT_TIMEOUT_IN_SECONDS`, which cancels a query that runs too long
+- `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS`, which cancels a query that waits in the queue too long
+- privileges: give `CREATE WAREHOUSE` and `MODIFY` to a few people, and `USAGE` to the rest
+
+To split the costs between departments, use two kinds of tags:
+
+```sql
+-- An object tag: this warehouse belongs to one department
+ALTER WAREHOUSE bi_wh
+  SET TAG admin_db.tags.cost_center = 'finance';
+
+-- A query tag: one application works for several departments
+ALTER SESSION SET QUERY_TAG = 'COST_CENTER=finance';
+```
+
+- A department has its **own** warehouse: put an object tag on the warehouse.
+- Departments **share** a warehouse: put the tag on the users.
+- One **application** sends queries for everyone: it sets `QUERY_TAG`.
+
+<Scenarios
+  title="What will you use?"
+  options={{ monitor: 'Resource monitor', budget: 'Budget', timeout: 'STATEMENT_TIMEOUT', suspend: 'AUTO_SUSPEND', tag: 'Object tag', query: 'QUERY_TAG' }}
+  items={[
+    { text: 'The test warehouse must stop when it has spent 50 credits in a month.', answer: 'monitor', why: 'Only a resource monitor can stop a warehouse on its own when a limit is reached.' },
+    { text: 'You want a warning if Snowpipe and Automatic Clustering are going to exceed the monthly plan.', answer: 'budget', why: 'Both are serverless, and a resource monitor doesn’t see them.' },
+    { text: 'Last night one query with a bad join ran for nine hours.', answer: 'timeout', why: 'The parameter cancels a query that runs longer than you allow.' },
+    { text: 'The warehouse runs all day, but queries come only a few times an hour.', answer: 'suspend', why: 'You pay for idle time too. Let the warehouse go to sleep.' },
+    { text: 'Each department has its own warehouse, and you need the cost by department.', answer: 'tag', why: 'Put cost_center on the warehouses and group the credits by it.' },
+    { text: 'One application under one user runs reports for three teams.', answer: 'query', why: 'The warehouse and the user are the same, so only the query itself can say whose it is.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- A resource monitor is only about warehouses. Serverless and AI spending is watched by a budget.
+- `SUSPEND` lets running queries finish, `SUSPEND_IMMEDIATE` cancels them.
+- The account monitor doesn't replace the monitor of a warehouse. The first limit reached applies.
+- A monitor counts cloud services without the 10% discount.
+- Loading data into Snowflake is free on its side. You pay for moving data out to another region or cloud.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="A resource monitor on the account will stop Snowpipe when the quota is used up.">
+Snowpipe is serverless. A monitor sees only warehouses.
+</Check>
+
+<Check answer={true} statement="With SUSPEND, the warehouse can spend more than the quota.">
+Queries that are already running finish, and their credits are added.
+</Check>
+
+<Check answer={false} statement="One warehouse can be attached to two warehouse monitors.">
+Only to one. The account monitor works in addition to it.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Understanding overall cost](https://docs.snowflake.com/en/user-guide/cost-understanding-overall)
+- [Storage cost](https://docs.snowflake.com/en/user-guide/cost-understanding-data-storage)
+- [Data transfer cost](https://docs.snowflake.com/en/user-guide/cost-understanding-data-transfer)
+- [Resource monitors](https://docs.snowflake.com/en/user-guide/resource-monitors)
+- [Budgets](https://docs.snowflake.com/en/user-guide/budgets)
+- [Warehouse cost controls](https://docs.snowflake.com/en/user-guide/cost-controlling-controls)
+- [Attributing cost](https://docs.snowflake.com/en/user-guide/cost-attributing)
+</Docs>
