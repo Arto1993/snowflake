@@ -68,7 +68,7 @@ export function QuizRunner({ quizId, title, lead, questions, pick, explain = tru
             <div className="mt-4 max-w-2xl text-lg text-muted">{lead}</div>
             <button
               type="button"
-              className="btn-primary mt-8"
+              className="btn-primary mt-8 w-full sm:w-auto"
               onClick={begin}
               disabled={starting || status === 'loading'}
             >

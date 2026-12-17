@@ -56,7 +56,7 @@ export function ExamStart({ exam, questions, uid, onStart }: Props) {
       )}
       <button
         type="button"
-        className="btn-primary mt-8"
+        className="btn-primary mt-8 w-full sm:w-auto"
         onClick={() => onStart(createSession(questions, { uid, locale, home }, blueprint.exam.minutes, Date.now()))}
       >
         {t('start')}

@@ -1,33 +1,38 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useAuth } from '@/features/auth/AuthProvider';
 import { useIsAdmin } from '@/features/admin/useIsAdmin';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useDueCount } from '@/features/practice/useDueCount';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { SITE_NAME } from '@/lib/site';
 import { LocaleSwitcher } from './LocaleSwitcher';
+import { sectionOf, type Section } from './navigation';
+import { ThemeToggle } from './ThemeToggle';
 
 const navLink =
-  'flex min-h-11 items-center text-muted hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink';
+  'flex min-h-11 items-center gap-1.5 text-muted hover:text-ink aria-[current=page]:font-medium aria-[current=page]:text-ink';
 
+/** Logo, language and theme everywhere; on wider screens also the menu, which phones keep in the tab bar. */
 export function SiteHeader() {
   const t = useTranslations('nav');
   const { status, signOut } = useAuth();
   const isAdmin = useIsAdmin();
-  // `trailingSlash` in next.config.ts makes this '/course/', while links are written '/course'.
-  const pathname = usePathname().replace(/(.)\/$/, '$1');
+  const due = useDueCount();
+  const current = sectionOf(usePathname());
   const router = useRouter();
 
-  const item = (href: string, label: string) => (
-    <Link href={href} className={navLink} aria-current={pathname === href ? 'page' : undefined}>
+  const item = (href: string, section: Section, label: string, badge = 0) => (
+    <Link href={href} className={navLink} aria-current={current === section ? 'page' : undefined}>
       {label}
+      {badge > 0 && <Badge count={badge} />}
     </Link>
   );
 
   return (
-    <header className="border-b border-line bg-surface">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-4 py-1 sm:px-6">
-        <Link href="/" className="flex min-h-11 items-center gap-2 text-lg font-semibold">
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-x-6 px-4 sm:px-6">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2 text-lg font-semibold">
           <span aria-hidden className="flex gap-0.5">
             <span className="h-5 w-1.5 rounded-[2px] bg-primary" />
             <span className="h-5 w-1.5 rounded-[2px] bg-primary/60" />
@@ -35,14 +40,18 @@ export function SiteHeader() {
           </span>
           {SITE_NAME}
         </Link>
-        <div className="order-last flex w-full flex-wrap gap-x-5 text-sm sm:order-none sm:w-auto sm:grow sm:text-base">
-          {item('/course', t('course'))}
-          {item('/exam', t('exam'))}
+        <nav aria-label={t('main')} className="hidden grow gap-x-5 sm:flex">
+          {item('/course', 'course', t('course'))}
+          {item('/exam', 'exam', t('exam'))}
           {status === 'signedIn' && (
             <>
-              {item('/dashboard', t('dashboard'))}
-              {item('/profile', t('profile'))}
-              {isAdmin && item('/admin', t('admin'))}
+              {item('/dashboard', 'progress', t('dashboard'), due)}
+              {item('/profile', 'profile', t('profile'))}
+              {isAdmin && (
+                <Link href="/admin" className={navLink}>
+                  {t('admin')}
+                </Link>
+              )}
               <button
                 type="button"
                 className={navLink}
@@ -55,12 +64,21 @@ export function SiteHeader() {
               </button>
             </>
           )}
-          {status === 'signedOut' && item('/sign-in', t('signIn'))}
-        </div>
-        <div className="ml-auto">
+          {status === 'signedOut' && item('/sign-in', 'signIn', t('signIn'))}
+        </nav>
+        <div className="ml-auto flex items-center gap-1">
           <LocaleSwitcher />
+          <ThemeToggle />
         </div>
       </div>
     </header>
+  );
+}
+
+export function Badge({ count }: { count: number }) {
+  return (
+    <span className="min-w-5 rounded-full bg-level-weak px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums">
+      {count > 99 ? '99+' : count}
+    </span>
   );
 }

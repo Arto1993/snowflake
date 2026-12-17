@@ -30,7 +30,7 @@ export function Dashboard({ ready }: { ready: ReadyModule[] }) {
   return (
     <RequireAuth>
       {({ user, profile }) => (
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-6 sm:gap-10">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {profile.displayName ? t('title', { name: profile.displayName }) : t('titleNoName')}
           </h1>
@@ -43,7 +43,7 @@ export function Dashboard({ ready }: { ready: ReadyModule[] }) {
               <h2 className="mb-1 text-muted">{t('readyTitle')}</h2>
               <Readiness />
             </div>
-            <Link href="/exam" className="btn-quiet">
+            <Link href="/exam" className="btn-quiet w-full sm:w-auto">
               {t('toExams')}
             </Link>
           </section>
@@ -51,7 +51,7 @@ export function Dashboard({ ready }: { ready: ReadyModule[] }) {
             <h2 className="text-2xl font-semibold">{t('progressTitle')}</h2>
             <p className="mt-2 mb-8 text-muted">{t('progressLead')}</p>
             <PartitionMap recent={recent} legend />
-            <Link href="/statistics" className="btn-quiet mt-8">
+            <Link href="/statistics" className="btn-quiet mt-8 w-full sm:w-auto">
               {t('toStatistics')}
             </Link>
           </section>
@@ -87,11 +87,11 @@ function NextStep({ ready }: { ready: ReadyModule[] }) {
   const next = step && describe(step);
 
   return (
-    <section>
+    <section className="panel border-primary/40 p-5 sm:p-6">
       <h2 className="text-muted">{t('nextTitle')}</h2>
       {next ? (
         <>
-          <Link href={next.href} className="btn-primary mt-2">
+          <Link href={next.href} className="btn-primary mt-2 w-full sm:w-auto">
             {next.label}
           </Link>
           {!started && (
@@ -106,7 +106,7 @@ function NextStep({ ready }: { ready: ReadyModule[] }) {
       ) : (
         <>
           <p className="mt-1 text-xl font-semibold">{t('nextNone')}</p>
-          <Link href="/exam" className="btn-primary mt-3">
+          <Link href="/exam" className="btn-primary mt-3 w-full sm:w-auto">
             {t('nextExam')}
           </Link>
         </>
@@ -143,12 +143,12 @@ function TodaysReview({ uid }: { uid: string }) {
         )}
       </div>
       {failed && (
-        <button type="button" className="btn-quiet" onClick={reload}>
+        <button type="button" className="btn-quiet w-full sm:w-auto" onClick={reload}>
           {t('reviewRetry')}
         </button>
       )}
       {due > 0 && (
-        <Link href="/review" className="btn-primary">
+        <Link href="/review" className="btn-primary w-full sm:w-auto">
           {t('toReview')}
         </Link>
       )}
@@ -208,7 +208,7 @@ function ExamDate({ date }: { date: string | null }) {
           </p>
         )}
       </div>
-      <Link href="/profile" className="btn-quiet">
+      <Link href="/profile" className="btn-quiet w-full sm:w-auto">
         {t(date ? 'changeDate' : 'setDate')}
       </Link>
     </section>

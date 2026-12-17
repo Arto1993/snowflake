@@ -7,6 +7,7 @@ import { Field } from '@/components/Field';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { authErrorKey, type AuthErrorKey } from '@/features/auth/errors';
 import { RequireAuth } from '@/features/auth/RequireAuth';
+import { AppSettings } from './AppSettings';
 import { NAME_MAX, saveProfile, type Profile } from './profile';
 
 export function ProfileSettings() {
@@ -14,11 +15,12 @@ export function ProfileSettings() {
   return (
     <RequireAuth>
       {({ user, profile }) => (
-        <div className="mx-auto flex max-w-xl flex-col gap-14">
+        <div className="mx-auto flex max-w-xl flex-col gap-12">
           <div>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('title')}</h1>
             <EditForm user={user} profile={profile} />
           </div>
+          <AppSettings uid={user.uid} />
           <DeleteAccount user={user} />
         </div>
       )}

@@ -52,6 +52,7 @@ export function QuestionCard({
 
   return (
     <form
+      data-question
       className="max-w-3xl"
       onSubmit={(event) => {
         event.preventDefault();
@@ -85,7 +86,7 @@ export function QuestionCard({
           {t(right ? 'right' : single ? 'wrong' : 'partly')}
         </p>
       )}
-      <div className="mt-5 flex flex-wrap items-center gap-5">
+      <div className="action-bar">
         <button type="submit" className="btn-primary" disabled={!checked && chosen.length !== question.choose}>
           {t(explain && !checked ? 'check' : last ? 'finish' : 'next')}
         </button>

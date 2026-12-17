@@ -36,6 +36,7 @@ export default async function LessonPage({ params }: Props) {
   const { default: Body } = await import(`@content/lessons/${toSlug(lesson.id)}/${locale}.mdx`);
   const previous = module.lessons[index - 1];
   const next = module.lessons[index + 1];
+  const sections = getSections(lesson.id, locale);
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,44rem)_16rem] lg:justify-between lg:gap-12">
@@ -50,19 +51,35 @@ export default async function LessonPage({ params }: Props) {
           {t('position', { n: index + 1, total: module.lessons.length })}
         </p>
 
+        {/* Phones have no room for the side list, so the contents fold open here. */}
+        <details className="panel mb-8 lg:hidden">
+          <summary className="flex min-h-12 cursor-pointer items-center px-4 font-medium marker:text-muted">
+            {t('contentsOpen')}
+          </summary>
+          <ul className="flex flex-col border-t border-line px-4 py-2">
+            {sections.map((section) => (
+              <li key={section.id}>
+                <a href={`#${section.id}`} className="flex min-h-11 items-center text-muted">
+                  {section.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+
         <div className="prose">
           <Body />
         </div>
 
         <footer className="mt-12 flex flex-col gap-6 border-t border-line pt-8">
           <CompleteLesson lessonId={lesson.id} />
-          <nav className="flex flex-wrap gap-3">
+          <nav className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {previous && (
               <Link href={lessonHref(previous.id)} className="btn-quiet">
                 {t('previous', { title: previous.title[locale] })}
               </Link>
             )}
-            <Link href={next ? lessonHref(next.id) : quizHref(module.id)} className="btn-quiet">
+            <Link href={next ? lessonHref(next.id) : quizHref(module.id)} className="btn-quiet order-first sm:order-none">
               {next ? t('next', { title: next.title[locale] }) : t('toQuiz')}
             </Link>
           </nav>
@@ -70,12 +87,12 @@ export default async function LessonPage({ params }: Props) {
       </article>
 
       <nav aria-labelledby="contents" className="hidden lg:block">
-        <div className="sticky top-8">
+        <div className="sticky top-22">
           <h2 id="contents" className="text-sm font-semibold">
             {t('contents')}
           </h2>
           <ul className="mt-3 flex flex-col gap-2 border-l border-line pl-4 text-sm">
-            {getSections(lesson.id, locale).map((section) => (
+            {sections.map((section) => (
               <li key={section.id}>
                 <a href={`#${section.id}`} className="text-muted hover:text-ink">
                   {section.title}

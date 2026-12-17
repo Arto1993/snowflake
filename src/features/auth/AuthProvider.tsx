@@ -35,6 +35,21 @@ type Auth = Session & {
 
 const AuthContext = createContext<Auth | null>(null);
 
+/**
+ * Tests in progress are kept in the browser, not in the account. On a shared computer the next
+ * person must not carry on with them, or save them as their own.
+ */
+function forgetTestsInProgress() {
+  for (const [storage, prefix] of [
+    [sessionStorage, 'quiz:'],
+    [localStorage, 'exam:'],
+  ] as const) {
+    Object.keys(storage)
+      .filter((key) => key.startsWith(prefix))
+      .forEach((key) => storage.removeItem(key));
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const localeRef = useRef(locale);
@@ -89,7 +104,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async signInWithGoogle() {
         await signInWithPopup(auth, new GoogleAuthProvider());
       },
-      signOut: () => signOut(auth),
+      async signOut() {
+        forgetTestsInProgress();
+        await signOut(auth);
+      },
       async deleteAccount(password) {
         const user = auth.currentUser;
         if (!user) return;
@@ -103,6 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         await deleteUserData(user.uid);
         await deleteUser(user);
+        forgetTestsInProgress();
       },
     }),
     [session],

@@ -50,7 +50,7 @@ export default function ModulePage({ params }: Props) {
       <section className="mt-10 border-t border-line pt-8">
         <h2 className="text-xl font-semibold">{t('course.quizTitle')}</h2>
         <p className="mt-2 text-muted">{t('course.quizLead', { count: QUIZ_LENGTH })}</p>
-        <Link href={quizHref(module.id)} className="btn-primary mt-5">
+        <Link href={quizHref(module.id)} className="btn-primary mt-5 w-full sm:w-auto">
           {t('course.startQuiz')}
         </Link>
       </section>

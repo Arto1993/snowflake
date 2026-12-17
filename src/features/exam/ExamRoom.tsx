@@ -23,7 +23,7 @@ export function ExamRoom({ exam, session, byId, onChange, onFinish }: Props) {
 
   return (
     <div data-exam-running className="max-w-3xl">
-      <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-bg px-4 py-3 sm:mx-0 sm:px-0">
+      <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-bg px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:mx-0 sm:px-0">
         <Clock endsAt={session.endsAt} onEnd={onFinish} />
         <p className="grow text-muted tabular-nums">
           {index === null
@@ -144,7 +144,7 @@ function ExamQuestion({
       </h1>
       <p className="mt-3 text-muted">{t('quiz.choose', { count: question.choose })}</p>
       <OptionList question={question} order={order} chosen={chosen} labelledBy="question" onChoose={onChoose} />
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="action-bar">
         {/* First in the code, so Enter moves forward and not back. */}
         <button type="submit" className="btn-primary order-2">
           {t(last ? 'exam.toList' : 'exam.next')}

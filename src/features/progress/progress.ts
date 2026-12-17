@@ -73,6 +73,15 @@ export function completeLesson(uid: string, lessonId: string) {
   );
 }
 
+/** The review plan, live: it changes as soon as a test is saved. */
+export function watchHistory(uid: string, onChange: (history: QuestionHistory) => void) {
+  return onSnapshot(
+    historyRef(uid),
+    (snapshot) => onChange(snapshot.data()?.items ?? {}),
+    (error) => console.error('Could not load the review plan', error),
+  );
+}
+
 export async function getHistory(uid: string): Promise<QuestionHistory> {
   return (await getDoc(historyRef(uid))).data()?.items ?? {};
 }

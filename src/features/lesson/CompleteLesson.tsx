@@ -25,7 +25,7 @@ export function CompleteLesson({ lessonId }: { lessonId: string }) {
     <div className="flex flex-wrap items-center gap-4">
       <button
         type="button"
-        className="btn-primary"
+        className="btn-primary w-full sm:w-auto"
         disabled={!user || !stats}
         onClick={() => {
           setFailed(false);
