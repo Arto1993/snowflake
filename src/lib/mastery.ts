@@ -12,7 +12,7 @@ export function mastery(recent = ''): Mastery {
   if (recent.length < MIN_ANSWERS) return { level: 'none', percent: null };
   const correct = recent.split('1').length - 1;
   // Rounded down, so the number shown never claims a level the learner has not reached.
-  return { level: levelOf(correct, recent.length), percent: Math.floor((correct / recent.length) * 100) };
+  return { level: levelOf(correct, recent.length), percent: Math.floor((correct * 100) / recent.length) };
 }
 
 /** Below 70% is weak, 85% and up is strong. */

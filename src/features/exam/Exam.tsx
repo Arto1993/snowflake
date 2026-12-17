@@ -5,6 +5,7 @@ import { useEffect, useMemo } from 'react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { finish, gradeExam, type ExamId } from '@/lib/exam';
 import type { Question } from '@/lib/questions';
+import { Screen } from '@/components/Screen';
 import { ExamResults } from './ExamResults';
 import { ExamRoom } from './ExamRoom';
 import { ExamStart } from './ExamStart';
@@ -23,7 +24,7 @@ export function Exam({ exam, questions, sections }: Props) {
   const pathname = usePathname();
   const byId = useMemo(() => new Map(questions.map((question) => [question.id, question])), [questions]);
   const knownIds = useMemo(() => new Set(byId.keys()), [byId]);
-  const { session, ready, uid, store } = useExamSession(exam, knownIds);
+  const { session, ready, uid, store, markSaved } = useExamSession(exam, knownIds);
   const results = useMemo(() => (session?.finishedAt ? gradeExam(session, byId) : null), [session, byId]);
 
   // The exam stays in the language it was started in, wherever it is reopened from.
@@ -33,17 +34,25 @@ export function Exam({ exam, questions, sections }: Props) {
   }, [elsewhere, router, pathname]);
 
   if (!ready || elsewhere) return null;
-  if (!session) return <ExamStart exam={exam} questions={questions} uid={uid} onStart={store} />;
+  if (!session) {
+    return (
+      <Screen key="start">
+        <ExamStart exam={exam} questions={questions} uid={uid} onStart={store} />
+      </Screen>
+    );
+  }
   if (results) {
     return (
-      <ExamResults
+      <Screen key="done">
+        <ExamResults
         exam={exam}
         session={session}
         results={results}
         sections={sections}
-        onSaved={() => store({ ...session, saved: true })}
+        onSaved={() => markSaved(session.startedAt)}
         onAgain={() => store(null)}
-      />
+        />
+      </Screen>
     );
   }
   return (

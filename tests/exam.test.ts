@@ -76,3 +76,8 @@ describe('being ready', () => {
     expect(passedExams([record('c', 86), record('a', 90)])).toEqual(['a', 'c']);
   });
 });
+
+it('rounds percentages without floating-point slips', async () => {
+  const { percentOf } = await import('@/lib/exam');
+  expect([29, 57, 58].map((right) => percentOf({ right, total: 100 }))).toEqual([29, 57, 58]);
+});

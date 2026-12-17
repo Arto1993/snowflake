@@ -19,7 +19,16 @@ export function SaveStatus({
   const { user, status } = useAuth();
   const [failed, setFailed] = useState(false);
   const saving = useRef(false);
+  // A save may finish after the learner has already moved on to a new attempt: then it must not touch it.
+  const shown = useRef(true);
   const uid = user?.uid;
+
+  useEffect(() => {
+    shown.current = true;
+    return () => {
+      shown.current = false;
+    };
+  }, []);
 
   const save = useCallback(async () => {
     if (!uid || saving.current) return;
@@ -27,10 +36,10 @@ export function SaveStatus({
     setFailed(false);
     try {
       await store(uid);
-      onSaved();
+      if (shown.current) onSaved();
     } catch (error) {
       console.error('Could not save the result', error);
-      setFailed(true);
+      if (shown.current) setFailed(true);
     } finally {
       saving.current = false;
     }

@@ -1,8 +1,9 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { RequireAuth } from '@/features/auth/RequireAuth';
+import { forgetQuestions } from '@/features/progress/progress';
 import { QuizRunner } from '@/features/quiz/QuizRunner';
 import { loadQuiz } from '@/features/quiz/useQuizSession';
 import { Link } from '@/i18n/navigation';
@@ -47,20 +48,30 @@ function ReviewTest({
   // A review already under way in this tab goes on with its own questions.
   const [underWay] = useState(() => loadQuiz(quizId)?.questions.map((item) => item.id) ?? null);
   const today = localDay(new Date());
-  const due = useMemo(() => dueQuestions(history, today), [history, today]);
-  const ids = useMemo(() => underWay ?? due.slice(0, REVIEW_LENGTH), [underWay, due]);
-  const moduleIds = useMemo(() => [...new Set(ids.map((id) => id.slice(0, id.indexOf('-'))))].sort(), [ids]);
+  const planned = useMemo(() => dueQuestions(history, today), [history, today]);
+  // Every module with something due, so that questions removed from the course can be told apart.
+  const moduleIds = useMemo(
+    () => [...new Set([...planned, ...(underWay ?? [])].map((id) => id.slice(0, id.indexOf('-'))))].sort(),
+    [planned, underWay],
+  );
   const bank = useBank(moduleIds);
-  const questions = useMemo(() => {
-    const byId = new Map(bank.questions?.map((question) => [question.id, question]));
-    return ids.flatMap((id) => byId.get(id) ?? []);
-  }, [bank.questions, ids]);
+  const byId = useMemo(() => new Map(bank.questions?.map((question) => [question.id, question])), [bank.questions]);
+  const gone = useMemo(
+    () => (bank.questions ? Object.keys(history).filter((id) => !byId.has(id) && moduleIds.includes(id.slice(0, id.indexOf('-')))) : []),
+    [bank.questions, byId, history, moduleIds],
+  );
+  // A question that left the course is never answered again, so it would stay due forever.
+  useEffect(() => {
+    if (gone.length > 0) forgetQuestions(uid, gone).catch((error) => console.error('Could not tidy the review plan', error));
+  }, [uid, gone]);
+  const due = useMemo(() => planned.filter((id) => byId.has(id)), [planned, byId]);
+  const ids = useMemo(() => underWay?.filter((id) => byId.has(id)) ?? due.slice(0, REVIEW_LENGTH), [underWay, due, byId]);
+  const questions = useMemo(() => ids.flatMap((id) => byId.get(id) ?? []), [byId, ids]);
   const title = t('reviewTitle');
 
-  if (ids.length === 0) return <NothingDue title={title} next={nextReviewDay(history, today)} />;
-  if (!bank.questions || questions.length === 0) {
-    return <BankStatus title={title} failed={bank.failed} retry={bank.retry} />;
-  }
+  if (planned.length === 0 && !underWay) return <NothingDue title={title} next={nextReviewDay(history, today)} />;
+  if (!bank.questions) return <BankStatus title={title} failed={bank.failed} retry={bank.retry} />;
+  if (questions.length === 0) return <NothingDue title={title} next={nextReviewDay(history, today)} />;
 
   return (
     <QuizRunner

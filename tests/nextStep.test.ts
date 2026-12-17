@@ -26,3 +26,15 @@ it('suggests the domain test after the last module of a domain', () => {
   expect(nextStep(two, { ...stats, domains: {} })).toEqual({ kind: 'domain', domain: '1' });
   expect(nextStep(two, { ...stats, domains: { 1: 1 } })).toEqual({ kind: 'lesson', module: '2.1', lesson: '2.1.1' });
 });
+
+it('still suggests the quiz when only mock exams answered the module', () => {
+  const lessons = { '1.1.1': 1, '1.1.2': 1 };
+  const fromExams = { recent: '1'.repeat(12), quizzed: false };
+  expect(nextStep(ready, { lessons, modules: { '1.1': fromExams }, domains: {} })).toEqual({ kind: 'quiz', module: '1.1' });
+  const afterQuiz = { recent: '1'.repeat(12), quizzed: true };
+  expect(nextStep(ready, { lessons, modules: { '1.1': afterQuiz }, domains: {} })).toEqual({
+    kind: 'lesson',
+    module: '1.4',
+    lesson: '1.4.1',
+  });
+});

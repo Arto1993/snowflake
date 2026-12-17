@@ -16,11 +16,19 @@ export type Action = 'NOTIFY' | 'SUSPEND' | 'SUSPEND_IMMEDIATE';
 export type Trigger = { action: Action; percent: number; fired: boolean };
 export type Outcome = 'quiet' | 'notified' | 'overrun' | 'suspended' | 'stopped';
 
+/**
+ * After `SUSPEND` no new query starts, but the running ones finish. The simulator assumes that
+ * half of what the warehouses still wanted comes from queries that were already running.
+ */
+export const RUNNING_SHARE = 0.5;
+
 /** `demand` is how many credits the warehouses would use if nobody stopped them. */
 export function simulate(demand: number, { quota, suspend, immediate }: Setup) {
   const credits = Number(quota);
-  const limit = immediate === 'none' ? Infinity : (credits * Number(immediate)) / 100;
-  const used = Math.min(demand, limit);
+  const stopAt = immediate === 'none' ? Infinity : (credits * Number(immediate)) / 100;
+  const suspendAt = suspend === 'none' ? Infinity : (credits * Number(suspend)) / 100;
+  const afterSuspend = demand > suspendAt ? suspendAt + (demand - suspendAt) * RUNNING_SHARE : demand;
+  const used = Math.round(Math.min(afterSuspend, stopAt));
   const percent = (used / credits) * 100;
 
   const all: { action: Action; at: number | string }[] = [

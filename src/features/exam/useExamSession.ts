@@ -47,5 +47,17 @@ export function useExamSession(exam: ExamId, knownIds: ReadonlySet<string>) {
     [exam],
   );
 
-  return { session, ready, uid, store };
+  /** Marks one attempt as saved, if it is still the one in this browser. */
+  const markSaved = useCallback(
+    (startedAt: number) => {
+      let current: ExamSession | null = null;
+      try {
+        current = JSON.parse(localStorage.getItem(storageKey(exam)) ?? 'null');
+      } catch {}
+      if (current?.startedAt === startedAt) store({ ...current, saved: true });
+    },
+    [exam, store],
+  );
+
+  return { session, ready, uid, store, markSaved };
 }

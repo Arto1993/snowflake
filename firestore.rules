@@ -80,8 +80,9 @@ service cloud.firestore {
         allow delete: if isOwner(uid);
       }
 
+      // The review plan is one document with the questions to repeat.
       match /review/{docId} {
-        allow read, write: if isOwner(uid);
+        allow read, write: if isOwner(uid) && docId == 'questions';
       }
     }
 

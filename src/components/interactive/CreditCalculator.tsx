@@ -7,6 +7,8 @@ import { formatNumber } from '@/lib/format';
 import { billedSeconds, creditsUsed, SIZES, type SizeSql } from '@/lib/warehouse';
 import { Panel, Select } from './Panel';
 
+const DAY = 24 * 60 * 60;
+
 const en = {
   title: 'Credits per day',
   size: 'Size (Gen1)',
@@ -19,6 +21,7 @@ const en = {
   working: 'Queries',
   idling: 'Idle',
   topUp: 'Rounding up to 60 s',
+  always: 'Starts come so often that the warehouse never suspends: it runs all 24 hours.',
 };
 
 const texts: Record<Locale, typeof en> = {
@@ -35,6 +38,7 @@ const texts: Record<Locale, typeof en> = {
     working: 'Запросы',
     idling: 'Простой',
     topUp: 'Доплата до 60 с',
+    always: 'Запуски идут так часто, что warehouse не останавливается: он работает все 24 часа.',
   },
   hy: {
     title: 'Օրական credit-ներ',
@@ -48,6 +52,7 @@ const texts: Record<Locale, typeof en> = {
     working: 'Հարցումներ',
     idling: 'Պարապուրդ',
     topUp: 'Լրացում մինչև 60 վրկ',
+    always: 'Մեկնարկներն այնքան հաճախ են, որ warehouse-ը չի կանգնում. այն աշխատում է օրը 24 ժամ։',
   },
 };
 
@@ -60,7 +65,9 @@ export function CreditCalculator() {
   const [idle, setIdle] = useState(600);
 
   const billed = billedSeconds(work + idle);
-  const perDay = creditsUsed(size, billed * runs);
+  // A day has only so many seconds: past that the warehouse simply never suspends.
+  const always = billed * runs >= DAY;
+  const perDay = creditsUsed(size, Math.min(billed * runs, DAY));
   const parts = [
     { label: t.working, seconds: work, className: 'bg-primary' },
     { label: t.idling, seconds: idle, className: 'bg-level-mid' },
@@ -87,6 +94,7 @@ export function CreditCalculator() {
         </span>{' '}
         {t.perDay}
       </p>
+      {always && <p className="mt-2 text-sm">{t.always}</p>}
 
       <p className="mt-5 text-sm text-muted">
         {t.billed} {formatNumber(locale, billed)} {t.seconds}

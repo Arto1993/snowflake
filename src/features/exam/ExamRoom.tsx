@@ -171,6 +171,8 @@ function QuestionMap({
   const t = useTranslations('exam');
   const [confirming, setConfirming] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const finishButton = useRef<HTMLButtonElement>(null);
+  const confirmed = useRef(false);
   const items = session.questions.map(({ id }) => ({
     id,
     answered: isAnswered(byId.get(id)!, session.chosen[id]),
@@ -183,6 +185,12 @@ function QuestionMap({
     heading.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, []);
+
+  // Back on the button that asked, after “Continue working”.
+  useEffect(() => {
+    if (!confirming && confirmed.current) finishButton.current?.focus();
+    confirmed.current = confirming;
+  }, [confirming]);
 
   return (
     <section className="mt-8">
@@ -235,7 +243,7 @@ function QuestionMap({
         <div role="alert" className="mt-8 border-l-4 border-primary bg-tint px-4 py-4">
           <p className="font-medium">{open > 0 ? t('confirmOpen', { open }) : t('confirm')}</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" className="btn-primary" onClick={onFinish}>
+            <button type="button" className="btn-primary" onClick={onFinish} autoFocus>
               {t('finishNow')}
             </button>
             <button type="button" className="btn-quiet" onClick={() => setConfirming(false)}>
@@ -250,7 +258,12 @@ function QuestionMap({
               {t('toOpen')}
             </button>
           )}
-          <button type="button" className={firstOpen >= 0 ? 'btn-quiet' : 'btn-primary'} onClick={() => setConfirming(true)}>
+          <button
+            ref={finishButton}
+            type="button"
+            className={firstOpen >= 0 ? 'btn-quiet' : 'btn-primary'}
+            onClick={() => setConfirming(true)}
+          >
             {t('finish')}
           </button>
         </div>

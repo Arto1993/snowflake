@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
+import { Screen } from '@/components/Screen';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { getHistory } from '@/features/progress/progress';
 import type { Question } from '@/lib/questions';
@@ -61,7 +62,7 @@ export function QuizRunner({ quizId, title, lead, questions, pick, explain = tru
 
   if (!ready || !session) {
     return (
-      <>
+      <Screen key="start">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         {ready && (
           <>
@@ -76,12 +77,15 @@ export function QuizRunner({ quizId, title, lead, questions, pick, explain = tru
             </button>
           </>
         )}
-      </>
+      </Screen>
     );
   }
 
   if (session.finishedAt) {
-    return children({ session, results, onSaved: () => update({ saved: true }), onAgain: clear });
+    const { startedAt } = session;
+    // Only this attempt is marked as saved, never one started after it.
+    const onSaved = () => update({ saved: true }, startedAt);
+    return <Screen key="done">{children({ session, results, onSaved, onAgain: clear })}</Screen>;
   }
 
   const { index, draft, answers } = session;

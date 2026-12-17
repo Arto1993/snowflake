@@ -44,9 +44,9 @@ export function useQuizSession(quizId: string, questions: Question[]) {
   }, [quizId, questions]);
 
   const update = useCallback(
-    (change: Partial<QuizSession>) =>
+    (change: Partial<QuizSession>, startedAt?: number) =>
       setSession((current) => {
-        if (!current) return current;
+        if (!current || (startedAt !== undefined && current.startedAt !== startedAt)) return current;
         const next = { ...current, ...change };
         sessionStorage.setItem(storageKey(quizId), JSON.stringify(next));
         return next;

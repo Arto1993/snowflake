@@ -17,7 +17,7 @@ export function nextStep(
   ready: readonly StepModule[],
   stats: {
     lessons: Record<string, unknown>;
-    modules: Record<string, { recent: string }>;
+    modules: Record<string, { recent: string; quizzed?: boolean }>;
     domains: Record<string, unknown>;
   },
 ): Step | null {
@@ -25,7 +25,9 @@ export function nextStep(
     const lesson = module.lessons.find((item) => !(item.id in stats.lessons));
     if (lesson) return { kind: 'lesson', module: module.id, lesson: lesson.id };
     // A mock exam adds a few answers to every module, which doesn't replace its quiz.
-    if ((stats.modules[module.id]?.recent.length ?? 0) < MIN_ANSWERS) return { kind: 'quiz', module: module.id };
+    // Data saved before the flag existed falls back to counting answers.
+    const own = stats.modules[module.id];
+    if (!(own?.quizzed ?? (own?.recent.length ?? 0) >= MIN_ANSWERS)) return { kind: 'quiz', module: module.id };
     const domain = domainOf(module.id);
     const next = ready[i + 1];
     const last = !next || domainOf(next.id) !== domain;

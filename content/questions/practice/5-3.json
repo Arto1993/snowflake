@@ -1738,5 +1738,191 @@
         }
       }
     ]
+  },
+  {
+    "id": "5.3-30",
+    "ref": "5.3.1#internal",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-exchange-marketplace-privileges",
+    "text": {
+      "hy": "Data Exchange-ի մասնակիցն ուղարկել է նոր listing։ Ո՞վ է որոշում՝ այն կհայտնվի՞ հարթակում, թե՞ ոչ։",
+      "ru": "Участник Data Exchange отправил новый listing. Кто решает, появится ли он на площадке?",
+      "en": "A Data Exchange member submitted a new listing. Who decides whether it appears in the exchange?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowflake-ը, ինչպես հանրային Marketplace-ի դեպքում",
+          "ru": "Snowflake, как для публичного Marketplace",
+          "en": "Snowflake, as for the public Marketplace"
+        },
+        "why": {
+          "hy": "Snowflake-ը ստուգում է Marketplace-ի listing-ները։ Data Exchange-ում դա անում է հարթակի ադմինիստրատորը։",
+          "ru": "Snowflake проверяет listings на Marketplace. В Data Exchange это делает администратор площадки.",
+          "en": "Snowflake reviews Marketplace listings. In a Data Exchange the exchange’s own admin does."
+        }
+      },
+      {
+        "text": {
+          "hy": "Data Exchange Admin-ը, այսինքն՝ այն account-ը, որտեղ հարթակը տեղակայված է",
+          "ru": "Data Exchange Admin, то есть аккаунт, на котором размещена площадка",
+          "en": "The Data Exchange Admin: the account that hosts the exchange"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրա ACCOUNTADMIN-ը կամ այն դերը, որին նա փոխանցել է այդ գործը, հաստատում կամ մերժում է մասնակիցների listing-ները։",
+          "ru": "Его ACCOUNTADMIN или роль, которой он это передал, одобряет или отклоняет listings участников.",
+          "en": "Its ACCOUNTADMIN, or a role it delegated to, approves or denies listings submitted by members."
+        }
+      },
+      {
+        "text": {
+          "hy": "Provider-ի կազմակերպության ORGADMIN-ը",
+          "ru": "ORGADMIN организации provider",
+          "en": "The ORGADMIN of the provider’s organization"
+        },
+        "why": {
+          "hy": "Provider-ի սեփական կազմակերպությունը չի որոշում, թե ինչ է ցույց տալիս հարթակը։",
+          "ru": "Организация самого provider не решает, что показывает площадка.",
+          "en": "The provider’s own organization doesn’t control what the exchange shows."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ ոք. մասնակցի listing-ը հրապարակվում է անմիջապես",
+          "ru": "Никто: listing участника публикуется сразу",
+          "en": "Nobody: a member’s listing is published at once"
+        },
+        "why": {
+          "hy": "Մասնակիցների listing-ներն անցնում են ադմինիստրատորի հաստատումը։",
+          "ru": "Listings участников проходят одобрение администратора.",
+          "en": "Listings that members submit go through the admin’s approval."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-31",
+    "ref": "5.3.1#apps",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/native-apps/release-channels",
+    "text": {
+      "hy": "Native App-ի provider-ն ուզում է, որ երկու ընտրված account նոր version-ը փորձեն նախքան մյուսները։ Ի՞նչ է նա օգտագործում։",
+      "ru": "Provider приложения Native App хочет, чтобы два выбранных аккаунта попробовали новую версию раньше остальных. Что он использует?",
+      "en": "A Native App provider wants two chosen accounts to try a new version before everyone else. What does it use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Patch, որը կարող են տեղադրել միայն այդ account-ները",
+          "ru": "Patch, который могут установить только эти аккаунты",
+          "en": "A patch that only those accounts can install"
+        },
+        "why": {
+          "hy": "Patch-ը version-ի մաս է։ Թե որ account-ները կստանան այն, որոշում է release directive-ը։",
+          "ru": "Patch — часть версии. Какие аккаунты его получат, решает release directive.",
+          "en": "A patch is part of a version. Which accounts get it is decided by the release directive."
+        }
+      },
+      {
+        "text": {
+          "hy": "QA կամ ALPHA release channel, որին ավելացված են այդ account-ները",
+          "ru": "Release channel QA или ALPHA, в который добавлены эти аккаунты",
+          "en": "The QA or ALPHA release channel with those accounts added"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բոլորը հավելվածը ստանում են DEFAULT-ից, իսկ QA-ն և ALPHA-ն՝ միայն դրանց ավելացված account-ները։",
+          "ru": "Все получают приложение из DEFAULT, а QA и ALPHA — только добавленные в них аккаунты.",
+          "en": "Everyone gets the app from DEFAULT, while QA and ALPHA serve only the accounts you add to them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Share այդ account-ների հետ, որում նոր կոդն է",
+          "ru": "Share с этими аккаунтами, в котором лежит новый код",
+          "en": "A share with those accounts that contains the new code"
+        },
+        "why": {
+          "hy": "Share-ը տալիս է տվյալներ, ոչ թե հավելվածի version։",
+          "ru": "Share даёт данные, а не версию приложения.",
+          "en": "A share gives data, not an app version."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նույն application package-ի երկրորդ listing",
+          "ru": "Второй listing для того же application package",
+          "en": "A second listing for the same application package"
+        },
+        "why": {
+          "hy": "Թե ով որ version-ը կստանա, որոշվում է release channel-ներով և directive-ներով, ոչ թե listing-ներով։",
+          "ru": "Кто какую версию получает, задают release channels и directives, а не listings.",
+          "en": "Who gets which version is set with release channels and directives, not with listings."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.3-32",
+    "ref": "5.3.1#apps",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-model",
+    "text": {
+      "hy": "Consumer-ը տեղադրել է Native App։ Ի՞նչն է նա կարող օգտագործել։",
+      "ru": "Consumer установил Native App. Чем он может пользоваться?",
+      "en": "A consumer installed a Native App. What can it use?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Provider-ի աղյուսակներով, ինչպես share-ի դեպքում",
+          "ru": "Таблицами provider, как через share",
+          "en": "The provider’s tables, as with a share"
+        },
+        "why": {
+          "hy": "Հավելվածի ներսի provider-ի տվյալները երևում են միայն նրա միջոցով, ինչ բացում է հավելվածը։",
+          "ru": "Данные provider внутри приложения видны только через то, что открывает приложение.",
+          "en": "Provider data inside an app is visible only through what the app exposes."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նրանով, ինչ հավելվածը բացում է իր application role-ների միջոցով",
+          "ru": "Тем, что приложение открывает через свои application roles",
+          "en": "What the app exposes through its application roles"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հավելվածի կոդը, տրամաբանությունը և provider-ի տվյալները թաքնված են։ Consumer-ն օգտվում է նրանով, ինչ բացում են application role-ները։",
+          "ru": "Код, логика приложения и данные provider скрыты. Consumer пользуется тем, что открывают application roles.",
+          "en": "The app’s code, logic and the provider’s data stay hidden. The consumer uses what the application roles expose."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածի ներսի բոլոր օբյեկտներով, եթե աշխատում է ACCOUNTADMIN-ով",
+          "ru": "Всеми объектами внутри приложения, если работает под ACCOUNTADMIN",
+          "en": "Every object inside the app, if it uses ACCOUNTADMIN"
+        },
+        "why": {
+          "hy": "Հավելվածի ներսը թաքնված է consumer-ից, ինչ դեր էլ որ նա ունենա։",
+          "ru": "Содержимое приложения скрыто от consumer, какая бы роль у него ни была.",
+          "en": "The inside of the app is hidden from the consumer, whatever its role."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հավելվածի setup script-ով՝ այն փոխելու համար",
+          "ru": "Setup script приложения, чтобы его изменить",
+          "en": "The app’s setup script, to change it"
+        },
+        "why": {
+          "hy": "Setup script-ը provider-ինն է և կատարվում է տեղադրելիս ու թարմացնելիս։",
+          "ru": "Setup script принадлежит provider и выполняется при установке и обновлении.",
+          "en": "The setup script belongs to the provider and runs on install and upgrade."
+        }
+      }
+    ]
   }
 ]

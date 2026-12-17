@@ -188,6 +188,15 @@ describe('stats', () => {
   });
 });
 
+describe('review plan', () => {
+  it('is one document of its owner', async () => {
+    const items = { items: { '1.4-07': { box: 1 } } };
+    await assertSucceeds(setDoc(doc(as('ani'), 'users/ani/review/questions'), items));
+    await assertFails(setDoc(doc(as('ani'), 'users/ani/review/other'), items));
+    await assertFails(setDoc(doc(as('karen'), 'users/ani/review/questions'), items));
+  });
+});
+
 describe('admins', () => {
   it('can read users, attempts and stats, but not change them', async () => {
     const db = as('boss');

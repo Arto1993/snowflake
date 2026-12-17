@@ -121,7 +121,7 @@ export function weakModules(results: readonly Result[]): ModuleScore[] {
 }
 
 /** Rounded down, so 84.9% never looks like a pass. */
-export const percentOf = ({ right, total }: Score) => Math.floor((right / total) * 100);
+export const percentOf = ({ right, total }: Score) => Math.floor((right * 100) / total);
 
 export type ExamRecord = Score & { exam: ExamId; domains: Record<string, Score> };
 

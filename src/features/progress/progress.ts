@@ -1,6 +1,8 @@
 import {
   collection,
+  deleteField,
   doc,
+  FieldPath,
   getDoc,
   getDocs,
   onSnapshot,
@@ -9,21 +11,29 @@ import {
   runTransaction,
   serverTimestamp,
   setDoc,
+  updateDoc,
   type Timestamp,
   where,
 } from 'firebase/firestore';
 import { localDay } from '@/lib/days';
 import type { ExamId, ExamRecord, Score } from '@/lib/exam';
 import { db } from '@/lib/firebase/client';
-import { addAnswers } from '@/lib/mastery';
+import { addAnswers, WINDOW } from '@/lib/mastery';
 import { updateHistory, type QuestionHistory } from '@/lib/quiz';
 import type { PastAttempt } from '@/lib/statistics';
+
+export type ModuleStats = {
+  recent: string;
+  answered: number;
+  /** Whether the module's own quiz was ever finished. Missing in data saved before it existed. */
+  quizzed?: boolean;
+};
 
 /** One small document per user, so any page can show progress with a single read. */
 export type UserStats = {
   /** Finished lessons and when they were finished. */
   lessons: Record<string, Timestamp>;
-  modules: Record<string, { recent: string; answered: number }>;
+  modules: Record<string, ModuleStats>;
   /** Domains whose test was finished, and when for the last time. */
   domains: Record<string, Timestamp>;
 };
@@ -51,11 +61,34 @@ export type PastExam = ExamRecord & Finished;
 const statsRef = (uid: string) => doc(db, 'userStats', uid);
 const historyRef = (uid: string) => doc(db, 'users', uid, 'review', 'questions');
 
+/**
+ * The statistics as the app expects them. The document is written by the learner's own browser,
+ * so anything malformed is dropped instead of breaking the pages that read it (the admin page reads everyone's).
+ */
 export const withDefaults = (data: Partial<UserStats> | undefined): UserStats => ({
-  lessons: data?.lessons ?? {},
-  modules: data?.modules ?? {},
-  domains: data?.domains ?? {},
+  lessons: isMap(data?.lessons) ? data.lessons : {},
+  modules: isMap(data?.modules) ? cleanModules(data.modules) : {},
+  domains: isMap(data?.domains) ? data.domains : {},
 });
+
+const isMap = (value: unknown): value is Record<string, never> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function cleanModules(modules: Record<string, unknown>): UserStats['modules'] {
+  return Object.fromEntries(
+    Object.entries(modules).flatMap(([id, value]) => {
+      if (!isMap(value)) return [];
+      const { recent, answered, quizzed } = value as Record<string, unknown>;
+      if (typeof recent !== 'string' || !/^[01]*$/.test(recent)) return [];
+      if (!Number.isSafeInteger(answered) || (answered as number) < 0) return [];
+      return [[id, {
+        recent: recent.slice(-WINDOW),
+        answered: answered as number,
+        ...(typeof quizzed === 'boolean' && { quizzed }),
+      }]];
+    }),
+  );
+}
 
 export function watchStats(uid: string, onChange: (stats: UserStats) => void) {
   return onSnapshot(
@@ -82,6 +115,18 @@ export function watchHistory(uid: string, onChange: (history: QuestionHistory) =
   );
 }
 
+/** Takes questions out of the review plan, such as ones removed from the course. */
+export function forgetQuestions(uid: string, ids: string[]) {
+  const [first, ...others] = ids;
+  // A FieldPath, because question ids contain dots.
+  return updateDoc(
+    historyRef(uid),
+    new FieldPath('items', first!),
+    deleteField(),
+    ...others.flatMap((id) => [new FieldPath('items', id), deleteField()]),
+  );
+}
+
 export async function getHistory(uid: string): Promise<QuestionHistory> {
   return (await getDoc(historyRef(uid))).data()?.items ?? {};
 }
@@ -90,15 +135,26 @@ export async function getHistory(uid: string): Promise<QuestionHistory> {
 const moduleOfQuestion = (id: string) => id.slice(0, id.indexOf('-'));
 
 /** The statistics of every module that got new answers. */
-function addToModules(before: UserStats['modules'], answers: { module: string; right: boolean }[]): UserStats['modules'] {
+function addToModules(
+  before: UserStats['modules'],
+  answers: { module: string; right: boolean }[],
+  /** The module whose own quiz this was, if it was one. */
+  quiz?: string,
+): UserStats['modules'] {
   return Object.fromEntries(
-    [...Map.groupBy(answers, (answer) => answer.module)].map(([module, items]) => [
-      module,
-      {
-        recent: addAnswers(before[module]?.recent ?? '', items.map((item) => item.right)),
-        answered: (before[module]?.answered ?? 0) + items.length,
-      },
-    ]),
+    [...Map.groupBy(answers, (answer) => answer.module)].map(([module, items]) => {
+      const old = before[module];
+      // Old data has no flag; a module first seen now gets one, so that mock exams can't pass for its quiz.
+      const quizzed = module === quiz ? true : (old?.quizzed ?? (old ? undefined : false));
+      return [
+        module,
+        {
+          recent: addAnswers(old?.recent ?? '', items.map((item) => item.right)),
+          answered: (old?.answered ?? 0) + items.length,
+          ...(quizzed !== undefined && { quizzed }),
+        },
+      ];
+    }),
   );
 }
 
@@ -132,7 +188,7 @@ export function saveAttempt(uid: string, attempt: Attempt) {
     transaction.set(
       statsRef(uid),
       {
-        modules: addToModules(withDefaults(stats.data()).modules, answers),
+        modules: addToModules(withDefaults(stats.data()).modules, answers, attempt.kind === 'module' ? attempt.module : undefined),
         ...(attempt.kind === 'domain' && { domains: { [attempt.domain]: serverTimestamp() } }),
         updatedAt: serverTimestamp(),
       },

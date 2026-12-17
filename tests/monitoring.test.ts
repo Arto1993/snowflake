@@ -6,7 +6,7 @@ describe('resource monitor', () => {
   const setup: Setup = { quota: '100', suspend: '90', immediate: '110' };
 
   it('moves from notifications to a full stop', () => {
-    expect([40, 60, 95, 120].map((demand) => simulate(demand, setup).outcome)).toEqual([
+    expect([40, 60, 95, 150].map((demand) => simulate(demand, setup).outcome)).toEqual([
       'quiet',
       'notified',
       'suspended',
@@ -14,9 +14,11 @@ describe('resource monitor', () => {
     ]);
   });
 
-  it('caps the spending only with SUSPEND_IMMEDIATE', () => {
+  it('lets running queries finish after SUSPEND, and cuts them off with SUSPEND_IMMEDIATE', () => {
     expect(simulate(150, setup).used).toBe(110);
-    expect(simulate(150, { ...setup, immediate: 'none' })).toMatchObject({ used: 150, outcome: 'suspended' });
+    // 90 at the threshold, then half of the remaining 70 from queries already running.
+    expect(simulate(160, { ...setup, immediate: 'none' })).toMatchObject({ used: 125, outcome: 'suspended' });
+    expect(simulate(160, { ...setup, suspend: 'none', immediate: 'none' })).toMatchObject({ used: 160, outcome: 'overrun' });
   });
 
   it('doesn’t stop anything without a suspend action', () => {
