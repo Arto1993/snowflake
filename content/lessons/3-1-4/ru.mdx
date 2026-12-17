@@ -62,7 +62,7 @@ COPY INTO @orders_stage/json/
 | `OVERWRITE` | Заменяет файлы с тем же именем | `FALSE` |
 | `INCLUDE_QUERY_ID` | Добавляет к именам уникальный ID запроса | `FALSE` |
 
-`PARTITION BY` нельзя сочетать с `SINGLE = TRUE` и `OVERWRITE = TRUE`. С ним ID запроса добавляется к именам всегда. `INCLUDE_QUERY_ID = TRUE` тоже нельзя сочетать с `SINGLE = TRUE` и `OVERWRITE = TRUE`.
+`PARTITION BY` нельзя сочетать с `SINGLE = TRUE` и `OVERWRITE = TRUE`. С ним ID запроса добавляется к именам всегда, поэтому `INCLUDE_QUERY_ID = FALSE` задать нельзя. `INCLUDE_QUERY_ID = TRUE` тоже нельзя сочетать с `SINGLE = TRUE` и `OVERWRITE = TRUE`.
 
 Соберите выгрузку и посмотрите на команду и имена файлов.
 

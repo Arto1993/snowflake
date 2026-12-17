@@ -20,6 +20,8 @@ Snowflake-ը հաճախ պետք է դիմի ուրիշ ծառայության. 
 
 Integration-ը պատկանում է ամբողջ account-ին, ոչ թե schema-ի։ Լռելյայն այն կարող է ստեղծել միայն `ACCOUNTADMIN`-ը։ Ուրիշ դերին պետք է `CREATE INTEGRATION` իրավունքը կամ ավելի նեղ մեկը, օրինակ՝ `CREATE STORAGE INTEGRATION`։ Պատրաստի integration-ից օգտվելու համար դերին պետք է դրա `USAGE` իրավունքը։
 
+Օրինակ՝ Azure-ում կամ Google Cloud-ում Snowpipe-ին պետք է երկու integration. storage integration՝ ֆայլերը կարդալու համար, և notification integration՝ նոր ֆայլերի մասին հերթից իմանալու համար։ AWS-ում երկրորդը պետք չէ։
+
 </Section>
 
 <Section id="storage" title="Storage integration">

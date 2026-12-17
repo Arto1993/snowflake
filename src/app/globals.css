@@ -14,6 +14,8 @@
   /* Mastery levels: used for nothing else, so colour always means "how well you know this". */
   --level-none: #c3d1d5;
   --level-weak: #c9483f;
+  /* White text on it stays readable in both themes. */
+  --badge: #c9483f;
   --level-mid: #dca11f;
   --level-strong: #2f8a5b;
 }
@@ -32,6 +34,7 @@
   --danger: #f08a82;
   --level-none: #345057;
   --level-weak: #de675e;
+  --badge: #b8423a;
   --level-mid: #e3b043;
   --level-strong: #4bab79;
 }
@@ -50,6 +53,7 @@
     --danger: #f08a82;
     --level-none: #345057;
     --level-weak: #de675e;
+  --badge: #b8423a;
     --level-mid: #e3b043;
     --level-strong: #4bab79;
   }
@@ -73,6 +77,7 @@
   --color-level-weak: var(--level-weak);
   --color-level-mid: var(--level-mid);
   --color-level-strong: var(--level-strong);
+  --color-badge: var(--badge);
 }
 
 @layer base {

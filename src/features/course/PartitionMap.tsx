@@ -44,7 +44,7 @@ export function PartitionMap({
                     className="flex gap-0.5"
                   >
                     {module.lessons.map((lesson) => (
-                      <span key={lesson.id} className={`block h-9 w-5 rounded-sm ${levelFill[level]}`} />
+                      <span key={lesson.id} className={`block h-9 w-5 rounded-sm ring-1 ring-ink/25 ring-inset ${levelFill[level]}`} />
                     ))}
                   </div>
                 );

@@ -420,9 +420,9 @@
           "en": "Wait up to two hours until the grants are refreshed"
         },
         "why": {
-          "hy": "Իրավունքները գործում են միանգամից։ Երկու ժամը ACCOUNT_USAGE-ի view-երի ուշացումն է։",
-          "ru": "Права действуют сразу. Два часа — это задержка views в ACCOUNT_USAGE.",
-          "en": "Grants take effect immediately. Two hours is the delay of the ACCOUNT_USAGE views."
+          "hy": "Իրավունքները գործում են միանգամից։ Ուշացում ունեն ACCOUNT_USAGE-ի view-երը՝ 45 րոպեից 3 ժամ։",
+          "ru": "Права действуют сразу. Задержка от 45 минут до 3 часов бывает у views в ACCOUNT_USAGE.",
+          "en": "Grants take effect immediately. A delay of 45 minutes to 3 hours applies to the ACCOUNT_USAGE views."
         }
       },
       {
@@ -2583,9 +2583,9 @@
           "en": "He has to be given a Snowflake role in Okta"
         },
         "why": {
-          "hy": "Snowflake-ի դերերը տրվում են Snowflake-ում, ոչ թե IdP-ում։",
-          "ru": "Роли Snowflake выдаются в Snowflake, а не в IdP.",
-          "en": "Snowflake roles are granted in Snowflake, not in the IdP."
+          "hy": "Դերը չի օգնի. Snowflake-ը նախ օգտատեր է փնտրում, և այդպիսին չկա։",
+          "ru": "Роль не поможет: Snowflake сначала ищет пользователя, а его нет.",
+          "en": "A role won’t help: Snowflake first looks for the user, and there is none."
         }
       }
     ]

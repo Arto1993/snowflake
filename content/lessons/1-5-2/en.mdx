@@ -30,6 +30,7 @@ In `SHOW TABLES` the column `kind` tells the type: `TABLE` for permanent, `TRANS
 A transient table suits data that is easy to load again: you don't pay for Fail-safe. A temporary one suits intermediate results of one session.
 
 - The type can't be changed later. You need a new table and a copy of the data.
+- A database or a schema can be transient too. Then every table created in it is transient.
 - A permanent table can be cloned into any type, but a transient or temporary one can't be cloned into a permanent one.
 - A temporary table can have the same name as a permanent one. Then all commands of the session go to the temporary one, even `DROP TABLE`.
 - You pay for the storage of a temporary table as well. If the session is long, drop the table yourself.

@@ -62,7 +62,7 @@ The number of files depends on the amount of data and on how many nodes of the w
 | `OVERWRITE` | Replaces files that have the same name | `FALSE` |
 | `INCLUDE_QUERY_ID` | Adds a unique query ID to the names | `FALSE` |
 
-`PARTITION BY` can't be combined with `SINGLE = TRUE` or `OVERWRITE = TRUE`. With it, the query ID is always added to the names. `INCLUDE_QUERY_ID = TRUE` can't be combined with `SINGLE = TRUE` or `OVERWRITE = TRUE` either.
+`PARTITION BY` can't be combined with `SINGLE = TRUE` or `OVERWRITE = TRUE`. With it, the query ID is always added to the names, so `INCLUDE_QUERY_ID = FALSE` isn't allowed. `INCLUDE_QUERY_ID = TRUE` can't be combined with `SINGLE = TRUE` or `OVERWRITE = TRUE` either.
 
 Put an unload together and see the command and the names of the files.
 

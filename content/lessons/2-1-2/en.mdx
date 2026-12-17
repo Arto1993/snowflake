@@ -94,6 +94,7 @@ SELECT CURRENT_ROLE(), CURRENT_SECONDARY_ROLES();
 
 - To create an object, Snowflake looks only at the **primary** role and what it inherits. It also becomes the owner.
 - For everything else, the privileges of all active roles are **added together**.
+- With `ALL`, Snowflake finds the secondary roles again for each statement. So a role granted during the session works from the next statement.
 
 Anna has two roles. `analyst` reads the schema `sales`. `accountant` reads the schema `finance` and creates tables there. The roles aren't connected to each other.
 

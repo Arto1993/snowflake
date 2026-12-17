@@ -1532,7 +1532,7 @@
   },
   {
     "id": "4.2-27",
-    "ref": "4.2.2#choose",
+    "ref": "1.5.3#materialized",
     "difficulty": 3,
     "docs": "https://docs.snowflake.com/en/user-guide/performance-query-storage",
     "text": {

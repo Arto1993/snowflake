@@ -20,6 +20,8 @@ Snowflake often has to reach another service: read files from S3, call a web ser
 
 An integration belongs to the whole account, not to a schema. By default only `ACCOUNTADMIN` can create one. Another role needs the `CREATE INTEGRATION` privilege, or a narrower one, such as `CREATE STORAGE INTEGRATION`. To use an existing integration, a role needs `USAGE` on it.
 
+For example, Snowpipe on Azure or Google Cloud needs two integrations: a storage integration to read the files and a notification integration to learn about new ones from a queue. On AWS the second one isn't needed.
+
 </Section>
 
 <Section id="storage" title="Storage integration">

@@ -542,9 +542,9 @@
     "options": [
       {
         "text": {
-          "hy": "Վերանվանել նոր orders աղյուսակը",
-          "ru": "Переименовать новую таблицу orders",
-          "en": "Rename the new table orders"
+          "hy": "Նոր orders աղյուսակը վերանվանել orders_new",
+          "ru": "Переименовать новую таблицу orders в orders_new",
+          "en": "Rename the new orders table to orders_new"
         },
         "correct": true,
         "why": {

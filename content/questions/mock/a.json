@@ -809,7 +809,7 @@
     },
     "options": [
       {
-        "text": "CREATE SCHEMA archive;",
+        "text": "CREATE SCHEMA shop.archive;",
         "why": {
           "hy": "Օբյեկտ ստեղծելու համար warehouse պետք չէ։",
           "ru": "Для создания объекта warehouse не нужен.",
@@ -826,7 +826,7 @@
         }
       },
       {
-        "text": "SHOW TABLES;",
+        "text": "SHOW TABLES IN DATABASE shop;",
         "why": {
           "hy": "Metadata-ն կարդում է cloud services-ը։",
           "ru": "Метаданные читает слой cloud services.",
@@ -2716,7 +2716,7 @@
         }
       },
       {
-        "text": "NOTIFICATION_HISTORY()",
+        "text": "INFORMATION_SCHEMA.NOTIFICATION_HISTORY()",
         "why": {
           "hy": "Այն ցույց է տալիս արդեն ուղարկվածը։",
           "ru": "Она показывает уже отправленное.",
@@ -3435,9 +3435,9 @@
     "options": [
       {
         "text": {
-          "hy": "DROP PIPE, հետո CREATE PIPE",
-          "ru": "DROP PIPE, затем CREATE PIPE",
-          "en": "DROP PIPE, then CREATE PIPE"
+          "hy": "DROP PIPE, հետո նորից CREATE PIPE",
+          "ru": "DROP PIPE, затем снова CREATE PIPE",
+          "en": "DROP PIPE, then CREATE PIPE again"
         },
         "why": {
           "hy": "Բեռնումների պատմությունը կկորի։",
@@ -3454,7 +3454,7 @@
         }
       },
       {
-        "text": "ALTER WAREHOUSE … SUSPEND",
+        "text": "ALTER WAREHOUSE … SUSPEND, then RESUME",
         "why": {
           "hy": "Pipe-ը warehouse չունի։",
           "ru": "У pipe нет warehouse.",
@@ -3946,7 +3946,11 @@
         }
       },
       {
-        "text": "EXPLAIN",
+        "text": {
+          "hy": "EXPLAIN դանդաղ հարցման համար",
+          "ru": "EXPLAIN для медленного запроса",
+          "en": "EXPLAIN on a slow query"
+        },
         "why": {
           "hy": "Ցույց է տալիս մեկ՝ դեռ չկատարված հարցման պլանը։",
           "ru": "Показывает план одного ещё не выполненного запроса.",
@@ -3962,7 +3966,11 @@
         }
       },
       {
-        "text": "Query Profile",
+        "text": {
+          "hy": "Մեկ հարցման Query Profile",
+          "ru": "Query Profile одного запроса",
+          "en": "Query Profile of one query"
+        },
         "why": {
           "hy": "Այն ցույց է տալիս մեկ հարցման քայլերը։",
           "ru": "Он показывает шаги одного запроса.",
@@ -4094,9 +4102,9 @@
     "options": [
       {
         "text": {
-          "hy": "Երկու աղյուսակն էլ դասավորել ըստ customer_id-ի",
-          "ru": "Отсортировать обе таблицы по customer_id",
-          "en": "Sort both tables by customer_id"
+          "hy": "Երկու աղյուսակն էլ դասավորել ըստ customer_id-ի և համեմատել",
+          "ru": "Отсортировать обе таблицы по customer_id и сравнить",
+          "en": "Sort both tables by customer_id and compare them"
         },
         "why": {
           "hy": "Դասավորումը քանակ չի տալիս և ժամանակ է խլում։",
@@ -4106,9 +4114,9 @@
       },
       {
         "text": {
-          "hy": "Հաշվել տողերն ըստ customer_id-ի և թողնել 1-ից շատերը",
-          "ru": "Посчитать строки на customer_id и оставить больше 1",
-          "en": "Count rows per customer_id and keep those above 1"
+          "hy": "Հաշվել տողերն ըստ customer_id-ի, թողնել 1-ից շատերը",
+          "ru": "Посчитать строки на customer_id, оставить больше 1",
+          "en": "Count rows per customer_id, keep counts above 1"
         },
         "correct": true,
         "why": {
@@ -4119,9 +4127,9 @@
       },
       {
         "text": {
-          "hy": "Արդյունքին ավելացնել DISTINCT",
-          "ru": "Добавить DISTINCT к результату",
-          "en": "Add DISTINCT to the result"
+          "hy": "Join-ի արդյունքին ավելացնել DISTINCT",
+          "ru": "Добавить DISTINCT к результату соединения",
+          "en": "Add DISTINCT to the result of the join"
         },
         "why": {
           "hy": "Սա թաքցնում է պատճառը, իսկ join-ը մնում է դանդաղ։",
@@ -4131,9 +4139,9 @@
       },
       {
         "text": {
-          "hy": "Join-ին ավելացնել LIMIT 100",
-          "ru": "Добавить LIMIT 100 к соединению",
-          "en": "Add LIMIT 100 to the join"
+          "hy": "Join-ին ավելացնել LIMIT 100 և նայել տողերը",
+          "ru": "Добавить LIMIT 100 к соединению и посмотреть строки",
+          "en": "Add LIMIT 100 to the join and look at the rows"
         },
         "why": {
           "hy": "Կտեսնես մի քանի տող, բայց ոչ դրանց շատության պատճառը։",
@@ -4652,7 +4660,7 @@
     },
     "options": [
       {
-        "text": "SELECT COUNT(*) FROM orders;",
+        "text": "SELECT COUNT(*) FROM shop.sales.orders;",
         "why": {
           "hy": "Տողերի թիվը metadata-ում կա։",
           "ru": "Число строк есть в метаданных.",
@@ -4669,7 +4677,7 @@
         }
       },
       {
-        "text": "SELECT CURRENT_DATABASE();",
+        "text": "SELECT CURRENT_DATABASE(), CURRENT_ROLE();",
         "why": {
           "hy": "Սրան պատասխանում է cloud services-ը։",
           "ru": "На это отвечает слой cloud services.",
@@ -4677,7 +4685,7 @@
         }
       },
       {
-        "text": "DESCRIBE TABLE orders;",
+        "text": "DESCRIBE TABLE shop.sales.orders;",
         "why": {
           "hy": "Կարդում է միայն metadata։",
           "ru": "Читает только метаданные.",
@@ -5307,9 +5315,9 @@
     "options": [
       {
         "text": {
-          "hy": "Դա կա ցանկացած edition-ում",
-          "ru": "Это есть в любой edition",
-          "en": "It works in every edition"
+          "hy": "Դա կա ցանկացած edition-ում, նաև Standard-ում",
+          "ru": "Это есть в любой edition, включая Standard",
+          "en": "It works in every edition, Standard included"
         },
         "why": {
           "hy": "Բոլոր edition-ներում կրկնօրինակվում են միայն բազաներն ու share-երը։",
@@ -5319,9 +5327,9 @@
       },
       {
         "text": {
-          "hy": "Դա կա Business Critical-ում, warehouse-ները գալիս են կանգնած",
-          "ru": "Это есть в Business Critical, warehouses приходят остановленными",
-          "en": "It works in Business Critical, and warehouses arrive suspended"
+          "hy": "Պետք է Business Critical, warehouse-ները գալիս են կանգնած",
+          "ru": "Нужна Business Critical, warehouses приходят остановленными",
+          "en": "Needs Business Critical; warehouses arrive suspended"
         },
         "correct": true,
         "why": {
@@ -5332,9 +5340,9 @@
       },
       {
         "text": {
-          "hy": "Warehouse-ները միանգամից միանում և credit են ծախսում",
-          "ru": "Warehouses сразу запускаются и тратят credits",
-          "en": "Warehouses start at once and use credits"
+          "hy": "Warehouse-ները գալիս են միացված և միանգամից credit են ծախսում",
+          "ru": "Warehouses приходят запущенными и сразу тратят credits",
+          "en": "Warehouses arrive running and use credits at once"
         },
         "why": {
           "hy": "Դրանք գալիս են կանգնած։",
@@ -5344,9 +5352,9 @@
       },
       {
         "text": {
-          "hy": "Խմբում կարող են լինել միայն տվյալների բազաներ",
-          "ru": "В группе могут быть только базы данных",
-          "en": "Only databases can be in a group"
+          "hy": "Failover group-ում կարող են լինել միայն տվյալների բազաներ",
+          "ru": "В failover group могут быть только базы данных",
+          "en": "Only databases can be in a failover group"
         },
         "why": {
           "hy": "Խմբում կարող են լինել տարբեր տեսակի օբյեկտներ։",

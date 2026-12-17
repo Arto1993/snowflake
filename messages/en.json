@@ -14,7 +14,8 @@
     "skip": "Skip to content",
     "admin": "Admin",
     "main": "Main menu",
-    "progress": "Progress"
+    "progress": "Progress",
+    "due": "{count, plural, one {# question to review} other {# questions to review}}"
   },
   "home": {
     "title": "Pass SnowPro Core knowing exactly where you stand",

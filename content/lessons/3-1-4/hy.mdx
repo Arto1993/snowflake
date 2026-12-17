@@ -62,7 +62,7 @@ COPY INTO @orders_stage/json/
 | `OVERWRITE` | Փոխարինում է նույն անունով ֆայլերը | `FALSE` |
 | `INCLUDE_QUERY_ID` | Անուններին ավելացնում է հարցման եզակի ID-ն | `FALSE` |
 
-`PARTITION BY`-ը չի կարելի համատեղել `SINGLE = TRUE`-ի և `OVERWRITE = TRUE`-ի հետ։ Դրա դեպքում հարցման ID-ն անուններին միշտ ավելացվում է։ `INCLUDE_QUERY_ID = TRUE`-ն էլ չի կարելի համատեղել `SINGLE = TRUE`-ի և `OVERWRITE = TRUE`-ի հետ։
+`PARTITION BY`-ը չի կարելի համատեղել `SINGLE = TRUE`-ի և `OVERWRITE = TRUE`-ի հետ։ Դրա դեպքում հարցման ID-ն անուններին միշտ ավելացվում է, ուստի `INCLUDE_QUERY_ID = FALSE` դնել չի կարելի։ `INCLUDE_QUERY_ID = TRUE`-ն էլ չի կարելի համատեղել `SINGLE = TRUE`-ի և `OVERWRITE = TRUE`-ի հետ։
 
 Հավաքիր արտահանումը և տես հրամանն ու ֆայլերի անունները։
 

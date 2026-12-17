@@ -61,20 +61,20 @@
     },
     "options": [
       {
-        "text": "SELECT table_name FROM INFORMATION_SCHEMA.TABLES;",
-        "why": {
-          "hy": "INFORMATION_SCHEMA-ի view-ներն օգտագործում են միայն cloud services-ը։",
-          "ru": "Представления INFORMATION_SCHEMA используют только cloud services.",
-          "en": "The views of INFORMATION_SCHEMA use only cloud services."
-        }
-      },
-      {
         "text": "SELECT table_name FROM SNOWFLAKE.ACCOUNT_USAGE.TABLES;",
         "correct": true,
         "why": {
           "hy": "ACCOUNT_USAGE-ի view-ները կարդացվում են սովորական տվյալների պես։",
           "ru": "Представления ACCOUNT_USAGE читаются как обычные данные.",
           "en": "The views of ACCOUNT_USAGE are read like ordinary data."
+        }
+      },
+      {
+        "text": "SELECT table_name FROM INFORMATION_SCHEMA.TABLES;",
+        "why": {
+          "hy": "INFORMATION_SCHEMA-ի view-ներն օգտագործում են միայն cloud services-ը։",
+          "ru": "Представления INFORMATION_SCHEMA используют только cloud services.",
+          "en": "The views of INFORMATION_SCHEMA use only cloud services."
         }
       },
       {
@@ -227,20 +227,20 @@
     },
     "options": [
       {
-        "text": "Projects",
-        "why": {
-          "hy": "Այստեղ workspace-ները, notebook-ներն ու հավելվածներն են։",
-          "ru": "Здесь workspaces, notebooks и приложения.",
-          "en": "This section has workspaces, notebooks and apps."
-        }
-      },
-      {
         "text": "Catalog",
         "correct": true,
         "why": {
           "hy": "Այստեղ են տվյալների բազաներն ու դրանց օբյեկտները։",
           "ru": "Здесь базы данных и их объекты.",
           "en": "Databases and their objects are here."
+        }
+      },
+      {
+        "text": "Projects",
+        "why": {
+          "hy": "Այստեղ workspace-ները, notebook-ներն ու հավելվածներն են։",
+          "ru": "Здесь workspaces, notebooks и приложения.",
+          "en": "This section has workspaces, notebooks and apps."
         }
       },
       {
@@ -390,7 +390,11 @@
     },
     "options": [
       {
-        "text": "Snowsight",
+        "text": {
+          "hy": "Snowsight-ի worksheet-ները",
+          "ru": "Worksheets в Snowsight",
+          "en": "Snowsight worksheets"
+        },
         "why": {
           "hy": "Այն բրաուզերում է աշխատում, ոչ թե terminal-ում։",
           "ru": "Он работает в браузере, а не в терминале.",
@@ -398,7 +402,11 @@
         }
       },
       {
-        "text": "ODBC",
+        "text": {
+          "hy": "ODBC driver",
+          "ru": "Драйвер ODBC",
+          "en": "ODBC driver"
+        },
         "why": {
           "hy": "Սա ծրագրերի driver է։",
           "ru": "Это драйвер для программ.",
@@ -616,9 +624,9 @@
     "options": [
       {
         "text": {
-          "hy": "Սկսում է transaction",
-          "ru": "Начинает транзакцию",
-          "en": "It starts a transaction"
+          "hy": "Բլոկի համար transaction է սկսում",
+          "ru": "Начинает транзакцию для блока",
+          "en": "It starts a transaction for the block"
         },
         "why": {
           "hy": "Դա անում է BEGIN TRANSACTION-ը։",
@@ -628,9 +636,9 @@
       },
       {
         "text": {
-          "hy": "Թվարկում է բաց թողնվող տողերը",
-          "ru": "Перечисляет строки, которые нужно пропустить",
-          "en": "It lists the rows to skip"
+          "hy": "Թվարկում է տողերը, որոնք բլոկը պետք է բաց թողնի",
+          "ru": "Перечисляет строки, которые блок должен пропустить",
+          "en": "It lists the rows the block must skip"
         },
         "why": {
           "hy": "Այն սխալներն է մշակում, ոչ թե տվյալները։",
@@ -640,9 +648,9 @@
       },
       {
         "text": {
-          "hy": "Հայտարարում է փոփոխականներ",
-          "ru": "Объявляет переменные",
-          "en": "It declares variables"
+          "hy": "Հայտարարում է բլոկի փոփոխականները",
+          "ru": "Объявляет переменные блока",
+          "en": "It declares the variables of the block"
         },
         "why": {
           "hy": "Դա DECLARE-ի գործն է։",
@@ -652,9 +660,9 @@
       },
       {
         "text": {
-          "hy": "Նկարագրում է, թե ինչ անել սխալի դեպքում",
-          "ru": "Описывает, что делать при ошибке",
-          "en": "It says what to do when an error occurs"
+          "hy": "Մշակում է բլոկում առաջացած սխալները",
+          "ru": "Обрабатывает ошибки, возникшие в блоке",
+          "en": "It handles errors raised in the block"
         },
         "correct": true,
         "why": {
@@ -958,21 +966,9 @@
     "options": [
       {
         "text": {
-          "hy": "Չափը աճում է X-Small-ից մինչև Large",
-          "ru": "Размер растёт от X-Small до Large",
-          "en": "The size grows from X-Small to Large"
-        },
-        "why": {
-          "hy": "Փոխվում է կլաստերների թիվը, ոչ թե չափը։",
-          "ru": "Меняется число кластеров, а не размер.",
-          "en": "The number of clusters changes, not the size."
-        }
-      },
-      {
-        "text": {
           "hy": "Auto-scale՝ 1-ից 4 կլաստեր՝ ըստ ծանրաբեռնվածության",
-          "ru": "Auto-scale: от 1 до 4 кластеров в зависимости от нагрузки",
-          "en": "Auto-scale: from 1 to 4 clusters, depending on the load"
+          "ru": "Auto-scale: от 1 до 4 кластеров по нагрузке",
+          "en": "Auto-scale: from 1 to 4 clusters by load"
         },
         "correct": true,
         "why": {
@@ -983,9 +979,21 @@
       },
       {
         "text": {
-          "hy": "Maximized՝ միշտ 4 կլաստեր",
-          "ru": "Maximized: 4 кластера всё время",
-          "en": "Maximized: 4 clusters all the time"
+          "hy": "Warehouse-ի չափը աճում է X-Small-ից մինչև Large",
+          "ru": "Размер warehouse растёт от X-Small до Large",
+          "en": "The warehouse size grows from X-Small to Large"
+        },
+        "why": {
+          "hy": "Փոխվում է կլաստերների թիվը, ոչ թե չափը։",
+          "ru": "Меняется число кластеров, а не размер.",
+          "en": "The number of clusters changes, not the size."
+        }
+      },
+      {
+        "text": {
+          "hy": "Maximized՝ 4 կլաստերը միշտ աշխատում են",
+          "ru": "Maximized: 4 кластера работают всё время",
+          "en": "Maximized: 4 clusters run all the time"
         },
         "why": {
           "hy": "Դրա համար արժեքները պետք է հավասար լինեն։",
@@ -995,9 +1003,9 @@
       },
       {
         "text": {
-          "hy": "Մեկ հարցումն օգտագործում է մինչև 4 կլաստեր",
-          "ru": "Один запрос использует до 4 кластеров",
-          "en": "One query uses up to 4 clusters"
+          "hy": "Մեկ հարցումը կարող է միաժամանակ օգտագործել մինչև 4 կլաստեր",
+          "ru": "Один запрос может сразу использовать до 4 кластеров",
+          "en": "One query can use up to 4 clusters at once"
         },
         "why": {
           "hy": "Մեկ հարցումը կատարվում է մեկ կլաստերում։",
@@ -1205,20 +1213,20 @@
     },
     "options": [
       {
-        "text": "ALTER TABLE orders CLUSTER BY AUTO;",
-        "why": {
-          "hy": "Այդպես key-ը կընտրի Snowflake-ը։",
-          "ru": "Так ключ выберет Snowflake.",
-          "en": "This lets Snowflake choose the key."
-        }
-      },
-      {
         "text": "ALTER TABLE orders SUSPEND RECLUSTER;",
         "correct": true,
         "why": {
           "hy": "Key-ը մնում է, իսկ RESUME RECLUSTER-ը կշարունակի աշխատանքը։",
           "ru": "Ключ остаётся, а RESUME RECLUSTER продолжит работу.",
           "en": "The key stays, and RESUME RECLUSTER continues the work."
+        }
+      },
+      {
+        "text": "ALTER TABLE orders CLUSTER BY AUTO;",
+        "why": {
+          "hy": "Այդպես key-ը կընտրի Snowflake-ը։",
+          "ru": "Так ключ выберет Snowflake.",
+          "en": "This lets Snowflake choose the key."
         }
       },
       {
@@ -1609,9 +1617,9 @@
     "options": [
       {
         "text": {
-          "hy": "Որ մոդելին սովորեցնի նոր փաստաթղթերով",
-          "ru": "Чтобы обучить модель на новых документах",
-          "en": "To train the model on new documents"
+          "hy": "Որ մոդելին սովորեցնի ընկերության նոր փաստաթղթերով",
+          "ru": "Чтобы обучить модель на новых документах компании",
+          "en": "To train the model on the company’s new documents"
         },
         "why": {
           "hy": "RAG-ը մոդելը չի փոխում։",
@@ -1621,9 +1629,9 @@
       },
       {
         "text": {
-          "hy": "Որ հարցը դարձնի SQL",
-          "ru": "Чтобы превратить вопрос в SQL",
-          "en": "To turn the question into SQL"
+          "hy": "Որ օգտատիրոջ հարցը դարձնի SQL հարցում",
+          "ru": "Чтобы превратить вопрос пользователя в SQL-запрос",
+          "en": "To turn the user’s question into an SQL query"
         },
         "why": {
           "hy": "Դա անում է Cortex Analyst-ը։",
@@ -1633,9 +1641,9 @@
       },
       {
         "text": {
-          "hy": "Որ մոդելին տա ընկերության փաստաթղթերի հարմար հատվածներ",
-          "ru": "Чтобы дать модели подходящие фрагменты документов компании",
-          "en": "To give the model suitable passages from company documents"
+          "hy": "Որ մոդելին տա փաստաթղթերի հարմար հատվածներ",
+          "ru": "Чтобы передать модели подходящие фрагменты документов",
+          "en": "To pass the model relevant document passages"
         },
         "correct": true,
         "why": {
@@ -1646,9 +1654,9 @@
       },
       {
         "text": {
-          "hy": "Որ ստուգի օգտատիրոջ իրավունքները",
-          "ru": "Чтобы проверить права пользователя",
-          "en": "To check the privileges of the user"
+          "hy": "Որ ստուգի հարց տվող օգտատիրոջ իրավունքները",
+          "ru": "Чтобы проверить права пользователя, который спрашивает",
+          "en": "To check the privileges of the user who asks"
         },
         "why": {
           "hy": "Հասանելիությունը վերահսկում են դերերը։",
@@ -1670,20 +1678,20 @@
     },
     "options": [
       {
-        "text": "Cortex Analyst",
-        "why": {
-          "hy": "Այն հարցերը դարձնում է SQL։",
-          "ru": "Он превращает вопросы в SQL.",
-          "en": "It turns questions into SQL."
-        }
-      },
-      {
         "text": "Snowflake ML",
         "correct": true,
         "why": {
           "hy": "Սա սեփական մոդելներ սովորեցնելու և պահելու հարթակ է։",
           "ru": "Это платформа для обучения и хранения своих моделей.",
           "en": "It’s a platform for training and storing your own models."
+        }
+      },
+      {
+        "text": "Cortex Analyst",
+        "why": {
+          "hy": "Այն հարցերը դարձնում է SQL։",
+          "ru": "Он превращает вопросы в SQL.",
+          "en": "It turns questions into SQL."
         }
       },
       {
@@ -1721,18 +1729,6 @@
     "options": [
       {
         "text": {
-          "hy": "Որ մոդելը սովորի առանց warehouse-ի",
-          "ru": "Чтобы модель обучалась без warehouse",
-          "en": "So that the model trains without a warehouse"
-        },
-        "why": {
-          "hy": "Հաշվարկի հետ դա կապ չունի։",
-          "ru": "К вычислениям это не относится.",
-          "en": "It has nothing to do with compute."
-        }
-      },
-      {
-        "text": {
           "hy": "Որ մոդելը չսովորի ապագայի տվյալներից",
           "ru": "Чтобы модель не училась на данных из будущего",
           "en": "So that the model doesn’t learn from the future"
@@ -1742,6 +1738,18 @@
           "hy": "Իրական աշխատանքում էլ ավելի ուշ արժեքներ չի ունենալու։",
           "ru": "В реальной работе более поздних значений тоже не будет.",
           "en": "In real work it won’t have later values either."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որ մոդելը սովորի առանց warehouse-ի",
+          "ru": "Чтобы модель обучалась без warehouse",
+          "en": "So that the model trains without a warehouse"
+        },
+        "why": {
+          "hy": "Հաշվարկի հետ դա կապ չունի։",
+          "ru": "К вычислениям это не относится.",
+          "en": "It has nothing to do with compute."
         }
       },
       {
@@ -2092,9 +2100,9 @@
     "options": [
       {
         "text": {
-          "hy": "Նույն policy-ն դնել ամեն օգտատիրոջ վրա",
-          "ru": "Задать ту же политику каждому пользователю",
-          "en": "Set the same policy on each user"
+          "hy": "Նույն policy-ն դնել նաև ամեն օգտատիրոջ վրա",
+          "ru": "Задать ту же политику ещё и каждому пользователю",
+          "en": "Set the same policy on each user as well"
         },
         "why": {
           "hy": "Account-ի policy-ն արդեն գործում է բոլորի համար։",
@@ -2104,9 +2112,9 @@
       },
       {
         "text": {
-          "hy": "Երկարացնել գաղտնաբառը",
-          "ru": "Увеличить длину пароля",
-          "en": "Raise the password length"
+          "hy": "Բոլորի համար մեծացնել գաղտնաբառի նվազագույն երկարությունը",
+          "ru": "Увеличить минимальную длину пароля для всех",
+          "en": "Raise the minimum password length for all users"
         },
         "why": {
           "hy": "Այս policy-ն գաղտնաբառ չի ընդունում։",
@@ -2116,9 +2124,9 @@
       },
       {
         "text": {
-          "hy": "Անջատել բոլոր network policy-ները",
-          "ru": "Отключить все network policies",
-          "en": "Turn off all network policies"
+          "hy": "Անջատել account-ի բոլոր network policy-ները",
+          "ru": "Отключить все network policies в аккаунте",
+          "en": "Turn off all network policies on the account"
         },
         "why": {
           "hy": "Դրանք միասին են աշխատում. նախ ստուգվում է հասցեն։",
@@ -2154,18 +2162,6 @@
     "options": [
       {
         "text": {
-          "hy": "Միայն օգտատիրոջինը",
-          "ru": "Только политика пользователя",
-          "en": "Only the one on the user"
-        },
-        "why": {
-          "hy": "Այն account-ինից ուժեղ է, բայց integration-ինից՝ ոչ։",
-          "ru": "Она сильнее политики аккаунта, но не интеграции.",
-          "en": "It wins over the account, but not over the integration."
-        }
-      },
-      {
-        "text": {
           "hy": "Միայն integration-ինը",
           "ru": "Только политика интеграции",
           "en": "Only the one on the integration"
@@ -2175,6 +2171,18 @@
           "hy": "Հաղթում է ամենակոնկրետ մակարդակը։",
           "ru": "Побеждает самый конкретный уровень.",
           "en": "The most specific level wins."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն օգտատիրոջինը",
+          "ru": "Только политика пользователя",
+          "en": "Only the one on the user"
+        },
+        "why": {
+          "hy": "Այն account-ինից ուժեղ է, բայց integration-ինից՝ ոչ։",
+          "ru": "Она сильнее политики аккаунта, но не интеграции.",
+          "en": "It wins over the account, but not over the integration."
         }
       },
       {
@@ -2990,7 +2998,7 @@
     },
     "options": [
       {
-        "text": "NULL_IF = ('\"')",
+        "text": "NULL_IF = ('\"', 'NULL', '')",
         "why": {
           "hy": "Սա նշված տեքստերը դարձնում է NULL։",
           "ru": "Она превращает указанные строки в NULL.",
@@ -3269,18 +3277,6 @@
     "options": [
       {
         "text": {
-          "hy": "Ամեն ժամի համար մեկ ֆայլ է գրվում",
-          "ru": "На каждый час пишется один файл",
-          "en": "One file is written for each hour"
-        },
-        "why": {
-          "hy": "Դրա համար PARTITION BY է պետք։",
-          "ru": "Для этого нужен PARTITION BY.",
-          "en": "This would need PARTITION BY."
-        }
-      },
-      {
-        "text": {
           "hy": "Warehouse-ը ֆայլերը գրում է զուգահեռ՝ մոտ 16 MB-ական",
           "ru": "Warehouse пишет файлы параллельно, примерно по 16 MB",
           "en": "The warehouse writes files in parallel, about 16 MB each"
@@ -3290,6 +3286,18 @@
           "hy": "Լռելյայն SINGLE-ը FALSE է, MAX_FILE_SIZE-ը՝ 16 MB։",
           "ru": "По умолчанию SINGLE = FALSE и MAX_FILE_SIZE — 16 MB.",
           "en": "SINGLE is FALSE and MAX_FILE_SIZE is 16 MB by default."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն ժամի համար մեկ ֆայլ է գրվում",
+          "ru": "На каждый час пишется один файл",
+          "en": "One file is written for each hour"
+        },
+        "why": {
+          "hy": "Դրա համար PARTITION BY է պետք։",
+          "ru": "Для этого нужен PARTITION BY.",
+          "en": "This would need PARTITION BY."
         }
       },
       {
@@ -4031,9 +4039,9 @@
       },
       {
         "text": {
-          "hy": "Քանի տող է անցել մի քայլից մյուսը",
-          "ru": "Сколько строк перешло от шага к шагу",
-          "en": "How many rows went from one step to the next"
+          "hy": "Մի քայլից մյուսին անցած տողերը",
+          "ru": "Строки, переданные от шага к шагу",
+          "en": "Rows passed from one step to the next"
         },
         "correct": true,
         "why": {
@@ -4901,7 +4909,7 @@
         }
       },
       {
-        "text": "ORDER BY RANDOM()",
+        "text": "ORDER BY RANDOM() LIMIT 100",
         "why": {
           "hy": "Կարգն ամեն անգամ նոր կլինի։",
           "ru": "Порядок каждый раз будет новым.",
@@ -5149,9 +5157,9 @@
     "options": [
       {
         "text": {
-          "hy": "Ամեն հարցում նշում են հուշումով",
-          "ru": "Каждый запрос помечают подсказкой",
-          "en": "You mark each query with a hint"
+          "hy": "Ամեն հարցում, որին այն պետք է, նշում են հուշումով",
+          "ru": "Каждый запрос, которому она нужна, помечают подсказкой",
+          "en": "You mark each query that may use it with a hint"
         },
         "why": {
           "hy": "Հարցումները փոխել պետք չէ։",
@@ -5174,9 +5182,9 @@
       },
       {
         "text": {
-          "hy": "Enterprise Edition-ում այն անվճար է",
-          "ru": "В Enterprise Edition она бесплатна",
-          "en": "It’s free in Enterprise Edition"
+          "hy": "Enterprise Edition-ում այն լրիվ անվճար է",
+          "ru": "В Enterprise Edition она ничего не стоит",
+          "en": "It costs nothing extra in Enterprise Edition"
         },
         "why": {
           "hy": "Դրա credit-ները հաշվվում են warehouse-ից առանձին։",

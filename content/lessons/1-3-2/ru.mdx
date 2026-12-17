@@ -113,7 +113,7 @@ ALTER PROCEDURE shop.sales.delete_old(INT) EXECUTE AS CALLER;
 
 <RightsSimulator />
 
-У UDF такого выбора нет. Таблицы внутри SQL UDF читаются с правами её владельца, а вызывающему нужен только `USAGE` на функцию.
+У UDF такого выбора нет. Таблицы внутри SQL UDF читаются с правами её владельца, а вызывающему нужен только `USAGE` на функцию (и `USAGE` на её базу и схему).
 
 </Section>
 

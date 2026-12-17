@@ -2,7 +2,7 @@
 
 import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Field } from '@/components/Field';
 import { NAME_MAX } from '@/features/profile/profile';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -63,6 +63,16 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     });
   }
 
+  const errorId = useId();
+  // Which field an error is about, so that a screen reader announces it with that field.
+  const errorField = error
+    ? (
+        { invalidEmail: 'email', emailInUse: 'email', weakPassword: 'password', invalidCredentials: 'password' } as Partial<
+          Record<AuthErrorKey, 'email' | 'password'>
+        >
+      )[error]
+    : undefined;
+
   return (
     <div className="mx-auto max-w-md">
       <h1 className="text-3xl font-semibold tracking-tight">{t(`${mode}Title`)}</h1>
@@ -77,7 +87,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           {mode === 'signUp' && (
             <Field label={t('name')} name="name" autoComplete="name" maxLength={NAME_MAX} required />
           )}
-          <Field label={t('email')} name="email" type="email" autoComplete="email" required />
+          <Field
+            label={t('email')}
+            name="email"
+            type="email"
+            autoComplete="email"
+            errorId={errorField === 'email' ? errorId : undefined}
+            required
+          />
           {mode !== 'reset' && (
             <Field
               label={t('password')}
@@ -85,11 +102,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               type="password"
               autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
               hint={mode === 'signUp' ? t('passwordHint') : undefined}
+              errorId={errorField === 'password' ? errorId : undefined}
               required
             />
           )}
           {error && (
-            <p role="alert" className="text-danger">
+            <p id={errorId} role="alert" className="text-danger">
               {t(`errors.${error}`)}
             </p>
           )}

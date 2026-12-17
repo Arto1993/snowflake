@@ -1096,9 +1096,9 @@
           "en": "The service stops after an hour without searches"
         },
         "why": {
-          "hy": "Ծառայությունը warehouse-ի պես չի քնում։ Մնում է հասանելի։",
-          "ru": "Сервис не засыпает, как warehouse. Он остаётся доступным.",
-          "en": "The service doesn’t suspend like a warehouse. It remains available."
+          "hy": "TARGET_LAG-ը անգործության հետ կապ չունի։ Ծառայությունը կանգնեցնում են ALTER … SUSPEND-ով կամ դրա առանձին AUTO_SUSPEND հատկությամբ։",
+          "ru": "TARGET_LAG не связан с простоем. Сервис приостанавливают через ALTER … SUSPEND или его отдельным свойством AUTO_SUSPEND.",
+          "en": "TARGET_LAG has nothing to do with idle time. A service is suspended with ALTER … SUSPEND or by its separate AUTO_SUSPEND property."
         }
       },
       {

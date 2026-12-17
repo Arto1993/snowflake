@@ -76,9 +76,11 @@ export function SiteHeader() {
 }
 
 export function Badge({ count }: { count: number }) {
+  const t = useTranslations('nav');
   return (
-    <span className="min-w-5 rounded-full bg-level-weak px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums">
-      {count > 99 ? '99+' : count}
+    <span className="min-w-5 rounded-full bg-badge px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums">
+      <span aria-hidden>{count > 99 ? '99+' : count}</span>
+      <span className="sr-only">{t('due', { count })}</span>
     </span>
   );
 }

@@ -39,7 +39,7 @@ export default function ModulePage({ params }: Props) {
         </Link>
       </p>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-        <span className="mr-3 font-normal text-muted tabular-nums">{module.id}</span>
+        <span className="mr-3 font-normal text-muted tabular-nums">{module.id}</span>{' '}
         {module.title[locale]}
       </h1>
       <ModuleProgress moduleId={module.id} lessonIds={module.lessons.map((lesson) => lesson.id)} />

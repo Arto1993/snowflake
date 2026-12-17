@@ -75,6 +75,7 @@ GRANT USAGE, CREATE WORKSPACE ON SCHEMA shop.team TO ROLE analyst;
 
 -- the owner opens the workspace to another role
 GRANT USAGE ON DATABASE shop TO ROLE manager;
+GRANT USAGE ON SCHEMA shop.team TO ROLE manager;
 GRANT READ ON WORKSPACE shop.team.reports TO ROLE manager;
 ```
 
@@ -82,6 +83,7 @@ GRANT READ ON WORKSPACE shop.team.reports TO ROLE manager;
 - While you edit a file in a shared workspace, only you see the changes. The others see them after you click **Publish**.
 - Access to a file is not access to the data. A colleague runs your query with their own role, and that role must have rights on the tables.
 - You can't share a Git workspace. Each person has their own, and changes are exchanged through the repository.
+- A Git workspace isn't made from an existing one: you create a new workspace with **From Git repository**. In it you commit and push right in Snowsight. Tasks read files not from it but from a Git repository clone, lesson 3.3.2.
 
 </Section>
 

@@ -5,16 +5,16 @@
     "difficulty": 2,
     "docs": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
     "text": {
-      "hy": "Ընկերությունը ջնջել է մեծ աղյուսակի կեսը, բայց պահոցի հաշիվը գրեթե չի նվազել։ Ո՞ր երկու պատճառն են դա բացատրում։",
-      "ru": "Компания удалила половину большой таблицы, но счёт за хранение почти не уменьшился. Какие две причины это объясняют?",
-      "en": "A company deletes half of a large table, but next month’s storage bill hardly drops. Which two explain this?"
+      "hy": "Ընկերությունը ջնջել է մեծ մշտական աղյուսակի կեսը, բայց հաջորդ օրերին պահոցի հաշիվը գրեթե չի նվազել։ Ո՞ր երկու պատճառն են դա բացատրում։",
+      "ru": "Компания удалила половину большой постоянной таблицы, но в следующие дни счёт за хранение почти не уменьшился. Какие две причины это объясняют?",
+      "en": "A company deletes half of a large permanent table, but over the following days the storage bill hardly drops. Which two explain this?"
     },
     "options": [
       {
         "text": {
-          "hy": "Հետո դրանք մնում են Fail-safe-ում",
-          "ru": "Потом они остаются в Fail-safe",
-          "en": "Then it stays in Fail-safe"
+          "hy": "Time Travel-ից հետո դրանք մնում են Fail-safe-ում",
+          "ru": "После Time Travel они остаются в Fail-safe",
+          "en": "After Time Travel, it stays in Fail-safe"
         },
         "correct": true,
         "why": {
@@ -255,9 +255,9 @@
         "text": "READ ON WORKSPACE",
         "correct": true,
         "why": {
-          "hy": "Բացի դրանից պետք է USAGE տվյալների բազայի վրա, որ workspace-ին հասնի։",
-          "ru": "Кроме этого нужен USAGE на базу данных, чтобы добраться до workspace.",
-          "en": "Besides it, USAGE on the database is needed to reach the workspace."
+          "hy": "Բացի դրանից պետք է USAGE տվյալների բազայի և schema-ի վրա, որ workspace-ին հասնի։",
+          "ru": "Кроме этого нужен USAGE на базу данных и на схему, чтобы добраться до workspace.",
+          "en": "It also needs USAGE on the database and the schema to reach the workspace."
         }
       },
       {
@@ -813,9 +813,9 @@
     "options": [
       {
         "text": {
-          "hy": "Մեծ warehouse-ը ֆայլեր չի կարող բեռնել",
-          "ru": "Большой warehouse не умеет загружать файлы",
-          "en": "A larger warehouse can’t load files"
+          "hy": "Small-ից մեծ warehouse-ը չի կարող COPY INTO կատարել",
+          "ru": "Warehouse больше Small не умеет выполнять COPY INTO",
+          "en": "A warehouse larger than Small can’t run COPY INTO"
         },
         "why": {
           "hy": "Ցանկացած չափը կարող է։",
@@ -825,9 +825,9 @@
       },
       {
         "text": {
-          "hy": "Նոր չափը գործում է միայն 24 ժամ հետո",
-          "ru": "Новый размер действует только через 24 часа",
-          "en": "The new size works only after 24 hours"
+          "hy": "Նոր չափը սկսում է գործել միայն 24 ժամ հետո",
+          "ru": "Новый размер начинает действовать только через 24 часа",
+          "en": "The new size takes effect only after 24 hours"
         },
         "why": {
           "hy": "Նոր հարցումներն օգտագործում են այն հենց պատրաստ լինելուն պես։",
@@ -839,7 +839,7 @@
         "text": {
           "hy": "Բեռնումը հիմնականում կախված է ֆայլերի թվից ու չափից",
           "ru": "Загрузка зависит в основном от числа и размера файлов",
-          "en": "Loading depends mostly on the number and size of files"
+          "en": "Loading depends mostly on file count and size"
         },
         "correct": true,
         "why": {
@@ -850,9 +850,9 @@
       },
       {
         "text": {
-          "hy": "COPY INTO-ն միշտ աշխատում է մեկ X-Small-ով",
-          "ru": "COPY INTO всегда работает на одном X-Small",
-          "en": "COPY INTO always runs on one X-Small"
+          "hy": "COPY INTO-ն միշտ աշխատում է մեկ X-Small կլաստերով",
+          "ru": "COPY INTO всегда работает на одном кластере X-Small",
+          "en": "COPY INTO always runs on one X-Small cluster"
         },
         "why": {
           "hy": "Այն օգտագործում է քո ընտրած warehouse-ը։",
@@ -1505,9 +1505,9 @@
     "options": [
       {
         "text": {
-          "hy": "Notebook-ը բացել է ուրիշ օգտատեր",
-          "ru": "Notebook открыл другой пользователь",
-          "en": "Another user opened the notebook"
+          "hy": "Նույն notebook-ը բացել է ուրիշ օգտատեր",
+          "ru": "Тот же notebook открыл другой пользователь",
+          "en": "Another user opened the same notebook"
         },
         "why": {
           "hy": "Ծառայությունն աշխատում է միայն քեզ համար։",
@@ -1517,9 +1517,9 @@
       },
       {
         "text": {
-          "hy": "Notebook-ի ծառայությունը երկար պարապուրդից հետո կանգնել է",
-          "ru": "Сервис notebook остановился после долгого простоя",
-          "en": "The notebook service stopped after a long idle time"
+          "hy": "Ծառայությունը կանգնել է երկար պարապուրդից հետո",
+          "ru": "Сервис остановился после долгого простоя",
+          "en": "The service stopped after a long idle time"
         },
         "correct": true,
         "why": {
@@ -1530,9 +1530,9 @@
       },
       {
         "text": {
-          "hy": "Փոփոխականները ջնջվում են կեսգիշերին",
-          "ru": "Переменные удаляются в полночь",
-          "en": "Variables are deleted at midnight"
+          "hy": "Snowflake-ը կեսգիշերին ջնջում է notebook-ի փոփոխականները",
+          "ru": "Snowflake удаляет переменные notebook в полночь",
+          "en": "Snowflake deletes notebook variables at midnight"
         },
         "why": {
           "hy": "Այդպիսի կանոն չկա։",
@@ -1542,9 +1542,9 @@
       },
       {
         "text": {
-          "hy": "Warehouse-ը փոքրացրել են",
-          "ru": "Warehouse уменьшили",
-          "en": "The warehouse was made smaller"
+          "hy": "Warehouse-ը փոխել են ավելի փոքր չափի",
+          "ru": "Warehouse переключили на меньший размер",
+          "en": "The warehouse was switched to a smaller size"
         },
         "why": {
           "hy": "Python-ի փոփոխականները compute pool-ում են։",
@@ -2052,9 +2052,9 @@
     "options": [
       {
         "text": {
-          "hy": "Գործիքը կարող է օգտագործել միայն ACCOUNTADMIN-ը",
-          "ru": "Инструмент может использовать только ACCOUNTADMIN",
-          "en": "The tool may use only ACCOUNTADMIN"
+          "hy": "Այն կարող է օգտագործել միայն ACCOUNTADMIN դերը",
+          "ru": "Он может использовать только роль ACCOUNTADMIN",
+          "en": "It may use only the ACCOUNTADMIN role"
         },
         "why": {
           "hy": "Լռելյայն այս դերը փակ է Snowflake OAuth-ի համար։",
@@ -2064,9 +2064,9 @@
       },
       {
         "text": {
-          "hy": "Գործիքն աշխատում է առանց դերի",
-          "ru": "Инструмент работает вообще без роли",
-          "en": "The tool works with no role at all"
+          "hy": "Այն կարող է աշխատել առանց որևէ դերի",
+          "ru": "Он может работать вообще без роли",
+          "en": "It can work without any role at all"
         },
         "why": {
           "hy": "Ցանկացած session դեր ունի։",
@@ -2076,9 +2076,9 @@
       },
       {
         "text": {
-          "hy": "Գործիքը ստանում է կարճատև token՝ սահմանափակված դերով",
-          "ru": "Инструмент получает недолгий токен, ограниченный ролью",
-          "en": "The tool gets a short-lived token limited to a role"
+          "hy": "Այն ստանում է կարճատև token՝ կապված դերի հետ",
+          "ru": "Он получает недолгий токен, привязанный к роли",
+          "en": "It gets a short-lived token tied to a role"
         },
         "correct": true,
         "why": {
@@ -2089,9 +2089,9 @@
       },
       {
         "text": {
-          "hy": "Գործիքն ավելի երկար գաղտնաբառ է ստանում",
-          "ru": "Инструмент получает более длинный пароль",
-          "en": "The tool gets a longer password"
+          "hy": "Այն ստանում է իր սեփական, ավելի երկար գաղտնաբառը",
+          "ru": "Он получает собственный, более длинный пароль",
+          "en": "It gets its own, longer password"
         },
         "why": {
           "hy": "Այս սխեմայում գաղտնաբառ չկա։",
@@ -2176,9 +2176,9 @@
     "options": [
       {
         "text": {
-          "hy": "Virtual Private Snowflake-ի անցնելը",
-          "ru": "Переход на Virtual Private Snowflake",
-          "en": "Moving to Virtual Private Snowflake"
+          "hy": "Account-ը Virtual Private Snowflake տեղափոխելը",
+          "ru": "Перевод аккаунта на Virtual Private Snowflake",
+          "en": "Moving the account to Virtual Private Snowflake"
         },
         "why": {
           "hy": "Business Critical-ում policy-ն բավական է։",
@@ -2190,7 +2190,7 @@
         "text": {
           "hy": "Network policy, որը թույլ է տալիս միայն մասնավոր endpoint-ը",
           "ru": "Network policy, которая разрешает только приватный endpoint",
-          "en": "A network policy that allows only the private endpoint"
+          "en": "A network policy allowing only the private endpoint"
         },
         "correct": true,
         "why": {
@@ -2201,9 +2201,9 @@
       },
       {
         "text": {
-          "hy": "Masking policy բոլոր աղյուսակների վրա",
-          "ru": "Masking policy на всех таблицах",
-          "en": "A masking policy on all tables"
+          "hy": "Masking policy account-ի բոլոր աղյուսակների վրա",
+          "ru": "Masking policy на всех таблицах аккаунта",
+          "en": "A masking policy on all tables in the account"
         },
         "why": {
           "hy": "Այն արժեքներ է թաքցնում, ոչ թե մուտքը։",
@@ -2280,9 +2280,9 @@
           "en": "Two masking policies on the column phone"
         },
         "why": {
-          "hy": "Սյունակն անմիջապես կարող է միայն մեկն ունենալ։",
-          "ru": "Напрямую на столбце может быть только одна.",
-          "en": "A column can have only one directly."
+          "hy": "Մեկ masking policy-ն ինքը կստուգի visibility-ն, եթե այն փոխանցես USING-ով։",
+          "ru": "Одна masking policy сама проверит visibility, если передать его через USING.",
+          "en": "One masking policy can check visibility itself if you pass it with USING."
         }
       }
     ]
@@ -2709,7 +2709,7 @@
     },
     "options": [
       {
-        "text": "NOTIFY",
+        "text": "ON 100 PERCENT DO NOTIFY",
         "why": {
           "hy": "Այն միայն հաղորդագրություն է ուղարկում։",
           "ru": "Оно только отправляет сообщение.",
@@ -2717,7 +2717,7 @@
         }
       },
       {
-        "text": "ABORT",
+        "text": "ON 100 PERCENT DO CANCEL_QUERIES",
         "why": {
           "hy": "Monitor-ն այդպիսի գործողություն չունի։",
           "ru": "У монитора нет такого действия.",
@@ -2725,7 +2725,7 @@
         }
       },
       {
-        "text": "SUSPEND_IMMEDIATE",
+        "text": "ON 100 PERCENT DO SUSPEND_IMMEDIATE",
         "correct": true,
         "why": {
           "hy": "Այն չեղարկում է նաև աշխատող հարցումները։",
@@ -2734,7 +2734,7 @@
         }
       },
       {
-        "text": "SUSPEND",
+        "text": "ON 100 PERCENT DO SUSPEND",
         "why": {
           "hy": "Այն թույլ է տալիս, որ դրանք ավարտվեն։",
           "ru": "Оно даёт им закончиться.",
@@ -3590,49 +3590,49 @@
   {
     "id": "c-064",
     "ref": "3.2.3#modes",
-    "difficulty": 2,
+    "difficulty": 3,
     "docs": "https://docs.snowflake.com/en/user-guide/dynamic-tables/refresh-modes",
     "text": {
-      "hy": "Dynamic table-ը ստեղծվել է REFRESH_MODE = AUTO-ով։ Ինչպե՞ս իմանալ, թե որ ռեժիմով է այն աշխատում։",
-      "ru": "Dynamic table создали с REFRESH_MODE = AUTO. Как узнать, в каком режиме она работает?",
-      "en": "A dynamic table was created with REFRESH_MODE = AUTO. How do you find out which mode it works in?"
+      "hy": "Dynamic table-ի հարցումն օգտագործում է PERCENTILE_CONT՝ ճշգրիտ մեդիանի համար։ Աղյուսակը ստեղծում են REFRESH_MODE = AUTO-ով։ Ո՞ր ռեժիմը կընտրի Snowflake-ը։",
+      "ru": "Запрос dynamic table использует PERCENTILE_CONT для точной медианы. Таблицу создают с REFRESH_MODE = AUTO. Какой режим выберет Snowflake?",
+      "en": "A dynamic table’s query uses PERCENTILE_CONT for an exact median. The table is created with REFRESH_MODE = AUTO. Which mode does Snowflake choose?"
     },
     "options": [
       {
-        "text": "SHOW STREAMS",
+        "text": "INCREMENTAL",
         "why": {
-          "hy": "Dynamic table-ը stream չէ։",
-          "ru": "Dynamic table — не stream.",
-          "en": "A dynamic table isn’t a stream."
+          "hy": "Այսօր AUTO-ն ընտրում է միայն ADAPTIVE կամ FULL։",
+          "ru": "Сегодня AUTO выбирает только ADAPTIVE или FULL.",
+          "en": "Today AUTO picks only ADAPTIVE or FULL."
         }
       },
       {
-        "text": "SHOW DYNAMIC TABLES",
+        "text": "ADAPTIVE",
+        "why": {
+          "hy": "ADAPTIVE-ն աշխատում է INCREMENTAL-ի պես, իսկ այս հարցումը դա չի աջակցում։",
+          "ru": "ADAPTIVE работает как INCREMENTAL, а этот запрос его не поддерживает.",
+          "en": "ADAPTIVE works like INCREMENTAL, which this query doesn’t support."
+        }
+      },
+      {
+        "text": "FULL",
         "correct": true,
         "why": {
-          "hy": "Snowflake-ը ռեժիմն ընտրել է մեկ անգամ՝ ստեղծելիս։",
-          "ru": "Snowflake выбрал режим один раз, при создании таблицы.",
-          "en": "Snowflake chose the mode once, when the table was created."
-        }
-      },
-      {
-        "text": "SYSTEM$PIPE_STATUS",
-        "why": {
-          "hy": "Սա pipe-երի մասին է։",
-          "ru": "Это про pipes.",
-          "en": "It’s about pipes."
+          "hy": "Ճշգրիտ մեդիանին պետք են բոլոր տողերը, ուստի հնարավոր է միայն FULL-ը։",
+          "ru": "Точной медиане нужны все строки, поэтому возможен только FULL.",
+          "en": "An exact median needs all the rows, so only FULL is possible."
         }
       },
       {
         "text": {
-          "hy": "Այն փոխվում է ամեն թարմացումից առաջ, հնարավոր չէ իմանալ",
-          "ru": "Режим меняется перед каждым обновлением, узнать нельзя",
-          "en": "It changes before every refresh, so it can’t be known"
+          "hy": "Ոչ մեկը. աղյուսակը չի ստեղծվի",
+          "ru": "Никакой: таблица не создастся",
+          "en": "None: the table is not created"
         },
         "why": {
-          "hy": "AUTO-ն ամեն անգամ նորից չի ընտրվում։",
-          "ru": "AUTO не выбирается каждый раз заново.",
-          "en": "AUTO isn’t chosen again each time."
+          "hy": "Դա լինում է, միայն եթե ինքդ ընտրես INCREMENTAL-ը։",
+          "ru": "Так бывает, только если вы сами выберете INCREMENTAL.",
+          "en": "That happens only if you choose INCREMENTAL yourself."
         }
       }
     ]
@@ -3770,9 +3770,9 @@
     "options": [
       {
         "text": {
-          "hy": "ALTER STAGE տասը stage-երից ամեն մեկի համար",
-          "ru": "ALTER STAGE для каждого из десяти stages",
-          "en": "ALTER STAGE on each of the ten stages"
+          "hy": "ALTER STAGE … SET URL տասը stage-երից ամեն մեկի համար",
+          "ru": "ALTER STAGE … SET URL для каждого из десяти stages",
+          "en": "ALTER STAGE … SET URL on each of the ten stages"
         },
         "why": {
           "hy": "Թույլատրված հասցեները integration-ում են։",
@@ -3793,7 +3793,11 @@
         }
       },
       {
-        "text": "CREATE OR REPLACE STORAGE INTEGRATION",
+        "text": {
+          "hy": "CREATE OR REPLACE STORAGE INTEGRATION՝ երկու bucket-ով",
+          "ru": "CREATE OR REPLACE STORAGE INTEGRATION с обоими buckets",
+          "en": "CREATE OR REPLACE STORAGE INTEGRATION with both buckets"
+        },
         "why": {
           "hy": "Այն կկտրի կապը բոլոր տասը stage-երի հետ։",
           "ru": "Она разорвёт связь со всеми десятью stages.",
@@ -4168,9 +4172,9 @@
     "options": [
       {
         "text": {
-          "hy": "Warehouse-ը չափազանց մեծ է",
-          "ru": "Warehouse слишком большой",
-          "en": "The warehouse is too large"
+          "hy": "Warehouse-ը չափազանց մեծ է ծանրաբեռնվածության համար",
+          "ru": "Warehouse слишком большой для нагрузки",
+          "en": "The warehouse is too large for the load"
         },
         "why": {
           "hy": "Այդ դեպքում հերթ չէր լինի։",
@@ -4180,9 +4184,9 @@
       },
       {
         "text": {
-          "hy": "Warehouse-ն ավելի շատ հարցում է ստանում, քան կարող է կատարել",
-          "ru": "Warehouse получает больше запросов, чем может выполнить",
-          "en": "The warehouse gets more queries than it can run"
+          "hy": "Այն ավելի շատ հարցում է ստանում, քան կարող է կատարել",
+          "ru": "Он получает больше запросов, чем может выполнить",
+          "en": "It gets more queries than it can run"
         },
         "correct": true,
         "why": {
@@ -4193,9 +4197,9 @@
       },
       {
         "text": {
-          "hy": "Transaction-ը կողպեք է պահում",
-          "ru": "Транзакция держит блокировку",
-          "en": "A transaction holds a lock"
+          "hy": "Transaction-ը կողպեք է պահում աղյուսակի վրա",
+          "ru": "Транзакция держит блокировку на таблице",
+          "en": "A transaction holds a lock on a table"
         },
         "why": {
           "hy": "Դա Blocked-ը կլիներ։",
@@ -4205,9 +4209,9 @@
       },
       {
         "text": {
-          "hy": "Warehouse-ը միանում է",
-          "ru": "Warehouse запускается",
-          "en": "The warehouse is starting"
+          "hy": "Warehouse-ը դեռ միանում է",
+          "ru": "Warehouse всё ещё запускается",
+          "en": "The warehouse is still starting up"
         },
         "why": {
           "hy": "Դա Queued (Provisioning)-ը կլիներ։",
@@ -4646,8 +4650,8 @@
       {
         "text": {
           "hy": "Պահում է ամեն տող և կողքին դնում գումարը",
-          "ru": "Сохраняет каждую строку и ставит итог рядом",
-          "en": "It keeps every row and puts the total next to it"
+          "ru": "Сохраняет каждую строку, а итог ставит рядом",
+          "en": "It keeps every row, with the total beside it"
         },
         "correct": true,
         "why": {
@@ -4658,9 +4662,9 @@
       },
       {
         "text": {
-          "hy": "Մոտավոր գումար է տալիս",
-          "ru": "Даёт приблизительную сумму",
-          "en": "It gives an approximate total"
+          "hy": "Ամեն տարածաշրջանի համար մոտավոր գումար է տալիս",
+          "ru": "Даёт приблизительную сумму по каждому региону",
+          "en": "It returns an approximate total for each region"
         },
         "why": {
           "hy": "Երկու գումարն էլ ճշգրիտ են։",
@@ -4670,9 +4674,9 @@
       },
       {
         "text": {
-          "hy": "Դրան warehouse պետք չէ",
-          "ru": "Ему не нужен warehouse",
-          "en": "It needs no warehouse"
+          "hy": "Դրան warehouse պետք չէ. բավական է metadata-ն",
+          "ru": "Ему не нужен warehouse: хватает метаданных",
+          "en": "It needs no warehouse, as it reads metadata"
         },
         "why": {
           "hy": "Երկուսն էլ տողեր են կարդում։",
@@ -4682,9 +4686,9 @@
       },
       {
         "text": {
-          "hy": "Ամեն տարածաշրջանից մեկ տող է թողնում",
-          "ru": "Оставляет одну строку на регион",
-          "en": "It leaves one row per region"
+          "hy": "Ամեն տարածաշրջանից միայն մեկ տող է թողնում",
+          "ru": "Оставляет только одну строку на каждый регион",
+          "en": "It leaves only one row for each region"
         },
         "why": {
           "hy": "Այդպես է անում GROUP BY-ը։",
@@ -5394,62 +5398,61 @@
   {
     "id": "c-095",
     "ref": "5.2.1#consume",
-    "difficulty": 3,
+    "difficulty": 2,
     "docs": "https://docs.snowflake.com/en/user-guide/data-share-consumers",
     "text": {
-      "hy": "Ո՞ր երկու գործողությունը չեն ստացվի share-ից ստեղծված տվյալների բազայում։",
-      "ru": "Какие два действия не удадутся в базе данных, созданной из share?",
-      "en": "Which two actions fail in a database created from a share?"
+      "hy": "Consumer-ն արդեն share-ից ստեղծել է partner_data բազան։ Մեկ այլ թիմ ուզում է նույն share-ից երկրորդ բազա։ Ի՞նչ կլինի։",
+      "ru": "Потребитель уже создал базу partner_data из share. Другая команда хочет вторую базу из того же share. Что произойдёт?",
+      "en": "The consumer already created the database partner_data from a share. Another team wants a second database from the same share. What happens?"
     },
     "options": [
       {
         "text": {
-          "hy": "CREATE TABLE դրա մեջ",
-          "ru": "CREATE TABLE в ней",
-          "en": "CREATE TABLE in it"
+          "hy": "Այն ստեղծվում է և նույն տվյալներին է հղվում",
+          "ru": "Она создаётся и указывает на те же данные",
+          "en": "It is created and points to the same data"
         },
-        "correct": true,
         "why": {
-          "hy": "Բազան միայն կարդալու համար է։",
-          "ru": "База только для чтения.",
-          "en": "The database is read-only."
+          "hy": "Ամեն share-ից կարելի է ստեղծել միայն մեկ բազա։",
+          "ru": "Из каждого share можно создать только одну базу.",
+          "en": "Only one database can be created from each share."
         }
       },
       {
         "text": {
-          "hy": "Դրա տողերը քո աղյուսակ պատճենելը",
-          "ru": "Копирование её строк в свою таблицу",
-          "en": "Copying its rows into your own table"
+          "hy": "Կստացվի, միայն եթե թիմն այլ դեր օգտագործի",
+          "ru": "Получится, только если команда возьмёт другую роль",
+          "en": "It works only if the team uses another role"
         },
         "why": {
-          "hy": "Կարդալ կարելի է, իսկ գրում ես քո բազայում։",
-          "ru": "Читать можно, а запись идёт в вашу базу.",
-          "en": "Reading is allowed, and you write to your own database."
+          "hy": "Սահմանափակումը share-ի համար է, ոչ թե դերի։",
+          "ru": "Ограничение действует на share, а не на роль.",
+          "en": "The limit is per share, not per role."
         }
       },
       {
         "text": {
-          "hy": "Դրա կլոնավորումը",
-          "ru": "Её клонирование",
-          "en": "Cloning it"
+          "hy": "Չի ստացվի. մեկ share-ից միայն մեկ բազա կա",
+          "ru": "Не получится: из share создаётся одна база",
+          "en": "It fails: one share gives only one database"
         },
         "correct": true,
         "why": {
-          "hy": "Share-ից եկած բազաները չեն կլոնավորվում։",
+          "hy": "Փոխարենը partner_data-ն բացիր թիմի դերի համար IMPORTED PRIVILEGES-ով։",
+          "ru": "Вместо этого откройте partner_data роли команды через IMPORTED PRIVILEGES.",
+          "en": "Open partner_data to the team’s role with IMPORTED PRIVILEGES instead."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ստեղծվում է որպես partner_data-ի clone",
+          "ru": "Она создаётся как клон partner_data",
+          "en": "It is created as a clone of partner_data"
+        },
+        "why": {
+          "hy": "Share-ից ստեղծված բազաները clone անել չի կարելի։",
           "ru": "Базы из share клонировать нельзя.",
-          "en": "Shared databases can’t be cloned."
-        }
-      },
-      {
-        "text": {
-          "hy": "SELECT՝ քո աղյուսակի հետ JOIN-ով",
-          "ru": "SELECT с JOIN со своей таблицей",
-          "en": "SELECT with a JOIN to your own table"
-        },
-        "why": {
-          "hy": "Join-ը ընդհանուր տվյալների սովորական օգտագործումն է։",
-          "ru": "Соединение — обычный способ использования.",
-          "en": "Joining is the usual way to use shared data."
+          "en": "Databases from a share can’t be cloned."
         }
       }
     ]

@@ -46,7 +46,7 @@ ALTER ALERT shop.sales.big_orders RESUME;
 | The condition | Any query | One table or view, without `JOIN` or CTE |
 | Also needed | — | `CHANGE_TRACKING = TRUE` on the table |
 
-If you leave out `WAREHOUSE`, the alert is **serverless**: Snowflake chooses the compute. For a short and rare check this is usually cheaper, because a warehouse bills at least a minute each time it starts.
+If you leave out `WAREHOUSE`, the alert is **serverless**: Snowflake chooses the compute. For a short and rare check this is usually cheaper, because a warehouse bills at least a minute each time it starts. The owner of a serverless alert also needs the privilege `EXECUTE MANAGED ALERT` on the account.
 
 Build an alert and look at the privileges its owner needs:
 

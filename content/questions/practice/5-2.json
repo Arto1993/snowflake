@@ -1367,9 +1367,9 @@
           "en": "Its own account in another region"
         },
         "why": {
-          "hy": "Direct share-ով ստացածը ուրիշ region փոխանցել չի կարելի։ Դրա համար listing է պետք։",
-          "ru": "Данные из direct share нельзя передать в другой регион. Для этого нужен listing.",
-          "en": "A direct share can’t be passed on to another region. That takes a listing."
+          "hy": "Direct share-ով ստացած տվյալները չեն կարող դուրս գալ իրենց region-ից, նույնիսկ կազմակերպության ներսում։",
+          "ru": "Данные, полученные по direct share, не могут покинуть свой регион, даже внутри организации.",
+          "en": "Data received by a direct share can’t leave its region, even within the organization."
         }
       },
       {
@@ -1649,7 +1649,7 @@
   },
   {
     "id": "5.2-28",
-    "ref": "5.2.2#choose",
+    "ref": "5.3.1#listing",
     "difficulty": 2,
     "docs": "https://docs.snowflake.com/en/guides-overview-sharing",
     "text": {

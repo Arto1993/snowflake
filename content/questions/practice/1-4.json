@@ -11,6 +11,14 @@
   },
   "options": [
    {
+    "text": "3600",
+    "why": {
+     "hy": "Ժամային դրույքը միայն գնի չափման միավոր է։ Լրիվ ժամ չի հաշվարկվում։",
+     "ru": "Ставка указана за час, но целый час не начисляется.",
+     "en": "Rates are quoted per hour, but a full hour is not charged."
+    }
+   },
+   {
     "text": "20",
     "why": {
      "hy": "Վայրկյաններով հաշվարկը սկսվում է միայն առաջին րոպեից հետո։",
@@ -34,14 +42,6 @@
      "ru": "600 — это значение AUTO_SUSPEND по умолчанию, а не минимум оплаты.",
      "en": "600 is the default AUTO_SUSPEND value, not the billing minimum."
     }
-   },
-   {
-    "text": "3600",
-    "why": {
-     "hy": "Ժամային դրույքը միայն գնի չափման միավոր է։ Լրիվ ժամ չի հաշվարկվում։",
-     "ru": "Ставка указана за час, но целый час не начисляется.",
-     "en": "Rates are quoted per hour, but a full hour is not charged."
-    }
    }
   ]
  },
@@ -57,19 +57,11 @@
   },
   "options": [
    {
-    "text": "91",
+    "text": "180",
     "why": {
-     "hy": "Սա իրական աշխատած ժամանակն է։ Երկրորդ մեկնարկն ունի իր 60 վայրկյան նվազագույնը։",
-     "ru": "Это фактическое время работы. У второго запуска свой минимум в 60 секунд.",
-     "en": "This is the actual running time. The second start has its own 60-second minimum."
-    }
-   },
-   {
-    "text": "120",
-    "why": {
-     "hy": "Առաջին աշխատանքը նվազագույնից երկար է, ուստի դրա 61 վայրկյանն ամբողջությամբ հաշվարկվում է։",
-     "ru": "Первый период длиннее минимума, поэтому начисляются все его 61 секунда.",
-     "en": "The first run is longer than the minimum, so all of its 61 seconds are billed."
+     "hy": "Րոպեներով կլորացում չկա։ Առաջին րոպեից հետո հաշվարկը վայրկյաններով է։",
+     "ru": "Округления до минут нет. После первой минуты оплата посекундная.",
+     "en": "Time is not rounded up to minutes. After the first minute billing is per second."
     }
    },
    {
@@ -82,11 +74,19 @@
     }
    },
    {
-    "text": "180",
+    "text": "120",
     "why": {
-     "hy": "Րոպեներով կլորացում չկա։ Առաջին րոպեից հետո հաշվարկը վայրկյաններով է։",
-     "ru": "Округления до минут нет. После первой минуты оплата посекундная.",
-     "en": "Time is not rounded up to minutes. After the first minute billing is per second."
+     "hy": "Առաջին աշխատանքը նվազագույնից երկար է, ուստի դրա 61 վայրկյանն ամբողջությամբ հաշվարկվում է։",
+     "ru": "Первый период длиннее минимума, поэтому начисляются все его 61 секунда.",
+     "en": "The first run is longer than the minimum, so all of its 61 seconds are billed."
+    }
+   },
+   {
+    "text": "91",
+    "why": {
+     "hy": "Սա իրական աշխատած ժամանակն է։ Երկրորդ մեկնարկն ունի իր 60 վայրկյան նվազագույնը։",
+     "ru": "Это фактическое время работы. У второго запуска свой минимум в 60 секунд.",
+     "en": "This is the actual running time. The second start has its own 60-second minimum."
     }
    }
   ]
@@ -103,23 +103,6 @@
   },
   "options": [
    {
-    "text": "4",
-    "why": {
-     "hy": "4-ը Medium-ի դրույքն է։",
-     "ru": "4 — это ставка Medium.",
-     "en": "4 is the rate for Medium."
-    }
-   },
-   {
-    "text": "8",
-    "correct": true,
-    "why": {
-     "hy": "X-Small-ից սկսած ամեն չափ կրկնապատկում է դրույքը՝ 1, 2, 4, 8։",
-     "ru": "Начиная с X-Small каждый размер удваивает ставку: 1, 2, 4, 8.",
-     "en": "Starting from X-Small, each size doubles the rate: 1, 2, 4, 8."
-    }
-   },
-   {
     "text": "12",
     "why": {
      "hy": "Դրույքը կրկնապատկվում է, ոչ թե ավելանում է 4-ով։",
@@ -133,6 +116,23 @@
      "hy": "16-ը X-Large-ի դրույքն է։",
      "ru": "16 — это ставка X-Large.",
      "en": "16 is the rate for X-Large."
+    }
+   },
+   {
+    "text": "8",
+    "correct": true,
+    "why": {
+     "hy": "X-Small-ից սկսած ամեն չափ կրկնապատկում է դրույքը՝ 1, 2, 4, 8։",
+     "ru": "Начиная с X-Small каждый размер удваивает ставку: 1, 2, 4, 8.",
+     "en": "Starting from X-Small, each size doubles the rate: 1, 2, 4, 8."
+    }
+   },
+   {
+    "text": "4",
+    "why": {
+     "hy": "4-ը Medium-ի դրույքն է։",
+     "ru": "4 — это ставка Medium.",
+     "en": "4 is the rate for Medium."
     }
    }
   ]
@@ -150,18 +150,6 @@
   "options": [
    {
     "text": {
-     "hy": "Medium-ը երկու անգամ ավելի թանկ է",
-     "ru": "Medium вдвое дороже",
-     "en": "Medium costs twice as much"
-    },
-    "why": {
-     "hy": "Ժամային դրույքը կրկնակի է, բայց ժամանակը երկու անգամ քիչ է։",
-     "ru": "Часовая ставка вдвое выше, но и время вдвое меньше.",
-     "en": "The hourly rate is double, but the time is half."
-    }
-   },
-   {
-    "text": {
      "hy": "Ծախսերը հավասար են",
      "ru": "Стоимость одинакова",
      "en": "They cost the same"
@@ -171,6 +159,18 @@
      "hy": "2 × 40/60 և 4 × 20/60 արտահայտությունները երկուսն էլ մոտ 1,33 credit են։",
      "ru": "2 × 40/60 и 4 × 20/60 дают одинаково около 1,33 credits.",
      "en": "2 × 40/60 and 4 × 20/60 both come to about 1.33 credits."
+    }
+   },
+   {
+    "text": {
+     "hy": "Համեմատել հնարավոր չէ, քանի դեռ տվյալների ծավալը հայտնի չէ",
+     "ru": "Сравнить нельзя, пока неизвестен объём данных",
+     "en": "They cannot be compared without knowing the data volume"
+    },
+    "why": {
+     "hy": "Warehouse-ի ծախսը կախված է չափից և ժամանակից, իսկ երկուսն էլ հայտնի են։",
+     "ru": "Расход warehouse зависит от размера и времени, а они известны.",
+     "en": "Warehouse cost depends on size and running time, and both are known."
     }
    },
    {
@@ -187,14 +187,14 @@
    },
    {
     "text": {
-     "hy": "Համեմատել հնարավոր չէ, քանի դեռ տվյալների ծավալը հայտնի չէ",
-     "ru": "Сравнить нельзя, пока неизвестен объём данных",
-     "en": "They cannot be compared without knowing the data volume"
+     "hy": "Medium-ը երկու անգամ ավելի թանկ է",
+     "ru": "Medium вдвое дороже",
+     "en": "Medium costs twice as much"
     },
     "why": {
-     "hy": "Warehouse-ի ծախսը կախված է չափից և ժամանակից, իսկ երկուսն էլ հայտնի են։",
-     "ru": "Расход warehouse зависит от размера и времени, а они известны.",
-     "en": "Warehouse cost depends on size and running time, and both are known."
+     "hy": "Ժամային դրույքը կրկնակի է, բայց ժամանակը երկու անգամ քիչ է։",
+     "ru": "Часовая ставка вдвое выше, но и время вдвое меньше.",
+     "en": "The hourly rate is double, but the time is half."
     }
    }
   ]
@@ -212,18 +212,6 @@
   "options": [
    {
     "text": {
-     "hy": "Կանգնեցնում է warehouse-ը ամեն հարցումից անմիջապես հետո",
-     "ru": "Останавливает warehouse сразу после каждого запроса",
-     "en": "Suspends the warehouse right after every query"
-    },
-    "why": {
-     "hy": "0-ն անջատում է ավտոմատ կանգնեցումը, ոչ թե արագացնում։",
-     "ru": "0 отключает автоматическую остановку, а не ускоряет её.",
-     "en": "0 turns automatic suspension off, it does not make it instant."
-    }
-   },
-   {
-    "text": {
      "hy": "Warehouse-ն ինքնուրույն երբեք չի կանգնում",
      "ru": "Warehouse никогда не останавливается сам",
      "en": "The warehouse never suspends by itself"
@@ -233,6 +221,18 @@
      "hy": "0-ն և NULL-ն անջատում են auto-suspend-ը։",
      "ru": "0 и NULL отключают auto-suspend.",
      "en": "Both 0 and NULL turn auto-suspend off."
+    }
+   },
+   {
+    "text": {
+     "hy": "Առաջացնում է սխալ, որովհետև նվազագույնը 60 է",
+     "ru": "Вызывает ошибку, потому что минимум равен 60",
+     "en": "Raises an error, because the minimum is 60"
+    },
+    "why": {
+     "hy": "60 վայրկյանը վճարի նվազագույնն է։ AUTO_SUSPEND-ն ընդունում է 0 և ավելի մեծ ամբողջ թվեր։",
+     "ru": "60 секунд — это минимум оплаты. AUTO_SUSPEND принимает целые числа от 0.",
+     "en": "60 seconds is the billing minimum. AUTO_SUSPEND accepts any integer from 0 up."
     }
    },
    {
@@ -249,14 +249,14 @@
    },
    {
     "text": {
-     "hy": "Առաջացնում է սխալ, որովհետև նվազագույնը 60 է",
-     "ru": "Вызывает ошибку, потому что минимум равен 60",
-     "en": "Raises an error, because the minimum is 60"
+     "hy": "Կանգնեցնում է warehouse-ը ամեն հարցումից անմիջապես հետո",
+     "ru": "Останавливает warehouse сразу после каждого запроса",
+     "en": "Suspends the warehouse right after every query"
     },
     "why": {
-     "hy": "60 վայրկյանը վճարի նվազագույնն է։ AUTO_SUSPEND-ն ընդունում է 0 և ավելի մեծ ամբողջ թվեր։",
-     "ru": "60 секунд — это минимум оплаты. AUTO_SUSPEND принимает целые числа от 0.",
-     "en": "60 seconds is the billing minimum. AUTO_SUSPEND accepts any integer from 0 up."
+     "hy": "0-ն անջատում է ավտոմատ կանգնեցումը, ոչ թե արագացնում։",
+     "ru": "0 отключает автоматическую остановку, а не ускоряет её.",
+     "en": "0 turns automatic suspension off, it does not make it instant."
     }
    }
   ]
@@ -272,6 +272,30 @@
    "en": "A warehouse is created with CREATE WAREHOUSE my_wh and no other properties. Which two statements are true?"
   },
   "options": [
+   {
+    "text": {
+     "hy": "Այն ստեղծվում է կանգնած վիճակում",
+     "ru": "Он создаётся остановленным",
+     "en": "It is created in the suspended state"
+    },
+    "why": {
+     "hy": "INITIALLY_SUSPENDED-ը լռելյայն FALSE է, ուստի warehouse-ն անմիջապես միանում է։",
+     "ru": "INITIALLY_SUSPENDED по умолчанию FALSE, поэтому warehouse сразу запускается.",
+     "en": "INITIALLY_SUSPENDED defaults to FALSE, so it starts running at once."
+    }
+   },
+   {
+    "text": {
+     "hy": "Դրա չափը Medium է",
+     "ru": "Его размер — Medium",
+     "en": "Its size is Medium"
+    },
+    "why": {
+     "hy": "Ստանդարտ warehouse-ի լռելյայն չափը X-Small է։",
+     "ru": "Размер стандартного warehouse по умолчанию — X-Small.",
+     "en": "A standard warehouse is X-Small by default."
+    }
+   },
    {
     "text": {
      "hy": "Այն կկանգնի 10 րոպե անգործությունից հետո",
@@ -300,18 +324,6 @@
    },
    {
     "text": {
-     "hy": "Այն ստեղծվում է կանգնած վիճակում",
-     "ru": "Он создаётся остановленным",
-     "en": "It is created in the suspended state"
-    },
-    "why": {
-     "hy": "INITIALLY_SUSPENDED-ը լռելյայն FALSE է, ուստի warehouse-ն անմիջապես միանում է։",
-     "ru": "INITIALLY_SUSPENDED по умолчанию FALSE, поэтому warehouse сразу запускается.",
-     "en": "INITIALLY_SUSPENDED defaults to FALSE, so it starts running at once."
-    }
-   },
-   {
-    "text": {
      "hy": "Կանգնած ժամանակ պահպանում է իր cache-ը",
      "ru": "Он сохраняет свой кэш, пока остановлен",
      "en": "It keeps its cache while suspended"
@@ -320,18 +332,6 @@
      "hy": "Կանգնելիս warehouse-ի cache-ը ջնջվում է։",
      "ru": "При остановке кэш warehouse сбрасывается.",
      "en": "The warehouse cache is dropped on suspend."
-    }
-   },
-   {
-    "text": {
-     "hy": "Դրա չափը Medium է",
-     "ru": "Его размер — Medium",
-     "en": "Its size is Medium"
-    },
-    "why": {
-     "hy": "Ստանդարտ warehouse-ի լռելյայն չափը X-Small է։",
-     "ru": "Размер стандартного warehouse по умолчанию — X-Small.",
-     "en": "A standard warehouse is X-Small by default."
     }
    }
   ]
@@ -347,6 +347,18 @@
    "en": "Queries arrive every 2 to 3 minutes all day. An administrator sets AUTO_SUSPEND = 60. What is the most likely effect?"
   },
   "options": [
+   {
+    "text": {
+     "hy": "Դադարից հետո եկած հարցումները մերժվում են",
+     "ru": "Запросы, пришедшие после паузы, отклоняются",
+     "en": "Queries that arrive after a gap are rejected"
+    },
+    "why": {
+     "hy": "Լռելյայն auto-resume-ը միացված է, և warehouse-ը վերսկսվում է։",
+     "ru": "Auto-resume включён по умолчанию, и warehouse возобновит работу.",
+     "en": "Auto-resume is on by default, so the warehouse starts again."
+    }
+   },
    {
     "text": {
      "hy": "Warehouse-ն անընդհատ կանգնում և վերսկսվում է՝ ամեն անգամ կորցնելով cache-ը",
@@ -370,18 +382,6 @@
      "hy": "2–3 րոպե դադարն ավելի երկար է, քան 60 վայրկյան սահմանը։",
      "ru": "Пауза в 2–3 минуты длиннее порога в 60 секунд.",
      "en": "A 2 to 3 minute gap is longer than the 60-second limit."
-    }
-   },
-   {
-    "text": {
-     "hy": "Դադարից հետո եկած հարցումները մերժվում են",
-     "ru": "Запросы, пришедшие после паузы, отклоняются",
-     "en": "Queries that arrive after a gap are rejected"
-    },
-    "why": {
-     "hy": "Լռելյայն auto-resume-ը միացված է, և warehouse-ը վերսկսվում է։",
-     "ru": "Auto-resume включён по умолчанию, и warehouse возобновит работу.",
-     "en": "Auto-resume is on by default, so the warehouse starts again."
     }
    },
    {
@@ -411,6 +411,18 @@
   "options": [
    {
     "text": {
+     "hy": "Այն դադար է առնում, մինչև չափի փոփոխությունն ավարտվի",
+     "ru": "Он приостанавливается до конца изменения размера",
+     "en": "It is paused until the resize completes"
+    },
+    "why": {
+     "hy": "Հարցումը շարունակվում է առանց ընդհատման։",
+     "ru": "Запрос продолжает выполняться без перерыва.",
+     "en": "The query keeps running without interruption."
+    }
+   },
+   {
+    "text": {
      "hy": "Այն չեղարկվում է և նորից սկսվում X-Large-ի վրա",
      "ru": "Он отменяется и начинается заново на X-Large",
      "en": "It is cancelled and restarted on X-Large"
@@ -419,18 +431,6 @@
      "hy": "Չափը փոխելը չի դիպչում կատարվող հարցումներին։",
      "ru": "Изменение размера не затрагивает выполняющиеся запросы.",
      "en": "Resizing does not touch statements that are already running."
-    }
-   },
-   {
-    "text": {
-     "hy": "Այն արագանում է, երբ նոր ռեսուրսները պատրաստ են",
-     "ru": "Он ускоряется, когда новые ресурсы готовы",
-     "en": "It speeds up once the new resources are ready"
-    },
-    "why": {
-     "hy": "Նոր ռեսուրսներից օգտվում են միայն հերթում սպասող և նոր հարցումները։",
-     "ru": "Новые ресурсы получают только запросы из очереди и новые.",
-     "en": "Only queued and new queries use the added resources."
     }
    },
    {
@@ -448,14 +448,14 @@
    },
    {
     "text": {
-     "hy": "Այն դադար է առնում, մինչև չափի փոփոխությունն ավարտվի",
-     "ru": "Он приостанавливается до конца изменения размера",
-     "en": "It is paused until the resize completes"
+     "hy": "Այն արագանում է, երբ նոր ռեսուրսները պատրաստ են",
+     "ru": "Он ускоряется, когда новые ресурсы готовы",
+     "en": "It speeds up once the new resources are ready"
     },
     "why": {
-     "hy": "Հարցումը շարունակվում է առանց ընդհատման։",
-     "ru": "Запрос продолжает выполняться без перерыва.",
-     "en": "The query keeps running without interruption."
+     "hy": "Նոր ռեսուրսներից օգտվում են միայն հերթում սպասող և նոր հարցումները։",
+     "ru": "Новые ресурсы получают только запросы из очереди и новые.",
+     "en": "Only queued and new queries use the added resources."
     }
    }
   ]
@@ -486,6 +486,30 @@
    },
    {
     "text": {
+     "hy": "Փոքրացնելիս warehouse-ի cache-ն ամբողջությամբ պահպանվում է",
+     "ru": "При уменьшении кэш warehouse сохраняется полностью",
+     "en": "Making a warehouse smaller keeps its whole cache"
+    },
+    "why": {
+     "hy": "Հեռացված ռեսուրսների հետ ջնջվում է նաև cache-ի դրանց մասը։",
+     "ru": "Вместе с удалёнными ресурсами сбрасывается и их часть кэша.",
+     "en": "The cache held by the removed resources is dropped with them."
+    }
+   },
+   {
+    "text": {
+     "hy": "Դա միաժամանակյա հարցումների հերթի դեմ նախատեսված հիմնական միջոցն է",
+     "ru": "Это основной способ борьбы с очередью параллельных запросов",
+     "en": "It is the main tool for queues of concurrent queries"
+    },
+    "why": {
+     "hy": "Չափը բարելավում է առանձին հարցումները։ Հերթի համար multi-cluster-ն է։",
+     "ru": "Размер улучшает отдельные запросы. Для очередей есть multi-cluster.",
+     "en": "Size improves individual queries. Queues are what multi-cluster is for."
+    }
+   },
+   {
+    "text": {
      "hy": "Կանգնած warehouse-ի չափը փոխելը credit չի ծախսում, մինչև այն վերսկսվի",
      "ru": "Изменение размера остановленного warehouse не расходует credits до возобновления",
      "en": "Resizing a suspended warehouse uses no credits until it resumes"
@@ -507,30 +531,6 @@
      "hy": "Կանգնեցնել պետք չէ։",
      "ru": "Останавливать его не нужно.",
      "en": "There is no need to suspend it."
-    }
-   },
-   {
-    "text": {
-     "hy": "Փոքրացնելիս warehouse-ի cache-ն ամբողջությամբ պահպանվում է",
-     "ru": "При уменьшении кэш warehouse сохраняется полностью",
-     "en": "Making a warehouse smaller keeps its whole cache"
-    },
-    "why": {
-     "hy": "Հեռացված ռեսուրսների հետ ջնջվում է նաև cache-ի դրանց մասը։",
-     "ru": "Вместе с удалёнными ресурсами сбрасывается и их часть кэша.",
-     "en": "The cache held by the removed resources is dropped with them."
-    }
-   },
-   {
-    "text": {
-     "hy": "Դա միաժամանակյա հարցումների հերթի դեմ նախատեսված հիմնական միջոցն է",
-     "ru": "Это основной способ борьбы с очередью параллельных запросов",
-     "en": "It is the main tool for queues of concurrent queries"
-    },
-    "why": {
-     "hy": "Չափը բարելավում է առանձին հարցումները։ Հերթի համար multi-cluster-ն է։",
-     "ru": "Размер улучшает отдельные запросы. Для очередей есть multi-cluster.",
-     "en": "Size improves individual queries. Queues are what multi-cluster is for."
     }
    }
   ]
@@ -560,6 +560,18 @@
    },
    {
     "text": {
+     "hy": "Մեծացնել AUTO_SUSPEND-ը",
+     "ru": "Увеличить AUTO_SUSPEND",
+     "en": "Increase AUTO_SUSPEND"
+    },
+    "why": {
+     "hy": "Դա պահում է cache-ը, բայց միաժամանակյա հարցումների համար տեղ չի ավելացնում։",
+     "ru": "Это сохранит кэш, но не добавит места для параллельных запросов.",
+     "en": "This keeps the cache, but adds no room for concurrent queries."
+    }
+   },
+   {
+    "text": {
      "hy": "Միացնել multi-cluster-ը Auto-scale ռեժիմով",
      "ru": "Включить multi-cluster в режиме Auto-scale",
      "en": "Use a multi-cluster warehouse in Auto-scale mode"
@@ -569,18 +581,6 @@
      "hy": "Լրացուցիչ կլաստերները դատարկում են հերթը և անջատվում, երբ բեռն իջնում է։",
      "ru": "Дополнительные кластеры разбирают очередь и отключаются, когда нагрузка падает.",
      "en": "Extra clusters empty the queue and stop when the load drops."
-    }
-   },
-   {
-    "text": {
-     "hy": "Մեծացնել AUTO_SUSPEND-ը",
-     "ru": "Увеличить AUTO_SUSPEND",
-     "en": "Increase AUTO_SUSPEND"
-    },
-    "why": {
-     "hy": "Դա պահում է cache-ը, բայց միաժամանակյա հարցումների համար տեղ չի ավելացնում։",
-     "ru": "Это сохранит кэш, но не добавит места для параллельных запросов.",
-     "en": "This keeps the cache, but adds no room for concurrent queries."
     }
    },
    {
@@ -610,6 +610,19 @@
   "options": [
    {
     "text": {
+     "hy": "Մեծացնել warehouse-ի չափը",
+     "ru": "Увеличить размер warehouse",
+     "en": "Increase the warehouse size"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Մեծ ու բարդ հարցումները սովորաբար արագանում են չափի հետ։",
+     "ru": "Большие сложные запросы обычно ускоряются с размером.",
+     "en": "Large, complex queries generally scale with warehouse size."
+    }
+   },
+   {
+    "text": {
      "hy": "Մեծացնել MAX_CLUSTER_COUNT-ը",
      "ru": "Увеличить MAX_CLUSTER_COUNT",
      "en": "Raise MAX_CLUSTER_COUNT"
@@ -630,19 +643,6 @@
      "hy": "Այն credit է խնայում և կարող է միայն ավելացնել սպասելը։",
      "ru": "Она экономит credits и может только увеличить ожидание.",
      "en": "It saves credits and can only add waiting."
-    }
-   },
-   {
-    "text": {
-     "hy": "Մեծացնել warehouse-ի չափը",
-     "ru": "Увеличить размер warehouse",
-     "en": "Increase the warehouse size"
-    },
-    "correct": true,
-    "why": {
-     "hy": "Մեծ ու բարդ հարցումները սովորաբար արագանում են չափի հետ։",
-     "ru": "Большие сложные запросы обычно ускоряются с размером.",
-     "en": "Large, complex queries generally scale with warehouse size."
     }
    },
    {
@@ -685,18 +685,6 @@
    },
    {
     "text": {
-     "hy": "Միանում է մեկ կլաստեր, մյուսները՝ ըստ բեռի",
-     "ru": "Запускается один кластер, остальные — по нагрузке",
-     "en": "One cluster starts, and the others follow the load"
-    },
-    "why": {
-     "hy": "Այդպես է Auto-scale-ում, երբ MIN-ը MAX-ից փոքր է։",
-     "ru": "Так работает Auto-scale, когда MIN меньше MAX.",
-     "en": "That is Auto-scale, where MIN is lower than MAX."
-    }
-   },
-   {
-    "text": {
      "hy": "Հրամանը մերժվում է, որովհետև MIN-ը պետք է MAX-ից փոքր լինի",
      "ru": "Команда отклоняется, потому что MIN должен быть меньше MAX",
      "en": "The setting is rejected, because MIN must be lower than MAX"
@@ -717,6 +705,18 @@
      "hy": "Կլաստերների քանակը չի փոխում դրանց չափը։",
      "ru": "Число кластеров не меняет их размер.",
      "en": "The number of clusters does not change their size."
+    }
+   },
+   {
+    "text": {
+     "hy": "Միանում է մեկ կլաստեր, մյուսները՝ ըստ բեռի",
+     "ru": "Запускается один кластер, остальные — по нагрузке",
+     "en": "One cluster starts, and the others follow the load"
+    },
+    "why": {
+     "hy": "Այդպես է Auto-scale-ում, երբ MIN-ը MAX-ից փոքր է։",
+     "ru": "Так работает Auto-scale, когда MIN меньше MAX.",
+     "en": "That is Auto-scale, where MIN is lower than MAX."
     }
    }
   ]
@@ -741,15 +741,6 @@
     }
    },
    {
-    "text": "ECONOMY",
-    "correct": true,
-    "why": {
-     "hy": "Economy-ն լրիվ բեռնում է աշխատող կլաստերները, մինչև նորը միացնելը։",
-     "ru": "Economy полностью загружает работающие кластеры, прежде чем запустить новый.",
-     "en": "Economy keeps running clusters fully loaded before it starts another."
-    }
-   },
-   {
     "text": "MAXIMIZED",
     "why": {
      "hy": "Maximized-ը ռեժիմ է, ոչ թե քաղաքականություն, և աշխատեցնում է բոլոր կլաստերները։",
@@ -763,6 +754,15 @@
      "hy": "Այսպիսի արժեք չկա։ Ընդունվում են STANDARD և ECONOMY։",
      "ru": "Такого значения нет. Допустимы STANDARD и ECONOMY.",
      "en": "There is no such value. Only STANDARD and ECONOMY are accepted."
+    }
+   },
+   {
+    "text": "ECONOMY",
+    "correct": true,
+    "why": {
+     "hy": "Economy-ն լրիվ բեռնում է աշխատող կլաստերները, մինչև նորը միացնելը։",
+     "ru": "Economy полностью загружает работающие кластеры, прежде чем запустить новый.",
+     "en": "Economy keeps running clusters fully loaded before it starts another."
     }
    }
   ]
@@ -841,14 +841,6 @@
   },
   "options": [
    {
-    "text": "8",
-    "why": {
-     "hy": "Սա միայն առաջին կլաստերի ծախսն է։",
-     "ru": "Это расход только первого кластера.",
-     "en": "This counts only the first cluster."
-    }
-   },
-   {
     "text": "14",
     "correct": true,
     "why": {
@@ -871,6 +863,14 @@
      "hy": "Այսքան կլիներ Maximized ռեժիմում, եթե երեքն էլ աշխատեին 2 ժամ։",
      "ru": "Столько было бы в режиме Maximized, если бы все три работали 2 часа.",
      "en": "That would be Maximized mode, with all three running for 2 hours."
+    }
+   },
+   {
+    "text": "8",
+    "why": {
+     "hy": "Սա միայն առաջին կլաստերի ծախսն է։",
+     "ru": "Это расход только первого кластера.",
+     "en": "This counts only the first cluster."
     }
    }
   ]
@@ -926,18 +926,6 @@
    },
    {
     "text": {
-     "hy": "SCALING_POLICY-ն գործում է նաև Maximized ռեժիմում",
-     "ru": "SCALING_POLICY действует и в режиме Maximized",
-     "en": "SCALING_POLICY also applies in Maximized mode"
-    },
-    "why": {
-     "hy": "Maximized-ում բոլոր կլաստերներն աշխատում են, և քաղաքականությունն անելիք չունի։",
-     "ru": "В Maximized работают все кластеры, и политике нечего делать.",
-     "en": "In Maximized mode every cluster runs, so the policy has nothing to do."
-    }
-   },
-   {
-    "text": {
      "hy": "Բոլոր չափերի համար առավելագույնը 10 կլաստեր է",
      "ru": "Для всех размеров максимум — 10 кластеров",
      "en": "The maximum is 10 clusters for every size"
@@ -946,6 +934,18 @@
      "hy": "Սահմանը կախված է չափից. X-Small-ի համար այն 300 է։ 10-ը հին սահմանն էր։",
      "ru": "Предел зависит от размера: для X-Small это 300. 10 — прежний предел.",
      "en": "The limit depends on the size: it is 300 for X-Small. 10 was the old limit."
+    }
+   },
+   {
+    "text": {
+     "hy": "SCALING_POLICY-ն գործում է նաև Maximized ռեժիմում",
+     "ru": "SCALING_POLICY действует и в режиме Maximized",
+     "en": "SCALING_POLICY also applies in Maximized mode"
+    },
+    "why": {
+     "hy": "Maximized-ում բոլոր կլաստերներն աշխատում են, և քաղաքականությունն անելիք չունի։",
+     "ru": "В Maximized работают все кластеры, и политике нечего делать.",
+     "en": "In Maximized mode every cluster runs, so the policy has nothing to do."
     }
    }
   ]
@@ -979,19 +979,19 @@
     }
    },
    {
-    "text": "ALTER WAREHOUSE etl_wh SET WAREHOUSE_SIZE = 'GEN2';",
-    "why": {
-     "hy": "Չափը և սերունդը տարբեր հատկություններ են։",
-     "ru": "Размер и поколение — разные свойства.",
-     "en": "Size and generation are separate properties."
-    }
-   },
-   {
     "text": "ALTER WAREHOUSE etl_wh SET SCALING_POLICY = 'GEN2';",
     "why": {
      "hy": "Scaling policy-ն կառավարում է կլաստերների միացումն ու անջատումը։",
      "ru": "Scaling policy управляет запуском и остановкой кластеров.",
      "en": "The scaling policy controls when clusters start and stop."
+    }
+   },
+   {
+    "text": "ALTER WAREHOUSE etl_wh SET WAREHOUSE_SIZE = 'GEN2';",
+    "why": {
+     "hy": "Չափը և սերունդը տարբեր հատկություններ են։",
+     "ru": "Размер и поколение — разные свойства.",
+     "en": "Size and generation are separate properties."
     }
    }
   ]
@@ -1009,15 +1009,38 @@
   "options": [
    {
     "text": {
-     "hy": "Ընթացիկ հարցումներն ավարտվում են Gen1-ի ռեսուրսներով",
-     "ru": "Текущие запросы завершаются на ресурсах Gen1",
-     "en": "Queries in progress finish on Gen1 resources"
+     "hy": "Ընթացիկ հարցումները չեղարկվում են",
+     "ru": "Текущие запросы отменяются",
+     "en": "Queries in progress are cancelled"
     },
-    "correct": true,
     "why": {
-     "hy": "Gen2-ի վրա կատարվում են միայն նոր հարցումները։",
-     "ru": "На Gen2 выполняются только новые запросы.",
-     "en": "Only new queries run on Gen2."
+     "hy": "Դրանք շարունակվում են մինչև վերջ։",
+     "ru": "Они выполняются до конца.",
+     "en": "They run to completion."
+    }
+   },
+   {
+    "text": {
+     "hy": "Նոր հարցումները սպասում են, մինչև հինները ավարտվեն",
+     "ru": "Новые запросы ждут, пока завершатся старые",
+     "en": "New queries wait until the old ones finish"
+    },
+    "why": {
+     "hy": "Նոր հարցումներն անմիջապես օգտագործում են Gen2-ի ռեսուրսները։",
+     "ru": "Новые запросы сразу используют ресурсы Gen2.",
+     "en": "New queries use the Gen2 resources straight away."
+    }
+   },
+   {
+    "text": {
+     "hy": "Հրամանը մերժվում է, մինչև warehouse-ը կանգնի",
+     "ru": "Команда отклоняется, пока warehouse не остановлен",
+     "en": "The command is rejected until the warehouse is suspended"
+    },
+    "why": {
+     "hy": "Փոխել կարելի է և՛ աշխատող, և՛ կանգնած warehouse-ը։",
+     "ru": "Менять можно и работающий, и остановленный warehouse.",
+     "en": "The change is allowed whether it is running or suspended."
     }
    },
    {
@@ -1035,38 +1058,15 @@
    },
    {
     "text": {
-     "hy": "Ընթացիկ հարցումները չեղարկվում են",
-     "ru": "Текущие запросы отменяются",
-     "en": "Queries in progress are cancelled"
+     "hy": "Ընթացիկ հարցումներն ավարտվում են Gen1-ի ռեսուրսներով",
+     "ru": "Текущие запросы завершаются на ресурсах Gen1",
+     "en": "Queries in progress finish on Gen1 resources"
     },
+    "correct": true,
     "why": {
-     "hy": "Դրանք շարունակվում են մինչև վերջ։",
-     "ru": "Они выполняются до конца.",
-     "en": "They run to completion."
-    }
-   },
-   {
-    "text": {
-     "hy": "Հրամանը մերժվում է, մինչև warehouse-ը կանգնի",
-     "ru": "Команда отклоняется, пока warehouse не остановлен",
-     "en": "The command is rejected until the warehouse is suspended"
-    },
-    "why": {
-     "hy": "Փոխել կարելի է և՛ աշխատող, և՛ կանգնած warehouse-ը։",
-     "ru": "Менять можно и работающий, и остановленный warehouse.",
-     "en": "The change is allowed whether it is running or suspended."
-    }
-   },
-   {
-    "text": {
-     "hy": "Նոր հարցումները սպասում են, մինչև հինները ավարտվեն",
-     "ru": "Новые запросы ждут, пока завершатся старые",
-     "en": "New queries wait until the old ones finish"
-    },
-    "why": {
-     "hy": "Նոր հարցումներն անմիջապես օգտագործում են Gen2-ի ռեսուրսները։",
-     "ru": "Новые запросы сразу используют ресурсы Gen2.",
-     "en": "New queries use the Gen2 resources straight away."
+     "hy": "Gen2-ի վրա կատարվում են միայն նոր հարցումները։",
+     "ru": "На Gen2 выполняются только новые запросы.",
+     "en": "Only new queries run on Gen2."
     }
    }
   ]
@@ -1082,6 +1082,19 @@
    "en": "A stored procedure trains a model with Snowpark on a single node and runs out of memory on a standard Medium warehouse. What is the best solution?"
   },
   "options": [
+   {
+    "text": {
+     "hy": "Օգտագործել Snowpark-optimized warehouse",
+     "ru": "Использовать Snowpark-optimized warehouse",
+     "en": "Use a Snowpark-optimized warehouse"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Լռելյայն այն մեկ հանգույցի վրա ունի 16 անգամ ավելի շատ հիշողություն։",
+     "ru": "По умолчанию памяти на узел у него в 16 раз больше.",
+     "en": "By default it has 16 times the memory per node."
+    }
+   },
    {
     "text": {
      "hy": "Ավելացնել կլաստերների քանակը",
@@ -1104,19 +1117,6 @@
      "hy": "Gen2-ն ավելի արագ է, բայց ունի նույն հիշողությունը, ինչ MEMORY_1X-ը։",
      "ru": "Gen2 быстрее, но памяти у него столько же, сколько у MEMORY_1X.",
      "en": "Gen2 is faster, but has the same memory capacity as MEMORY_1X."
-    }
-   },
-   {
-    "text": {
-     "hy": "Օգտագործել Snowpark-optimized warehouse",
-     "ru": "Использовать Snowpark-optimized warehouse",
-     "en": "Use a Snowpark-optimized warehouse"
-    },
-    "correct": true,
-    "why": {
-     "hy": "Լռելյայն այն մեկ հանգույցի վրա ունի 16 անգամ ավելի շատ հիշողություն։",
-     "ru": "По умолчанию памяти на узел у него в 16 раз больше.",
-     "en": "By default it has 16 times the memory per node."
     }
    },
    {
@@ -1145,19 +1145,19 @@
   },
   "options": [
    {
-    "text": "XSMALL",
+    "text": "SMALL",
     "why": {
-     "hy": "X-Small-ը հնարավոր է միայն MEMORY_1X-ի դեպքում։",
-     "ru": "X-Small возможен только с MEMORY_1X.",
-     "en": "X-Small is possible only with MEMORY_1X."
+     "hy": "Small-ը նույնպես հնարավոր է միայն MEMORY_1X-ի կամ MEMORY_1X_x86-ի դեպքում։",
+     "ru": "Small тоже возможен только с MEMORY_1X или MEMORY_1X_x86.",
+     "en": "Small is also possible only with MEMORY_1X or MEMORY_1X_x86."
     }
    },
    {
-    "text": "SMALL",
+    "text": "LARGE",
     "why": {
-     "hy": "Small-ը նույնպես հնարավոր է միայն MEMORY_1X-ի դեպքում։",
-     "ru": "Small тоже возможен только с MEMORY_1X.",
-     "en": "Small is also possible only with MEMORY_1X."
+     "hy": "Large-ը նվազագույնն է MEMORY_64X-ի համար։",
+     "ru": "Large — минимум для MEMORY_64X.",
+     "en": "Large is the minimum for MEMORY_64X."
     }
    },
    {
@@ -1170,11 +1170,11 @@
     }
    },
    {
-    "text": "LARGE",
+    "text": "XSMALL",
     "why": {
-     "hy": "Large-ը նվազագույնն է MEMORY_64X-ի համար։",
-     "ru": "Large — минимум для MEMORY_64X.",
-     "en": "Large is the minimum for MEMORY_64X."
+     "hy": "X-Small-ը հնարավոր է միայն MEMORY_1X-ի կամ MEMORY_1X_x86-ի դեպքում։",
+     "ru": "X-Small возможен только с MEMORY_1X или MEMORY_1X_x86.",
+     "en": "X-Small is possible only with MEMORY_1X or MEMORY_1X_x86."
     }
    }
   ]
@@ -1253,14 +1253,6 @@
   },
   "options": [
    {
-    "text": "USAGE",
-    "why": {
-     "hy": "Թույլ է տալիս միայն հարցումներ կատարել warehouse-ի վրա։",
-     "ru": "Позволяет только выполнять запросы на warehouse.",
-     "en": "It only allows running queries on the warehouse."
-    }
-   },
-   {
     "text": "OPERATE",
     "correct": true,
     "why": {
@@ -1270,19 +1262,27 @@
     }
    },
    {
-    "text": "MODIFY",
-    "why": {
-     "hy": "Թույլ է տալիս փոխել հատկությունները, այդ թվում՝ չափը, իսկ դա պետք չէ։",
-     "ru": "Позволяет менять свойства, в том числе размер, а это не нужно.",
-     "en": "It allows changing properties, including the size, which the role must not do."
-    }
-   },
-   {
     "text": "MONITOR",
     "why": {
      "hy": "Թույլ է տալիս միայն տեսնել հարցումներն ու վիճակագրությունը։",
      "ru": "Позволяет только смотреть запросы и статистику.",
      "en": "It only allows viewing queries and usage statistics."
+    }
+   },
+   {
+    "text": "USAGE",
+    "why": {
+     "hy": "Թույլ է տալիս միայն հարցումներ կատարել warehouse-ի վրա։",
+     "ru": "Позволяет только выполнять запросы на warehouse.",
+     "en": "It only allows running queries on the warehouse."
+    }
+   },
+   {
+    "text": "MODIFY",
+    "why": {
+     "hy": "Թույլ է տալիս փոխել հատկությունները, այդ թվում՝ չափը, իսկ դա պետք չէ։",
+     "ru": "Позволяет менять свойства, в том числе размер, а это не нужно.",
+     "en": "It allows changing properties, including the size, which the role must not do."
     }
    }
   ]
@@ -1299,6 +1299,22 @@
   },
   "options": [
    {
+    "text": "900",
+    "why": {
+     "hy": "Արժեքները չեն գումարվում։",
+     "ru": "Значения не складываются.",
+     "en": "The values are not added together."
+    }
+   },
+   {
+    "text": "172800",
+    "why": {
+     "hy": "Սա լռելյայն արժեքն է, երբ ոչ մի տեղ ուրիշը նշված չէ։",
+     "ru": "Это значение по умолчанию, когда другое нигде не задано.",
+     "en": "This is the default, used when no other value is set."
+    }
+   },
+   {
     "text": "300",
     "correct": true,
     "why": {
@@ -1313,22 +1329,6 @@
      "hy": "Սեսիայի արժեքն առաջնահերթություն չունի warehouse-ի նկատմամբ։",
      "ru": "У значения сессии нет приоритета перед warehouse.",
      "en": "The session value does not take priority over the warehouse."
-    }
-   },
-   {
-    "text": "900",
-    "why": {
-     "hy": "Արժեքները չեն գումարվում։",
-     "ru": "Значения не складываются.",
-     "en": "The values are not added together."
-    }
-   },
-   {
-    "text": "172800",
-    "why": {
-     "hy": "Սա լռելյայն արժեքն է, երբ ոչ մի տեղ ուրիշը նշված չէ։",
-     "ru": "Это значение по умолчанию, когда другое нигде не задано.",
-     "en": "This is the default, used when no other value is set."
     }
    }
   ]

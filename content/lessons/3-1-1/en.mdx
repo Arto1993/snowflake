@@ -72,7 +72,7 @@ The cloud of the stage does not have to match the cloud of the account. An accou
 
 `PUT` and `GET` work only with internal stages, and you can't run them in the Snowsight SQL editor. You need Snowflake CLI or a driver. For an external stage, use the tools of your cloud provider.
 
-`PUT` skips a file if the stage already has an unchanged file with the same name, because `OVERWRITE = FALSE` is the default. To replace it, set `OVERWRITE = TRUE`. Files in an internal stage are always encrypted: `PUT` encrypts them on your computer before sending, and Snowflake encrypts them again in storage.
+`PUT` skips a file if the stage already has an unchanged file with the same name, because `OVERWRITE = FALSE` is the default. To replace it, set `OVERWRITE = TRUE`. Files in an internal stage are always encrypted. With the default `SNOWFLAKE_FULL` encryption, `PUT` encrypts them on your computer before sending, and Snowflake encrypts them again in storage.
 
 You can look inside files before loading them. `$1` is the first column of the file:
 

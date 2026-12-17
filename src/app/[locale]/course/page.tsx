@@ -1,5 +1,6 @@
+import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { use } from 'react';
 import { ModuleProgress } from '@/features/course/ModuleProgress';
 import { DOMAIN_TEST_LENGTH } from '@/features/practice/length';
@@ -8,6 +9,14 @@ import type { Locale } from '@/i18n/routing';
 import { blueprint, lessonCount, modules } from '@/lib/blueprint';
 import { readyModuleIds } from '@/lib/content';
 import { domainHref, moduleHref } from '@/lib/ids';
+import { SITE_NAME } from '@/lib/site';
+
+
+export async function generateMetadata({ params }: PageProps<'/[locale]/course'>): Promise<Metadata> {
+  const { locale } = (await params) as { locale: Locale };
+  const t = await getTranslations({ locale, namespace: 'course' });
+  return { title: `${t('title')} · ${SITE_NAME}` };
+}
 
 export default function CoursePage({ params }: PageProps<'/[locale]/course'>) {
   const locale = use(params).locale as Locale;
@@ -42,7 +51,7 @@ export default function CoursePage({ params }: PageProps<'/[locale]/course'>) {
             {domain.modules.map((module) => (
               <li key={module.id} className="panel p-5">
                 <h3 className="text-lg font-semibold">
-                  <span className="mr-2 font-normal text-muted tabular-nums">{module.id}</span>
+                  <span className="mr-2 font-normal text-muted tabular-nums">{module.id}</span>{' '}
                   {readyModuleIds.includes(module.id) ? (
                     <Link href={moduleHref(module.id)} className="link">
                       {module.title[locale]}

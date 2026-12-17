@@ -105,7 +105,7 @@ How to choose the columns:
   title="Does the table need a clustering key?"
   options={{ yes: 'Yes', no: 'No' }}
   items={[
-    { text: 'A 15 TB table is loaded by date. Almost all queries filter by country and read nearly the whole table.', answer: 'yes', why: 'The table is large, and one key helps most of the queries.' },
+    { text: 'A 15 TB table is loaded by date. Almost all queries filter by country and read only a small part of it.', answer: 'yes', why: 'The table is large, and one key helps most of the queries.' },
     { text: 'Queries on a 2 GB table seem slow.', answer: 'no', why: 'There are too few micro-partitions to skip. Look for the cause in the query itself.' },
     { text: 'A 10 TB table is loaded by date, and the filters are by date too.', answer: 'no', why: 'It is already ordered by date. A key would only add cost.' },
     { text: 'An 8 TB table is updated all day and read once a month.', answer: 'no', why: 'Each change spoils the order, and almost nobody uses it.' },

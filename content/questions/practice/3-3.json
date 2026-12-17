@@ -589,9 +589,9 @@
     "difficulty": 2,
     "docs": "https://docs.snowflake.com/en/user-guide/spark-connector-overview",
     "text": {
-      "hy": "Որտե՞ղ է Connector for Spark-ը պահում տվյալները internal transfer-ի ժամանակ։",
-      "ru": "Где Connector for Spark держит данные при internal transfer?",
-      "en": "Where does the connector for Spark keep data during an internal transfer?"
+      "hy": "Որտե՞ղ է Connector for Spark-ը պահում տվյալները փոխանցման ժամանակ, եթե դու նրան քո cloud storage-ը չես տվել։",
+      "ru": "Где Connector for Spark держит данные при передаче, если вы не дали ему своё облачное хранилище?",
+      "en": "Where does the connector for Spark keep data during a transfer if you haven’t given it your own cloud storage?"
     },
     "options": [
       {
@@ -601,9 +601,9 @@
           "en": "In a bucket that you create beforehand"
         },
         "why": {
-          "hy": "Դա external transfer-ն է։",
-          "ru": "Это external transfer.",
-          "en": "That is an external transfer."
+          "hy": "Դա այն դեպքն է, երբ connector-ին տալիս ես քո սեփական storage-ը։",
+          "ru": "Так бывает, когда вы даёте коннектору своё собственное хранилище.",
+          "en": "That is the case when you give the connector your own storage."
         }
       },
       {
@@ -1356,7 +1356,7 @@
   },
   {
     "id": "3.3-23",
-    "ref": "3.3.2#choose",
+    "ref": "3.3.2#what",
     "difficulty": 2,
     "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration",
     "text": {

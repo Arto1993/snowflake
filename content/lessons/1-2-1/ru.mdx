@@ -75,6 +75,7 @@ GRANT USAGE, CREATE WORKSPACE ON SCHEMA shop.team TO ROLE analyst;
 
 -- the owner opens the workspace to another role
 GRANT USAGE ON DATABASE shop TO ROLE manager;
+GRANT USAGE ON SCHEMA shop.team TO ROLE manager;
 GRANT READ ON WORKSPACE shop.team.reports TO ROLE manager;
 ```
 
@@ -82,6 +83,7 @@ GRANT READ ON WORKSPACE shop.team.reports TO ROLE manager;
 - Пока вы правите файл в общем workspace, изменения видите только вы. Остальные увидят их, когда вы нажмёте **Publish**.
 - Доступ к файлу не даёт доступа к данным. Коллега выполняет ваш запрос со своей ролью, и права на таблицы нужны этой роли.
 - Git workspace нельзя сделать общим. У каждого он свой, а изменениями обмениваются через репозиторий.
+- Git workspace не делают из существующего: вы создаёте новый workspace через **From Git repository**. В нём вы делаете commit и push прямо в Snowsight. Tasks читают файлы не из него, а из Git repository clone, урок 3.3.2.
 
 </Section>
 

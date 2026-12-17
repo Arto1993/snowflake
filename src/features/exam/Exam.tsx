@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { finish, gradeExam, type ExamId } from '@/lib/exam';
@@ -20,6 +20,7 @@ type Props = {
 
 export function Exam({ exam, questions, sections }: Props) {
   const locale = useLocale();
+  const t = useTranslations('common');
   const router = useRouter();
   const pathname = usePathname();
   const byId = useMemo(() => new Map(questions.map((question) => [question.id, question])), [questions]);
@@ -33,7 +34,7 @@ export function Exam({ exam, questions, sections }: Props) {
     if (elsewhere) router.replace(pathname, { locale: elsewhere });
   }, [elsewhere, router, pathname]);
 
-  if (!ready || elsewhere) return null;
+  if (!ready || elsewhere) return <p className="text-muted">{t('loading')}</p>;
   if (!session) {
     return (
       <Screen key="start">

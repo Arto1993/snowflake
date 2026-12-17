@@ -20,6 +20,8 @@ Snowflake часто обращается к другим сервисам: чи
 
 Integration принадлежит всему аккаунту, а не схеме. По умолчанию создать её может только `ACCOUNTADMIN`. Другой роли нужна привилегия `CREATE INTEGRATION` или более узкая, например `CREATE STORAGE INTEGRATION`. Чтобы пользоваться готовой integration, роли нужна привилегия `USAGE` на неё.
 
+Например, Snowpipe на Azure или Google Cloud нужны две integrations: storage integration, чтобы читать файлы, и notification integration, чтобы узнавать о новых файлах из очереди. На AWS вторая не нужна.
+
 </Section>
 
 <Section id="storage" title="Storage integration">

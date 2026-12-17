@@ -83,7 +83,7 @@ SSO-ն օգտատեր չի ստեղծում։ Դրա համար կա **SCIM**-ը
 
 | | Snowflake OAuth | External OAuth |
 |---|---|---|
-| Ով է տալիս տոկենը | Snowflake-ը | Ձեր IdP-ն, օրինակ՝ Okta-ն կամ Entra ID-ն |
+| Ով է տալիս տոկենը | Snowflake-ը | Քո IdP-ն, օրինակ՝ Okta-ն կամ Entra ID-ն |
 | Բրաուզեր | Պետք է | Պետք չէ |
 | Ում է հարմար | BI գործիքներ և հավելվածներ, որտեղ մարդ է մուտք գործում | Նաև ծրագրեր, որոնք աշխատում են առանց մարդու |
 | Integration | `TYPE = OAUTH` | `TYPE = EXTERNAL_OAUTH` |
@@ -179,7 +179,7 @@ CREATE AUTHENTICATION POLICY security.net.people
 - SSO-ն ներս է թողնում օգտատերերին, SCIM-ը ստեղծում և անջատում է նրանց։
 - SSO-ի դեպքում երկրորդ գործոնի համար պատասխանում է IdP-ն, ոչ թե Snowflake-ը։
 - Key-pair authentication-ում Snowflake-ը պահում է բաց բանալին, իսկ ծրագիրը՝ փակը։
-- External OAuth-ում տոկենը տալիս է ձեր սերվերը, ոչ թե Snowflake-ը։
+- External OAuth-ում տոկենը տալիս է քո սերվերը, ոչ թե Snowflake-ը։
 </Traps>
 
 <Checks>
