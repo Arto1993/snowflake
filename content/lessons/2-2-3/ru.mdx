@@ -1,0 +1,174 @@
+<Goals>
+- проверить безопасность аккаунта с помощью Trust Center
+- отличить violation от detection
+- описать иерархию ключей и что шифрует каждый из них
+- отличить ротацию ключей от rekeying
+- объяснить, когда нужен Tri-Secret Secure и чем он рискован
+</Goals>
+
+<Section id="trust-center" title="Trust Center: проверка безопасности аккаунта">
+
+**Trust Center** в Snowsight сверяет ваш аккаунт с рекомендациями по безопасности и говорит, что исправить. Он может найти, например:
+
+- людей, которые входят по паролю и без MFA
+- аккаунт без network policy
+- слишком много пользователей с `ACCOUNTADMIN`
+- пользователей, которые не входили 90 дней
+
+Проверки выполняют **scanners**, а они собраны в **пакеты**:
+
+| Пакет | Что проверяет | В начале |
+|---|---|---|
+| Security Essentials | MFA, network policy | Всегда включён, запуски по расписанию бесплатны |
+| CIS Benchmarks | Список хороших практик организации CIS | Выключен |
+| Threat Intelligence | Рискованных пользователей и подозрительные события | Выключен |
+
+Есть также пакеты для безопасности данных и AI. Когда вы включаете пакет, он запускается сразу, а потом по расписанию. Его serverless-ресурсы стоят кредитов. Выключить Security Essentials нельзя.
+
+</Section>
+
+<Section id="findings" title="Violations, detections и роли">
+
+То, что нашёл scanner, называется **finding**. Их два вида:
+
+| | Violation | Detection |
+|---|---|---|
+| Что это | Неправильная настройка | Событие, которое уже произошло |
+| Пример | У пользователя нет MFA | Вход с необычного адреса |
+| Сколько длится | Пока вы не исправите настройку | Случилось один раз |
+| Что делать | Исправить или отметить решённым | Разобраться и не допустить следующего |
+
+По умолчанию Trust Center может открыть только `ACCOUNTADMIN`. Остальным дают одну из двух **application roles**:
+
+```sql
+GRANT APPLICATION ROLE SNOWFLAKE.TRUST_CENTER_VIEWER
+  TO ROLE auditor;
+
+GRANT APPLICATION ROLE SNOWFLAKE.TRUST_CENTER_ADMIN
+  TO ROLE security_team;
+```
+
+- `TRUST_CENTER_VIEWER` только смотрит findings.
+- `TRUST_CENTER_ADMIN` ещё и включает и выключает пакеты, меняет расписание и отмечает violations решёнными.
+
+Сам Trust Center ничего не исправляет. Он только показывает проблему и советует. Ещё он может присылать уведомления на почту.
+
+</Section>
+
+<Section id="encryption" title="Шифрование включено всегда">
+
+В Snowflake зашифрованы все данные, в любой редакции. Включать ничего не нужно, а выключить нельзя.
+
+| Где данные | Чем защищены |
+|---|---|
+| По пути в Snowflake и обратно | TLS |
+| В таблицах | AES |
+| Во внутреннем stage | Клиент шифрует файл перед `PUT`, и в stage он тоже шифруется |
+| Во внешнем stage | Отвечаете вы. Snowflake советует шифровать файлы до загрузки |
+
+Для внешнего stage с шифрованием на стороне клиента вы передаёте Snowflake свой master key, чтобы он мог прочитать файлы. После загрузки в таблицу данные в любом случае шифрует сам Snowflake.
+
+</Section>
+
+<Section id="keys" title="Четыре уровня ключей">
+
+Если бы всё шифровал один ключ, его потеря означала бы потерю всего. Поэтому ключи образуют **иерархию**, где каждый шифрует ключи уровнем ниже:
+
+```text
+Root key                  in a hardware module (HSM)
+  Account master key      one for each account
+    Table master key      one for each table
+      File key            one for each micro-partition file
+        Data
+```
+
+- Сами данные шифруют только ключи файлов. Верхние ключи шифруют другие ключи. Это называется **wrapping**.
+- У каждого аккаунта свой master key, поэтому аккаунты разделены не только правами доступа, но и шифрованием.
+- Корневой ключ создаётся и хранится в **HSM** — специальном устройстве облачного провайдера.
+
+</Section>
+
+<Section id="rotation" title="Ротация и rekeying">
+
+Эти два слова легко перепутать:
+
+| | Ротация (rotation) | Rekeying |
+|---|---|---|
+| Что происходит | Для **новых** данных создаётся новый ключ | **Старые** данные шифруются заново новым ключом |
+| Когда | Ключу больше 30 дней | Ключ в отставке больше года |
+| Старый ключ | В отставке: только расшифровывает | Уничтожается |
+| Редакция | Все, включена всегда | Enterprise, включаете вы |
+
+```sql
+ALTER ACCOUNT SET PERIODIC_DATA_REKEYING = TRUE;
+```
+
+Таблица получает данные каждый месяц с апреля. Подвигайте время вперёд и посмотрите, что происходит с ключами:
+
+<KeyLife />
+
+- Rekeying идёт в фоне. Данные всё время доступны, запросы не замедляются.
+- Вы платите за дополнительное хранение: старые файлы ещё 7 дней лежат в Fail-safe.
+
+</Section>
+
+<Section id="tri-secret" title="Tri-Secret Secure: ваш собственный ключ">
+
+Обычно всеми ключами управляет Snowflake. **Tri-Secret Secure** добавляет ваш ключ, customer-managed key (CMK). Он живёт в сервисе ключей вашего облака: AWS KMS, Azure Key Vault или Google Cloud KMS. Нужна редакция Business Critical.
+
+```text
+Snowflake's key  +  your key  =  composite master key
+                                  wraps the keys of the account
+```
+
+- Третий «секрет» — обычная аутентификация пользователей Snowflake.
+- Если вы закроете доступ к своему ключу, Snowflake **больше не сможет расшифровать данные**. Так можно остановить всё при инциденте.
+- Верно и обратное. Если вы случайно удалите ключ, вы потеряете данные. Восстановить их не сможет никто, в том числе Snowflake.
+- Ключ вы регистрируете сами, а потом Snowflake Support активирует Tri-Secret Secure.
+
+<Scenarios
+  title="Что поможет?"
+  options={{ none: 'Ничего, уже работает', rekey: 'Periodic rekeying', tss: 'Tri-Secret Secure', tc: 'Trust Center' }}
+  items={[
+    { text: 'Аудитор просит, чтобы данные в таблицах были зашифрованы по AES.', answer: 'none', why: 'Все данные зашифрованы по умолчанию в любой редакции.' },
+    { text: 'Банк хочет в любой момент закрыть доступ к данным, даже для Snowflake.', answer: 'tss', why: 'Вы закрываете доступ к своему ключу, а без него ничего не расшифровать.' },
+    { text: 'По правилам ни один ключ нельзя использовать дольше года, даже для чтения старых данных.', answer: 'rekey', why: 'Старые данные шифруются новым ключом, а старый ключ уничтожается.' },
+    { text: 'Нужно узнать, кто из людей до сих пор входит без MFA.', answer: 'tc', why: 'Именно это проверяет пакет Security Essentials.' },
+    { text: 'Ключи таблиц должны каждый месяц меняться для новых данных.', answer: 'none', why: 'Ключи старше 30 дней сменяются автоматически.' },
+    { text: 'Нужна проверка аккаунта по списку CIS.', answer: 'tc', why: 'Включите пакет CIS Benchmarks.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Ротация — для новых данных, 30 дней, во всех редакциях. Rekeying — для старых данных, год, Enterprise.
+- Tri-Secret Secure — это Business Critical, а не Enterprise.
+- Violation исправляют, detection расследуют.
+- Trust Center показывает проблемы, но не исправляет их.
+- По умолчанию включён только пакет Security Essentials.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Чтобы данные в таблицах были зашифрованы, нужна как минимум редакция Enterprise.">
+Шифрование всегда включено во всех редакциях. Enterprise добавляет только rekeying.
+</Check>
+
+<Check answer={true} statement="После ротации старый ключ всё ещё нужен, чтобы читать старые данные.">
+Отставной ключ не шифрует ничего нового, но расшифровывает то, что зашифровал раньше.
+</Check>
+
+<Check answer={false} statement="Если клиент с Tri-Secret Secure удалит свой ключ, Snowflake Support сможет восстановить данные.">
+Без ключа клиента составной ключ не собрать, и данные не расшифровать.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Trust Center](https://docs.snowflake.com/en/user-guide/trust-center/overview)
+- [Сквозное шифрование](https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end)
+- [Управление ключами шифрования](https://docs.snowflake.com/en/user-guide/security-encryption-manage)
+- [Tri-Secret Secure](https://docs.snowflake.com/en/user-guide/security-encryption-tss)
+- [Редакции Snowflake](https://docs.snowflake.com/en/user-guide/intro-editions)
+</Docs>

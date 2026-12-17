@@ -1,0 +1,199 @@
+<Goals>
+- скрыть значения столбца от части ролей с помощью masking policy
+- скрыть строки с помощью row access policy
+- предсказать, что увидит каждая роль в одной и той же таблице
+- выбрать между `CURRENT_ROLE` и `IS_ROLE_IN_SESSION`
+- различить, кто может создать политику, а кто — назначить её
+</Goals>
+
+<Section id="why" title="Почему одного SELECT мало">
+
+Право `SELECT` открывает всю таблицу: все строки и все столбцы. Но поддержке нужны адреса почты клиентов, а аналитику — нет. Аналитику по Армении нужны только строки Армении.
+
+Можно сделать для каждой роли свою view, но скоро их станут десятки. Вместо этого **политику** назначают самой таблице:
+
+| | Masking policy | Row access policy |
+|---|---|---|
+| Защищает | Столбец | Строки |
+| Возвращает | Значение: настоящее или маску | `TRUE` или `FALSE` |
+| Человек видит | `*****` вместо значения | Меньше строк |
+| Можно назначить | Многим столбцам | Многим таблицам |
+
+- Обе — объекты схемы, и для обеих нужна редакция Enterprise или выше.
+- Данные в таблице не меняются. Snowflake применяет политику в момент запроса.
+- Политика действует на всех, включая владельца таблицы и `ACCOUNTADMIN`, если её условие их не пропускает.
+
+</Section>
+
+<Section id="masking" title="Masking policy: скрыть значение">
+
+```sql
+CREATE MASKING POLICY security.pol.email_mask
+AS (val STRING) RETURNS STRING ->
+  CASE
+    WHEN IS_ROLE_IN_SESSION('SUPPORT') THEN val
+    WHEN IS_ROLE_IN_SESSION('ANALYST')
+      THEN REGEXP_REPLACE(val, '.+@', '*****@')
+    ELSE '*****'
+  END;
+
+ALTER TABLE shop.sales.customers
+  MODIFY COLUMN email
+  SET MASKING POLICY security.pol.email_mask;
+```
+
+- Тип на входе и тип на выходе должны **совпадать**. Политика для `STRING` не может вернуть число.
+- Политика работает везде, где упомянут столбец: в `SELECT`, `WHERE`, `JOIN`, `GROUP BY`. Поэтому у аналитика `WHERE email = 'ani@mail.am'` ничего не найдёт: сравнивается уже маска.
+- Если роль, которая видит `*****`, скопирует данные в другую таблицу, там сохранится `*****`.
+- Чтобы изменить условия, выполните `ALTER MASKING POLICY ... SET BODY`. Столбец всё это время остаётся под защитой.
+- Политику нельзя удалить, пока она назначена столбцу. Сначала снимите её через `UNSET`.
+
+**Условное маскирование** смотрит и на другие столбцы той же строки. Первый аргумент — столбец, который маскируют, остальные нужны только для условия:
+
+```sql
+CREATE MASKING POLICY security.pol.phone_if_private
+AS (val STRING, visibility STRING) RETURNS STRING ->
+  CASE
+    WHEN visibility = 'public' THEN val
+    ELSE '*****'
+  END;
+
+ALTER TABLE shop.sales.customers
+  MODIFY COLUMN phone
+  SET MASKING POLICY security.pol.phone_if_private
+  USING (phone, visibility);
+```
+
+**External tokenization** — второй вид защиты столбцов. Здесь в таблице лежит не настоящее значение, а токен от внешнего поставщика. Masking policy вызывает внешнюю функцию, и та превращает токен обратно для тех, кому можно.
+
+</Section>
+
+<Section id="rows" title="Row access policy: скрыть строки">
+
+Политика получает значение столбца и отвечает, можно ли показать эту строку. Часто ответ лежит в **таблице соответствий** (mapping table): какая роль какую страну видит.
+
+```sql
+CREATE TABLE shop.sales.role_countries (
+  role_name STRING,
+  country STRING
+);
+
+CREATE ROW ACCESS POLICY security.pol.by_country
+AS (row_country STRING) RETURNS BOOLEAN ->
+  IS_ROLE_IN_SESSION('ACCOUNTANT')
+  OR EXISTS (
+    SELECT 1 FROM shop.sales.role_countries
+    WHERE role_name = CURRENT_ROLE()
+      AND country = row_country
+  );
+
+ALTER TABLE shop.sales.customers
+  ADD ROW ACCESS POLICY security.pol.by_country
+  ON (country);
+```
+
+- Чтобы дать роли ещё одну страну, добавьте строку в таблицу соответствий. Политику трогать не нужно.
+- Политика выполняется с правами своего **владельца**. Аналитику не нужен `SELECT` на таблицу соответствий.
+- Политика фильтрует строки для `SELECT`, а также строки, которые выбирают `UPDATE`, `DELETE` и `MERGE`. **Вставлять** строки она не мешает.
+- Никто не получает ни ошибки, ни подсказки. Строк просто меньше, и `COUNT(*)` тоже меньше.
+- Поиск в таблице соответствий замедляет запросы. Простое условие быстрее.
+
+</Section>
+
+<Section id="eyes" title="Одна таблица, разные роли">
+
+У таблицы `customers` есть обе политики из примеров выше. Таблица соответствий даёт роли `ANALYST` Армению, а `SUPPORT` — Армению и Грузию. `SALES_ADMIN` владеет таблицей, но ни одна политика эту роль не упоминает.
+
+<RoleLens />
+
+Если у таблицы есть оба вида, Snowflake **сначала применяет row access policy**, а потом маскирует оставшиеся строки. Один и тот же столбец не может быть в сигнатурах обеих политик: здесь одна берёт `email`, другая — `country`.
+
+</Section>
+
+<Section id="roles" title="Какую роль проверяет политика?">
+
+| Функция | Что возвращает или проверяет |
+|---|---|
+| `CURRENT_ROLE()` | Основную роль сессии, точное имя |
+| `IS_ROLE_IN_SESSION('X')` | Есть ли `X` среди активных ролей, с учётом наследования и вторичных ролей |
+| `INVOKER_ROLE()` | Роль, которая выполняет эту часть: внутри view это владелец view |
+| `CURRENT_USER()` | Пользователя |
+
+Допустим, роль `HEAD` унаследовала `SUPPORT`, и Anna работает как `HEAD`:
+
+- `CURRENT_ROLE() = 'SUPPORT'` — ложь, и она видит маску.
+- `IS_ROLE_IN_SESSION('SUPPORT')` — истина, и она видит адрес.
+
+Если важна иерархия ролей, Snowflake советует `IS_ROLE_IN_SESSION`. Чтобы проверить политику, не переключая роли, есть `POLICY_CONTEXT`:
+
+```sql
+EXECUTE USING POLICY_CONTEXT(
+  CURRENT_ROLE => 'ANALYST',
+  SNOWFLAKE$SESSION_ACTIVATED_ROLES => ('ANALYST')
+)
+AS SELECT * FROM shop.sales.customers;
+```
+
+</Section>
+
+<Section id="manage" title="Кто управляет политиками">
+
+| Право | На что | Что разрешает |
+|---|---|---|
+| `CREATE MASKING POLICY` | Схема | Создать политику |
+| `APPLY MASKING POLICY` | Аккаунт | Назначить любую masking policy любому столбцу |
+| `APPLY` | Одна политика | Назначить эту политику своим таблицам |
+
+Для row access policy права такие же, только в названии `ROW ACCESS POLICY`.
+
+Отсюда три способа организовать работу:
+
+- **Централизованный.** Команда безопасности и создаёт, и назначает политики.
+- **Гибридный.** Команда безопасности создаёт, владельцы таблиц назначают.
+- **Децентрализованный.** Каждая команда делает и то, и другое у себя.
+
+В первом случае владелец не может снять защиту с собственной таблицы. Это называется **разделением обязанностей** (segregation of duties): один владеет данными, другой решает, кто их видит. Secure views этого не дают, потому что владелец view может её изменить.
+
+Где назначена политика, показывает `POLICY_REFERENCES`:
+
+```sql
+SELECT *
+FROM TABLE(shop.INFORMATION_SCHEMA.POLICY_REFERENCES(
+  POLICY_NAME => 'security.pol.email_mask'
+));
+```
+
+</Section>
+
+<Traps>
+- Masking policy скрывает значения, row access policy — строки. Данные в таблице не меняет ни одна.
+- Сначала применяется row access policy, маскирование — после неё.
+- Владелец таблицы и `ACCOUNTADMIN` политики не обходят.
+- `CURRENT_ROLE()` не учитывает наследование, а `IS_ROLE_IN_SESSION` учитывает.
+- В редакции Standard нет ни той, ни другой политики. Secure views есть во всех редакциях.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Владелец таблицы всегда видит настоящие значения, даже если назначена masking policy.">
+Владелец видит то, что разрешает условие политики. Если его роли там нет, он видит маску.
+</Check>
+
+<Check answer={true} statement="С row access policy запрос SELECT COUNT(*) может вернуть двум ролям разные числа.">
+Считаются только строки, которые роли можно видеть.
+</Check>
+
+<Check answer={false} statement="Masking policy может принять NUMBER и вернуть строку '*****'.">
+Типы на входе и на выходе должны совпадать. Для числа верните, например, NULL или 0.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Column-level Security](https://docs.snowflake.com/en/user-guide/security-column-intro)
+- [Как использовать Dynamic Data Masking](https://docs.snowflake.com/en/user-guide/security-column-ddm-use)
+- [Row access policies](https://docs.snowflake.com/en/user-guide/security-row-intro)
+- [Как использовать row access policies](https://docs.snowflake.com/en/user-guide/security-row-using)
+- [IS_ROLE_IN_SESSION](https://docs.snowflake.com/en/sql-reference/functions/is_role_in_session)
+- [POLICY_CONTEXT](https://docs.snowflake.com/en/sql-reference/functions/policy_context)
+</Docs>

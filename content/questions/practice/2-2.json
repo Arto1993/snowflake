@@ -1,0 +1,2406 @@
+[
+  {
+    "id": "2.2-01",
+    "ref": "2.2.1#why",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-column-intro",
+    "text": {
+      "hy": "Աջակցության աշխատակիցները պետք է տեսնեն հեռախոսահամարներն ամբողջությամբ, իսկ մնացած բոլորը՝ միայն վերջին չորս թվանշանը։ Բոլոր տողերը մնում են տեսանելի։ Ի՞նչ օգտագործել։",
+      "ru": "Сотрудники поддержки должны видеть номера телефонов полностью, а все остальные — только последние четыре цифры. Все строки остаются видны. Что использовать?",
+      "en": "Support agents must see full phone numbers, and everyone else only the last four digits. All rows stay visible. What should be used?"
+    },
+    "options": [
+      {
+        "text": "Row access policy",
+        "why": {
+          "hy": "Այն թաքցնում է ամբողջ տողեր, ոչ թե արժեքի մի մասը։",
+          "ru": "Она скрывает строки целиком, а не часть значения.",
+          "en": "It hides whole rows, not part of a value."
+        }
+      },
+      {
+        "text": "Masking policy",
+        "correct": true,
+        "why": {
+          "hy": "Այն դերից կախված վերադարձնում է լրիվ կամ մասամբ թաքցրած արժեք։",
+          "ru": "Она возвращает полное или частично скрытое значение в зависимости от роли.",
+          "en": "It returns a full or a partly hidden value, depending on the role."
+        }
+      },
+      {
+        "text": "Network policy",
+        "why": {
+          "hy": "Այն սահմանափակում է միացման հասցեները, ոչ թե տվյալները։",
+          "ru": "Она ограничивает адреса подключения, а не данные.",
+          "en": "It limits the addresses people connect from, not the data."
+        }
+      },
+      {
+        "text": "Aggregation policy",
+        "why": {
+          "hy": "Այն պահանջում է խմբավորել տվյալները, իսկ այստեղ առանձին արժեքներ են պետք։",
+          "ru": "Она требует группировать данные, а здесь нужны отдельные значения.",
+          "en": "It requires queries to group data, and here individual values are needed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-02",
+    "ref": "2.2.1#why",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-column-intro",
+    "text": {
+      "hy": "Standard edition-ով ընկերությունն ուզում է, որ ամեն տարածաշրջան տեսնի միայն իր տողերը։ Ի՞նչն է հասանելի այս edition-ում։",
+      "ru": "Компания с редакцией Standard хочет, чтобы каждый регион видел только свои строки. Что доступно в её редакции?",
+      "en": "A company on Standard Edition wants each region to see only its own rows. What is available in its edition?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Row access policy աղյուսակի վրա",
+          "ru": "Row access policy на таблице",
+          "en": "A row access policy on the table"
+        },
+        "why": {
+          "hy": "Դրա համար պետք է Enterprise կամ ավելի բարձր։",
+          "ru": "Для неё нужна Enterprise или выше.",
+          "en": "It needs Enterprise Edition or higher."
+        }
+      },
+      {
+        "text": {
+          "hy": "Tag-based masking policy",
+          "ru": "Tag-based masking policy",
+          "en": "A tag-based masking policy"
+        },
+        "why": {
+          "hy": "Պետք է Enterprise, և այն թաքցնում է արժեքներ, ոչ թե տողեր։",
+          "ru": "Нужна Enterprise, и она скрывает значения, а не строки.",
+          "en": "It needs Enterprise, and it hides values, not rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "Projection policy տարածաշրջանի սյունակի վրա",
+          "ru": "Projection policy на столбце региона",
+          "en": "A projection policy on the region"
+        },
+        "why": {
+          "hy": "Պետք է Enterprise, և այն միայն սյունակն է հանում արդյունքից։",
+          "ru": "Нужна Enterprise, и она лишь убирает столбец из результата.",
+          "en": "It needs Enterprise and only hides a column from the result."
+        }
+      },
+      {
+        "text": {
+          "hy": "Secure view՝ ֆիլտրով",
+          "ru": "Secure view с фильтром",
+          "en": "A secure view with a filter"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Secure view-եր կան բոլոր edition-ներում։",
+          "ru": "Secure views есть во всех редакциях.",
+          "en": "Secure views are available in all editions."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-03",
+    "ref": "2.2.1#masking",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-column-intro",
+    "text": {
+      "hy": "ANALYST դերի համար policy-ն email-ը դարձնում է *****։ Ի՞նչ կվերադարձնի այս հարցումը վերլուծաբանին, եթե հասցեն աղյուսակում կա. SELECT * FROM customers WHERE email = 'ani@mail.am'",
+      "ru": "Для роли ANALYST политика заменяет email на *****. Что вернёт аналитику этот запрос, если адрес в таблице есть: SELECT * FROM customers WHERE email = 'ani@mail.am'?",
+      "en": "The policy masks email for the role ANALYST as *****. What does this query return to an analyst if the address is in the table: SELECT * FROM customers WHERE email = 'ani@mail.am'?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչ մի տող",
+          "ru": "Ни одной строки",
+          "en": "No rows"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Policy-ն աշխատում է նաև WHERE-ում, դրա համար հասցեի հետ համեմատվում է դիմակը։",
+          "ru": "Политика работает и в WHERE, поэтому с адресом сравнивается маска.",
+          "en": "The policy works in WHERE too, so the mask is compared with the address."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ տող՝ իսկական հասցեով",
+          "ru": "Одну строку с настоящим адресом",
+          "en": "One row with the real address"
+        },
+        "why": {
+          "hy": "Վերլուծաբանի դերը միայն դիմակն է տեսնում։",
+          "ru": "Роль аналитика видит только маску.",
+          "en": "The analyst’s role sees only the mask."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ տող՝ հասցեի տեղը դիմակ",
+          "ru": "Одну строку с маской вместо адреса",
+          "en": "One row with a masked address"
+        },
+        "why": {
+          "hy": "Դա կնշանակեր, որ WHERE-ը տեսնում է իսկական արժեքը։ Այդպես չէ։",
+          "ru": "Это значило бы, что WHERE видит настоящее значение. Это не так.",
+          "en": "That would mean WHERE sees the real value. It doesn’t."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ՝ իրավունքի պակասի մասին",
+          "ru": "Ошибку о нехватке прав",
+          "en": "An error about missing privileges"
+        },
+        "why": {
+          "hy": "Դիմակը սխալ չի առաջացնում, հարցումը պարզապես աշխատում է դիմակով։",
+          "ru": "Маскирование не вызывает ошибок, запрос просто работает с маской.",
+          "en": "Masking doesn’t cause errors, the query just works with the mask."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-04",
+    "ref": "2.2.1#masking",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-column-intro",
+    "text": {
+      "hy": "Ինչո՞ւ չի ստեղծվում այս policy-ն. AS (val NUMBER) RETURNS STRING -> CASE WHEN CURRENT_ROLE() = 'HR' THEN val ELSE 'hidden' END",
+      "ru": "Почему не создаётся такая политика: AS (val NUMBER) RETURNS STRING -> CASE WHEN CURRENT_ROLE() = 'HR' THEN val ELSE 'hidden' END?",
+      "en": "Why does this policy fail to be created: AS (val NUMBER) RETURNS STRING -> CASE WHEN CURRENT_ROLE() = 'HR' THEN val ELSE 'hidden' END?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Policy-ում CASE չի կարելի օգտագործել",
+          "ru": "В политике нельзя использовать CASE",
+          "en": "CASE isn’t allowed in a policy"
+        },
+        "why": {
+          "hy": "CASE-ը պայմանը գրելու սովորական ձևն է։",
+          "ru": "CASE — обычный способ записать условие.",
+          "en": "CASE is the usual way to write the condition."
+        }
+      },
+      {
+        "text": {
+          "hy": "Policy-ում CURRENT_ROLE չի կարելի օգտագործել",
+          "ru": "В политике нельзя использовать CURRENT_ROLE",
+          "en": "CURRENT_ROLE isn’t allowed in a policy"
+        },
+        "why": {
+          "hy": "Կարելի է, ինչպես մյուս կոնտեքստային ֆունկցիաները։",
+          "ru": "Можно, как и другие контекстные функции.",
+          "en": "It’s allowed, like other context functions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մուտքի և ելքի տիպերը տարբեր են",
+          "ru": "Типы на входе и на выходе разные",
+          "en": "The input and output types differ"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Policy-ն պետք է վերադարձնի նույն տիպը, ինչ ստացել է։ Թվի համար վերադարձրու, օրինակ, NULL։",
+          "ru": "Политика должна вернуть тот же тип, что получила. Для числа верните, например, NULL.",
+          "en": "A policy must return the same type it receives. For a number return, for example, NULL."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դիմակ կարելի է դնել միայն STRING սյունակներին",
+          "ru": "Маскировать можно только столбцы STRING",
+          "en": "Only STRING columns can be masked"
+        },
+        "why": {
+          "hy": "Թվերը, ամսաթվերը և մյուս տիպերն էլ կարելի է, ամեն մեկն իր policy-ով։",
+          "ru": "Числа, даты и другие типы тоже можно, у каждого своя политика.",
+          "en": "Numbers, dates and other types can be masked too, each with its own policy."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-05",
+    "ref": "2.2.1#masking",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-column-intro",
+    "text": {
+      "hy": "Սյունակը masking policy-ի տակ է։ Ինչպե՞ս փոխել պայմանը, որ սյունակը ոչ մի պահ անպաշտպան չմնա։",
+      "ru": "Столбец находится под masking policy. Как изменить условие так, чтобы столбец ни на миг не остался без защиты?",
+      "en": "A column is under a masking policy. How can you change the condition so that the column isn’t left unprotected even for a moment?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "UNSET-ով հանել policy-ն, ջնջել և նորից ստեղծել",
+          "ru": "Снять политику через UNSET, удалить и создать заново",
+          "en": "UNSET the policy, drop it and create it again"
+        },
+        "why": {
+          "hy": "Այս քայլերի միջև սյունակը բաց է։",
+          "ru": "Между этими шагами столбец открыт.",
+          "en": "Between these steps the column is open."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կատարել ALTER MASKING POLICY ... SET BODY",
+          "ru": "Выполнить ALTER MASKING POLICY ... SET BODY",
+          "en": "Run ALTER MASKING POLICY ... SET BODY"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Նոր պայմանը փոխարինում է հնին, իսկ policy-ն մնում է կցված։",
+          "ru": "Новое условие заменяет старое, а политика остаётся назначенной.",
+          "en": "The new condition replaces the old one, and the policy stays attached."
+        }
+      },
+      {
+        "text": {
+          "hy": "DROP MASKING POLICY-ով ջնջել և նորը ստեղծել",
+          "ru": "Удалить политику через DROP MASKING POLICY и создать новую",
+          "en": "Drop the policy with DROP MASKING POLICY, then create a new one"
+        },
+        "why": {
+          "hy": "Սյունակին կցված policy-ն ջնջել չի լինի։",
+          "ru": "Политику, назначенную столбцу, удалить нельзя.",
+          "en": "A policy that is attached to a column can’t be dropped."
+        }
+      },
+      {
+        "text": {
+          "hy": "CREATE OR REPLACE TABLE-ով նորից ստեղծել աղյուսակը",
+          "ru": "Пересоздать таблицу через CREATE OR REPLACE TABLE",
+          "en": "Recreate the table with CREATE OR REPLACE TABLE"
+        },
+        "why": {
+          "hy": "Դա կջնջի տվյալները, և policy-ի համար պետք չէ։",
+          "ru": "Это удалит данные, и для политики это не нужно.",
+          "en": "This would delete the data, and the policy doesn’t need it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-06",
+    "ref": "2.2.1#rows",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-row-intro",
+    "text": {
+      "hy": "Row access policy-ն կարդում է համապատասխանության աղյուսակը։ Վերլուծաբանը դիմում է պաշտպանված աղյուսակին։ Համապատասխանության աղյուսակի վրա ի՞նչ իրավունք է պետք նրան։",
+      "ru": "Row access policy читает таблицу соответствий. Аналитик обращается к защищённой таблице. Какие права на таблицу соответствий ему нужны?",
+      "en": "A row access policy reads a mapping table. An analyst queries the protected table. What privileges does the analyst need on the mapping table?"
+    },
+    "options": [
+      {
+        "text": "SELECT",
+        "why": {
+          "hy": "Այն կարդում է ոչ թե վերլուծաբանը, այլ policy-ն։",
+          "ru": "Её читает не аналитик, а политика.",
+          "en": "The analyst doesn’t read it, the policy does."
+        }
+      },
+      {
+        "text": "REFERENCES",
+        "why": {
+          "hy": "Այս իրավունքը միայն կառուցվածքն է ցույց տալիս, այստեղ պետք չէ։",
+          "ru": "Это право лишь показывает структуру, здесь оно не нужно.",
+          "en": "This privilege only lets you see the structure, and it isn’t needed here."
+        }
+      },
+      {
+        "text": "OWNERSHIP",
+        "why": {
+          "hy": "Այդ դեպքում վերլուծաբանն ինքը կփոխեր, թե ով ինչ է տեսնում։",
+          "ru": "Тогда аналитик мог бы сам менять, кто что видит.",
+          "en": "That would let the analyst change who sees what."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի",
+          "ru": "Никаких",
+          "en": "None"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Policy-ի պայմանը կատարվում է policy-ի տիրոջ իրավունքներով։",
+          "ru": "Условие политики выполняется с правами её владельца.",
+          "en": "The policy’s condition runs with the rights of the policy’s owner."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-07",
+    "ref": "2.2.1#rows",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-row-intro",
+    "text": {
+      "hy": "Ո՞ր երկու գործողության վրա է ազդում աղյուսակի row access policy-ն։",
+      "ru": "На какие две операции влияет row access policy на таблице?",
+      "en": "Which two operations does a row access policy on a table affect?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այս աղյուսակի SELECT COUNT(*)-ը",
+          "ru": "SELECT COUNT(*) по этой таблице",
+          "en": "SELECT COUNT(*) on this table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հաշվվում են միայն տեսանելի տողերը։",
+          "ru": "Считаются только видимые строки.",
+          "en": "Only visible rows are counted."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր տողի INSERT-ը",
+          "ru": "INSERT новой строки",
+          "en": "INSERT of a new row"
+        },
+        "why": {
+          "hy": "Policy-ն չի խանգարում տող ավելացնել։",
+          "ru": "Политика не мешает вставлять строки.",
+          "en": "The policy doesn’t prevent rows from being inserted."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակի schema-ի USE SCHEMA-ն",
+          "ru": "USE SCHEMA для схемы таблицы",
+          "en": "USE SCHEMA on the table’s schema"
+        },
+        "why": {
+          "hy": "Schema-ի հասանելիությունը որոշում են իրավունքները։",
+          "ru": "Доступ к схеме решают права.",
+          "en": "Access to a schema is decided by privileges."
+        }
+      },
+      {
+        "text": {
+          "hy": "DELETE-ի տողերի ընտրությունը",
+          "ru": "Выбор строк в DELETE",
+          "en": "The choice of rows in DELETE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "DELETE-ը, UPDATE-ը և MERGE-ը նույնպես գտնում են միայն տեսանելի տողերը։",
+          "ru": "DELETE, UPDATE и MERGE тоже находят только видимые строки.",
+          "en": "DELETE, UPDATE and MERGE also find only visible rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այս աղյուսակի DESCRIBE TABLE-ը",
+          "ru": "DESCRIBE TABLE для этой таблицы",
+          "en": "DESCRIBE TABLE of this table"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս սյունակները, իսկ policy-ն տողեր է ֆիլտրում։",
+          "ru": "Команда показывает столбцы, а политика фильтрует строки.",
+          "en": "It shows columns, and the policy filters rows."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-08",
+    "ref": "2.2.1#eyes",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-row-intro",
+    "text": {
+      "hy": "Աղյուսակն ունի row access policy country-ի վրա և masking policy email-ի վրա։ Ի՞նչ հերթականությամբ է Snowflake-ը կիրառում դրանք։",
+      "ru": "У таблицы есть row access policy на country и masking policy на email. В каком порядке Snowflake их применяет?",
+      "en": "A table has a row access policy on country and a masking policy on email. In what order does Snowflake apply them?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Նախ դիմակը, հետո տողերի ֆիլտրը",
+          "ru": "Сначала маскирование, затем фильтр строк",
+          "en": "Masking first, then rows are filtered"
+        },
+        "why": {
+          "hy": "Հակառակն է։",
+          "ru": "Всё наоборот.",
+          "en": "It’s the other way round."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն հերթով, որով կցվել են",
+          "ru": "В том порядке, в каком их назначили",
+          "en": "In the order they were attached"
+        },
+        "why": {
+          "hy": "Կցելու հերթականությունը նշանակություն չունի։",
+          "ru": "Порядок назначения не важен.",
+          "en": "The order of attaching doesn’t matter."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նախ տողերի ֆիլտրը, հետո դիմակը",
+          "ru": "Сначала фильтр строк, затем маскирование",
+          "en": "Rows are filtered first, then masking"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Row access policy-ն միշտ առաջինն է հաշվվում։",
+          "ru": "Row access policy всегда вычисляется первой.",
+          "en": "The row access policy is always evaluated first."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աշխատում է միայն մեկը. երկուսը միասին չեն լինում",
+          "ru": "Работает только одна: обе сразу назначить нельзя",
+          "en": "Only one works: a table can’t have both"
+        },
+        "why": {
+          "hy": "Երկուսն էլ կարող են լինել, միայն թե ոչ նույն սյունակի վրա։",
+          "ru": "Могут быть обе, но не на одном и том же столбце.",
+          "en": "Both can be there, only they can’t take the same column."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-09",
+    "ref": "2.2.1#roles",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/is_role_in_session",
+    "text": {
+      "hy": "HEAD դերը ժառանգում է SUPPORT-ը։ HEAD հիմնական դերով օգտատերը պետք է տեսնի իսկական արժեքները։ Masking policy-ի ո՞ր պայմանն է ճիշտ։",
+      "ru": "Роль HEAD наследует SUPPORT. Пользователь с основной ролью HEAD должен видеть настоящие значения. Какое условие в masking policy верное?",
+      "en": "The role HEAD inherits SUPPORT. A user with the primary role HEAD has to see real values. Which condition in the masking policy is right?"
+    },
+    "options": [
+      {
+        "text": "IS_ROLE_IN_SESSION('SUPPORT')",
+        "correct": true,
+        "why": {
+          "hy": "Հաշվի է առնում ժառանգումը. HEAD-ը ներառում է SUPPORT-ը։",
+          "ru": "Условие учитывает наследование: HEAD включает SUPPORT.",
+          "en": "It takes inheritance into account: HEAD includes SUPPORT."
+        }
+      },
+      {
+        "text": "CURRENT_ROLE() = 'SUPPORT'",
+        "why": {
+          "hy": "CURRENT_ROLE-ն այստեղ վերադարձնում է HEAD, և պայմանը սխալ է։",
+          "ru": "CURRENT_ROLE вернёт HEAD, и условие ложно.",
+          "en": "CURRENT_ROLE returns HEAD here, so the condition is false."
+        }
+      },
+      {
+        "text": "CURRENT_USER() = 'SUPPORT'",
+        "why": {
+          "hy": "Սա օգտատիրոջ անունն է, ոչ թե դերի։",
+          "ru": "Это имя пользователя, а не роли.",
+          "en": "This is the name of the user, not of a role."
+        }
+      },
+      {
+        "text": "INVOKER_ROLE() = 'SUPPORT'",
+        "why": {
+          "hy": "Աղյուսակի սովորական հարցման ժամանակ սա էլ է վերադարձնում HEAD։",
+          "ru": "При обычном запросе к таблице она тоже вернёт HEAD.",
+          "en": "In an ordinary query to a table it also returns HEAD."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-10",
+    "ref": "2.2.1#manage",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-column-ddm-use",
+    "text": {
+      "hy": "Անվտանգության թիմը ստեղծում է masking policy-ները։ Ամեն աղյուսակի տերը պետք է մեկ կոնկրետ policy կցի իր աղյուսակներին։ Ի՞նչ տալ տիրոջ դերին։",
+      "ru": "Команда безопасности создаёт masking policies. Владелец каждой таблицы должен назначать одну конкретную политику своим таблицам. Что выдать роли владельца?",
+      "en": "The security team creates masking policies. The owner of each table must attach one particular policy to their own tables. What should the owner’s role get?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "APPLY MASKING POLICY account-ի վրա",
+          "ru": "APPLY MASKING POLICY на аккаунт",
+          "en": "APPLY MASKING POLICY on the account"
+        },
+        "why": {
+          "hy": "Դա թույլ կտա ցանկացած policy կցել account-ի ցանկացած սյունակի։",
+          "ru": "Это позволит назначать любую политику любому столбцу аккаунта.",
+          "en": "This lets the role attach any policy to any column in the account."
+        }
+      },
+      {
+        "text": {
+          "hy": "CREATE MASKING POLICY schema-ի վրա",
+          "ru": "CREATE MASKING POLICY на схему",
+          "en": "CREATE MASKING POLICY on the schema"
+        },
+        "why": {
+          "hy": "Սա policy ստեղծելու իրավունք է, իսկ դա անվտանգության թիմի գործն է։",
+          "ru": "Это право создавать политики, а этим занята команда безопасности.",
+          "en": "This is the privilege to create policies, which the security team does."
+        }
+      },
+      {
+        "text": {
+          "hy": "Policy-ի OWNERSHIP-ը",
+          "ru": "OWNERSHIP на политику",
+          "en": "OWNERSHIP of the policy"
+        },
+        "why": {
+          "hy": "Այդ դեպքում տերը կկարողանա փոխել policy-ի պայմանը։",
+          "ru": "Тогда владелец сможет менять условие политики.",
+          "en": "Then the owner could change the condition of the policy."
+        }
+      },
+      {
+        "text": {
+          "hy": "APPLY այդ policy-ի վրա",
+          "ru": "APPLY на эту политику",
+          "en": "APPLY on this policy"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Թույլ է տալիս հենց այդ policy-ն կցել սեփական աղյուսակներին։",
+          "ru": "Позволяет назначать именно эту политику своим таблицам.",
+          "en": "It lets them attach exactly this policy to tables they own."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-11",
+    "ref": "2.2.1#manage",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-column-intro",
+    "text": {
+      "hy": "Masking policy-ն կառավարում է անվտանգության թիմը։ SALES_ADMIN դերն աղյուսակի տերն է, բայց policy-ում չի հիշատակված։ Ի՞նչ է տեսնում այն պաշտպանված սյունակում։",
+      "ru": "Masking policy управляет команда безопасности. Роль SALES_ADMIN владеет таблицей, но в политике не упомянута. Что она видит в защищённом столбце?",
+      "en": "A masking policy is managed by the security team. The role SALES_ADMIN owns the table but isn’t mentioned in the policy. What does it see in the protected column?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Իսկական արժեքները, որովհետև տերն է",
+          "ru": "Настоящие значения, потому что это владелец",
+          "en": "The real values, because it’s the owner"
+        },
+        "why": {
+          "hy": "Տեր լինելը policy-ն չի շրջանցում։",
+          "ru": "Владение не обходит политику.",
+          "en": "Ownership doesn’t bypass a policy."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դիմակով արժեքը",
+          "ru": "Замаскированное значение",
+          "en": "The masked value"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Policy-ն գործում է բոլորի վրա, ում պայմանը բաց չի թողնում։",
+          "ru": "Политика действует на всех, кого не пропускает её условие.",
+          "en": "The policy applies to everyone its condition doesn’t let through."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ՝ սյունակը կարդալիս",
+          "ru": "Ошибку при чтении столбца",
+          "en": "An error when reading the column"
+        },
+        "why": {
+          "hy": "Դիմակով հարցումը հաջող կատարվում է։",
+          "ru": "Запрос с маской выполняется успешно.",
+          "en": "A query with a mask succeeds."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակն առանց այդ սյունակի",
+          "ru": "Таблицу без этого столбца",
+          "en": "The table without this column"
+        },
+        "why": {
+          "hy": "Սյունակը մնում է, փոխվում են միայն արժեքները։",
+          "ru": "Столбец остаётся, заменяются только значения.",
+          "en": "The column stays, only its values are replaced."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-12",
+    "ref": "2.2.2#tags",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/object-tagging/introduction",
+    "text": {
+      "hy": "Ֆինանսական բաժինն ուզում է իմանալ, թե ամեն թիմի warehouse-ները քանի credit են ծախսում։ Ի՞նչը կօգնի warehouse-ները խմբավորել ըստ թիմերի։",
+      "ru": "Финансовый отдел хочет знать, сколько credits тратят warehouses каждой команды. Что поможет сгруппировать warehouses по командам?",
+      "en": "The finance department wants to know how many credits the warehouses of each team spend. What helps to group warehouses by team?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Masking policy ամեն warehouse-ի վրա",
+          "ru": "Masking policy на каждом warehouse",
+          "en": "A masking policy on each warehouse"
+        },
+        "why": {
+          "hy": "Masking policy-ները կցում են սյունակներին։",
+          "ru": "Masking policies назначают столбцам.",
+          "en": "Masking policies are attached to columns."
+        }
+      },
+      {
+        "text": {
+          "hy": "Classification profile",
+          "ru": "Classification profile",
+          "en": "A classification profile"
+        },
+        "why": {
+          "hy": "Այն աղյուսակներում անձնական տվյալներ է գտնում։",
+          "ru": "Он находит персональные данные в таблицах.",
+          "en": "It finds personal data in tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "Tag՝ թիմի անունով",
+          "ru": "Тег с именем команды",
+          "en": "A tag with the team’s name"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Tag կարող ես դնել warehouse-ի վրա և ծախսերը խմբավորել դրա արժեքով։",
+          "ru": "Тег можно поставить на warehouse и группировать расходы по его значению.",
+          "en": "A tag can be set on a warehouse, and costs can be grouped by its value."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առանձին schema ամեն warehouse-ի համար",
+          "ru": "Отдельная схема для каждого warehouse",
+          "en": "A separate schema for each warehouse"
+        },
+        "why": {
+          "hy": "Warehouse-ները schema-ներում չեն, դրանք account-ի օբյեկտ են։",
+          "ru": "Warehouses не лежат в схемах, это объекты аккаунта.",
+          "en": "Warehouses aren’t in schemas, they belong to the account."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-13",
+    "ref": "2.2.2#tags",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/object-tagging/introduction",
+    "text": {
+      "hy": "Սրանցից ո՞րն է աշխատում Standard edition-ում։",
+      "ru": "Что из этого работает в редакции Standard?",
+      "en": "Which of these works in Standard Edition?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակի վրա tag դնելը",
+          "ru": "Поставить тег на таблицу",
+          "en": "Setting a tag on a table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հենց tag-երը կան բոլոր edition-ներում։",
+          "ru": "Сами теги есть во всех редакциях.",
+          "en": "Tags themselves are available in all editions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Masking policy-ն tag-ին կցելը",
+          "ru": "Назначить masking policy тегу",
+          "en": "Attaching a masking policy to a tag"
+        },
+        "why": {
+          "hy": "Tag-based masking-ի համար պետք է Enterprise։",
+          "ru": "Для tag-based masking нужна Enterprise.",
+          "en": "Tag-based masking needs Enterprise."
+        }
+      },
+      {
+        "text": {
+          "hy": "Tag-ի ավտոմատ տարածումը view-երի վրա",
+          "ru": "Автоматически распространять тег на views",
+          "en": "Automatic propagation of a tag to views"
+        },
+        "why": {
+          "hy": "PROPAGATE հատկության համար պետք է Enterprise։",
+          "ru": "Для свойства PROPAGATE нужна Enterprise.",
+          "en": "The PROPAGATE property needs Enterprise."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սյունակների ավտոմատ classification-ը",
+          "ru": "Автоматически классифицировать столбцы",
+          "en": "Automatic classification of columns"
+        },
+        "why": {
+          "hy": "Sensitive data classification-ի համար պետք է Enterprise։",
+          "ru": "Для sensitive data classification нужна Enterprise.",
+          "en": "Sensitive data classification needs Enterprise."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-14",
+    "ref": "2.2.2#inheritance",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/object-tagging/inheritance",
+    "text": {
+      "hy": "pii tag-ը՝ առանց PROPAGATE-ի, դրված է customers աղյուսակի վրա։ Հետո այդ աղյուսակից view են ստեղծել։ Ո՞ր օբյեկտներն ունեն tag-ը։",
+      "ru": "Тег pii без PROPAGATE стоит на таблице customers. Затем по этой таблице создали view. У каких объектов есть тег?",
+      "en": "The tag pii without PROPAGATE is set on the table customers. Then a view is created on this table. Which objects have the tag?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակը, դրա սյունակները և view-ն",
+          "ru": "Таблица, её столбцы и view",
+          "en": "The table, its columns and the view"
+        },
+        "why": {
+          "hy": "Որպեսզի tag-ը հասնի view-ին, պետք է միացնել տարածումը։",
+          "ru": "Чтобы тег дошёл до view, нужно включить распространение.",
+          "en": "For the tag to reach the view, propagation has to be on."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն աղյուսակը",
+          "ru": "Только таблица",
+          "en": "Only the table"
+        },
+        "why": {
+          "hy": "Սյունակներն աղյուսակի տակ են և ժառանգում են դրա tag-ը։",
+          "ru": "Столбцы находятся под таблицей и наследуют её тег.",
+          "en": "Columns are below the table and inherit its tag."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը, սյունակները և schema-ն",
+          "ru": "Таблица, её столбцы и её схема",
+          "en": "The table, its columns and its schema"
+        },
+        "why": {
+          "hy": "Tag-ը ժառանգվում է միայն ներքև։",
+          "ru": "Тег наследуется только вниз.",
+          "en": "A tag is inherited downwards only."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը և դրա սյունակները",
+          "ru": "Таблица и её столбцы",
+          "en": "The table and its columns"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ժառանգումը գնում է հիերարխիայով ներքև, իսկ view-ն աղյուսակի մաս չէ։",
+          "ru": "Наследование идёт вниз по иерархии, а view не входит в таблицу.",
+          "en": "Inheritance goes down the hierarchy, and a view isn’t part of the table."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-15",
+    "ref": "2.2.2#inheritance",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/object-tagging/propagation",
+    "text": {
+      "hy": "Tag-ն ունի PROPAGATE = ON_DATA_MOVEMENT։ Աղյուսակի պատճենն արել են CREATE TABLE ... AS SELECT-ով։ Մեկ օր անց աղբյուրի tag-ի արժեքը փոխել են։ Ի՞նչ եղավ պատճենի հետ։",
+      "ru": "У тега задано PROPAGATE = ON_DATA_MOVEMENT. Копию таблицы сделали через CREATE TABLE ... AS SELECT. Через день значение тега у источника изменили. Что стало с копией?",
+      "en": "The tag has PROPAGATE = ON_DATA_MOVEMENT. A copy of the table was made with CREATE TABLE ... AS SELECT. A day later the value of the tag on the source was changed. What happened on the copy?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Tag-ը պատճենին ընդհանրապես չի հասել",
+          "ru": "Тег на копию вообще не попал",
+          "en": "The tag never got onto the copy"
+        },
+        "why": {
+          "hy": "CTAS-ը տվյալների տեղափոխում է, դրա համար tag-ը տեղափոխվել է։",
+          "ru": "CTAS — это перемещение данных, поэтому тег перенёсся.",
+          "en": "CTAS is movement of data, so the tag was carried over."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պատճենի մոտ մնաց հին արժեքը",
+          "ru": "У копии осталось старое значение",
+          "en": "The copy kept the old value"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տվյալներ տեղափոխելիս tag-ը տարվում է մեկ անգամ և հետո չի թարմացվում։",
+          "ru": "При перемещении данных тег переносится один раз и потом не обновляется.",
+          "en": "With movement of data the tag is carried over once and isn’t updated later."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պատճենը ստացավ նոր արժեքը",
+          "ru": "Копия получила новое значение",
+          "en": "The copy got the new value"
+        },
+        "why": {
+          "hy": "Մշտական թարմացումը կախվածությունների համար է, օրինակ՝ view-երի։",
+          "ru": "Постоянное обновление работает для зависимостей, например views.",
+          "en": "Constant updating works for dependencies, such as views."
+        }
+      },
+      {
+        "text": {
+          "hy": "Tag-ը պատճենից անհետացավ",
+          "ru": "Тег с копии исчез",
+          "en": "The tag disappeared from the copy"
+        },
+        "why": {
+          "hy": "Արժեքը փոխելը tag-ը պատճենից չի հանում։",
+          "ru": "Изменение значения не снимает тег с копии.",
+          "en": "Changing the value doesn’t remove the tag from the copy."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-16",
+    "ref": "2.2.2#tag-masking",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tag-based-masking-policies",
+    "text": {
+      "hy": "pii tag-ն ունի մեկ masking policy՝ STRING-ի համար։ Tag-ը դրված է աղյուսակի վրա, որն ունի email STRING և salary NUMBER սյունակները։ Ի՞նչն է պաշտպանված։",
+      "ru": "У тега pii одна masking policy, для STRING. Тег стоит на таблице со столбцами email STRING и salary NUMBER. Что защищено?",
+      "en": "The tag pii has one masking policy, for STRING. The tag is set on a table with the columns email STRING and salary NUMBER. What is protected?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Միայն email-ը",
+          "ru": "Только email",
+          "en": "Only email"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սյունակը պաշտպանված է, եթե tag-ն ունի policy դրա տիպի համար։",
+          "ru": "Столбец защищён, если у тега есть политика для его типа.",
+          "en": "A column is protected if the tag has a policy for its type."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկու սյունակն էլ",
+          "ru": "Оба столбца",
+          "en": "Both columns"
+        },
+        "why": {
+          "hy": "Tag-ը երկուսն էլ ունեն, բայց NUMBER-ի policy չկա։",
+          "ru": "Тег есть у обоих, но политики для NUMBER нет.",
+          "en": "Both have the tag, but there is no policy for NUMBER."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկը. tag-ը պետք է սյունակի վրա լինի",
+          "ru": "Ни один: тег должен стоять на столбце",
+          "en": "Neither: the tag must be on a column"
+        },
+        "why": {
+          "hy": "Սյունակները tag-ը ժառանգում են աղյուսակից։",
+          "ru": "Столбцы наследуют тег от таблицы.",
+          "en": "Columns inherit the tag from the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկը. հարցումը սխալ կտա salary-ի պատճառով",
+          "ru": "Ни один: запрос упадёт из-за salary",
+          "en": "Neither: the query will fail because of salary"
+        },
+        "why": {
+          "hy": "Առանց policy-ի տիպը սխալ չէ, սյունակը պարզապես բաց է մնում։",
+          "ru": "Тип без политики — не ошибка, столбец просто открыт.",
+          "en": "A type without a policy isn’t an error, the column just stays open."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-17",
+    "ref": "2.2.2#tag-masking",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/tag-based-masking-policies",
+    "text": {
+      "hy": "Սյունակը tag-ի միջոցով ստանում է mask_full policy-ն, իսկ mask_partial policy-ն կցված է հենց սյունակին։ Ո՞րն է աշխատում։",
+      "ru": "Столбец получает политику mask_full через тег, а политика mask_partial назначена самому столбцу. Какая из них работает?",
+      "en": "A column gets the policy mask_full through a tag, and the policy mask_partial is attached to the column itself. Which one works?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "mask_full-ը, որովհետև ավելի խիստ է",
+          "ru": "mask_full, потому что она строже",
+          "en": "mask_full, because it’s stricter"
+        },
+        "why": {
+          "hy": "Snowflake-ը policy-ների խստությունը չի համեմատում։",
+          "ru": "Snowflake не сравнивает строгость политик.",
+          "en": "Snowflake doesn’t compare how strict policies are."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ՝ իրար հետևից",
+          "ru": "Обе, одна за другой",
+          "en": "Both, one after the other"
+        },
+        "why": {
+          "hy": "Աղյուսակի սյունակի վրա աշխատում է միայն մեկ policy։",
+          "ru": "На столбце таблицы работает только одна политика.",
+          "en": "Only one policy works on a column of a table."
+        }
+      },
+      {
+        "text": {
+          "hy": "mask_partial-ը, որովհետև ուղիղ է կցված",
+          "ru": "mask_partial, потому что назначена напрямую",
+          "en": "mask_partial, because it’s set directly"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սյունակի policy-ն գերակա է tag-ի policy-ից։",
+          "ru": "Политика на столбце важнее политики от тега.",
+          "en": "A policy on the column takes precedence over one from a tag."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկը, մինչև մեկը չհանեն",
+          "ru": "Ни одна, пока одну не снимут",
+          "en": "Neither until one is removed"
+        },
+        "why": {
+          "hy": "Դրանք չեն բախվում, կարգը հստակ է։",
+          "ru": "Они не конфликтуют, порядок чётко определён.",
+          "en": "The two don’t conflict, there is a clear order."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-18",
+    "ref": "2.2.2#classification",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/classify-intro",
+    "text": {
+      "hy": "Classification-ից հետո սյունակն ունի PRIVACY_CATEGORY = QUASI_IDENTIFIER։ Ամենայն հավանականությամբ ի՞նչ կա դրանում։",
+      "ru": "После классификации у столбца PRIVACY_CATEGORY = QUASI_IDENTIFIER. Что в нём скорее всего?",
+      "en": "After classification the column has PRIVACY_CATEGORY = QUASI_IDENTIFIER. What does it probably contain?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Էլ. հասցե",
+          "ru": "Адрес почты",
+          "en": "Email address"
+        },
+        "why": {
+          "hy": "Այն ուղիղ ցույց է տալիս մարդուն, դա IDENTIFIER է։",
+          "ru": "Он прямо указывает на человека, это IDENTIFIER.",
+          "en": "It points to a person directly, so it’s an IDENTIFIER."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աշխատավարձ",
+          "ru": "Зарплата",
+          "en": "Salary"
+        },
+        "why": {
+          "hy": "Անձնական է, բայց մարդուն ցույց չի տալիս՝ SENSITIVE։",
+          "ru": "Это личное, но на человека не указывает: SENSITIVE.",
+          "en": "It’s private but doesn’t identify a person: SENSITIVE."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պատվերի համար",
+          "ru": "Номер заказа",
+          "en": "Order number"
+        },
+        "why": {
+          "hy": "Անձնական տվյալ չէ, սովորաբար կատեգորիա չի ստանում։",
+          "ru": "Это не персональные данные, категории у него обычно нет.",
+          "en": "It isn’t personal data, so it normally gets no category."
+        }
+      },
+      {
+        "text": {
+          "hy": "Տարիք",
+          "ru": "Возраст",
+          "en": "Age"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Առանձին մարդուն ցույց չի տալիս, բայց ուրիշ տվյալների հետ կարող է։",
+          "ru": "Сам по себе на человека не указывает, но вместе с другими данными может.",
+          "en": "On its own it doesn’t identify a person, but together with other data it can."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-19",
+    "ref": "2.2.2#classification",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/classify-intro",
+    "text": {
+      "hy": "Բազայի նոր աղյուսակների անձնական տվյալները պետք է դիմակ ստանան առանց մարդու միջամտության։ Ո՞ր երկու բանն է պետք։",
+      "ru": "Персональные данные в новых таблицах базы должны маскироваться без участия человека. Какие две вещи нужны?",
+      "en": "Personal data in new tables of a database must be masked without anyone’s action. Which two things are needed?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Trust Center-ի Security Essentials փաթեթը",
+          "ru": "Пакет Security Essentials в Trust Center",
+          "en": "The Security Essentials package in the Trust Center"
+        },
+        "why": {
+          "hy": "Այն ստուգում է MFA-ն և network policy-ները, ոչ թե սյունակների տվյալները։",
+          "ru": "Он проверяет MFA и network policies, а не данные в столбцах.",
+          "en": "It checks MFA and network policies, not data in columns."
+        }
+      },
+      {
+        "text": {
+          "hy": "Tag map-ով classification profile բազայի վրա",
+          "ru": "Classification profile с tag map на базе",
+          "en": "A classification profile with a tag map on the database"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն նոր աղյուսակներում գտնում է զգայուն սյունակները և դնում քո tag-ը։",
+          "ru": "Он находит чувствительные столбцы в новых таблицах и ставит на них ваш тег.",
+          "en": "It finds sensitive columns in new tables and sets your tag on them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Aggregation policy schema-ի վրա",
+          "ru": "Aggregation policy на схеме",
+          "en": "Aggregation policy on the schema"
+        },
+        "why": {
+          "hy": "Այն կցում են աղյուսակներին ու view-երին, և արժեքներին դիմակ չի դնում։",
+          "ru": "Её назначают таблицам и views, и значения она не маскирует.",
+          "en": "It’s attached to tables and views and doesn’t mask values."
+        }
+      },
+      {
+        "text": {
+          "hy": "Alert՝ LOGIN_HISTORY-ի վրա",
+          "ru": "Alert по LOGIN_HISTORY",
+          "en": "An alert on LOGIN_HISTORY"
+        },
+        "why": {
+          "hy": "Մուտքերը կապ չունեն աղյուսակների պարունակության հետ։",
+          "ru": "Входы никак не связаны с содержимым таблиц.",
+          "en": "Sign-ins have nothing to do with the content of tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "Քո tag-ին կցված masking policy-ներ",
+          "ru": "Masking policies, назначенные вашему тегу",
+          "en": "Masking policies attached to your tag"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հենց սյունակը ստանում է tag-ը, այն պաշտպանում է իր տիպի policy-ն։",
+          "ru": "Как только столбец получает тег, его защищает политика для его типа.",
+          "en": "As soon as a column gets the tag, the policy for its type protects it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-20",
+    "ref": "2.2.2#privacy",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/aggregation-policies",
+    "text": {
+      "hy": "Աղյուսակն ունի aggregation policy՝ MIN_GROUP_SIZE => 10։ GROUP BY city-ով հարցումը գտնում է երեք քաղաք, որտեղ 10-ից քիչ հաճախորդ կա, ընդամենը՝ 12։ Ի՞նչ կլինի դրանց հետ արդյունքում։",
+      "ru": "У таблицы aggregation policy с MIN_GROUP_SIZE => 10. Запрос с GROUP BY city находит три города, где меньше 10 клиентов, всего в них 12. Что будет с ними в результате?",
+      "en": "A table has an aggregation policy with MIN_GROUP_SIZE => 10. A query with GROUP BY city finds three cities with fewer than 10 customers each, 12 in total. What will be in the result for them?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երեք տող՝ քաղաքների անուններով",
+          "ru": "Три строки с названиями городов",
+          "en": "Three rows with the names of the cities"
+        },
+        "why": {
+          "hy": "Նվազագույնից փոքր խմբերն առանձին չեն երևում։",
+          "ru": "Группы меньше минимума отдельно не показываются.",
+          "en": "Groups smaller than the minimum aren’t shown separately."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ ընդհանուր տող, որտեղ քաղաքի տեղը NULL է",
+          "ru": "Одна общая строка, где вместо города NULL",
+          "en": "One common row with NULL instead of the city"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Փոքր խմբերը միավորվում են մեկ մնացորդային խմբում։",
+          "ru": "Маленькие группы объединяются в одну группу-остаток.",
+          "en": "Small groups are merged into one remainder group."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումը սխալ կտա",
+          "ru": "Запрос завершится ошибкой",
+          "en": "The query fails with an error"
+        },
+        "why": {
+          "hy": "Սխալ լինում է, երբ հարցումն ընդհանրապես տվյալները չի խմբավորում։",
+          "ru": "Ошибка бывает, когда запрос вообще не агрегирует данные.",
+          "en": "An error comes when the query doesn’t aggregate data at all."
+        }
+      },
+      {
+        "text": {
+          "hy": "Լուռ դուրս կմնան",
+          "ru": "Они молча пропадут",
+          "en": "They are silently left out"
+        },
+        "why": {
+          "hy": "Տվյալները չեն կորում, դրանք գնում են ընդհանուր խումբ։",
+          "ru": "Данные не теряются, они попадают в общую группу.",
+          "en": "The data isn’t lost, it goes into the common group."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-21",
+    "ref": "2.2.2#privacy",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/projection-policies",
+    "text": {
+      "hy": "Գործընկերը պետք է կարողանա քո աղյուսակը միացնել email-ով, բայց հասցեներն արդյունքում չտեսնի։ Ի՞նչն է ամենահարմարը։",
+      "ru": "Партнёр должен соединять вашу таблицу по email, но не видеть адреса в результате. Что подходит лучше всего?",
+      "en": "A partner must be able to join your table on email but not see the addresses in the result. What fits best?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Masking policy, որը վերադարձնում է *****",
+          "ru": "Masking policy, которая возвращает *****",
+          "en": "A masking policy that returns *****"
+        },
+        "why": {
+          "hy": "Դիմակը կաշխատի նաև JOIN-ում, և ոչինչ չի համընկնի։",
+          "ru": "Маска подставится и в JOIN, и ничего не совпадёт.",
+          "en": "The mask would be used in JOIN too, and nothing would match."
+        }
+      },
+      {
+        "text": {
+          "hy": "Row access policy email-ի վրա",
+          "ru": "Row access policy на email",
+          "en": "A row access policy on email"
+        },
+        "why": {
+          "hy": "Այն թաքցնում է տողեր, իսկ տեսանելի տողերում հասցեն կմնա։",
+          "ru": "Она скрывает строки, а в видимых адрес останется.",
+          "en": "It hides rows, and the visible ones would show the address."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հետ վերցնել աղյուսակի SELECT-ը",
+          "ru": "Отозвать SELECT на таблицу",
+          "en": "Revoking SELECT on the table"
+        },
+        "why": {
+          "hy": "Այդ դեպքում գործընկերն ընդհանրապես չի կարողանա դիմել աղյուսակին։",
+          "ru": "Тогда партнёр вообще не сможет обратиться к таблице.",
+          "en": "Then the partner can’t query the table at all."
+        }
+      },
+      {
+        "text": {
+          "hy": "Projection policy email-ի վրա",
+          "ru": "Projection policy на email",
+          "en": "A projection policy on email"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սյունակն աշխատում է JOIN-ում և WHERE-ում, բայց չի կարող լինել վերջնական արդյունքում։",
+          "ru": "Столбец работает в JOIN и WHERE, но не может быть в итоговом результате.",
+          "en": "The column works in JOIN and WHERE but can’t be in the final result."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-22",
+    "ref": "2.2.3#trust-center",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/trust-center/overview",
+    "text": {
+      "hy": "Trust Center-ի ո՞ր փաթեթն է լռելյայն միացված և չի անջատվում։",
+      "ru": "Какой пакет Trust Center включён по умолчанию и не отключается?",
+      "en": "Which Trust Center package is on by default and can’t be turned off?"
+    },
+    "options": [
+      {
+        "text": "CIS Benchmarks",
+        "why": {
+          "hy": "Այն ինքդ ես միացնում։",
+          "ru": "Его включают самостоятельно.",
+          "en": "You turn it on yourself."
+        }
+      },
+      {
+        "text": "Security Essentials",
+        "correct": true,
+        "why": {
+          "hy": "Այն ստուգում է MFA-ն և network policy-ն, պլանով գործարկումներն անվճար են։",
+          "ru": "Он проверяет MFA и network policy, запуски по расписанию бесплатны.",
+          "en": "It checks MFA and the network policy, and its scheduled runs are free."
+        }
+      },
+      {
+        "text": "Threat Intelligence",
+        "why": {
+          "hy": "Լռելյայն անջատված է։",
+          "ru": "По умолчанию он выключен.",
+          "en": "It’s off by default."
+        }
+      },
+      {
+        "text": "Data Security",
+        "why": {
+          "hy": "Լռելյայն անջատված է։",
+          "ru": "По умолчанию он выключен.",
+          "en": "It’s off by default."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-23",
+    "ref": "2.2.3#trust-center",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/trust-center/overview",
+    "text": {
+      "hy": "Trust Center-ում միացրել են CIS Benchmarks փաթեթը։ Ի՞նչ կլինի։",
+      "ru": "В Trust Center включили пакет CIS Benchmarks. Что произойдёт?",
+      "en": "The CIS Benchmarks package was turned on in the Trust Center. What will happen?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կուղղի կարգավորումներն ըստ CIS-ի ցուցակի",
+          "ru": "Он исправит настройки по списку CIS",
+          "en": "It will fix the settings to match the CIS list"
+        },
+        "why": {
+          "hy": "Trust Center-ը միայն ցույց է տալիս խնդիրները և խորհուրդ տալիս։",
+          "ru": "Trust Center только показывает проблемы и советует.",
+          "en": "The Trust Center only shows problems and advises."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կարգելափակի կանոնները խախտող օգտատերերին",
+          "ru": "Он заблокирует пользователей, нарушающих правила",
+          "en": "It will block users who violate the rules"
+        },
+        "why": {
+          "hy": "Օգտատերերին ձեռք չի տալիս։",
+          "ru": "Пользователей он не трогает.",
+          "en": "It doesn’t touch users."
+        }
+      },
+      {
+        "text": {
+          "hy": "Անմիջապես կաշխատի, հետո՝ պլանով, և credit կծախսի",
+          "ru": "Он запустится сразу, потом по расписанию, и будет тратить credits",
+          "en": "It will run at once, then on a schedule, and use credits"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Scanner-ներն աշխատում են serverless ռեսուրսներով, որոնք credit արժեն։",
+          "ru": "Scanners работают на serverless-ресурсах, а они стоят credits.",
+          "en": "Scanners run on serverless compute, which costs credits."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, մինչև warehouse չնշանակեն",
+          "ru": "Ничего, пока не назначат warehouse",
+          "en": "Nothing until a warehouse is assigned"
+        },
+        "why": {
+          "hy": "Warehouse պետք չէ, ռեսուրսները serverless են։",
+          "ru": "Warehouse не нужен, ресурсы serverless.",
+          "en": "No warehouse is needed, the compute is serverless."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-24",
+    "ref": "2.2.3#findings",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/trust-center/overview",
+    "text": {
+      "hy": "Trust Center-ի ո՞ր գտածն է detection։",
+      "ru": "Какая находка в Trust Center — это detection?",
+      "en": "Which finding in the Trust Center is a detection?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մուտք անծանոթ հասցեից",
+          "ru": "Вход с незнакомого адреса",
+          "en": "A sign-in from an unknown address"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սա մեկ անգամ եղած դեպք է։ Այն հետաքննում են, ոչ թե «ուղղում»։",
+          "ru": "Это событие, которое случилось один раз. Его расследуют, а не «исправляют».",
+          "en": "It’s an event that happened once. It can be investigated but not “fixed”."
+        }
+      },
+      {
+        "text": {
+          "hy": "Account-ը network policy չունի",
+          "ru": "В аккаунте нет network policy",
+          "en": "The account has no network policy"
+        },
+        "why": {
+          "hy": "Սա կարգավորում է, որը կարելի է ուղղել՝ violation։",
+          "ru": "Это настройка, которую можно исправить: violation.",
+          "en": "It’s a setting that can be fixed: a violation."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երեք մարդ գաղտնաբառով է մտնում՝ առանց MFA-ի",
+          "ru": "Три человека входят по паролю без MFA",
+          "en": "Three people use a password without MFA"
+        },
+        "why": {
+          "hy": "Տևում է մինչև ուղղելը՝ violation։",
+          "ru": "Длится, пока не исправят: violation.",
+          "en": "It lasts until it’s fixed: a violation."
+        }
+      },
+      {
+        "text": {
+          "hy": "Չափից շատ օգտատեր ունի ACCOUNTADMIN",
+          "ru": "У слишком многих пользователей есть ACCOUNTADMIN",
+          "en": "Too many users have ACCOUNTADMIN"
+        },
+        "why": {
+          "hy": "Սա account-ի ներկա վիճակն է՝ violation։",
+          "ru": "Это текущее состояние аккаунта: violation.",
+          "en": "It’s the current state of the account: a violation."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-25",
+    "ref": "2.2.3#findings",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/trust-center/overview",
+    "text": {
+      "hy": "Աուդիտորը պետք է տեսնի Trust Center-ի գտածները, բայց scanner-ները չփոխի։ Ի՞նչ տալ նրա դերին։",
+      "ru": "Аудитор должен видеть находки Trust Center, но не менять scanners. Что выдать его роли?",
+      "en": "An auditor has to look at Trust Center findings but must not change scanners. What should their role get?"
+    },
+    "options": [
+      {
+        "text": "ACCOUNTADMIN",
+        "why": {
+          "hy": "Սա շատ ավելին է տալիս, քան գտածները նայելը։",
+          "ru": "Это даёт гораздо больше, чем просмотр находок.",
+          "en": "This gives far more than viewing findings."
+        }
+      },
+      {
+        "text": "SNOWFLAKE.TRUST_CENTER_ADMIN",
+        "why": {
+          "hy": "Այն կարող է նաև փաթեթներ միացնել և անջատել։",
+          "ru": "Она может ещё включать и выключать пакеты.",
+          "en": "It can also turn packages on and off."
+        }
+      },
+      {
+        "text": {
+          "hy": "SELECT LOGIN_HISTORY-ի վրա",
+          "ru": "SELECT на LOGIN_HISTORY",
+          "en": "SELECT on LOGIN_HISTORY"
+        },
+        "why": {
+          "hy": "Այնտեղ երևում են մուտքերը, ոչ թե Trust Center-ը։",
+          "ru": "Там видны входы, а не Trust Center.",
+          "en": "It shows sign-ins, not the Trust Center."
+        }
+      },
+      {
+        "text": "SNOWFLAKE.TRUST_CENTER_VIEWER",
+        "correct": true,
+        "why": {
+          "hy": "Այս application role-ը նայելու համար է։",
+          "ru": "Эта application role только для просмотра.",
+          "en": "This application role is for viewing."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-26",
+    "ref": "2.2.3#encryption",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end",
+    "text": {
+      "hy": "Ի՞նչ պետք է անել, որ Snowflake-ի աղյուսակների տվյալները գաղտնագրված պահվեն։",
+      "ru": "Что нужно сделать, чтобы данные в таблицах Snowflake хранились зашифрованными?",
+      "en": "What has to be done so that data in Snowflake tables is encrypted at rest?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Միացնել PERIODIC_DATA_REKEYING-ը",
+          "ru": "Включить PERIODIC_DATA_REKEYING",
+          "en": "Turn on PERIODIC_DATA_REKEYING"
+        },
+        "why": {
+          "hy": "Այն նորից է գաղտնագրում հին տվյալները, որոնք արդեն գաղտնագրված են։",
+          "ru": "Он заново шифрует старые данные, которые уже зашифрованы.",
+          "en": "It re-encrypts old data, which is already encrypted."
+        }
+      },
+      {
+        "text": {
+          "hy": "Անցնել Business Critical-ի",
+          "ru": "Перейти на Business Critical",
+          "en": "Upgrade to Business Critical"
+        },
+        "why": {
+          "hy": "Գաղտնագրումը կա բոլոր edition-ներում։",
+          "ru": "Шифрование есть во всех редакциях.",
+          "en": "Encryption is included in all editions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ. այն միշտ միացված է",
+          "ru": "Ничего: оно включено всегда",
+          "en": "Nothing: it’s always on"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowflake-ը բոլոր տվյալները գաղտնագրում է ավտոմատ։",
+          "ru": "Snowflake шифрует все данные автоматически.",
+          "en": "Snowflake encrypts all data automatically."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գրանցել սեփական բանալին",
+          "ru": "Зарегистрировать свой ключ",
+          "en": "Register your own key"
+        },
+        "why": {
+          "hy": "Դա Tri-Secret Secure-ի լրացուցիչ բանալին է, ոչ թե գաղտնագրման պայման։",
+          "ru": "Это дополнительный ключ для Tri-Secret Secure, а не условие шифрования.",
+          "en": "It’s an additional key for Tri-Secret Secure, not a condition for encryption."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-27",
+    "ref": "2.2.3#keys",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-encryption-manage",
+    "text": {
+      "hy": "Ի՞նչ հերթականությամբ, վերևից ներքև, են Snowflake-ում բանալիներն իրար գաղտնագրում։",
+      "ru": "В каком порядке, сверху вниз, ключи в Snowflake шифруют друг друга?",
+      "en": "In what order, from top to bottom, do keys encrypt one another in Snowflake?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Արմատային, account-ի, աղյուսակի, ֆայլի",
+          "ru": "Корневой, аккаунта, таблицы, файла",
+          "en": "Root, account, table, file"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ամեն բանալի գաղտնագրում է մեկ մակարդակ ներքևինները, իսկ ֆայլերի բանալիները՝ տվյալները։",
+          "ru": "Каждый ключ оборачивает ключи уровнем ниже, а ключи файлов шифруют данные.",
+          "en": "Each key wraps the keys one level below, and file keys encrypt the data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Account-ի, արմատային, ֆայլի, աղյուսակի",
+          "ru": "Аккаунта, корневой, файла, таблицы",
+          "en": "Account, root, file, table"
+        },
+        "why": {
+          "hy": "Արմատային բանալին բոլոր account-ներից վերև է։",
+          "ru": "Корневой ключ выше всех аккаунтов.",
+          "en": "The root key is above all accounts."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արմատային, բազայի, schema-ի, աղյուսակի",
+          "ru": "Корневой, базы, схемы, таблицы",
+          "en": "Root, database, schema, table"
+        },
+        "why": {
+          "hy": "Բազաներն ու schema-ները սեփական բանալի չունեն։",
+          "ru": "У баз и схем нет собственных ключей.",
+          "en": "Databases and schemas don’t have keys of their own."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արմատային, account-ի, օգտատիրոջ, ֆայլի",
+          "ru": "Корневой, аккаунта, пользователя, файла",
+          "en": "Root, account, user, file"
+        },
+        "why": {
+          "hy": "Բանալիներն աղյուսակներին են պատկանում, ոչ թե օգտատերերին։",
+          "ru": "Ключи принадлежат таблицам, а не пользователям.",
+          "en": "Keys belong to tables and not to users."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-28",
+    "ref": "2.2.3#rotation",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-encryption-manage",
+    "text": {
+      "hy": "Ի՞նչ է լինում աղյուսակի ակտիվ բանալու հետ, երբ այն 30 օրից մեծ է դառնում։",
+      "ru": "Что происходит с активным ключом таблицы, когда ему больше 30 дней?",
+      "en": "What happens to the active key of a table when it becomes more than 30 days old?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչնչացվում է, և հին տվյալները նորից են գաղտնագրվում",
+          "ru": "Он уничтожается, а старые данные шифруются заново",
+          "en": "It’s destroyed, and old data is encrypted again"
+        },
+        "why": {
+          "hy": "Սա rekeying-ն է։ Լինում է մեկ տարի անց և միայն եթե միացված է։",
+          "ru": "Это rekeying. Он бывает через год и только если включён.",
+          "en": "This is rekeying. It happens after a year and only if it’s on."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, մինչև ադմինիստրատորը չփոխի",
+          "ru": "Ничего, пока его не сменит администратор",
+          "en": "Nothing until an administrator changes it"
+        },
+        "why": {
+          "hy": "Ռոտացիան ավտոմատ է։",
+          "ru": "Ротация происходит автоматически.",
+          "en": "Rotation is automatic."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերադարձվում է հաճախորդին",
+          "ru": "Его возвращают клиенту",
+          "en": "It’s returned to the customer"
+        },
+        "why": {
+          "hy": "Snowflake-ի կառավարած բանալիները հաճախորդներին չեն տալիս։",
+          "ru": "Клиенты не получают ключи, которыми управляет Snowflake.",
+          "en": "Customers don’t receive Snowflake-managed keys."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մնում է վերծանման համար, իսկ նոր տվյալները ստանում են նորը",
+          "ru": "Он остаётся для расшифровки, а новым данным создаётся новый",
+          "en": "It’s kept for decryption, and new data gets a new key"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հին բանալին նոր բան չի գաղտնագրում, բայց բացում է իր գաղտնագրածը։",
+          "ru": "Отставной ключ не шифрует нового, но открывает то, что зашифровал.",
+          "en": "A retired key encrypts nothing new but still opens what it encrypted."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-29",
+    "ref": "2.2.3#rotation",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-encryption-manage",
+    "text": {
+      "hy": "Periodic rekeying-ի մասին ո՞ր երկու պնդումն է ճիշտ։",
+      "ru": "Какие два утверждения о periodic rekeying верны?",
+      "en": "Which two statements about periodic rekeying are true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Քանի դեռ այն ընթանում է, աղյուսակները հասանելի չեն",
+          "ru": "Пока он идёт, таблицы недоступны",
+          "en": "Tables are unavailable while it runs"
+        },
+        "why": {
+          "hy": "Այն ընթանում է ֆոնում, տվյալները հասանելի են։",
+          "ru": "Он идёт в фоне, данные доступны.",
+          "en": "It runs in the background, and the data is available."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրա համար պետք է Enterprise կամ ավելի բարձր",
+          "ru": "Для него нужна Enterprise или выше",
+          "en": "It needs Enterprise Edition or higher"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ռոտացիան բոլոր edition-ներում կա, rekeying-ը՝ ոչ։",
+          "ru": "Ротация есть во всех редакциях, а rekeying — нет.",
+          "en": "Rotation is in all editions, rekeying isn’t."
+        }
+      },
+      {
+        "text": {
+          "hy": "Լռելյայն միացված է",
+          "ru": "Он включён по умолчанию",
+          "en": "It’s on by default"
+        },
+        "why": {
+          "hy": "Այն միացնում է ադմինիստրատորը՝ account-ի պարամետրով։",
+          "ru": "Его включает администратор параметром аккаунта.",
+          "en": "An administrator turns it on with a parameter of the account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կարող է մեծացնել Fail-safe-ի ծախսը",
+          "ru": "Он может увеличить расходы на Fail-safe",
+          "en": "It can increase the cost of Fail-safe"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հին ֆայլերը 7 օր մնում են Fail-safe-ում նորերի կողքին։",
+          "ru": "Старые файлы 7 дней лежат в Fail-safe рядом с новыми.",
+          "en": "The old files stay in Fail-safe for 7 days next to the new ones."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կրճատում է Time Travel-ը",
+          "ru": "Он сокращает Time Travel",
+          "en": "It shortens Time Travel"
+        },
+        "why": {
+          "hy": "Time Travel-ի և Fail-safe-ի ժամկետները չեն փոխվում։",
+          "ru": "Сроки Time Travel и Fail-safe не меняются.",
+          "en": "Time Travel and Fail-safe periods don’t change."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-30",
+    "ref": "2.2.3#tri-secret",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-encryption-tss",
+    "text": {
+      "hy": "Բանկն ուզում է ցանկացած պահի Snowflake-ում իր տվյալներն անընթեռնելի դարձնել նույնիսկ Snowflake-ի համար։ Ի՞նչ է նրան պետք։",
+      "ru": "Банк хочет иметь возможность в любой момент сделать свои данные в Snowflake нечитаемыми даже для Snowflake. Что ему нужно?",
+      "en": "A bank wants to be able to make its data in Snowflake unreadable at any moment, even for Snowflake. What does it need?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Enterprise և periodic rekeying",
+          "ru": "Enterprise и periodic rekeying",
+          "en": "Enterprise and periodic rekeying"
+        },
+        "why": {
+          "hy": "Բանալիներն այդ դեպքում էլ Snowflake-ինն են։",
+          "ru": "Ключи при этом остаются у Snowflake.",
+          "en": "Keys still belong to Snowflake then."
+        }
+      },
+      {
+        "text": {
+          "hy": "Business Critical և Tri-Secret Secure",
+          "ru": "Business Critical и Tri-Secret Secure",
+          "en": "Business Critical and Tri-Secret Secure"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բանկը կարող է փակել իր բանալու մուտքը, իսկ առանց դրա տվյալները չեն վերծանվի։",
+          "ru": "Банк может закрыть доступ к своему ключу, а без него данные не расшифровать.",
+          "en": "The bank can close access to its own key, and data can’t be decrypted without it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Business Critical և PrivateLink",
+          "ru": "Business Critical и PrivateLink",
+          "en": "Business Critical and PrivateLink"
+        },
+        "why": {
+          "hy": "PrivateLink-ը ցանցի ճանապարհի մասին է, ոչ թե բանալիների։",
+          "ru": "PrivateLink — про сетевой путь, а не про ключи.",
+          "en": "PrivateLink is about the network path, not keys."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ցանկացած edition և network policy",
+          "ru": "Любая редакция и network policy",
+          "en": "Any edition and a network policy"
+        },
+        "why": {
+          "hy": "Այն հասցեներն է սահմանափակում, իսկ Snowflake-ը տվյալները կկարողանա վերծանել։",
+          "ru": "Она ограничивает адреса, а расшифровать данные Snowflake сможет.",
+          "en": "It limits addresses, and Snowflake can still decrypt the data."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-31",
+    "ref": "2.2.4#alert",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/alerts",
+    "text": {
+      "hy": "Alert-ը ստեղծել են CREATE ALERT-ով, պայմանը ճիշտ է, բայց ոչինչ չի կատարվում։ Ի՞նչ են մոռացել։",
+      "ru": "Alert создали через CREATE ALERT, условие выполняется, но ничего не происходит. Что забыли?",
+      "en": "An alert was created with CREATE ALERT, its condition is true, but nothing happens. What was forgotten?"
+    },
+    "options": [
+      {
+        "text": "ALTER ALERT ... RESUME",
+        "correct": true,
+        "why": {
+          "hy": "Նոր alert-ը ստեղծվում է կանգնեցված։",
+          "ru": "Новый alert создаётся приостановленным.",
+          "en": "A new alert is created suspended."
+        }
+      },
+      {
+        "text": "ALTER WAREHOUSE ... RESUME",
+        "why": {
+          "hy": "Alert-ն ինքն է արթնացնում իր warehouse-ը։",
+          "ru": "Alert сам будит свой warehouse.",
+          "en": "An alert wakes its warehouse itself."
+        }
+      },
+      {
+        "text": "COMMIT",
+        "why": {
+          "hy": "CREATE ALERT-ը DDL է, ինքն իրեն է ուժի մեջ մտնում։",
+          "ru": "CREATE ALERT — это DDL, он фиксируется сам.",
+          "en": "CREATE ALERT is DDL and takes effect by itself."
+        }
+      },
+      {
+        "text": "ALTER ALERT ... ENABLE",
+        "why": {
+          "hy": "Այդպիսի հրաման չկա։",
+          "ru": "Такой команды нет.",
+          "en": "There is no such command."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-32",
+    "ref": "2.2.4#alert",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/alerts",
+    "text": {
+      "hy": "Ե՞րբ է կատարվում alert-ի գործողությունը։",
+      "ru": "Когда выполняется действие alert?",
+      "en": "When is the action of an alert carried out?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երբ պայմանի հարցումը տող չի վերադարձրել",
+          "ru": "Когда запрос условия не вернул строк",
+          "en": "When the condition’s query returns no rows"
+        },
+        "why": {
+          "hy": "Հակառակն է։",
+          "ru": "Всё наоборот.",
+          "en": "It’s the other way round."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պլանի ամեն գործարկման ժամանակ",
+          "ru": "При каждом запуске по расписанию",
+          "en": "At every scheduled time"
+        },
+        "why": {
+          "hy": "Ամեն անգամ ստուգվում է պայմանը, իսկ գործողությունը կախված է դրանից։",
+          "ru": "Каждый раз проверяется условие, а действие зависит от него.",
+          "en": "The condition is checked each time, but the action depends on it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երբ պայմանի հարցումը գոնե մեկ տող է վերադարձրել",
+          "ru": "Когда запрос условия вернул хотя бы одну строку",
+          "en": "When the condition’s query returns at least one row"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հենց դա է նշանակում IF (EXISTS (...))-ը։",
+          "ru": "Именно это значит IF (EXISTS (...)).",
+          "en": "That is what IF (EXISTS (...)) means."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երբ պայմանի հարցումը սխալ է տվել",
+          "ru": "Когда запрос условия завершился ошибкой",
+          "en": "When the condition’s query fails"
+        },
+        "why": {
+          "hy": "Այդ դեպքում սխալ է տալիս հենց alert-ը, և գործողությունը չի կատարվում։",
+          "ru": "Тогда падает сам alert, и действие не выполняется.",
+          "en": "Then the alert itself fails, and the action isn’t run."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-33",
+    "ref": "2.2.4#kinds",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/alerts",
+    "text": {
+      "hy": "Ստուգումը պետք է աշխատի, հենց որ աղյուսակում սխալներ հայտնվեն, ոչ թե մի քանի րոպեն մեկ։ Ո՞ր alert-ն է ճիշտ։",
+      "ru": "Проверка должна запускаться, как только в таблице появились ошибки, а не раз в несколько минут. Какой alert подходит?",
+      "en": "A check has to run as soon as errors appear in a table, not every few minutes. Which alert is right?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "SCHEDULE = '1 MINUTE'-ով",
+          "ru": "С SCHEDULE = '1 MINUTE'",
+          "en": "With SCHEDULE = '1 MINUTE'"
+        },
+        "why": {
+          "hy": "Ամեն րոպե աշխատում է, նույնիսկ երբ նոր տվյալ չկա։",
+          "ru": "Он запускается каждую минуту, даже если новых данных нет.",
+          "en": "It runs every minute even when there is no new data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առանց SCHEDULE-ի, աղյուսակի change tracking-ով",
+          "ru": "Без SCHEDULE, с change tracking у таблицы",
+          "en": "Without SCHEDULE, with change tracking on the table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սա նոր տվյալով alert է։ Ստուգում է միայն նոր տողերը։",
+          "ru": "Это alert по новым данным. Он проверяет только новые строки.",
+          "en": "This is an alert on new data. It checks only new rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որը task-ը գործարկում է EXECUTE ALERT-ով",
+          "ru": "Который запускает task через EXECUTE ALERT",
+          "en": "Started by EXECUTE ALERT from a task"
+        },
+        "why": {
+          "hy": "Սա նորից պլան է, միայն թե task-ի մեջ։",
+          "ru": "Это снова расписание, только в task.",
+          "en": "This is a schedule again, only in a task."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առանց WAREHOUSE-ի, cron պլանով",
+          "ru": "Без WAREHOUSE, с расписанием cron",
+          "en": "Without WAREHOUSE, with a cron schedule"
+        },
+        "why": {
+          "hy": "Serverless-ը միայն ռեսուրսն է փոխում, իսկ cron-ը միևնույն է պլան է։",
+          "ru": "Serverless меняет только ресурсы, а cron — всё равно расписание.",
+          "en": "Serverless only changes the compute, and cron is still a schedule."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-34",
+    "ref": "2.2.4#kinds",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/alerts",
+    "text": {
+      "hy": "Ո՞ր երկու իրավունքն է պետք դերին serverless alert ստեղծելու համար։",
+      "ru": "Какие два права нужны роли, чтобы создать serverless alert?",
+      "en": "Which two privileges does a role need to create a serverless alert?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "USAGE warehouse-ի վրա",
+          "ru": "USAGE на warehouse",
+          "en": "USAGE on a warehouse"
+        },
+        "why": {
+          "hy": "Serverless alert-ը warehouse չունի։",
+          "ru": "У serverless alert нет warehouse.",
+          "en": "A serverless alert has no warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "MANAGE GRANTS account-ի վրա",
+          "ru": "MANAGE GRANTS на аккаунт",
+          "en": "MANAGE GRANTS on the account"
+        },
+        "why": {
+          "hy": "Այն ուրիշներին իրավունք տալու համար է։",
+          "ru": "Оно нужно, чтобы выдавать права другим.",
+          "en": "It’s for granting privileges to others."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXECUTE ALERT account-ի վրա",
+          "ru": "EXECUTE ALERT на аккаунт",
+          "en": "EXECUTE ALERT on the account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պետք է ցանկացած alert-ի համար։ Տալիս է ACCOUNTADMIN-ը։",
+          "ru": "Нужно для любого alert. Выдаёт его ACCOUNTADMIN.",
+          "en": "Every alert needs it. ACCOUNTADMIN grants it."
+        }
+      },
+      {
+        "text": {
+          "hy": "MONITOR account-ի վրա",
+          "ru": "MONITOR на аккаунт",
+          "en": "MONITOR on the account"
+        },
+        "why": {
+          "hy": "Alert ստեղծելու համար պետք չէ։",
+          "ru": "Для создания alert оно не нужно.",
+          "en": "It isn’t needed to create an alert."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXECUTE MANAGED ALERT account-ի վրա",
+          "ru": "EXECUTE MANAGED ALERT на аккаунт",
+          "en": "EXECUTE MANAGED ALERT on the account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Թույլ է տալիս alert-ների համար serverless ռեսուրս օգտագործել։",
+          "ru": "Разрешает использовать serverless-ресурсы для alerts.",
+          "en": "It allows the use of serverless compute for alerts."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-35",
+    "ref": "2.2.4#notifications",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/notifications/about-notifications",
+    "text": {
+      "hy": "Alert-ը պետք է գրի Slack-ի ալիքում։ Ի՞նչ է պետք։",
+      "ru": "Alert должен писать в канал Slack. Что нужно?",
+      "en": "An alert has to write to a Slack channel. What is needed?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Notification integration՝ TYPE = EMAIL",
+          "ru": "Notification integration с TYPE = EMAIL",
+          "en": "A notification integration with TYPE = EMAIL"
+        },
+        "why": {
+          "hy": "Այն ուղարկում է միայն նամակներ account-ի օգտատերերին։",
+          "ru": "Она отправляет только письма пользователям аккаунта.",
+          "en": "It sends only emails to users of the account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Network policy՝ Slack-ի հասցեով",
+          "ru": "Network policy с адресом Slack",
+          "en": "A network policy with Slack’s address"
+        },
+        "why": {
+          "hy": "Այն ներս եկող միացումների մասին է։",
+          "ru": "Она касается входящих подключений.",
+          "en": "It’s about incoming connections."
+        }
+      },
+      {
+        "text": {
+          "hy": "External stage Slack-ի համար",
+          "ru": "External stage для Slack",
+          "en": "An external stage for Slack"
+        },
+        "why": {
+          "hy": "Stage-երը ֆայլերի համար են։",
+          "ru": "Stages нужны для файлов.",
+          "en": "Stages are for files."
+        }
+      },
+      {
+        "text": {
+          "hy": "Notification integration՝ TYPE = WEBHOOK",
+          "ru": "Notification integration с TYPE = WEBHOOK",
+          "en": "A notification integration with TYPE = WEBHOOK"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Webhook-ով աշխատում են Slack-ը, Teams-ը, PagerDuty-ն և ուրիշներ։",
+          "ru": "Через webhook работают Slack, Teams, PagerDuty и другие.",
+          "en": "Webhooks work with Slack, Teams, PagerDuty and others."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-36",
+    "ref": "2.2.4#notifications",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/notifications/email-notifications",
+    "text": {
+      "hy": "SYSTEM$SEND_EMAIL-ը պետք է հաշվետվություն ուղարկի գործընկերոջը, որը քո account-ում օգտատեր չունի։ Ի՞նչ կլինի։",
+      "ru": "SYSTEM$SEND_EMAIL должна отправить отчёт партнёру, у которого нет пользователя в вашем аккаунте. Что произойдёт?",
+      "en": "SYSTEM$SEND_EMAIL has to send a report to a partner who has no user in your account. What will happen?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կգնա, եթե հասցեն ALLOWED_RECIPIENTS-ում է",
+          "ru": "Письмо уйдёт, если адрес есть в ALLOWED_RECIPIENTS",
+          "en": "It will be sent if the address is in ALLOWED_RECIPIENTS"
+        },
+        "why": {
+          "hy": "Չհաստատված հասցեն այդ ցուցակում ավելացնել չի լինի։",
+          "ru": "Неподтверждённый адрес в этот список не добавить.",
+          "en": "An address that isn’t verified can’t be added to this list."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կգնա, բայց առանց կցված ֆայլերի",
+          "ru": "Письмо уйдёт, но без вложений",
+          "en": "It will be sent, but without attachments"
+        },
+        "why": {
+          "hy": "Խնդիրը ստացողն է, ոչ թե կցված ֆայլերը։",
+          "ru": "Дело в получателе, а не во вложениях.",
+          "en": "The problem is the recipient, not attachments."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այդ հասցեով ուղարկել չի լինի",
+          "ru": "На этот адрес отправить нельзя",
+          "en": "It can’t be sent to this address"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Նամակները գնում են միայն նույն account-ի օգտատերերի հաստատված հասցեներին։",
+          "ru": "Письма уходят только на подтверждённые адреса пользователей того же аккаунта.",
+          "en": "Email goes only to verified addresses of users in the same account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կսպասի, մինչև ադմինիստրատորը հաստատի",
+          "ru": "Письмо будет ждать одобрения администратора",
+          "en": "It will wait until an administrator approves it"
+        },
+        "why": {
+          "hy": "Այդպիսի հերթ չկա։",
+          "ru": "Такой очереди нет.",
+          "en": "There is no such queue."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-37",
+    "ref": "2.2.4#lineage",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-lineage",
+    "text": {
+      "hy": "Պատրաստվում ես վերանվանել orders աղյուսակի սյունակը։ Lineage-ում ո՞ւր նայել, որ տեսնես, թե որ օբյեկտների վրա դա կազդի։",
+      "ru": "Вы собираетесь переименовать столбец в таблице orders. Куда смотреть в lineage, чтобы увидеть, на какие объекты это повлияет?",
+      "en": "You are going to rename a column in the table orders. Where in the lineage do you look to see which objects this affects?"
+    },
+    "options": [
+      {
+        "text": "Downstream",
+        "correct": true,
+        "why": {
+          "hy": "Downstream-ը այս աղյուսակից սարքած օբյեկտներն են։",
+          "ru": "Downstream — объекты, сделанные из этой таблицы.",
+          "en": "Downstream are the objects made from this table."
+        }
+      },
+      {
+        "text": "Upstream",
+        "why": {
+          "hy": "Upstream-ը աղյուսակի աղբյուրներն են։",
+          "ru": "Upstream — источники таблицы.",
+          "en": "Upstream are the sources of the table."
+        }
+      },
+      {
+        "text": "LOGIN_HISTORY",
+        "why": {
+          "hy": "Դա մուտքերի պատմությունն է։",
+          "ru": "Это история входов.",
+          "en": "It’s the history of sign-ins."
+        }
+      },
+      {
+        "text": "Query profile",
+        "why": {
+          "hy": "Այն ցույց է տալիս մեկ հարցման քայլերը։",
+          "ru": "Он показывает шаги одного запроса.",
+          "en": "It shows the steps of one query."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-38",
+    "ref": "2.2.4#lineage",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-lineage",
+    "text": {
+      "hy": "Ինժեները պետք է տեսնի աղյուսակի lineage-ը, բայց տվյալները չկարդա։ VIEW LINEAGE-ն արդեն ունի PUBLIC-ը։ Բացի բազայի ու schema-ի USAGE-ից, էլ ի՞նչ տալ աղյուսակի վրա։",
+      "ru": "Инженер должен видеть lineage таблицы, но не читать её данные. VIEW LINEAGE уже есть у PUBLIC. Что ещё выдать на таблицу, кроме USAGE на базу и схему?",
+      "en": "An engineer has to see the lineage of a table without being able to read its data. VIEW LINEAGE is already granted to PUBLIC. What else should be granted on the table, besides USAGE on the database and the schema?"
+    },
+    "options": [
+      {
+        "text": "SELECT",
+        "why": {
+          "hy": "Կաշխատի, բայց կբացի նաև տվյալները։",
+          "ru": "Сработает, но откроет и данные.",
+          "en": "It would work, but it opens the data too."
+        }
+      },
+      {
+        "text": "REFERENCES",
+        "correct": true,
+        "why": {
+          "hy": "Օբյեկտի վրա ցանկացած իրավունք բավական է, իսկ այս մեկը տվյալները ցույց չի տալիս։",
+          "ru": "Хватает любого права на объект, а это не показывает данные.",
+          "en": "Any privilege on the object is enough, and this one doesn’t show the data."
+        }
+      },
+      {
+        "text": "OWNERSHIP",
+        "why": {
+          "hy": "Տերը կարող է կարդալ և նույնիսկ ջնջել աղյուսակը։",
+          "ru": "Владелец может читать и даже удалить таблицу.",
+          "en": "The owner can read and even drop the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ուրիշ ոչինչ պետք չէ",
+          "ru": "Больше ничего не нужно",
+          "en": "Nothing else is needed"
+        },
+        "why": {
+          "hy": "Պետք է որևէ իրավունք հենց օբյեկտի վրա։",
+          "ru": "Нужно какое-нибудь право на сам объект.",
+          "en": "Some privilege on the object itself is required."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-39",
+    "ref": "2.2.4#sources",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/access-history",
+    "text": {
+      "hy": "Աուդիտորը հարցնում է, թե անցած ամիս մարդկանցից ովքեր են կարդացել salary սյունակը։ Որտե՞ղ է պատասխանը։",
+      "ru": "Аудитор спрашивает, кто из людей в прошлом месяце читал столбец salary. Где ответ?",
+      "en": "An auditor asks which people read the column salary last month. Where is the answer?"
+    },
+    "options": [
+      {
+        "text": "OBJECT_DEPENDENCIES",
+        "why": {
+          "hy": "Այնտեղ երևում է, թե որ օբյեկտը որին է դիմում։",
+          "ru": "Там видно, какие объекты на какие ссылаются.",
+          "en": "It shows which objects refer to which."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սյունակի lineage-ը",
+          "ru": "Lineage столбца",
+          "en": "Lineage of the column"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս, թե ուր են գնում տվյալները, ոչ թե ով է կարդացել։",
+          "ru": "Он показывает, куда идут данные, а не кто их читал.",
+          "en": "It shows where data goes, not who read it."
+        }
+      },
+      {
+        "text": "TAG_REFERENCES",
+        "why": {
+          "hy": "Այնտեղ երևում է, թե օբյեկտներն ինչ tag-եր ունեն։",
+          "ru": "Там видно, какие теги есть у объектов.",
+          "en": "It shows which tags objects have."
+        }
+      },
+      {
+        "text": "ACCESS_HISTORY",
+        "correct": true,
+        "why": {
+          "hy": "Ամեն հարցման համար գրված են օգտատերը և կարդացած սյունակները։ Պետք է Enterprise։",
+          "ru": "Для каждого запроса там записаны пользователь и прочитанные столбцы. Нужна Enterprise.",
+          "en": "For each query it records the user and the columns read. Enterprise is needed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-40",
+    "ref": "2.2.4#sources",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-quality-intro",
+    "text": {
+      "hy": "Ամեն ժամ պետք է իմանալ, թե email սյունակում քանի դատարկ արժեք կա, առանց սեփական task գրելու։ Ի՞նչն է հարմար։",
+      "ru": "Каждый час нужно знать, сколько пустых значений в столбце email, не создавая свою task. Что подойдёт?",
+      "en": "Every hour you need to know how many empty values there are in the column email, without writing your own task. What fits?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Masking policy email-ի վրա",
+          "ru": "Masking policy на email",
+          "en": "A masking policy on email"
+        },
+        "why": {
+          "hy": "Այն թաքցնում է արժեքները և ոչինչ չի հաշվում։",
+          "ru": "Она скрывает значения и ничего не считает.",
+          "en": "It hides values and counts nothing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Sensitive data classification",
+          "ru": "Sensitive data classification",
+          "en": "Sensitive data classification"
+        },
+        "why": {
+          "hy": "Այն ճանաչում է տվյալների տեսակը, ոչ թե որակը։",
+          "ru": "Она распознаёт вид данных, а не их качество.",
+          "en": "It recognizes the kind of data, not its quality."
+        }
+      },
+      {
+        "text": {
+          "hy": "Համակարգային NULL_COUNT data metric function-ը",
+          "ru": "Системная data metric function NULL_COUNT",
+          "en": "The system data metric function NULL_COUNT"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կցում ես աղյուսակին, և Snowflake-ը գործարկում է այն պլանով։",
+          "ru": "Вы назначаете её таблице, и Snowflake запускает её по расписанию.",
+          "en": "You attach it to the table, and Snowflake runs it on a schedule."
+        }
+      },
+      {
+        "text": {
+          "hy": "Trust Center",
+          "ru": "Trust Center",
+          "en": "The Trust Center"
+        },
+        "why": {
+          "hy": "Այն ստուգում է account-ի անվտանգությունը։",
+          "ru": "Он проверяет безопасность аккаунта.",
+          "en": "It checks the security of the account."
+        }
+      }
+    ]
+  }
+]

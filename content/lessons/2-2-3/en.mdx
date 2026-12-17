@@ -1,0 +1,174 @@
+<Goals>
+- check the security of an account with the Trust Center
+- tell a violation from a detection
+- describe the hierarchy of keys and what each of them encrypts
+- tell key rotation from rekeying
+- explain when Tri-Secret Secure is needed and what it risks
+</Goals>
+
+<Section id="trust-center" title="Trust Center: a security check of the account">
+
+The **Trust Center** in Snowsight checks your account against security recommendations and says what to fix. It can find, for example:
+
+- people who sign in with a password and without MFA
+- an account without a network policy
+- too many users with `ACCOUNTADMIN`
+- users who haven't signed in for 90 days
+
+The checks are done by **scanners**, and scanners are gathered in **packages**:
+
+| Package | What it checks | At the start |
+|---|---|---|
+| Security Essentials | MFA, network policy | Always on, free scheduled runs |
+| CIS Benchmarks | The list of good practices of the CIS organization | Off |
+| Threat Intelligence | Risky users and suspicious events | Off |
+
+There are also packages for data security and AI security. When you turn a package on, it runs at once and then on a schedule. Its serverless compute costs credits. You can't turn off Security Essentials.
+
+</Section>
+
+<Section id="findings" title="Violations, detections and roles">
+
+What a scanner finds is called a **finding**. There are two kinds:
+
+| | Violation | Detection |
+|---|---|---|
+| What it is | A wrong setting | An event that has happened |
+| Example | A user has no MFA | A sign-in from an unusual address |
+| How long it lasts | Until you fix the setting | It happened once |
+| What to do | Fix it or mark it resolved | Investigate and prevent the next one |
+
+By default only `ACCOUNTADMIN` can open the Trust Center. Others are given one of two **application roles**:
+
+```sql
+GRANT APPLICATION ROLE SNOWFLAKE.TRUST_CENTER_VIEWER
+  TO ROLE auditor;
+
+GRANT APPLICATION ROLE SNOWFLAKE.TRUST_CENTER_ADMIN
+  TO ROLE security_team;
+```
+
+- `TRUST_CENTER_VIEWER` only looks at findings.
+- `TRUST_CENTER_ADMIN` also turns packages on and off, changes schedules and marks violations resolved.
+
+The Trust Center doesn't fix anything itself. It only shows the problem and advises. It can also send email notifications.
+
+</Section>
+
+<Section id="encryption" title="Encryption is always on">
+
+In Snowflake all data is encrypted, in every edition. There is nothing to turn on, and you can't turn it off.
+
+| Where the data is | How it's protected |
+|---|---|
+| On the way to Snowflake and back | TLS |
+| In tables | AES |
+| In an internal stage | The client encrypts the file before `PUT`, and it's encrypted in the stage too |
+| In an external stage | You're responsible. Snowflake recommends encrypting files before upload |
+
+For an external stage with client-side encryption you give Snowflake your master key, so it can read the files. Once loaded into a table, the data is encrypted by Snowflake in any case.
+
+</Section>
+
+<Section id="keys" title="Four levels of keys">
+
+If one key encrypted everything, losing it would mean losing everything. So the keys form a **hierarchy**, where each key encrypts the keys one level below:
+
+```text
+Root key                  in a hardware module (HSM)
+  Account master key      one for each account
+    Table master key      one for each table
+      File key            one for each micro-partition file
+        Data
+```
+
+- Only file keys encrypt data itself. The upper keys encrypt other keys. This is called **wrapping**.
+- Each account has its own master key, so accounts are separated by encryption too, not only by access rights.
+- The root key is created and kept in an **HSM**, a special device of the cloud provider.
+
+</Section>
+
+<Section id="rotation" title="Rotation and rekeying">
+
+These two words are easy to confuse:
+
+| | Rotation | Rekeying |
+|---|---|---|
+| What happens | A new key is made for **new** data | **Old** data is encrypted again with a new key |
+| When | The key is more than 30 days old | A key has been retired for more than a year |
+| The old key | Retired: only decrypts | Destroyed |
+| Edition | All, always on | Enterprise, you turn it on |
+
+```sql
+ALTER ACCOUNT SET PERIODIC_DATA_REKEYING = TRUE;
+```
+
+A table has been receiving data every month since April. Move time forward and see what happens to the keys:
+
+<KeyLife />
+
+- Rekeying runs in the background. The data is available all the while, and queries don't slow down.
+- You pay for extra storage: the old files stay in Fail-safe for 7 more days.
+
+</Section>
+
+<Section id="tri-secret" title="Tri-Secret Secure: your own key">
+
+Normally Snowflake manages all the keys. **Tri-Secret Secure** adds your key, a customer-managed key (CMK), which lives in the key service of your cloud: AWS KMS, Azure Key Vault or Google Cloud KMS. Business Critical Edition is needed.
+
+```text
+Snowflake's key  +  your key  =  composite master key
+                                  wraps the keys of the account
+```
+
+- The third "secret" is Snowflake's ordinary user authentication.
+- If you close access to your key, Snowflake **can no longer decrypt the data**. This is a way to stop everything during an incident.
+- The reverse is also true. If you delete the key by accident, you lose the data. Nobody can restore it, including Snowflake.
+- You register the key yourself, then Snowflake Support activates Tri-Secret Secure.
+
+<Scenarios
+  title="What will help?"
+  options={{ none: 'Nothing, it already works', rekey: 'Periodic rekeying', tss: 'Tri-Secret Secure', tc: 'Trust Center' }}
+  items={[
+    { text: 'An auditor asks for data in tables to be encrypted with AES.', answer: 'none', why: 'All data is encrypted by default in every edition.' },
+    { text: 'The bank wants to be able to cut off access to the data at any moment, even for Snowflake.', answer: 'tss', why: 'You close access to your key, and nothing can be decrypted without it.' },
+    { text: 'By the rules, no key may be used for more than a year, even for reading old data.', answer: 'rekey', why: 'Old data is encrypted with a new key and the old key is destroyed.' },
+    { text: 'You need to find out which people still sign in without MFA.', answer: 'tc', why: 'The Security Essentials package checks exactly this.' },
+    { text: 'Table keys should change every month for new data.', answer: 'none', why: 'Keys older than 30 days are rotated automatically.' },
+    { text: 'You need a check of the account against the CIS list.', answer: 'tc', why: 'Turn on the CIS Benchmarks package.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Rotation is for new data, 30 days, in all editions. Rekeying is for old data, a year, Enterprise.
+- Tri-Secret Secure is Business Critical, not Enterprise.
+- A violation is fixed, a detection is investigated.
+- The Trust Center shows problems but doesn't fix them.
+- Only the Security Essentials package is on by default.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="To have the data in tables encrypted, you need at least Enterprise Edition.">
+Encryption is always on in all editions. Enterprise only adds rekeying.
+</Check>
+
+<Check answer={true} statement="After rotation the old key is still needed to read old data.">
+A retired key doesn't encrypt anything new, but it decrypts what it encrypted before.
+</Check>
+
+<Check answer={false} statement="If a customer with Tri-Secret Secure deletes their key, Snowflake Support can restore the data.">
+Without the customer's key the composite key can't be put together, and the data can't be decrypted.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Trust Center](https://docs.snowflake.com/en/user-guide/trust-center/overview)
+- [End-to-end encryption](https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end)
+- [Encryption key management](https://docs.snowflake.com/en/user-guide/security-encryption-manage)
+- [Tri-Secret Secure](https://docs.snowflake.com/en/user-guide/security-encryption-tss)
+- [Snowflake editions](https://docs.snowflake.com/en/user-guide/intro-editions)
+</Docs>

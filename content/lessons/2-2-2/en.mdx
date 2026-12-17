@@ -1,0 +1,202 @@
+<Goals>
+- label objects with tags and find them by those labels
+- protect many columns with one tag-based masking policy
+- tell inheritance of a tag from its propagation
+- find personal data with automatic classification
+- choose between aggregation, projection and join policies and differential privacy
+</Goals>
+
+<Section id="tags" title="Tag: a label on an object">
+
+A **tag** is an object in a schema. You attach it to other objects together with a value, which is always a string.
+
+```sql
+CREATE TAG security.tags.cost_center
+  ALLOWED_VALUES 'sales', 'finance';
+
+ALTER WAREHOUSE etl_wh
+  SET TAG security.tags.cost_center = 'sales';
+
+ALTER TABLE shop.sales.customers
+  MODIFY COLUMN email
+  SET TAG security.tags.pii = 'email';
+```
+
+What tags are for:
+
+- **Costs.** You label warehouses by team and see how much each one spends.
+- **Search.** You find all columns with personal data, whatever they're called.
+- **Protection.** You attach a masking policy to a tag, and it protects every column with this tag.
+
+Limits: an object can have up to 50 tags, and all columns of one table together another 50 different ones. `ALLOWED_VALUES` isn't required: without it any string goes.
+
+Tags are available in all editions. Propagation and tag-based masking need Enterprise.
+
+</Section>
+
+<Section id="inheritance" title="Inheritance and propagation">
+
+| | Inheritance | Propagation |
+|---|---|---|
+| Where the tag goes | Down the hierarchy: account → database → schema → table → column | From a source to what is made from it: table → view |
+| How to turn it on | Always works | Property `PROPAGATE` of the tag |
+| Edition | All | Enterprise |
+
+```sql
+ALTER TAG security.tags.pii
+  SET PROPAGATE = ON_DEPENDENCY_AND_DATA_MOVEMENT;
+```
+
+- `ON_DEPENDENCY` is for views and dynamic tables. When the tag changes on the source, it changes there too.
+- `ON_DATA_MOVEMENT` is for `CREATE TABLE ... AS SELECT`, `INSERT`, `MERGE`, `COPY INTO`. Later changes to the tag on the source don't reach the copy.
+- `CLONE` and `LIKE` always carry tags over, without any setting.
+- A tag set on an object by hand is stronger than an inherited or a propagated one.
+
+To see all tags of a table and where they came from:
+
+```sql
+SELECT tag_name, tag_value, level, apply_method
+FROM TABLE(shop.INFORMATION_SCHEMA.TAG_REFERENCES(
+  'shop.sales.customers', 'TABLE'
+));
+```
+
+</Section>
+
+<Section id="tag-masking" title="Masking through a tag">
+
+If there are a thousand columns with personal data, attaching a policy to each is slow, and you'll forget the new ones. Attach the policy to a tag:
+
+```sql
+ALTER TAG security.tags.pii SET
+  MASKING POLICY security.pol.mask_string,
+  MASKING POLICY security.pol.mask_date;
+
+ALTER SCHEMA shop.sales
+  SET TAG security.tags.pii = 'yes';
+```
+
+- One tag can have **one policy for each data type**. A column gets the policy of its own type. If there is none for this type, the column stays open.
+- A tag on a schema or a database also protects the tables that will be created there later.
+- A policy attached directly to a column is **stronger** than the one that came through a tag.
+- While a policy is attached to a tag, you can't drop either the tag or the policy.
+
+Choose where to put the tag and which policies it has:
+
+<TagShield />
+
+</Section>
+
+<Section id="classification" title="Classification: where is the personal data?">
+
+Nobody remembers what is in every column of hundreds of tables. **Sensitive data classification** checks the columns of tables and recognizes what is in them. Enterprise Edition is needed.
+
+Each column it finds gets two system tags:
+
+| Tag | What it says | Example values |
+|---|---|---|
+| `SEMANTIC_CATEGORY` | What it is | `NAME`, `EMAIL` |
+| `PRIVACY_CATEGORY` | How sensitive it is | `IDENTIFIER`, `QUASI_IDENTIFIER`, `SENSITIVE` |
+
+- `IDENTIFIER` points to a person directly: a name, an email address, a bank account number.
+- `QUASI_IDENTIFIER` does so only together with others: age, gender, city.
+- `SENSITIVE` doesn't identify a person, but is private: for example, a salary.
+
+To make it work on its own, create a **classification profile** and set it on a database. New tables are then checked automatically, and old ones again from time to time.
+
+```sql
+CREATE SNOWFLAKE.DATA_PRIVACY.CLASSIFICATION_PROFILE
+  security.pol.daily({'auto_tag': true});
+
+ALTER DATABASE shop
+  SET CLASSIFICATION_PROFILE = 'security.pol.daily';
+```
+
+A profile can also have a **tag map**: if the category is `NAME`, also set your own tag `pii`. And `pii` already has a masking policy. So new personal data gets masked without anyone's help. You can set all this up in the Trust Center too (lesson 2.2.3).
+
+Classification runs on serverless compute, and you pay for it. For data of your own kind, such as internal codes, there are custom classifiers.
+
+</Section>
+
+<Section id="privacy" title="Privacy policies: queries allowed, people hidden">
+
+You give a partner a table for statistics, but they mustn't find out about a specific person. A mask would spoil the analysis. Four tools help, and all of them need Enterprise:
+
+| Tool | What it requires or does |
+|---|---|
+| Aggregation policy | A query must group the data, at least N rows in a group |
+| Projection policy | A column can be used in `WHERE` and `JOIN`, but not shown in the result |
+| Join policy | The table can be queried only joined with another one |
+| Differential privacy | Adds noise to results and limits the number of questions with a budget |
+
+```sql
+CREATE AGGREGATION POLICY security.pol.min_5
+AS () RETURNS AGGREGATION_CONSTRAINT ->
+  AGGREGATION_CONSTRAINT(MIN_GROUP_SIZE => 5);
+
+ALTER TABLE shop.sales.customers
+  SET AGGREGATION POLICY security.pol.min_5;
+
+CREATE PROJECTION POLICY security.pol.no_show
+AS () RETURNS PROJECTION_CONSTRAINT ->
+  PROJECTION_CONSTRAINT(ALLOW => FALSE);
+
+ALTER TABLE shop.sales.customers
+  MODIFY COLUMN email
+  SET PROJECTION POLICY security.pol.no_show;
+```
+
+- Small groups don't disappear: Snowflake merges them into one common group, whose key is `NULL`.
+- A projection policy isn't full protection. With `WHERE email = 'ani@mail.am'` a person can still check whether Ani is in the table. It suits partners you trust.
+- Differential privacy protects even against clever series of queries. It's set with a **privacy policy**, which has a **privacy budget**. When the budget is used up, queries fail until it is refreshed.
+
+<Scenarios
+  title="Which tool fits?"
+  options={{ mask: 'Masking policy', row: 'Row access policy', agg: 'Aggregation policy', proj: 'Projection policy', join: 'Join policy', dp: 'Differential privacy', cls: 'Classification' }}
+  items={[
+    { text: 'A partner may count customers by city, but only in groups of at least 20.', answer: 'agg', why: 'The minimum group size is set right in the policy.' },
+    { text: 'A partner matches customers by email with their own list, but mustn’t print your addresses.', answer: 'proj', why: 'The column works in JOIN, but can’t be shown in the result.' },
+    { text: 'An analyst should see only the last four digits of a phone number.', answer: 'mask', why: 'The value of the column changes and the rows stay.' },
+    { text: 'Each manager sees only the orders of their own region.', answer: 'row', why: 'Whole rows are hidden here, not values.' },
+    { text: 'You inherited 800 tables and don’t know where there are phone numbers and names.', answer: 'cls', why: 'It checks the columns and puts category tags on them.' },
+    { text: 'You publish medical statistics, and even a series of clever queries must not reveal a patient.', answer: 'dp', why: 'Noise and a budget protect against comparing the results of many queries.' },
+    { text: 'A partner should use your table only together with their own, never on its own.', answer: 'join', why: 'A query without a JOIN will fail.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Inheritance goes down the hierarchy and always works. A view isn't below a table, so propagation is needed for it.
+- A tag has one masking policy per data type.
+- A policy directly on a column beats a policy from a tag.
+- `SEMANTIC_CATEGORY` says what it is, `PRIVACY_CATEGORY` says how sensitive it is.
+- A projection policy hides a column from the result, but not from `WHERE`.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="If a tag is set on a schema, the columns of its tables get the tag too.">
+A tag is inherited down the hierarchy: schema, table, column.
+</Check>
+
+<Check answer={false} statement="Tags can be created only in Enterprise Edition and higher.">
+Tags themselves are in all editions. Enterprise is needed for propagation and tag-based masking.
+</Check>
+
+<Check answer={false} statement="An aggregation policy returns an error if any group in the result is smaller than the minimum.">
+Small groups are merged into one common group with a NULL key.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Object tagging](https://docs.snowflake.com/en/user-guide/object-tagging/introduction)
+- [Tag propagation](https://docs.snowflake.com/en/user-guide/object-tagging/propagation)
+- [Tag-based masking policies](https://docs.snowflake.com/en/user-guide/tag-based-masking-policies)
+- [Sensitive data classification](https://docs.snowflake.com/en/user-guide/classify-intro)
+- [Aggregation policies](https://docs.snowflake.com/en/user-guide/aggregation-policies)
+- [Projection policies](https://docs.snowflake.com/en/user-guide/projection-policies)
+- [Join policies](https://docs.snowflake.com/en/user-guide/join-policies)
+- [Differential privacy](https://docs.snowflake.com/en/user-guide/diff-privacy/differential-privacy-overview)
+</Docs>

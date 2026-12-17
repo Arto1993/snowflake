@@ -1,0 +1,202 @@
+<Goals>
+- օբյեկտներին tag դնել և այդ նշաններով գտնել դրանք
+- մեկ tag-based masking policy-ով պաշտպանել շատ սյունակներ
+- tag-ի ժառանգումը տարբերել տարածումից
+- ավտոմատ classification-ով գտնել անձնական տվյալները
+- ընտրել aggregation, projection, join policy-ների և differential privacy-ի միջև
+</Goals>
+
+<Section id="tags" title="Tag. նշան օբյեկտի վրա">
+
+**Tag**-ը schema-ի օբյեկտ է։ Այն դնում ես ուրիշ օբյեկտների վրա՝ արժեքի հետ միասին, և արժեքը միշտ տեքստ է։
+
+```sql
+CREATE TAG security.tags.cost_center
+  ALLOWED_VALUES 'sales', 'finance';
+
+ALTER WAREHOUSE etl_wh
+  SET TAG security.tags.cost_center = 'sales';
+
+ALTER TABLE shop.sales.customers
+  MODIFY COLUMN email
+  SET TAG security.tags.pii = 'email';
+```
+
+Ինչի համար են tag-երը.
+
+- **Ծախսեր։** Warehouse-ները նշում ես ըստ թիմերի և տեսնում, թե ամեն մեկն ինչքան է ծախսում։
+- **Որոնում։** Գտնում ես անձնական տվյալներով բոլոր սյունակները, ինչ անուն էլ ունենան։
+- **Պաշտպանություն։** Masking policy-ն կցում ես tag-ին, և այն պաշտպանում է այդ tag-ն ունեցող ամեն սյունակ։
+
+Սահմաններ. մեկ օբյեկտը կարող է ունենալ մինչև 50 tag, իսկ մեկ աղյուսակի բոլոր սյունակները միասին՝ ևս 50 տարբեր tag։ `ALLOWED_VALUES`-ը պարտադիր չէ. առանց դրա ցանկացած տեքստ կընդունվի։
+
+Tag-եր կան բոլոր edition-ներում։ Տարածման և tag-based masking-ի համար պետք է Enterprise։
+
+</Section>
+
+<Section id="inheritance" title="Ժառանգում և տարածում">
+
+| | Ժառանգում (inheritance) | Տարածում (propagation) |
+|---|---|---|
+| Ուր է գնում tag-ը | Հիերարխիայով ներքև՝ account → բազա → schema → աղյուսակ → սյունակ | Աղբյուրից դեպի դրանից սարքածը՝ աղյուսակ → view |
+| Ինչպես միացնել | Միշտ աշխատում է | Tag-ի `PROPAGATE` հատկությունը |
+| Edition | Բոլորը | Enterprise |
+
+```sql
+ALTER TAG security.tags.pii
+  SET PROPAGATE = ON_DEPENDENCY_AND_DATA_MOVEMENT;
+```
+
+- `ON_DEPENDENCY`-ն view-երի և dynamic table-ների համար է։ Երբ tag-ը փոխվում է աղբյուրում, փոխվում է և այնտեղ։
+- `ON_DATA_MOVEMENT`-ը `CREATE TABLE ... AS SELECT`-ի, `INSERT`-ի, `MERGE`-ի, `COPY INTO`-ի համար է։ Աղբյուրի tag-ի հետագա փոփոխությունները պատճենին չեն հասնում։
+- `CLONE`-ը և `LIKE`-ը tag-երը միշտ տանում են իրենց հետ, առանց որևէ կարգավորման։
+- Օբյեկտի վրա ձեռքով դրած tag-ն ավելի ուժեղ է, քան ժառանգածը կամ տարածվածը։
+
+Որպեսզի տեսնես աղյուսակի բոլոր tag-երը և թե որտեղից են եկել.
+
+```sql
+SELECT tag_name, tag_value, level, apply_method
+FROM TABLE(shop.INFORMATION_SCHEMA.TAG_REFERENCES(
+  'shop.sales.customers', 'TABLE'
+));
+```
+
+</Section>
+
+<Section id="tag-masking" title="Դիմակ tag-ի միջոցով">
+
+Եթե անձնական տվյալներով հազար սյունակ ունես, ամեն մեկին policy կցելը երկար է, իսկ նորերը կմոռանաս։ Policy-ն կցիր tag-ին.
+
+```sql
+ALTER TAG security.tags.pii SET
+  MASKING POLICY security.pol.mask_string,
+  MASKING POLICY security.pol.mask_date;
+
+ALTER SCHEMA shop.sales
+  SET TAG security.tags.pii = 'yes';
+```
+
+- Մեկ tag-ը կարող է ունենալ **մեկական policy ամեն տվյալի տիպի համար**։ Սյունակը ստանում է իր տիպի policy-ն։ Եթե այդ տիպի համար չկա, սյունակը մնում է բաց։
+- Schema-ի կամ բազայի վրա դրած tag-ը պաշտպանում է նաև այն աղյուսակները, որոնք այնտեղ հետո կստեղծվեն։
+- Սյունակին ուղիղ կցած policy-ն **ավելի ուժեղ է**, քան tag-ով եկածը։
+- Քանի դեռ policy-ն կցված է tag-ին, չես կարող ջնջել ո՛չ tag-ը, ո՛չ policy-ն։
+
+Ընտրիր, թե որտեղ դնես tag-ը և ինչ policy-ներ ունենա այն.
+
+<TagShield />
+
+</Section>
+
+<Section id="classification" title="Classification. որտե՞ղ են անձնական տվյալները">
+
+Ոչ ոք չի հիշում, թե հարյուրավոր աղյուսակների ամեն սյունակում ինչ կա։ **Sensitive data classification**-ը ստուգում է աղյուսակների սյունակները և ճանաչում, թե ինչ կա դրանցում։ Պետք է Enterprise edition։
+
+Ամեն գտած սյունակ ստանում է երկու համակարգային tag.
+
+| Tag | Ինչ է ասում | Արժեքների օրինակ |
+|---|---|---|
+| `SEMANTIC_CATEGORY` | Ինչ է դա | `NAME`, `EMAIL` |
+| `PRIVACY_CATEGORY` | Որքան զգայուն է | `IDENTIFIER`, `QUASI_IDENTIFIER`, `SENSITIVE` |
+
+- `IDENTIFIER`-ը ուղիղ ցույց է տալիս մարդուն՝ անուն, էլ. հասցե, բանկային հաշվի համար։
+- `QUASI_IDENTIFIER`-ը՝ միայն ուրիշ տվյալների հետ միասին՝ տարիք, սեռ, քաղաք։
+- `SENSITIVE`-ը մարդուն ցույց չի տալիս, բայց անձնական է, օրինակ՝ աշխատավարձը։
+
+Որպեսզի ինքնիրեն աշխատի, ստեղծիր **classification profile** և դիր բազայի վրա։ Այդ դեպքում նոր աղյուսակները ստուգվում են ավտոմատ, իսկ հները՝ նորից, ժամանակ առ ժամանակ։
+
+```sql
+CREATE SNOWFLAKE.DATA_PRIVACY.CLASSIFICATION_PROFILE
+  security.pol.daily({'auto_tag': true});
+
+ALTER DATABASE shop
+  SET CLASSIFICATION_PROFILE = 'security.pol.daily';
+```
+
+Profile-ը կարող է ունենալ նաև **tag map**. եթե կատեգորիան `NAME` է, դիր նաև քո `pii` tag-ը։ Իսկ `pii`-ն արդեն masking policy ունի։ Այսպես նոր անձնական տվյալներն առանց որևէ մեկի օգնության դիմակ են ստանում։ Այս ամենը կարող ես կարգավորել նաև Trust Center-ում (դաս 2.2.3)։
+
+Classification-ն աշխատում է serverless ռեսուրսներով, և դրանց համար վճարում ես։ Քո հատուկ տվյալների, օրինակ՝ ներքին կոդերի համար կան custom classifier-ներ։
+
+</Section>
+
+<Section id="privacy" title="Privacy policy-ներ. հարցումները կարելի են, մարդիկ չեն երևում">
+
+Գործընկերոջը աղյուսակ ես տալիս վիճակագրության համար, բայց նա չպետք է կոնկրետ մարդու մասին բան իմանա։ Դիմակը կփչացներ վերլուծությունը։ Կօգնեն չորս գործիք, և բոլորի համար պետք է Enterprise.
+
+| Գործիք | Ինչ է պահանջում կամ անում |
+|---|---|
+| Aggregation policy | Հարցումը պետք է խմբավորի տվյալները, խմբում՝ առնվազն N տող |
+| Projection policy | Սյունակը կարող ես օգտագործել `WHERE`-ում և `JOIN`-ում, բայց ոչ ցույց տալ արդյունքում |
+| Join policy | Աղյուսակին կարող ես դիմել միայն ուրիշի հետ միացրած |
+| Differential privacy | Արդյունքներին աղմուկ է ավելացնում և բյուջեով սահմանափակում հարցերի քանակը |
+
+```sql
+CREATE AGGREGATION POLICY security.pol.min_5
+AS () RETURNS AGGREGATION_CONSTRAINT ->
+  AGGREGATION_CONSTRAINT(MIN_GROUP_SIZE => 5);
+
+ALTER TABLE shop.sales.customers
+  SET AGGREGATION POLICY security.pol.min_5;
+
+CREATE PROJECTION POLICY security.pol.no_show
+AS () RETURNS PROJECTION_CONSTRAINT ->
+  PROJECTION_CONSTRAINT(ALLOW => FALSE);
+
+ALTER TABLE shop.sales.customers
+  MODIFY COLUMN email
+  SET PROJECTION POLICY security.pol.no_show;
+```
+
+- Փոքր խմբերը չեն կորում. Snowflake-ը դրանք միավորում է մեկ ընդհանուր խմբում, որի բանալին `NULL` է։
+- Projection policy-ն լրիվ պաշտպանություն չէ։ `WHERE email = 'ani@mail.am'`-ով միևնույն է կարելի է ստուգել, թե Անին աղյուսակում կա՞։ Այն հարմար է գործընկերների համար, որոնց վստահում ես։
+- Differential privacy-ն պաշտպանում է նույնիսկ խորամանկ հարցումների շարքից։ Այն տալիս է **privacy policy**-ն, որն ունի **privacy budget**։ Երբ բյուջեն սպառվում է, հարցումները սխալ են տալիս, մինչև այն թարմանա։
+
+<Scenarios
+  title="Ո՞ր գործիքն է հարմար"
+  options={{ mask: 'Masking policy', row: 'Row access policy', agg: 'Aggregation policy', proj: 'Projection policy', join: 'Join policy', dp: 'Differential privacy', cls: 'Classification' }}
+  items={[
+    { text: 'Գործընկերը կարող է հաճախորդներին հաշվել ըստ քաղաքի, բայց միայն առնվազն 20 հոգանոց խմբերով։', answer: 'agg', why: 'Խմբի նվազագույն չափը դրվում է հենց policy-ի մեջ։' },
+    { text: 'Գործընկերը հաճախորդներին email-ով համադրում է իր ցուցակի հետ, բայց չպետք է արտածի քո հասցեները։', answer: 'proj', why: 'Սյունակն աշխատում է JOIN-ում, բայց արդյունքում ցույց տալ չի կարելի։' },
+    { text: 'Վերլուծաբանը պետք է տեսնի հեռախոսահամարի միայն վերջին չորս թվանշանը։', answer: 'mask', why: 'Փոխվում է սյունակի արժեքը, իսկ տողերը մնում են։' },
+    { text: 'Ամեն մենեջեր տեսնում է միայն իր տարածաշրջանի պատվերները։', answer: 'row', why: 'Այստեղ թաքնվում են ամբողջ տողեր, ոչ թե արժեքներ։' },
+    { text: 'Քեզ 800 աղյուսակ է հասել, և չգիտես՝ որտեղ կան հեռախոսահամարներ և անուններ։', answer: 'cls', why: 'Այն կստուգի սյունակները և կդնի կատեգորիաների tag-երը։' },
+    { text: 'Բժշկական վիճակագրություն ես հրապարակում, և նույնիսկ խորամանկ հարցումների շարքը չպետք է մատնի հիվանդին։', answer: 'dp', why: 'Աղմուկն ու բյուջեն պաշտպանում են շատ հարցումների արդյունքները համեմատելուց։' },
+    { text: 'Գործընկերը քո աղյուսակը պետք է օգտագործի միայն իր աղյուսակի հետ, ոչ թե առանձին։', answer: 'join', why: 'Առանց JOIN-ի հարցումը սխալ կտա։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Ժառանգումը գնում է հիերարխիայով ներքև և միշտ աշխատում է։ View-ն աղյուսակի տակ չէ, դրա համար նրան տարածում է պետք։
+- Tag-ն ունի մեկական masking policy ամեն տիպի համար։
+- Ուղիղ սյունակի վրա դրած policy-ն հաղթում է tag-ի policy-ին։
+- `SEMANTIC_CATEGORY`-ն ասում է՝ ինչ է դա, `PRIVACY_CATEGORY`-ն՝ որքան զգայուն է։
+- Projection policy-ն սյունակը թաքցնում է արդյունքից, բայց ոչ `WHERE`-ից։
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Եթե tag-ը schema-ի վրա է, այն ստանում են նաև դրա աղյուսակների սյունակները։">
+Tag-ը ժառանգվում է հիերարխիայով ներքև՝ schema, աղյուսակ, սյունակ։
+</Check>
+
+<Check answer={false} statement="Tag կարող ես ստեղծել միայն Enterprise և ավելի բարձր edition-ում։">
+Հենց tag-երը կան բոլոր edition-ներում։ Enterprise պետք է տարածման և tag-based masking-ի համար։
+</Check>
+
+<Check answer={false} statement="Aggregation policy-ն սխալ է վերադարձնում, եթե արդյունքի որևէ խումբ նվազագույնից փոքր է։">
+Փոքր խմբերը միավորվում են մեկ ընդհանուր խմբում, որի բանալին NULL է։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Օբյեկտների tag-եր](https://docs.snowflake.com/en/user-guide/object-tagging/introduction)
+- [Tag-երի տարածում](https://docs.snowflake.com/en/user-guide/object-tagging/propagation)
+- [Tag-based masking policy-ներ](https://docs.snowflake.com/en/user-guide/tag-based-masking-policies)
+- [Sensitive data classification](https://docs.snowflake.com/en/user-guide/classify-intro)
+- [Aggregation policy-ներ](https://docs.snowflake.com/en/user-guide/aggregation-policies)
+- [Projection policy-ներ](https://docs.snowflake.com/en/user-guide/projection-policies)
+- [Join policy-ներ](https://docs.snowflake.com/en/user-guide/join-policies)
+- [Differential privacy](https://docs.snowflake.com/en/user-guide/diff-privacy/differential-privacy-overview)
+</Docs>

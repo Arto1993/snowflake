@@ -1,6 +1,7 @@
 import type { MDXComponents } from 'mdx/types';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { AlertBuilder } from '@/components/interactive/AlertBuilder';
 import { AppPermissions } from '@/components/interactive/AppPermissions';
 import { AuthChooser } from '@/components/interactive/AuthChooser';
 import { Check } from '@/components/interactive/Check';
@@ -12,6 +13,7 @@ import { EditionPicker } from '@/components/interactive/EditionPicker';
 import { FrameViewer } from '@/components/interactive/FrameViewer';
 import { GrantChecklist } from '@/components/interactive/GrantChecklist';
 import { InferenceChooser } from '@/components/interactive/InferenceChooser';
+import { KeyLife } from '@/components/interactive/KeyLife';
 import { LagBuilder } from '@/components/interactive/LagBuilder';
 import { LayerMap } from '@/components/interactive/LayerMap';
 import { LazyFrame } from '@/components/interactive/LazyFrame';
@@ -26,6 +28,7 @@ import { PruningMap } from '@/components/interactive/PruningMap';
 import { QueryAccess } from '@/components/interactive/QueryAccess';
 import { RetentionTimeline } from '@/components/interactive/RetentionTimeline';
 import { RightsSimulator } from '@/components/interactive/RightsSimulator';
+import { RoleLens } from '@/components/interactive/RoleLens';
 import { RoleTree } from '@/components/interactive/RoleTree';
 import { Scenarios } from '@/components/interactive/Scenarios';
 import { SessionRoles } from '@/components/interactive/SessionRoles';
@@ -35,6 +38,7 @@ import { SnowCommand } from '@/components/interactive/SnowCommand';
 import { StageBuilder } from '@/components/interactive/StageBuilder';
 import { StreamPlayer } from '@/components/interactive/StreamPlayer';
 import { TableChooser } from '@/components/interactive/TableChooser';
+import { TagShield } from '@/components/interactive/TagShield';
 import { UnloadBuilder } from '@/components/interactive/UnloadBuilder';
 import { ViewExposure } from '@/components/interactive/ViewExposure';
 import { WarehouseBuilder } from '@/components/interactive/WarehouseBuilder';
@@ -132,6 +136,10 @@ const components: MDXComponents = {
   SessionRoles,
   AuthChooser,
   NetworkGate,
+  RoleLens,
+  TagShield,
+  KeyLife,
+  AlertBuilder,
   // Wide tables scroll on their own instead of stretching the page.
   table: (props) => (
     <div className="my-5 overflow-x-auto">

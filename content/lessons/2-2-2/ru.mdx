@@ -1,0 +1,202 @@
+<Goals>
+- помечать объекты тегами и находить их по этим меткам
+- защищать много столбцов одной tag-based masking policy
+- различать наследование тега и его распространение
+- находить персональные данные с помощью автоматической классификации
+- выбирать между aggregation, projection, join policy и differential privacy
+</Goals>
+
+<Section id="tags" title="Тег: метка на объекте">
+
+**Тег** (tag) — объект схемы. Его ставят на другие объекты вместе со значением, и значение всегда строка.
+
+```sql
+CREATE TAG security.tags.cost_center
+  ALLOWED_VALUES 'sales', 'finance';
+
+ALTER WAREHOUSE etl_wh
+  SET TAG security.tags.cost_center = 'sales';
+
+ALTER TABLE shop.sales.customers
+  MODIFY COLUMN email
+  SET TAG security.tags.pii = 'email';
+```
+
+Зачем нужны теги:
+
+- **Расходы.** Вы помечаете warehouses по командам и видите, сколько тратит каждая.
+- **Поиск.** Вы находите все столбцы с персональными данными, как бы они ни назывались.
+- **Защита.** Вы назначаете masking policy тегу, и она защищает каждый столбец с этим тегом.
+
+Ограничения: на одном объекте может быть до 50 тегов, а на всех столбцах одной таблицы вместе — ещё 50 разных. `ALLOWED_VALUES` необязателен: без него подходит любая строка.
+
+Теги есть во всех редакциях. Для распространения и tag-based masking нужна Enterprise.
+
+</Section>
+
+<Section id="inheritance" title="Наследование и распространение">
+
+| | Наследование (inheritance) | Распространение (propagation) |
+|---|---|---|
+| Куда идёт тег | Вниз по иерархии: аккаунт → база → схема → таблица → столбец | От источника к тому, что из него сделано: таблица → view |
+| Как включить | Работает всегда | Свойство тега `PROPAGATE` |
+| Редакция | Все | Enterprise |
+
+```sql
+ALTER TAG security.tags.pii
+  SET PROPAGATE = ON_DEPENDENCY_AND_DATA_MOVEMENT;
+```
+
+- `ON_DEPENDENCY` — для views и dynamic tables. Когда тег меняется у источника, он меняется и там.
+- `ON_DATA_MOVEMENT` — для `CREATE TABLE ... AS SELECT`, `INSERT`, `MERGE`, `COPY INTO`. Поздние изменения тега у источника до копии не доходят.
+- `CLONE` и `LIKE` переносят теги всегда, без всякой настройки.
+- Тег, поставленный на объект вручную, сильнее унаследованного и распространённого.
+
+Чтобы увидеть все теги таблицы и откуда они взялись:
+
+```sql
+SELECT tag_name, tag_value, level, apply_method
+FROM TABLE(shop.INFORMATION_SCHEMA.TAG_REFERENCES(
+  'shop.sales.customers', 'TABLE'
+));
+```
+
+</Section>
+
+<Section id="tag-masking" title="Маскирование через тег">
+
+Если столбцов с персональными данными тысяча, назначать политику каждому долго, а новые вы забудете. Назначьте политику тегу:
+
+```sql
+ALTER TAG security.tags.pii SET
+  MASKING POLICY security.pol.mask_string,
+  MASKING POLICY security.pol.mask_date;
+
+ALTER SCHEMA shop.sales
+  SET TAG security.tags.pii = 'yes';
+```
+
+- У одного тега может быть **по одной политике на каждый тип данных**. Столбец получает политику своего типа. Если для этого типа её нет, столбец остаётся открытым.
+- Тег на схеме или базе защищает и те таблицы, которые появятся там позже.
+- Политика, назначенная столбцу напрямую, **сильнее** той, что пришла через тег.
+- Пока политика назначена тегу, нельзя удалить ни тег, ни политику.
+
+Выберите, куда поставить тег и какие политики у него есть:
+
+<TagShield />
+
+</Section>
+
+<Section id="classification" title="Классификация: где персональные данные?">
+
+Никто не помнит, что лежит в каждом столбце сотен таблиц. **Sensitive data classification** проверяет столбцы таблиц и распознаёт, что в них. Нужна редакция Enterprise.
+
+Каждый найденный столбец получает два системных тега:
+
+| Тег | Что говорит | Примеры значений |
+|---|---|---|
+| `SEMANTIC_CATEGORY` | Что это | `NAME`, `EMAIL` |
+| `PRIVACY_CATEGORY` | Насколько это чувствительно | `IDENTIFIER`, `QUASI_IDENTIFIER`, `SENSITIVE` |
+
+- `IDENTIFIER` прямо указывает на человека: имя, адрес почты, номер банковского счёта.
+- `QUASI_IDENTIFIER` — только вместе с другими данными: возраст, пол, город.
+- `SENSITIVE` не указывает на человека, но это личное: например, зарплата.
+
+Чтобы это работало само, создайте **classification profile** и назначьте его базе. Тогда новые таблицы проверяются автоматически, а старые — снова время от времени.
+
+```sql
+CREATE SNOWFLAKE.DATA_PRIVACY.CLASSIFICATION_PROFILE
+  security.pol.daily({'auto_tag': true});
+
+ALTER DATABASE shop
+  SET CLASSIFICATION_PROFILE = 'security.pol.daily';
+```
+
+В профиле может быть и **tag map**: если категория `NAME`, поставить ещё и ваш тег `pii`. А у `pii` уже есть masking policy. Так новые персональные данные маскируются без чьей-либо помощи. Всё это можно настроить и в Trust Center (урок 2.2.3).
+
+Классификация работает на serverless-ресурсах, и вы за них платите. Для данных собственного вида, например внутренних кодов, есть custom classifiers.
+
+</Section>
+
+<Section id="privacy" title="Политики приватности: запросы можно, людей не видно">
+
+Вы даёте партнёру таблицу для статистики, но он не должен узнать о конкретном человеке. Маска испортила бы анализ. Помогут четыре инструмента, и для всех нужна Enterprise:
+
+| Инструмент | Что требует или делает |
+|---|---|
+| Aggregation policy | Запрос должен группировать данные, в группе не меньше N строк |
+| Projection policy | Столбец можно использовать в `WHERE` и `JOIN`, но нельзя показать в результате |
+| Join policy | К таблице можно обращаться только в соединении с другой |
+| Differential privacy | Добавляет шум в результаты и ограничивает число вопросов бюджетом |
+
+```sql
+CREATE AGGREGATION POLICY security.pol.min_5
+AS () RETURNS AGGREGATION_CONSTRAINT ->
+  AGGREGATION_CONSTRAINT(MIN_GROUP_SIZE => 5);
+
+ALTER TABLE shop.sales.customers
+  SET AGGREGATION POLICY security.pol.min_5;
+
+CREATE PROJECTION POLICY security.pol.no_show
+AS () RETURNS PROJECTION_CONSTRAINT ->
+  PROJECTION_CONSTRAINT(ALLOW => FALSE);
+
+ALTER TABLE shop.sales.customers
+  MODIFY COLUMN email
+  SET PROJECTION POLICY security.pol.no_show;
+```
+
+- Маленькие группы не пропадают: Snowflake объединяет их в одну общую, и её ключ — `NULL`.
+- Projection policy — не полная защита. Через `WHERE email = 'ani@mail.am'` всё равно можно проверить, есть ли Ани в таблице. Она подходит для партнёров, которым вы доверяете.
+- Differential privacy защищает даже от хитрых серий запросов. Её задаёт **privacy policy**, у которой есть **privacy budget**. Когда бюджет исчерпан, запросы завершаются ошибкой, пока он не обновится.
+
+<Scenarios
+  title="Какой инструмент подойдёт?"
+  options={{ mask: 'Masking policy', row: 'Row access policy', agg: 'Aggregation policy', proj: 'Projection policy', join: 'Join policy', dp: 'Differential privacy', cls: 'Classification' }}
+  items={[
+    { text: 'Партнёр может считать клиентов по городам, но только в группах не меньше 20.', answer: 'agg', why: 'Минимальный размер группы задаётся прямо в политике.' },
+    { text: 'Партнёр сопоставляет клиентов по email со своим списком, но не должен выводить ваши адреса.', answer: 'proj', why: 'Столбец работает в JOIN, но показать его в результате нельзя.' },
+    { text: 'Аналитик должен видеть только последние четыре цифры телефона.', answer: 'mask', why: 'Меняется значение столбца, а строки остаются.' },
+    { text: 'Каждый менеджер видит только заказы своего региона.', answer: 'row', why: 'Здесь скрываются строки целиком, а не значения.' },
+    { text: 'Вам достались 800 таблиц, и вы не знаете, где в них телефоны и имена.', answer: 'cls', why: 'Она проверит столбцы и поставит на них теги с категориями.' },
+    { text: 'Вы публикуете медицинскую статистику, и даже серия хитрых запросов не должна выдать пациента.', answer: 'dp', why: 'Шум и бюджет защищают от сравнения результатов многих запросов.' },
+    { text: 'Партнёр должен использовать вашу таблицу только вместе со своей, но не отдельно.', answer: 'join', why: 'Запрос без JOIN завершится ошибкой.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Наследование идёт вниз по иерархии и работает всегда. View не находится под таблицей, поэтому для неё нужно распространение.
+- У тега по одной masking policy на тип данных.
+- Политика прямо на столбце побеждает политику от тега.
+- `SEMANTIC_CATEGORY` говорит, что это, а `PRIVACY_CATEGORY` — насколько это чувствительно.
+- Projection policy прячет столбец из результата, но не из `WHERE`.
+</Traps>
+
+<Checks>
+
+<Check answer={true} statement="Если тег стоит на схеме, его получают и столбцы её таблиц.">
+Тег наследуется вниз по иерархии: схема, таблица, столбец.
+</Check>
+
+<Check answer={false} statement="Теги можно создавать только в редакции Enterprise и выше.">
+Сами теги есть во всех редакциях. Enterprise нужна для распространения и tag-based masking.
+</Check>
+
+<Check answer={false} statement="Aggregation policy возвращает ошибку, если какая-то группа в результате меньше минимума.">
+Маленькие группы объединяются в одну общую с ключом NULL.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Теги объектов](https://docs.snowflake.com/en/user-guide/object-tagging/introduction)
+- [Распространение тегов](https://docs.snowflake.com/en/user-guide/object-tagging/propagation)
+- [Tag-based masking policies](https://docs.snowflake.com/en/user-guide/tag-based-masking-policies)
+- [Sensitive data classification](https://docs.snowflake.com/en/user-guide/classify-intro)
+- [Aggregation policies](https://docs.snowflake.com/en/user-guide/aggregation-policies)
+- [Projection policies](https://docs.snowflake.com/en/user-guide/projection-policies)
+- [Join policies](https://docs.snowflake.com/en/user-guide/join-policies)
+- [Differential privacy](https://docs.snowflake.com/en/user-guide/diff-privacy/differential-privacy-overview)
+</Docs>

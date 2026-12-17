@@ -1,0 +1,174 @@
+<Goals>
+- Trust Center-ով ստուգել account-ի անվտանգությունը
+- violation-ը տարբերել detection-ից
+- նկարագրել բանալիների հիերարխիան և թե ամեն մեկն ինչ է գաղտնագրում
+- բանալիների ռոտացիան տարբերել rekeying-ից
+- բացատրել, թե երբ է պետք Tri-Secret Secure և ինչ վտանգ ունի
+</Goals>
+
+<Section id="trust-center" title="Trust Center. account-ի անվտանգության ստուգում">
+
+Snowsight-ի **Trust Center**-ը քո account-ը համեմատում է անվտանգության խորհուրդների հետ և ասում, թե ինչ ուղղել։ Կարող է գտնել, օրինակ.
+
+- մարդկանց, որոնք մտնում են գաղտնաբառով և առանց MFA-ի
+- account՝ առանց network policy-ի
+- չափից շատ օգտատերեր `ACCOUNTADMIN`-ով
+- օգտատերերի, որոնք 90 օր մուտք չեն գործել
+
+Ստուգումներն անում են **scanner**-ները, իսկ դրանք հավաքված են **փաթեթներում**.
+
+| Փաթեթ | Ինչ է ստուգում | Սկզբում |
+|---|---|---|
+| Security Essentials | MFA, network policy | Միշտ միացված է, պլանով աշխատելն անվճար է |
+| CIS Benchmarks | CIS կազմակերպության լավ սովորույթների ցուցակը | Անջատված է |
+| Threat Intelligence | Ռիսկային օգտատերեր և կասկածելի դեպքեր | Անջատված է |
+
+Կան նաև տվյալների և AI-ի անվտանգության փաթեթներ։ Երբ փաթեթ ես միացնում, այն անմիջապես աշխատում է, հետո՝ պլանով։ Դրա serverless ռեսուրսները credit են ծախսում։ Security Essentials-ն անջատել չես կարող։
+
+</Section>
+
+<Section id="findings" title="Violation, detection և դերեր">
+
+Scanner-ի գտածը կոչվում է **finding**։ Այն երկու տեսակ է.
+
+| | Violation | Detection |
+|---|---|---|
+| Ինչ է | Սխալ կարգավորում | Դեպք, որն արդեն եղել է |
+| Օրինակ | Օգտատերը MFA չունի | Մուտք անսովոր հասցեից |
+| Ինչքան է տևում | Մինչև ուղղես կարգավորումը | Եղել է մեկ անգամ |
+| Ինչ անել | Ուղղել կամ նշել որպես լուծված | Հետաքննել և կանխել հաջորդը |
+
+Լռելյայն Trust Center-ը կարող է բացել միայն `ACCOUNTADMIN`-ը։ Մյուսներին տալիս են երկու **application role**-ից մեկը.
+
+```sql
+GRANT APPLICATION ROLE SNOWFLAKE.TRUST_CENTER_VIEWER
+  TO ROLE auditor;
+
+GRANT APPLICATION ROLE SNOWFLAKE.TRUST_CENTER_ADMIN
+  TO ROLE security_team;
+```
+
+- `TRUST_CENTER_VIEWER`-ը միայն նայում է finding-ները։
+- `TRUST_CENTER_ADMIN`-ը նաև միացնում և անջատում է փաթեթները, փոխում պլանը և violation-ները նշում որպես լուծված։
+
+Trust Center-ն ինքը ոչինչ չի ուղղում։ Այն միայն ցույց է տալիս խնդիրը և խորհուրդ տալիս։ Կարող է նաև նամակով տեղեկացնել։
+
+</Section>
+
+<Section id="encryption" title="Գաղտնագրումը միշտ միացված է">
+
+Snowflake-ում բոլոր տվյալները գաղտնագրված են, ցանկացած edition-ում։ Ոչինչ միացնել պետք չէ, իսկ անջատել չես կարող։
+
+| Որտեղ են տվյալները | Ինչով են պաշտպանված |
+|---|---|
+| Snowflake գնալիս և հետ գալիս | TLS |
+| Աղյուսակներում | AES |
+| Internal stage-ում | Client-ը ֆայլը գաղտնագրում է `PUT`-ից առաջ, stage-ում էլ է գաղտնագրվում |
+| External stage-ում | Պատասխանատուն դու ես։ Snowflake-ը խորհուրդ է տալիս ֆայլերը գաղտնագրել նախքան վերբեռնելը |
+
+Եթե external stage-ի ֆայլերը client-ի կողմում ես գաղտնագրում, Snowflake-ին տալիս ես քո master key-ը, որ այն կարողանա դրանք կարդալ։ Աղյուսակ բեռնելուց հետո տվյալները ամեն դեպքում գաղտնագրում է Snowflake-ը։
+
+</Section>
+
+<Section id="keys" title="Բանալիների չորս մակարդակ">
+
+Եթե ամեն ինչ գաղտնագրեր մեկ բանալի, դրա կորուստը կլիներ ամեն ինչի կորուստ։ Դրա համար բանալիները կազմում են **հիերարխիա**, որտեղ ամեն մեկը գաղտնագրում է մեկ մակարդակ ներքևի բանալիները.
+
+```text
+Root key                  in a hardware module (HSM)
+  Account master key      one for each account
+    Table master key      one for each table
+      File key            one for each micro-partition file
+        Data
+```
+
+- Հենց տվյալները գաղտնագրում են միայն ֆայլերի բանալիները։ Վերևի բանալիները գաղտնագրում են ուրիշ բանալիներ։ Դա կոչվում է **wrapping**։
+- Ամեն account ունի իր master key-ը, դրա համար account-ներն իրարից բաժանված են ոչ միայն իրավունքներով, այլև գաղտնագրումով։
+- Արմատային բանալին ստեղծվում և պահվում է **HSM**-ում՝ cloud մատակարարի հատուկ սարքում։
+
+</Section>
+
+<Section id="rotation" title="Ռոտացիա և rekeying">
+
+Այս երկու բառը հեշտ է շփոթել.
+
+| | Ռոտացիա (rotation) | Rekeying |
+|---|---|---|
+| Ինչ է լինում | **Նոր** տվյալների համար նոր բանալի է ստեղծվում | **Հին** տվյալները նորից գաղտնագրվում են նոր բանալիով |
+| Երբ | Բանալին 30 օրից մեծ է | Բանալին մեկ տարուց ավելի հին է |
+| Հին բանալին | Միայն վերծանում է | Ոչնչացվում է |
+| Edition | Բոլորը, միշտ միացված է | Enterprise, միացնում ես դու |
+
+```sql
+ALTER ACCOUNT SET PERIODIC_DATA_REKEYING = TRUE;
+```
+
+Աղյուսակն ապրիլից սկսած ամեն ամիս տվյալ է ստանում։ Ժամանակն առաջ տար և տես, թե ինչ է լինում բանալիների հետ.
+
+<KeyLife />
+
+- Rekeying-ն աշխատում է ֆոնում։ Տվյալներն ամբողջ ընթացքում հասանելի են, հարցումները չեն դանդաղում։
+- Վճարում ես լրացուցիչ պահելու համար. հին ֆայլերը ևս 7 օր մնում են Fail-safe-ում։
+
+</Section>
+
+<Section id="tri-secret" title="Tri-Secret Secure. քո սեփական բանալին">
+
+Սովորաբար բոլոր բանալիները կառավարում է Snowflake-ը։ **Tri-Secret Secure**-ն ավելացնում է քո բանալին՝ customer-managed key (CMK)։ Այն ապրում է քո cloud-ի բանալիների ծառայությունում՝ AWS KMS, Azure Key Vault կամ Google Cloud KMS։ Պետք է Business Critical edition։
+
+```text
+Snowflake's key  +  your key  =  composite master key
+                                  wraps the keys of the account
+```
+
+- Երրորդ «գաղտնիքը» Snowflake-ի օգտատերերի սովորական նույնականացումն է։
+- Եթե փակես քո բանալու մուտքը, Snowflake-ը **այլևս չի կարողանա վերծանել տվյալները**։ Այսպես միջադեպի ժամանակ կարող ես կանգնեցնել ամեն ինչ։
+- Ճիշտ է նաև հակառակը։ Եթե բանալին պատահաբար ջնջես, կկորցնես տվյալները։ Դրանք ոչ ոք չի վերականգնի, Snowflake-ն էլ։
+- Բանալին գրանցում ես ինքդ, հետո Snowflake Support-ն ակտիվացնում է Tri-Secret Secure-ը։
+
+<Scenarios
+  title="Ի՞նչը կօգնի"
+  options={{ none: 'Ոչինչ, արդեն աշխատում է', rekey: 'Periodic rekeying', tss: 'Tri-Secret Secure', tc: 'Trust Center' }}
+  items={[
+    { text: 'Աուդիտորն ուզում է, որ աղյուսակների տվյալները գաղտնագրված լինեն AES-ով։', answer: 'none', why: 'Բոլոր տվյալները լռելյայն գաղտնագրված են ցանկացած edition-ում։' },
+    { text: 'Բանկն ուզում է ցանկացած պահի փակել տվյալների մուտքը, նույնիսկ Snowflake-ի համար։', answer: 'tss', why: 'Փակում ես քո բանալու մուտքը, իսկ առանց դրա ոչինչ չի վերծանվի։' },
+    { text: 'Կանոններով ոչ մի բանալի չի կարելի օգտագործել մեկ տարուց երկար, նույնիսկ հին տվյալները կարդալու համար։', answer: 'rekey', why: 'Հին տվյալները գաղտնագրվում են նոր բանալիով, իսկ հին բանալին ոչնչացվում է։' },
+    { text: 'Պետք է իմանալ, թե մարդկանցից ովքեր են դեռ մտնում առանց MFA-ի։', answer: 'tc', why: 'Security Essentials փաթեթը հենց դա է ստուգում։' },
+    { text: 'Աղյուսակների բանալիները նոր տվյալների համար պետք է ամեն ամիս փոխվեն։', answer: 'none', why: '30 օրից մեծ բանալիներն ավտոմատ փոխվում են։' },
+    { text: 'Պետք է account-ը ստուգել CIS-ի ցուցակով։', answer: 'tc', why: 'Միացրու CIS Benchmarks փաթեթը։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Ռոտացիան նոր տվյալների համար է, 30 օր, բոլոր edition-ներում։ Rekeying-ը հին տվյալների համար է, մեկ տարի, Enterprise։
+- Tri-Secret Secure-ը Business Critical է, ոչ թե Enterprise։
+- Violation-ն ուղղում են, detection-ը՝ հետաքննում։
+- Trust Center-ը ցույց է տալիս խնդիրները, բայց չի ուղղում։
+- Լռելյայն միացված է միայն Security Essentials փաթեթը։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Որպեսզի աղյուսակների տվյալները գաղտնագրված լինեն, պետք է առնվազն Enterprise edition։">
+Գաղտնագրումը միշտ միացված է բոլոր edition-ներում։ Enterprise-ն ավելացնում է միայն rekeying-ը։
+</Check>
+
+<Check answer={true} statement="Ռոտացիայից հետո հին բանալին դեռ պետք է հին տվյալները կարդալու համար։">
+Հին բանալին նոր բան չի գաղտնագրում, բայց վերծանում է այն, ինչ առաջ գաղտնագրել է։
+</Check>
+
+<Check answer={false} statement="Եթե Tri-Secret Secure ունեցող հաճախորդը ջնջի իր բանալին, Snowflake Support-ը կվերականգնի տվյալները։">
+Առանց հաճախորդի բանալու ընդհանուր բանալին չի հավաքվի, և տվյալները չեն վերծանվի։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Trust Center](https://docs.snowflake.com/en/user-guide/trust-center/overview)
+- [Գաղտնագրում սկզբից մինչև վերջ](https://docs.snowflake.com/en/user-guide/security-encryption-end-to-end)
+- [Գաղտնագրման բանալիների կառավարում](https://docs.snowflake.com/en/user-guide/security-encryption-manage)
+- [Tri-Secret Secure](https://docs.snowflake.com/en/user-guide/security-encryption-tss)
+- [Snowflake-ի edition-ները](https://docs.snowflake.com/en/user-guide/intro-editions)
+</Docs>

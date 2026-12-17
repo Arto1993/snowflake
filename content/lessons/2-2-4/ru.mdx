@@ -1,0 +1,187 @@
+<Goals>
+- настроить, чтобы Snowflake сам проверял условие и действовал
+- отправить сообщение на почту, в Slack или в очередь облака
+- выдать ровно те права, которые нужны alert
+- найти, откуда пришли данные и что сломается, если их изменить
+- настроить автоматические проверки качества данных
+</Goals>
+
+<Section id="alert" title="Alert: если случилось это, сделай то">
+
+**Alert** — объект схемы. В нём три части: когда проверять, какое условие, что делать.
+
+```sql
+CREATE ALERT shop.sales.big_orders
+  WAREHOUSE = etl_wh
+  SCHEDULE = '30 MINUTE'
+  IF (EXISTS (
+    SELECT 1 FROM shop.sales.orders
+    WHERE amount > 10000
+      AND created_at > DATEADD('minute', -30,
+                               CURRENT_TIMESTAMP())
+  ))
+  THEN
+    CALL SYSTEM$SEND_EMAIL(
+      'mail_int', 'anna@example.com',
+      'Large order', 'Check the orders table.');
+
+ALTER ALERT shop.sales.big_orders RESUME;
+```
+
+- Действие выполняется, если запрос в условии вернул **хотя бы одну строку**.
+- Новый alert **приостановлен**. Он ничего не делает, пока вы не выполните `RESUME`. С tasks то же самое.
+- Действием может быть любой SQL: отправить сообщение, записать строку в таблицу, вызвать процедуру.
+- `SCHEDULE` принимает минуты или cron: `'USING CRON 0 9 * * MON UTC'`.
+- `EXECUTE ALERT` запускает его один раз прямо сейчас, например для пробы. Приостановленный alert после этого остаётся приостановленным.
+
+</Section>
+
+<Section id="kinds" title="Расписание или новые данные, warehouse или serverless">
+
+| | По расписанию | По новым данным |
+|---|---|---|
+| Запускается | В заданное время, даже если ничего не изменилось | Когда появляются новые строки |
+| Проверяет | Все данные запроса | Только новые строки |
+| Параметр `SCHEDULE` | Есть | Нет |
+| Условие | Любой запрос | Одна таблица или view, без `JOIN` и CTE |
+| Что ещё нужно | — | `CHANGE_TRACKING = TRUE` у таблицы |
+
+Если не указать `WAREHOUSE`, alert будет **serverless**: ресурсы выберет Snowflake. Для короткой и редкой проверки это обычно дешевле, потому что warehouse при каждом старте оплачивается минимум за минуту.
+
+Соберите alert и посмотрите, какие права нужны его владельцу:
+
+<AlertBuilder />
+
+Alert всегда работает с правами своего **владельца**, кто бы его ни запустил. `EXECUTE ALERT` на аккаунт может выдать только `ACCOUNTADMIN`. Как прошли прошлые запуски, показывает `INFORMATION_SCHEMA.ALERT_HISTORY()`.
+
+</Section>
+
+<Section id="notifications" title="Уведомления: куда уходит сообщение">
+
+Чтобы отправить что-то наружу, нужна **notification integration** — объект аккаунта. Она бывает трёх видов:
+
+| `TYPE` | Куда отправляет |
+|---|---|
+| `EMAIL` | На почту |
+| `WEBHOOK` | Slack, Microsoft Teams, PagerDuty, Jira, ServiceNow |
+| `QUEUE` | Amazon SNS, Azure Event Grid, Google Pub/Sub |
+
+```sql
+CREATE NOTIFICATION INTEGRATION mail_int
+  TYPE = EMAIL
+  ENABLED = TRUE
+  ALLOWED_RECIPIENTS = ('anna@example.com');
+
+GRANT USAGE ON INTEGRATION mail_int TO ROLE etl;
+```
+
+Сообщения отправляют две процедуры:
+
+- `SYSTEM$SEND_EMAIL` отправляет только письма.
+- `SYSTEM$SEND_SNOWFLAKE_NOTIFICATION` отправляет куда угодно, и даже в несколько мест одним вызовом.
+
+Письма уходят только **пользователям того же аккаунта**, которые **подтвердили** свой адрес. Написать так клиенту или партнёру нельзя.
+
+Что было отправлено, показывает `INFORMATION_SCHEMA.NOTIFICATION_HISTORY()`.
+
+</Section>
+
+<Section id="lineage" title="Lineage: откуда пришли данные">
+
+Прежде чем менять столбец, хочется узнать, кто им пользуется. **Lineage** показывает путь данных от объекта к объекту. В Snowsight откройте таблицу в каталоге и перейдите на вкладку Lineage. Нужна редакция Enterprise.
+
+```text
+upstream               downstream
+orders_raw → orders → daily_sales → sales_view
+```
+
+- **Upstream** — откуда пришли данные. Туда идут, когда число выглядит неверным.
+- **Downstream** — куда они идут дальше. Туда смотрят перед изменениями.
+- Lineage видит и копирование данных (`CTAS`, `INSERT`, `MERGE`), и зависимости (view от таблицы).
+- Работает и для столбцов. Там же видно, на каких столбцах не хватает тега, и его можно добавить.
+- История хранится один год.
+
+Из SQL используйте функцию `GET_LINEAGE`:
+
+```sql
+SELECT *
+FROM TABLE(SNOWFLAKE.CORE.GET_LINEAGE(
+  'shop.sales.orders', 'TABLE', 'DOWNSTREAM', 2
+));
+```
+
+Нужны право `VIEW LINEAGE` на аккаунт (по умолчанию оно есть у `PUBLIC`) и любое право на сам объект. Хватит `REFERENCES`: человек видит lineage, но не данные. Объекты, на которые у него нет прав, показаны серым.
+
+</Section>
+
+<Section id="sources" title="Lineage, зависимости или история доступа?">
+
+| Вопрос | Где смотреть |
+|---|---|
+| Откуда пришли данные этой таблицы и куда идут? | Lineage |
+| Какие views сломаются, если удалить таблицу? | `OBJECT_DEPENDENCIES` |
+| Кто и когда читал этот столбец? | `ACCESS_HISTORY` |
+| Верны ли сами данные? | Data metric functions |
+
+`OBJECT_DEPENDENCIES` и `ACCESS_HISTORY` — это views в `SNOWFLAKE.ACCOUNT_USAGE`.
+
+**Data metric functions**, или DMF, измеряют качество данных: сколько в них `NULL` или дубликатов, насколько свежая таблица. Вы назначаете функцию таблице, и Snowflake запускает её по расписанию, по умолчанию раз в час. Нужна Enterprise, работа идёт на serverless-ресурсах.
+
+```sql
+ALTER TABLE shop.sales.customers
+  ADD DATA METRIC FUNCTION
+  SNOWFLAKE.CORE.NULL_COUNT ON (email);
+```
+
+Функция возвращает только число. Хорошо это или плохо, решает **expectation**, например «ноль `NULL`».
+
+Все эти инструменты вместе с тегами, политиками и классификацией входят в **Snowflake Horizon Catalog**. Это общее название для governance и поиска данных в Snowflake, а не отдельный продукт, который нужно включать.
+
+<Scenarios
+  title="Что вы используете?"
+  options={{ alert: 'Alert', lineage: 'Lineage', deps: 'OBJECT_DEPENDENCIES', access: 'ACCESS_HISTORY', dmf: 'Data metric function', email: 'Email integration' }}
+  items={[
+    { text: 'Число в отчёте неверное. Из каких исходных таблиц пришёл этот столбец?', answer: 'lineage', why: 'Идите upstream по столбцу, от отчёта к источнику.' },
+    { text: 'Написать администратору, если за последний час какая-то task завершилась ошибкой.', answer: 'alert', why: 'Условие, расписание и действие — это и есть alert.' },
+    { text: 'Одним запросом получить список всех views аккаунта, которые обращаются к таблице.', answer: 'deps', why: 'Там есть строка на каждую пару: какой объект на какой ссылается.' },
+    { text: 'Узнать, кто в прошлом месяце читал зарплаты.', answer: 'access', why: 'Lineage показывает объекты, а история доступа — людей.' },
+    { text: 'Каждый час считать пустые адреса почты в таблице.', answer: 'dmf', why: 'Системная функция NULL_COUNT делает это по расписанию.' },
+    { text: 'SYSTEM$SEND_EMAIL сообщает, что отправлять не через что.', answer: 'email', why: 'Создайте notification integration с TYPE = EMAIL.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Новый alert приостановлен. Без `RESUME` он не работает.
+- `EXECUTE ALERT` нельзя использовать с alert по новым данным.
+- Письма уходят только на подтверждённые адреса пользователей того же аккаунта.
+- Upstream — источник, downstream — то, что из него сделано.
+- Lineage показывает путь данных, `ACCESS_HISTORY` — кто их читал.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Alert начинает работать сразу после CREATE ALERT.">
+Он создаётся приостановленным. Нужен ALTER ALERT ... RESUME.
+</Check>
+
+<Check answer={true} statement="Alert без параметра WAREHOUSE использует serverless-ресурсы.">
+Тогда владельцу нужно право EXECUTE MANAGED ALERT на аккаунт.
+</Check>
+
+<Check answer={false} statement="Через SYSTEM$SEND_EMAIL можно написать на любой адрес, если он есть в ALLOWED_RECIPIENTS.">
+Адрес должен принадлежать пользователю аккаунта и быть подтверждён.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Alerts](https://docs.snowflake.com/en/user-guide/alerts)
+- [CREATE ALERT](https://docs.snowflake.com/en/sql-reference/sql/create-alert)
+- [Уведомления](https://docs.snowflake.com/en/user-guide/notifications/about-notifications)
+- [Уведомления по email](https://docs.snowflake.com/en/user-guide/notifications/email-notifications)
+- [Data lineage](https://docs.snowflake.com/en/user-guide/ui-snowsight-lineage)
+- [Зависимости объектов](https://docs.snowflake.com/en/user-guide/object-dependencies)
+- [Качество данных](https://docs.snowflake.com/en/user-guide/data-quality-intro)
+</Docs>

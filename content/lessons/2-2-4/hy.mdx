@@ -1,0 +1,187 @@
+<Goals>
+- այնպես անել, որ Snowflake-ն ինքը ստուգի պայմանը և գործի
+- հաղորդագրություն ուղարկել էլ. փոստով, Slack կամ cloud-ի հերթ
+- տալ հենց այն իրավունքները, որոնք պետք են alert-ին
+- գտնել, թե որտեղից են եկել տվյալները և ինչ կփչանա, եթե փոխես դրանք
+- կարգավորել տվյալների որակի ավտոմատ ստուգումներ
+</Goals>
+
+<Section id="alert" title="Alert. եթե սա լինի, արա այն">
+
+**Alert**-ը schema-ի օբյեկտ է։ Այն երեք մաս ունի՝ երբ ստուգել, ինչ պայման, ինչ անել։
+
+```sql
+CREATE ALERT shop.sales.big_orders
+  WAREHOUSE = etl_wh
+  SCHEDULE = '30 MINUTE'
+  IF (EXISTS (
+    SELECT 1 FROM shop.sales.orders
+    WHERE amount > 10000
+      AND created_at > DATEADD('minute', -30,
+                               CURRENT_TIMESTAMP())
+  ))
+  THEN
+    CALL SYSTEM$SEND_EMAIL(
+      'mail_int', 'anna@example.com',
+      'Large order', 'Check the orders table.');
+
+ALTER ALERT shop.sales.big_orders RESUME;
+```
+
+- Գործողությունը կատարվում է, եթե պայմանի հարցումը վերադարձրել է **առնվազն մեկ տող**։
+- Նոր alert-ը **կանգնեցված է**։ Այն ոչինչ չի անի, մինչև չգրես `RESUME`։ Task-երի հետ նույնն է։
+- Գործողությունը կարող է լինել ցանկացած SQL՝ ուղարկել հաղորդագրություն, տող գրել աղյուսակում, պրոցեդուրա կանչել։
+- `SCHEDULE`-ն ընդունում է րոպեներ կամ cron՝ `'USING CRON 0 9 * * MON UTC'`։
+- `EXECUTE ALERT`-ը մեկ անգամ գործարկում է այն հենց հիմա, օրինակ՝ փորձելու համար։ Կանգնեցված alert-ը դրանից հետո էլ մնում է կանգնեցված։
+
+</Section>
+
+<Section id="kinds" title="Պլանով կամ նոր տվյալով, warehouse կամ serverless">
+
+| | Պլանով | Նոր տվյալով |
+|---|---|---|
+| Երբ է աշխատում | Նշված ժամին, նույնիսկ եթե ոչինչ չի փոխվել | Երբ նոր տողեր են գալիս |
+| Ինչ է ստուգում | Հարցման բոլոր տվյալները | Միայն նոր տողերը |
+| `SCHEDULE` պարամետրը | Կա | Չկա |
+| Պայմանը | Ցանկացած հարցում | Մեկ աղյուսակ կամ view, առանց `JOIN`-ի և CTE-ի |
+| Էլ ինչ է պետք | — | Աղյուսակի `CHANGE_TRACKING = TRUE` |
+
+Եթե `WAREHOUSE` չնշես, alert-ը կլինի **serverless**. ռեսուրսները կընտրի Snowflake-ը։ Կարճ և հազվադեպ ստուգման համար դա սովորաբար ավելի էժան է, որովհետև ամեն միանալիս warehouse-ի համար վճարում ես առնվազն մեկ րոպե։
+
+Հավաքիր alert և տես, թե ինչ իրավունքներ են պետք դրա տիրոջը.
+
+<AlertBuilder />
+
+Alert-ը միշտ աշխատում է իր **տիրոջ** իրավունքներով, ով էլ գործարկի այն։ Account-ի վրա `EXECUTE ALERT` կարող է տալ միայն `ACCOUNTADMIN`-ը։ Թե ինչպես են անցել նախորդ գործարկումները, ցույց է տալիս `INFORMATION_SCHEMA.ALERT_HISTORY()`-ն։
+
+</Section>
+
+<Section id="notifications" title="Notification. ուր է գնում հաղորդագրությունը">
+
+Դուրս ինչ-որ բան ուղարկելու համար պետք է **notification integration**, որն account-ի օբյեկտ է։ Այն երեք տեսակ է.
+
+| `TYPE` | Ուր է ուղարկում |
+|---|---|
+| `EMAIL` | Էլ. փոստ |
+| `WEBHOOK` | Slack, Microsoft Teams, PagerDuty, Jira, ServiceNow |
+| `QUEUE` | Amazon SNS, Azure Event Grid, Google Pub/Sub |
+
+```sql
+CREATE NOTIFICATION INTEGRATION mail_int
+  TYPE = EMAIL
+  ENABLED = TRUE
+  ALLOWED_RECIPIENTS = ('anna@example.com');
+
+GRANT USAGE ON INTEGRATION mail_int TO ROLE etl;
+```
+
+Հաղորդագրություն ուղարկում են երկու պրոցեդուրա.
+
+- `SYSTEM$SEND_EMAIL`-ն ուղարկում է միայն նամակներ։
+- `SYSTEM$SEND_SNOWFLAKE_NOTIFICATION`-ն ուղարկում է ամեն տեղ, նույնիսկ մի քանի տեղ մեկ կանչով։
+
+Նամակները գնում են միայն **նույն account-ի օգտատերերին**, որոնք **հաստատել են** իրենց հասցեն։ Հաճախորդին կամ գործընկերոջն այսպես չես կարող գրել։
+
+Թե ինչ է ուղարկվել, ցույց է տալիս `INFORMATION_SCHEMA.NOTIFICATION_HISTORY()`-ն։
+
+</Section>
+
+<Section id="lineage" title="Lineage. որտեղից են եկել տվյալները">
+
+Սյունակը փոխելուց առաջ ուզում ես իմանալ, թե ով է այն օգտագործում։ **Lineage**-ը ցույց է տալիս տվյալների ճանապարհը օբյեկտից օբյեկտ։ Snowsight-ի կատալոգում բացիր աղյուսակը և անցիր Lineage ներդիր։ Պետք է Enterprise edition։
+
+```text
+upstream               downstream
+orders_raw → orders → daily_sales → sales_view
+```
+
+- **Upstream**-ն այն կողմն է, որտեղից եկել են տվյալները։ Այնտեղ գնում ես, երբ թիվը սխալ է երևում։
+- **Downstream**-ն այն կողմն է, ուր դրանք գնում են։ Այնտեղ նայում ես փոփոխությունից առաջ։
+- Lineage-ը տեսնում է և՛ տվյալների պատճենումը (`CTAS`, `INSERT`, `MERGE`), և՛ կախվածությունները (view-ն աղյուսակից)։
+- Աշխատում է նաև սյունակների համար։ Նույն տեղում երևում է, թե որ սյունակներին է tag պակասում, և կարող ես ավելացնել։
+- Պատմությունը պահվում է մեկ տարի։
+
+SQL-ից օգտագործիր `GET_LINEAGE` ֆունկցիան.
+
+```sql
+SELECT *
+FROM TABLE(SNOWFLAKE.CORE.GET_LINEAGE(
+  'shop.sales.orders', 'TABLE', 'DOWNSTREAM', 2
+));
+```
+
+Պետք են account-ի վրա `VIEW LINEAGE` իրավունքը (լռելյայն այն ունի `PUBLIC`-ը) և որևէ իրավունք հենց օբյեկտի վրա։ `REFERENCES`-ը բավական է. մարդը տեսնում է lineage-ը, բայց ոչ տվյալները։ Այն օբյեկտները, որոնց վրա նա իրավունք չունի, երևում են մոխրագույն։
+
+</Section>
+
+<Section id="sources" title="Lineage, կախվածություններ, թե՞ access history">
+
+| Հարց | Որտեղ նայել |
+|---|---|
+| Որտեղի՞ց են այս աղյուսակի տվյալները և ո՞ւր են գնում | Lineage |
+| Ո՞ր view-երը կփչանան, եթե ջնջեմ աղյուսակը | `OBJECT_DEPENDENCIES` |
+| Ո՞վ և ե՞րբ է կարդացել այս սյունակը | `ACCESS_HISTORY` |
+| Հենց տվյալները ճի՞շտ են | Data metric function-ներ |
+
+`OBJECT_DEPENDENCIES`-ը և `ACCESS_HISTORY`-ն view-եր են `SNOWFLAKE.ACCOUNT_USAGE`-ում։
+
+**Data metric function**-ները կամ DMF-ները չափում են տվյալների որակը՝ քանի `NULL` կամ կրկնություն կա, որքան թարմ է աղյուսակը։ Ֆունկցիան կցում ես աղյուսակին, և Snowflake-ը գործարկում է այն պլանով, լռելյայն՝ ժամը մեկ։ Պետք է Enterprise, աշխատում է serverless ռեսուրսներով։
+
+```sql
+ALTER TABLE shop.sales.customers
+  ADD DATA METRIC FUNCTION
+  SNOWFLAKE.CORE.NULL_COUNT ON (email);
+```
+
+Ֆունկցիան միայն թիվ է վերադարձնում։ Լավ է դա, թե վատ, որոշում է **expectation**-ը, օրինակ՝ «զրո `NULL`»։
+
+Այս բոլոր գործիքները՝ tag-երի, policy-ների և classification-ի հետ միասին, մտնում են **Snowflake Horizon Catalog**-ի մեջ։ Դա Snowflake-ի governance-ի և տվյալների որոնման ընդհանուր անունն է, ոչ թե առանձին արտադրանք, որը պետք է միացնել։
+
+<Scenarios
+  title="Ի՞նչ կօգտագործես"
+  options={{ alert: 'Alert', lineage: 'Lineage', deps: 'OBJECT_DEPENDENCIES', access: 'ACCESS_HISTORY', dmf: 'Data metric function', email: 'Email integration' }}
+  items={[
+    { text: 'Հաշվետվության թիվը սխալ է։ Ո՞ր սկզբնական աղյուսակներից է եկել այս սյունակը։', answer: 'lineage', why: 'Սյունակով գնա upstream՝ հաշվետվությունից դեպի աղբյուրը։' },
+    { text: 'Գրել ադմինիստրատորին, եթե վերջին մեկ ժամում որևէ task սխալ է տվել։', answer: 'alert', why: 'Պայման, պլան և գործողություն՝ հենց դա է alert-ը։' },
+    { text: 'Մեկ հարցումով ստանալ account-ի բոլոր view-երը, որոնք դիմում են աղյուսակին։', answer: 'deps', why: 'Այնտեղ ամեն զույգի համար տող կա՝ որ օբյեկտը որին է դիմում։' },
+    { text: 'Իմանալ, թե անցած ամիս ով է կարդացել աշխատավարձերը։', answer: 'access', why: 'Lineage-ը ցույց է տալիս օբյեկտներ, իսկ access history-ն՝ մարդկանց։' },
+    { text: 'Ամեն ժամ հաշվել աղյուսակի դատարկ էլ. հասցեները։', answer: 'dmf', why: 'Համակարգային NULL_COUNT ֆունկցիան դա անում է պլանով։' },
+    { text: 'SYSTEM$SEND_EMAIL-ն ասում է, որ ուղարկելու միջոց չկա։', answer: 'email', why: 'Ստեղծիր notification integration՝ TYPE = EMAIL։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Նոր alert-ը կանգնեցված է։ Առանց `RESUME`-ի չի աշխատում։
+- `EXECUTE ALERT`-ը չես կարող օգտագործել նոր տվյալով աշխատող alert-ի համար։
+- Նամակները գնում են միայն նույն account-ի օգտատերերի հաստատված հասցեներին։
+- Upstream-ն աղբյուրն է, downstream-ը՝ դրանից սարքածը։
+- Lineage-ը ցույց է տալիս տվյալների ճանապարհը, `ACCESS_HISTORY`-ն՝ թե ով է դրանք կարդացել։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Alert-ն սկսում է աշխատել CREATE ALERT-ից անմիջապես հետո։">
+Այն ստեղծվում է կանգնեցված։ Պետք է ALTER ALERT ... RESUME։
+</Check>
+
+<Check answer={true} statement="Առանց WAREHOUSE պարամետրի alert-ն օգտագործում է serverless ռեսուրսներ։">
+Այդ դեպքում տիրոջը պետք է account-ի վրա EXECUTE MANAGED ALERT իրավունքը։
+</Check>
+
+<Check answer={false} statement="SYSTEM$SEND_EMAIL-ով կարող ես գրել ցանկացած հասցեի, եթե այն ALLOWED_RECIPIENTS-ում է։">
+Հասցեն պետք է լինի account-ի օգտատիրոջ հասցե և հաստատված լինի։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Alert-ներ](https://docs.snowflake.com/en/user-guide/alerts)
+- [CREATE ALERT](https://docs.snowflake.com/en/sql-reference/sql/create-alert)
+- [Notification-ներ](https://docs.snowflake.com/en/user-guide/notifications/about-notifications)
+- [Նամակներ Snowflake-ից](https://docs.snowflake.com/en/user-guide/notifications/email-notifications)
+- [Data lineage](https://docs.snowflake.com/en/user-guide/ui-snowsight-lineage)
+- [Օբյեկտների կախվածություններ](https://docs.snowflake.com/en/user-guide/object-dependencies)
+- [Տվյալների որակ](https://docs.snowflake.com/en/user-guide/data-quality-intro)
+</Docs>

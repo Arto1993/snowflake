@@ -1,0 +1,199 @@
+<Goals>
+- masking policy-ով որոշ դերերից թաքցնել սյունակի արժեքները
+- row access policy-ով թաքցնել տողերը
+- կանխատեսել, թե ամեն դերն ինչ կտեսնի նույն աղյուսակում
+- ընտրել `CURRENT_ROLE`-ի և `IS_ROLE_IN_SESSION`-ի միջև
+- տարբերել՝ ով կարող է policy ստեղծել, և ով՝ կցել այն
+</Goals>
+
+<Section id="why" title="Ինչու միայն SELECT-ը քիչ է">
+
+`SELECT` իրավունքը բացում է ամբողջ աղյուսակը՝ բոլոր տողերն ու սյունակները։ Բայց աջակցության թիմին պետք են հաճախորդների էլ. հասցեները, իսկ վերլուծաբանին՝ ոչ։ Հայաստանի վերլուծաբանին պետք են միայն Հայաստանի տողերը։
+
+Կարող ես ամեն դերի համար առանձին view սարքել, բայց շուտով դրանք տասնյակներ կդառնան։ Դրա փոխարեն **policy**-ն կցում ես հենց աղյուսակին.
+
+| | Masking policy | Row access policy |
+|---|---|---|
+| Պաշտպանում է | Սյունակ | Տողեր |
+| Վերադարձնում է | Արժեք՝ իսկական կամ դիմակ | `TRUE` կամ `FALSE` |
+| Մարդը տեսնում է | Արժեքի տեղը `*****` | Ավելի քիչ տող |
+| Կարող ես կցել | Շատ սյունակների | Շատ աղյուսակների |
+
+- Երկուսն էլ schema-ի օբյեկտ են, և երկուսի համար էլ պետք է Enterprise edition կամ ավելի բարձր։
+- Աղյուսակի տվյալները չեն փոխվում։ Snowflake-ը policy-ն կիրառում է հարցման պահին։
+- Policy-ն գործում է բոլորի վրա, նաև աղյուսակի տիրոջ և `ACCOUNTADMIN`-ի, եթե պայմանը նրանց բաց չի թողնում։
+
+</Section>
+
+<Section id="masking" title="Masking policy. թաքցնել արժեքը">
+
+```sql
+CREATE MASKING POLICY security.pol.email_mask
+AS (val STRING) RETURNS STRING ->
+  CASE
+    WHEN IS_ROLE_IN_SESSION('SUPPORT') THEN val
+    WHEN IS_ROLE_IN_SESSION('ANALYST')
+      THEN REGEXP_REPLACE(val, '.+@', '*****@')
+    ELSE '*****'
+  END;
+
+ALTER TABLE shop.sales.customers
+  MODIFY COLUMN email
+  SET MASKING POLICY security.pol.email_mask;
+```
+
+- Մուտքի և ելքի տիպերը պետք է **նույնը լինեն**։ `STRING`-ի policy-ն չի կարող թիվ վերադարձնել։
+- Policy-ն աշխատում է ամենուր, որտեղ սյունակը հիշատակված է՝ `SELECT`, `WHERE`, `JOIN`, `GROUP BY`։ Դրա համար վերլուծաբանի `WHERE email = 'ani@mail.am'`-ը ոչինչ չի գտնի. համեմատվում է արդեն դիմակը։
+- Եթե `*****` տեսնող դերը տվյալները պատճենի ուրիշ աղյուսակ, այնտեղ էլ կպահվի `*****`։
+- Պայմանները փոխելու համար գրիր `ALTER MASKING POLICY ... SET BODY`։ Սյունակն այդ ընթացքում մնում է պաշտպանված։
+- Քանի դեռ policy-ն կցված է սյունակին, այն ջնջել չես կարող։ Նախ հանիր `UNSET`-ով։
+
+**Պայմանական դիմակը** նայում է նաև նույն տողի ուրիշ սյունակներին։ Առաջին արգումենտը թաքցվող սյունակն է, մնացածը միայն պայմանի համար են.
+
+```sql
+CREATE MASKING POLICY security.pol.phone_if_private
+AS (val STRING, visibility STRING) RETURNS STRING ->
+  CASE
+    WHEN visibility = 'public' THEN val
+    ELSE '*****'
+  END;
+
+ALTER TABLE shop.sales.customers
+  MODIFY COLUMN phone
+  SET MASKING POLICY security.pol.phone_if_private
+  USING (phone, visibility);
+```
+
+**External tokenization**-ը սյունակի պաշտպանության երկրորդ ձևն է։ Այստեղ աղյուսակում պահվում է ոչ թե իսկական արժեքը, այլ դրսի մատակարարի տոկենը։ Masking policy-ն կանչում է արտաքին ֆունկցիա, որը տոկենը հետ է դարձնում նրանց համար, ում կարելի է։
+
+</Section>
+
+<Section id="rows" title="Row access policy. թաքցնել տողերը">
+
+Policy-ն ստանում է սյունակի արժեքը և պատասխանում, թե այս տողը կարելի՞ է ցույց տալ։ Հաճախ պատասխանը **համապատասխանության աղյուսակում** է (mapping table)՝ որ դերը որ երկիրն է տեսնում։
+
+```sql
+CREATE TABLE shop.sales.role_countries (
+  role_name STRING,
+  country STRING
+);
+
+CREATE ROW ACCESS POLICY security.pol.by_country
+AS (row_country STRING) RETURNS BOOLEAN ->
+  IS_ROLE_IN_SESSION('ACCOUNTANT')
+  OR EXISTS (
+    SELECT 1 FROM shop.sales.role_countries
+    WHERE role_name = CURRENT_ROLE()
+      AND country = row_country
+  );
+
+ALTER TABLE shop.sales.customers
+  ADD ROW ACCESS POLICY security.pol.by_country
+  ON (country);
+```
+
+- Դերին ևս մեկ երկիր տալու համար տող ավելացրու համապատասխանության աղյուսակում։ Policy-ին ձեռք տալ պետք չէ։
+- Policy-ն աշխատում է իր **տիրոջ** իրավունքներով։ Վերլուծաբանին համապատասխանության աղյուսակի վրա `SELECT` պետք չէ։
+- Policy-ն ֆիլտրում է `SELECT`-ի տողերը, նաև այն տողերը, որոնք ընտրում են `UPDATE`-ը, `DELETE`-ը և `MERGE`-ը։ Տող **ավելացնելուն** այն չի խանգարում։
+- Ոչ ոք ո՛չ սխալ է ստանում, ո՛չ հուշում։ Տողերը պարզապես քիչ են, և `COUNT(*)`-ն էլ է ավելի փոքր։
+- Համապատասխանության աղյուսակում փնտրելը դանդաղեցնում է հարցումները։ Պարզ պայմանն ավելի արագ է։
+
+</Section>
+
+<Section id="eyes" title="Մեկ աղյուսակ, տարբեր դերեր">
+
+`customers` աղյուսակն ունի վերևի երկու policy-ն էլ։ Համապատասխանության աղյուսակը `ANALYST`-ին տալիս է Հայաստանը, `SUPPORT`-ին՝ Հայաստանն ու Վրաստանը։ `SALES_ADMIN`-ն աղյուսակի տերն է, բայց ոչ մի policy նրան չի հիշատակում։
+
+<RoleLens />
+
+Եթե աղյուսակն ունի երկու տեսակն էլ, Snowflake-ը **նախ կիրառում է row access policy-ն**, հետո դիմակ է դնում մնացած տողերին։ Նույն սյունակը չի կարող լինել երկու policy-ի ստորագրության մեջ էլ. այստեղ մեկը վերցնում է `email`-ը, մյուսը՝ `country`-ն։
+
+</Section>
+
+<Section id="roles" title="Ո՞ր դերն է ստուգում policy-ն">
+
+| Ֆունկցիա | Ինչ է վերադարձնում կամ ստուգում |
+|---|---|
+| `CURRENT_ROLE()` | Session-ի հիմնական դերը, ճիշտ այդ անունը |
+| `IS_ROLE_IN_SESSION('X')` | `X`-ը ակտիվ դերերի մե՞ջ է՝ հաշվի առնելով ժառանգումն ու երկրորդային դերերը |
+| `INVOKER_ROLE()` | Այս մասը կատարող դերը. view-ի ներսում դա view-ի տերն է |
+| `CURRENT_USER()` | Օգտատիրոջը |
+
+Ասենք՝ `HEAD` դերը ժառանգել է `SUPPORT`-ը, և Աննան աշխատում է `HEAD`-ով.
+
+- `CURRENT_ROLE() = 'SUPPORT'`-ը սխալ է, և նա դիմակ է տեսնում։
+- `IS_ROLE_IN_SESSION('SUPPORT')`-ը ճիշտ է, և նա տեսնում է հասցեն։
+
+Եթե դերերի հիերարխիան կարևոր է, Snowflake-ը խորհուրդ է տալիս `IS_ROLE_IN_SESSION`։ Policy-ն առանց դեր փոխելու ստուգելու համար կա `POLICY_CONTEXT`.
+
+```sql
+EXECUTE USING POLICY_CONTEXT(
+  CURRENT_ROLE => 'ANALYST',
+  SNOWFLAKE$SESSION_ACTIVATED_ROLES => ('ANALYST')
+)
+AS SELECT * FROM shop.sales.customers;
+```
+
+</Section>
+
+<Section id="manage" title="Ով է կառավարում policy-ները">
+
+| Իրավունք | Ինչի վրա | Ինչ է թույլ տալիս |
+|---|---|---|
+| `CREATE MASKING POLICY` | Schema | Ստեղծել policy |
+| `APPLY MASKING POLICY` | Account | Ցանկացած masking policy կցել ցանկացած սյունակի |
+| `APPLY` | Մեկ policy | Այդ policy-ն կցել քո աղյուսակներին |
+
+Row access policy-ի համար իրավունքները նույնն են, միայն անվան մեջ `ROW ACCESS POLICY` է։
+
+Այստեղից աշխատանքը կազմակերպելու երեք ձև.
+
+- **Կենտրոնացված։** Անվտանգության թիմը և՛ ստեղծում է, և՛ կցում policy-ները։
+- **Խառը։** Անվտանգության թիմը ստեղծում է, աղյուսակների տերերը՝ կցում։
+- **Ապակենտրոն։** Ամեն թիմ երկուսն էլ անում է իր մոտ։
+
+Առաջին դեպքում տերը չի կարող հանել սեփական աղյուսակի պաշտպանությունը։ Դա կոչվում է **պարտականությունների բաժանում** (segregation of duties). մեկը տվյալների տերն է, մյուսը որոշում է, թե ով է դրանք տեսնում։ Secure view-երը դա չեն տալիս, որովհետև view-ի տերը կարող է այն փոխել։
+
+Թե որտեղ է policy-ն կցված, ցույց է տալիս `POLICY_REFERENCES`-ը.
+
+```sql
+SELECT *
+FROM TABLE(shop.INFORMATION_SCHEMA.POLICY_REFERENCES(
+  POLICY_NAME => 'security.pol.email_mask'
+));
+```
+
+</Section>
+
+<Traps>
+- Masking policy-ն թաքցնում է արժեքներ, row access policy-ն՝ տողեր։ Աղյուսակի տվյալները ոչ մեկը չի փոխում։
+- Նախ կիրառվում է row access policy-ն, դիմակը՝ դրանից հետո։
+- Աղյուսակի տերն ու `ACCOUNTADMIN`-ը policy-ները չեն շրջանցում։
+- `CURRENT_ROLE()`-ը ժառանգումը հաշվի չի առնում, `IS_ROLE_IN_SESSION`-ը՝ առնում է։
+- Standard edition-ում այս policy-ներից ոչ մեկը չկա։ Secure view-եր կան բոլոր edition-ներում։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Աղյուսակի տերը միշտ տեսնում է իսկական արժեքները, նույնիսկ եթե masking policy է կցված։">
+Տերը տեսնում է այն, ինչ թույլ է տալիս policy-ի պայմանը։ Եթե նրա դերն այնտեղ չկա, դիմակ է տեսնում։
+</Check>
+
+<Check answer={true} statement="Row access policy-ի դեպքում SELECT COUNT(*)-ը երկու դերի կարող է տարբեր թվեր վերադարձնել։">
+Հաշվվում են միայն այն տողերը, որոնք դերին կարելի է տեսնել։
+</Check>
+
+<Check answer={false} statement="Masking policy-ն կարող է ստանալ NUMBER և վերադարձնել '*****' տողը։">
+Մուտքի և ելքի տիպերը պետք է նույնը լինեն։ Թվի համար վերադարձրու, օրինակ, NULL կամ 0։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Column-level Security](https://docs.snowflake.com/en/user-guide/security-column-intro)
+- [Ինչպես օգտագործել Dynamic Data Masking](https://docs.snowflake.com/en/user-guide/security-column-ddm-use)
+- [Row access policy-ներ](https://docs.snowflake.com/en/user-guide/security-row-intro)
+- [Ինչպես օգտագործել row access policy](https://docs.snowflake.com/en/user-guide/security-row-using)
+- [IS_ROLE_IN_SESSION](https://docs.snowflake.com/en/sql-reference/functions/is_role_in_session)
+- [POLICY_CONTEXT](https://docs.snowflake.com/en/sql-reference/functions/policy_context)
+</Docs>
