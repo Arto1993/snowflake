@@ -52,6 +52,10 @@ GRANT IMPORTED PRIVILEGES ON DATABASE shop_data TO ROLE analyst;
 - `MANAGE SHARE TARGET`, чтобы добавлять и удалять аккаунты
 - `IMPORT SHARE` и `CREATE DATABASE`, чтобы создать базу из share
 
+Кроме обычных таблиц, в share можно добавить dynamic, external и Iceberg tables, secure views и secure materialized views, semantic views и UDFs.
+
+`SHOW SHARES` показывает shares в обе стороны, а столбец `kind` их различает: `OUTBOUND` — shares, созданные в вашем аккаунте, `INBOUND` — доступные ему. `DESC SHARE` показывает объекты внутри share.
+
 </Section>
 
 <Section id="consume" title="Что получает consumer">
@@ -71,6 +75,8 @@ GRANT DATABASE ROLE shop_data.finance TO ROLE accountant;
 ```
 
 На общую таблицу можно создать stream, чтобы видеть только изменения. Его создают в своей базе, а provider должен сначала включить для таблицы change tracking.
+
+Скорее всего, вы уже пользовались share. В новых аккаунтах база `SNOWFLAKE_SAMPLE_DATA` по умолчанию создана из share `SFC_SAMPLES.SAMPLE_DATA`.
 
 </Section>
 
@@ -177,4 +183,6 @@ CREATE MANAGED ACCOUNT partner_reader
 - [Secure-объекты в share](https://docs.snowflake.com/en/user-guide/data-sharing-secure-views)
 - [Данные из нескольких баз](https://docs.snowflake.com/en/user-guide/data-sharing-multiple-db)
 - [Reader accounts](https://docs.snowflake.com/en/user-guide/data-sharing-reader-create)
+- [SHOW SHARES](https://docs.snowflake.com/en/sql-reference/sql/show-shares)
+- [Sample data sets](https://docs.snowflake.com/en/user-guide/sample-data-using)
 </Docs>

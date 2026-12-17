@@ -25,6 +25,8 @@ CREATE TRANSIENT TABLE orders_raw (id INT);
 CREATE TEMPORARY TABLE orders_today (id INT);
 ```
 
+`SHOW TABLES`-ում տեսակը ցույց է տալիս `kind` սյունակը՝ `TABLE` մշտականի համար, `TRANSIENT` կամ `TEMPORARY`։ `is_external`, `is_iceberg` և `is_hybrid` սյունակները `Y` են ցույց տալիս այդ տեսակի աղյուսակների համար։
+
 Transient-ը հարմար է տվյալների համար, որոնք հեշտ է նորից բեռնել. Fail-safe-ի համար չես վճարում։ Temporary-ն հարմար է մեկ session-ի միջանկյալ արդյունքների համար։
 
 - Տեսակը հետո փոխել չի կարելի։ Պետք է նոր աղյուսակ և տվյալների պատճեն։
@@ -66,7 +68,9 @@ FILE_FORMAT = (TYPE = PARQUET);
 - Միայն կարդալու համար է. `INSERT`, `UPDATE` և `DELETE` չկա։
 - Ամեն տող `VARIANT` տեսակի `VALUE` սյունակում է։ Մյուս սյունակները դրանից ստացվող արտահայտություններ են։
 - Կարդում է բոլոր ձևաչափերը, որոնք բեռնում է `COPY INTO`-ն, բացի XML-ից։
+- `LOCATION`-ը պարտադիր է։ Առանց `FILE_FORMAT`-ի ֆայլերը կարդացվում են որպես CSV։
 - Նոր ֆայլերի մասին Snowflake-ն իմանում է refresh-ի ժամանակ՝ ինքնաշխատ, cloud-ի իրադարձություններով, կամ ձեռքով՝ `ALTER EXTERNAL TABLE … REFRESH`-ով։
+- `AUTO_REFRESH`-ը լռելյայն `TRUE` է, բայց աշխատում է միայն այն ժամանակ, երբ պահոցի համար event notification-ներ ես կարգավորել։ Աղյուսակը ստեղծելիս Snowflake-ը մեկ անգամ կարդում է ֆայլերի ցանկը։
 - Հարցումները սովորաբար ավելի դանդաղ են, քան սովորական աղյուսակինը։ Օգնում են ըստ թղթապանակների partition-ները և դրա վրա կառուցված materialized view-ն։
 - Time Travel և clustering key չունի։
 
@@ -109,6 +113,22 @@ EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED';
 Եթե ֆայլերը քեզ մոտ են, `SNOWFLAKE_MANAGED`-ի փոխարեն գրիր քո external volume-ի անունը և ավելացրու `BASE_LOCATION`-ը՝ աղյուսակի թղթապանակը։
 
 Որտեղ էլ լինեն ֆայլերը, հարցումները կատարող warehouse-ի համար վճարում ես Snowflake-ին։
+
+- External volume-ը account-ի օբյեկտ է։ Մեկը կարող են օգտագործել շատ Iceberg աղյուսակներ։
+- `COPY INTO`-ն, Snowpipe-ը և replication-ը աշխատում են միայն այն Iceberg աղյուսակների հետ, որոնք կառավարում է Snowflake-ը։
+- Արտաքին catalog-ի դեպքում նշում ես աղյուսակի անունը դրանում՝ `CATALOG_TABLE_NAME`։ Snowflake-ը catalog-ի փոփոխությունները ստուգում է միայն `AUTO_REFRESH = TRUE`-ի դեպքում, իսկ լռելյայն դա անջատված է։ Այլապես կատարիր `ALTER ICEBERG TABLE … REFRESH`։
+
+<Beyond id="beyond-iceberg-inside" title="Ինչ կա Iceberg աղյուսակի ներսում">
+
+Iceberg աղյուսակը ֆայլերի հավաքածու է։ Տվյալները Parquet ֆայլերում են։ Manifest ֆայլերը թվարկում են տվյալների ֆայլերը՝ իրենց վիճակագրությամբ։ Metadata ֆայլը նկարագրում է schema-ն, partition-ները և **snapshot**-ները։
+
+Snapshot-ը աղյուսակի վիճակն է մեկ պահի դրությամբ։ Ամեն գրառում ավելացնում է նոր snapshot և նոր metadata ֆայլ, իսկ հին ֆայլերը մնում են։ Դրա համար engine-ը կարող է աղյուսակը կարդալ այնպես, ինչպես այն ավելի վաղ էր։
+
+Catalog-ը ամեն աղյուսակի համար պահում է միայն մեկ բան՝ ընթացիկ metadata ֆայլի ցուցիչը։ Այդ ցուցիչը փոխվում է ատոմար կերպով, ուստի բոլոր engine-ները տեսնում են աղյուսակի նույն տարբերակը։
+
+Iceberg-ը բաց աղյուսակների միակ ձևաչափը չէ։ Կա նաև Delta Lake, և Snowflake-ը կարող է Iceberg աղյուսակ ստեղծել Delta աղյուսակի ֆայլերից։
+
+</Beyond>
 
 </Section>
 
@@ -188,6 +208,9 @@ Snowflake-ը կարող է դրանք նաև ինքը պահել, եթե գրե�
 - [External table-ներ](https://docs.snowflake.com/en/user-guide/tables-external-intro)
 - [Apache Iceberg աղյուսակներ](https://docs.snowflake.com/en/user-guide/tables-iceberg)
 - [Iceberg աղյուսակների պահոցը](https://docs.snowflake.com/en/user-guide/tables-iceberg-storage)
+- [CREATE EXTERNAL TABLE](https://docs.snowflake.com/en/sql-reference/sql/create-external-table)
+- [Տվյալների բեռնում Iceberg աղյուսակներ](https://docs.snowflake.com/en/user-guide/tables-iceberg-load)
+- [SHOW TABLES](https://docs.snowflake.com/en/sql-reference/sql/show-tables)
 - [Hybrid table-ներ](https://docs.snowflake.com/en/user-guide/tables-hybrid)
 - [Ինչ չեն կարող hybrid table-ները](https://docs.snowflake.com/en/user-guide/tables-hybrid-limitations)
 - [Event table-ներ](https://docs.snowflake.com/en/developer-guide/logging-tracing/event-table-setting-up)

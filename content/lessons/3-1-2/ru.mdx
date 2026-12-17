@@ -57,6 +57,7 @@ Snowflake помнит, какие файлы загружены в каждую
 | `PURGE` | Удаляет файлы из stage после успешной загрузки | `FALSE` |
 | `SIZE_LIMIT` | Перестаёт брать новые файлы, когда загружено столько байт. Хотя бы один файл загружается всегда | Без ограничения |
 | `TRUNCATECOLUMNS` | Обрезает слишком длинные строки вместо ошибки | `FALSE` |
+| `ENFORCE_LENGTH` | Тот же переключатель наоборот: `TRUE` даёт ошибку на слишком длинной строке, `FALSE` обрезает её | `TRUE` |
 | `MATCH_BY_COLUMN_NAME` | Сопоставляет столбцы файла и таблицы по имени, а не по порядку | `NONE` |
 
 Если `PURGE` не смог удалить файл, сообщения об ошибке не будет. Время от времени проверяйте stage командой `LIST`.
@@ -102,6 +103,14 @@ COPY INTO orders (id, amount, loaded_from)
 
 После загрузки с `ABORT_STATEMENT` функция `VALIDATE` ничего не вернёт. Для таблицы ошибок используйте `ON_ERROR = CONTINUE`: тогда сохранится каждая отклонённая строка.
 
+У `VALIDATION_MODE` три значения:
+
+- `RETURN_10_ROWS` (подойдёт любое число) проверяет столько строк и останавливается на первой ошибке
+- `RETURN_ERRORS` возвращает все ошибки в файлах команды
+- `RETURN_ALL_ERRORS` добавляет ещё ошибки из файлов, которые раньше были загружены частично с `ON_ERROR = CONTINUE`
+
+Ни `VALIDATION_MODE`, ни `VALIDATE` не работают с `COPY INTO`, который преобразует данные. Для таких загрузок используйте таблицу ошибок.
+
 Представление `LOAD_HISTORY` в `ACCOUNT_USAGE` тоже хранит 365 дней, но без Snowpipe.
 
 </Section>
@@ -135,4 +144,5 @@ COPY INTO orders (id, amount, loaded_from)
 - [Transforming data during a load](https://docs.snowflake.com/en/user-guide/data-load-transform)
 - [Schema evolution](https://docs.snowflake.com/en/user-guide/data-load-schema-evolution)
 - [Error logging](https://docs.snowflake.com/en/user-guide/data-load-error-tables)
+- [VALIDATE](https://docs.snowflake.com/en/sql-reference/functions/validate)
 </Docs>

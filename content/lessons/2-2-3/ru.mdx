@@ -61,12 +61,14 @@ GRANT APPLICATION ROLE SNOWFLAKE.TRUST_CENTER_ADMIN
 
 | Где данные | Чем защищены |
 |---|---|
-| По пути в Snowflake и обратно | TLS |
+| По пути в Snowflake и обратно | TLS 1.2 или выше |
 | В таблицах | AES |
-| Во внутреннем stage | Клиент шифрует файл перед `PUT`, и в stage он тоже шифруется |
+| Во внутреннем stage | Клиент шифрует файл перед `PUT`, а в stage он ещё раз шифруется AES-256 |
 | Во внешнем stage | Отвечаете вы. Snowflake советует шифровать файлы до загрузки |
 
 Для внешнего stage с шифрованием на стороне клиента вы передаёте Snowflake свой master key, чтобы он мог прочитать файлы. После загрузки в таблицу данные в любом случае шифрует сам Snowflake.
+
+При `PUT` клиент по умолчанию использует 128-битные ключи AES. Для 256-битных задайте параметр аккаунта `CLIENT_ENCRYPTION_KEY_SIZE = 256`.
 
 </Section>
 
@@ -85,6 +87,16 @@ Root key                  in a hardware module (HSM)
 - Сами данные шифруют только ключи файлов. Верхние ключи шифруют другие ключи. Это называется **wrapping**.
 - У каждого аккаунта свой master key, поэтому аккаунты разделены не только правами доступа, но и шифрованием.
 - Корневой ключ создаётся и хранится в **HSM** — специальном устройстве облачного провайдера.
+
+<Beyond id="beyond-key-wrapping" title="Зачем ключи запирают другие ключи">
+
+Каждый ключ защищает лишь небольшую часть данных. Если бы утёк один ключ файла, он открыл бы один файл. Table master key открывает одну таблицу, а ключи одного аккаунта бесполезны для другого.
+
+Кроме того, с wrapping ключи легко заменять. Ключ, который стоит выше, шифрует лишь несколько коротких ключей, а не терабайты данных. Поэтому его можно заменить, заново зашифровав эти ключи и не трогая данные. Такую схему часто называют *envelope encryption*.
+
+Корневой ключ никогда не покидает HSM в открытом виде: устройство шифрует внутри себя. В Google Cloud эту роль играет облачный сервис управления ключами (Cloud KMS).
+
+</Beyond>
 
 </Section>
 
@@ -171,4 +183,7 @@ Snowflake's key  +  your key  =  composite master key
 - [Управление ключами шифрования](https://docs.snowflake.com/en/user-guide/security-encryption-manage)
 - [Tri-Secret Secure](https://docs.snowflake.com/en/user-guide/security-encryption-tss)
 - [Редакции Snowflake](https://docs.snowflake.com/en/user-guide/intro-editions)
+- [CREATE STAGE](https://docs.snowflake.com/en/sql-reference/sql/create-stage)
+- [Параметры](https://docs.snowflake.com/en/sql-reference/parameters)
+- [Параметры подключения JDBC Driver](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-parameters)
 </Docs>

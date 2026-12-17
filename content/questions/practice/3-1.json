@@ -1736,5 +1736,682 @@
         }
       }
     ]
+  },
+  {
+    "id": "3.1-32",
+    "ref": "3.1.1#path",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/insert",
+    "text": {
+      "hy": "orders աղյուսակում 1000 տող կա։ Կատարում ես INSERT OVERWRITE INTO orders SELECT … հրամանը, և հարցումը վերադարձնում է 200 տող։ Քանի՞ տող կլինի աղյուսակում։",
+      "ru": "В таблице orders 1000 строк. Вы выполняете INSERT OVERWRITE INTO orders SELECT …, и запрос возвращает 200 строк. Сколько строк будет в таблице?",
+      "en": "The table orders has 1000 rows. You run INSERT OVERWRITE INTO orders SELECT …, and the query returns 200 rows. How many rows will the table have?"
+    },
+    "options": [
+      {
+        "text": "200",
+        "correct": true,
+        "why": {
+          "hy": "INSERT OVERWRITE-ը նախ ջնջում է բոլոր տողերը, հետո ավելացնում նորերը։",
+          "ru": "INSERT OVERWRITE сначала удаляет все строки, а потом вставляет новые.",
+          "en": "INSERT OVERWRITE first removes all rows and then inserts the new ones."
+        }
+      },
+      {
+        "text": "1000",
+        "why": {
+          "hy": "OVERWRITE-ը չի բաց թողնում նոր տողերը. այն փոխարինում է հները։",
+          "ru": "OVERWRITE не пропускает новые строки, он заменяет старые.",
+          "en": "OVERWRITE doesn't skip the new rows; it replaces the old ones."
+        }
+      },
+      {
+        "text": "1200",
+        "why": {
+          "hy": "Այդպես կլիներ սովորական INSERT-ի դեպքում, որը միայն ավելացնում է տողեր։",
+          "ru": "Так было бы с обычным INSERT, который только добавляет строки.",
+          "en": "That would be an ordinary INSERT, which only adds rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "1000-ից 200-ը փոխարինվում են, ընդհանուրը՝ 1000",
+          "ru": "200 из 1000 заменяются, всего 1000",
+          "en": "200 of the 1000 are replaced, 1000 in total"
+        },
+        "why": {
+          "hy": "INSERT OVERWRITE-ը տողերը չի համապատասխանեցնում բանալիով, ինչպես MERGE-ը. այն ջնջում է ամբողջ աղյուսակը։",
+          "ru": "INSERT OVERWRITE не сопоставляет строки по ключу, как MERGE: он очищает всю таблицу.",
+          "en": "INSERT OVERWRITE doesn't match rows by key like MERGE; it clears the whole table."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-33",
+    "ref": "3.1.1#commands",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/put",
+    "text": {
+      "hy": "Դու PUT-ով orders.csv-ն վերբեռնեցիր @orders_stage։ Հետո նույն PUT-ը նորից կատարեցիր նույն, չփոխված ֆայլով։ Ի՞նչ կլինի։",
+      "ru": "Вы загрузили orders.csv в @orders_stage через PUT. Затем снова выполнили тот же PUT с тем же неизменённым файлом. Что произойдёт?",
+      "en": "You uploaded orders.csv to @orders_stage with PUT. Then you ran the same PUT again with the same unchanged file. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "PUT-ը սխալ կտա",
+          "ru": "PUT выдаст ошибку",
+          "en": "PUT fails with an error"
+        },
+        "why": {
+          "hy": "Սխալ չի լինում. ֆայլը պարզապես բաց է թողնվում։",
+          "ru": "Ошибки нет: файл просто пропускается.",
+          "en": "There's no error; the file is simply skipped."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլը կփոխարինվի",
+          "ru": "Файл будет заменён",
+          "en": "The file is replaced"
+        },
+        "why": {
+          "hy": "Դրա համար պետք է OVERWRITE = TRUE։",
+          "ru": "Для этого нужен OVERWRITE = TRUE.",
+          "en": "That needs OVERWRITE = TRUE."
+        }
+      },
+      {
+        "text": {
+          "hy": "Stage-ում կհայտնվի երկրորդ պատճենը՝ այլ անունով",
+          "ru": "В stage появится вторая копия под другим именем",
+          "en": "A second copy appears in the stage under another name"
+        },
+        "why": {
+          "hy": "PUT-ը ֆայլերը չի վերանվանում։",
+          "ru": "PUT не переименовывает файлы.",
+          "en": "PUT doesn't rename files."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ֆայլը բաց կթողնվի",
+          "ru": "Файл будет пропущен",
+          "en": "The file is skipped"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն OVERWRITE = FALSE է, ուստի stage-ում եղած չփոխված ֆայլը չի փոխարինվում։",
+          "ru": "По умолчанию OVERWRITE = FALSE, поэтому неизменённый файл в stage не заменяется.",
+          "en": "OVERWRITE = FALSE is the default, so an unchanged file already in the stage isn't replaced."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-34",
+    "ref": "3.1.1#formats",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-file-format",
+    "text": {
+      "hy": "Ի՞նչ ֆայլեր է նկարագրում CREATE FILE FORMAT my_fmt; հրամանով ստեղծված file format-ը, որին ոչ մի պարամետր չի տրվել։",
+      "ru": "Какие файлы описывает file format, созданный командой CREATE FILE FORMAT my_fmt; без каких-либо параметров?",
+      "en": "What files does a file format created with CREATE FILE FORMAT my_fmt; and no other options describe?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ. հրամանը սխալ կտա, որովհետև TYPE-ը պարտադիր է",
+          "ru": "Ничего: команда даст ошибку, потому что TYPE обязателен",
+          "en": "Nothing: the command fails because TYPE is required"
+        },
+        "why": {
+          "hy": "TYPE-ը պարտադիր չէ, լռելյայն այն CSV է։",
+          "ru": "TYPE не обязателен, по умолчанию это CSV.",
+          "en": "TYPE isn't required; it defaults to CSV."
+        }
+      },
+      {
+        "text": {
+          "hy": "CSV՝ UTF-8 կոդավորմամբ, իսկ սեղմումը ճանաչվում է ինքնաբերաբար",
+          "ru": "CSV в кодировке UTF-8, а сжатие распознаётся автоматически",
+          "en": "CSV in UTF-8, with the compression detected automatically"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն արժեքներն են TYPE = CSV, UTF-8 և COMPRESSION = AUTO։",
+          "ru": "Значения по умолчанию: TYPE = CSV, UTF-8 и COMPRESSION = AUTO.",
+          "en": "The defaults are TYPE = CSV, UTF-8 and COMPRESSION = AUTO."
+        }
+      },
+      {
+        "text": {
+          "hy": "CSV՝ միայն առանց սեղմման",
+          "ru": "CSV только без сжатия",
+          "en": "Only uncompressed CSV"
+        },
+        "why": {
+          "hy": "COMPRESSION = AUTO-ն ինքն է ճանաչում, թե ինչպես է ֆայլը սեղմված։",
+          "ru": "COMPRESSION = AUTO сам распознаёт, как сжат файл.",
+          "en": "COMPRESSION = AUTO recognises by itself how a file is compressed."
+        }
+      },
+      {
+        "text": {
+          "hy": "JSON՝ UTF-8 կոդավորմամբ",
+          "ru": "JSON в кодировке UTF-8",
+          "en": "JSON in UTF-8"
+        },
+        "why": {
+          "hy": "Լռելյայն տեսակը CSV-ն է, ոչ թե JSON-ը։",
+          "ru": "Тип по умолчанию CSV, а не JSON.",
+          "en": "The default type is CSV, not JSON."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-35",
+    "ref": "3.1.1#sizes",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-considerations-plan",
+    "text": {
+      "hy": "Մեծ բեռնումը կատարվում է նույն warehouse-ի վրա, որտեղ աշխատում են հաշվետվությունները, և դրանք դանդաղում են։ Ի՞նչ է խորհուրդ տալիս Snowflake-ը։",
+      "ru": "Большая загрузка идёт на том же warehouse, где работают отчёты, и они замедляются. Что рекомендует Snowflake?",
+      "en": "A large load runs on the same warehouse as the reports, and they slow down. What does Snowflake recommend?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բեռնել INSERT-ով՝ տող առ տող",
+          "ru": "Загружать через INSERT построчно",
+          "en": "Load with INSERT row by row"
+        },
+        "why": {
+          "hy": "INSERT-ը հարմար է մի քանի տողի համար, ոչ թե մեծ ծավալի։",
+          "ru": "INSERT подходит для нескольких строк, а не для большого объёма.",
+          "en": "INSERT is fine for a few rows, not for a large volume."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ընդհանուր warehouse-ը մեծացնել մինչև 4X-Large",
+          "ru": "Увеличить общий warehouse до 4X-Large",
+          "en": "Resize the shared warehouse to 4X-Large"
+        },
+        "why": {
+          "hy": "Բեռնումն ու հարցումները կշարունակեն մրցել նույն ռեսուրսների համար, և դա թանկ է։",
+          "ru": "Загрузка и запросы продолжат делить одни ресурсы, и это дорого.",
+          "en": "Loads and queries still compete for the same resources, and it is expensive."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բեռնման համար առանձին warehouse, սովորաբար Small, Medium կամ Large",
+          "ru": "Отдельный warehouse для загрузки, обычно Small, Medium или Large",
+          "en": "A separate warehouse for loading, usually Small, Medium or Large"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդպես մեծ բեռնումը չի դանդաղեցնում հաշվետվությունները, իսկ բեռնման համար այս չափերը սովորաբար բավական են։",
+          "ru": "Так большая загрузка не замедляет отчёты, а для загрузки этих размеров обычно хватает.",
+          "en": "Then a large load doesn't slow the reports, and these sizes are usually enough for loading."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բեռնմանն ավելացնել ON_ERROR = CONTINUE",
+          "ru": "Добавить к загрузке ON_ERROR = CONTINUE",
+          "en": "Add ON_ERROR = CONTINUE to the load"
+        },
+        "why": {
+          "hy": "Այս տարբերակը որոշում է, թե ինչ անել սխալների հետ, և բեռնումն ավելի թեթև չի դարձնում։",
+          "ru": "Эта опция решает, что делать с ошибками, и загрузку не облегчает.",
+          "en": "This option decides what to do with errors and doesn't make the load lighter."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-36",
+    "ref": "3.1.2#options",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
+    "text": {
+      "hy": "Ֆայլում կան տեքստեր, որոնք ավելի երկար են, քան VARCHAR(50) սյունակը։ Պետք է, որ COPY INTO-ն դրանք կտրի, ոչ թե սխալ տա։ Ո՞ր երկու տարբերակներից յուրաքանչյուրն է դա անում։",
+      "ru": "В файле есть строки длиннее, чем столбец VARCHAR(50). Нужно, чтобы COPY INTO обрезал их, а не выдавал ошибку. Какие два варианта по отдельности это делают?",
+      "en": "A file has strings longer than the VARCHAR(50) column. COPY INTO must cut them instead of raising an error. Which two options each do this?"
+    },
+    "options": [
+      {
+        "text": "TRUNCATECOLUMNS = TRUE",
+        "correct": true,
+        "why": {
+          "hy": "Այն կտրում է չափից երկար տեքստերը սխալ տալու փոխարեն։",
+          "ru": "Он обрезает слишком длинные строки вместо ошибки.",
+          "en": "It cuts strings that are too long instead of raising an error."
+        }
+      },
+      {
+        "text": "ENFORCE_LENGTH = TRUE",
+        "why": {
+          "hy": "Սա լռելյայն արժեքն է, և այն սխալ է տալիս չափից երկար տեքստի դեպքում։",
+          "ru": "Это значение по умолчанию, и оно даёт ошибку на слишком длинной строке.",
+          "en": "This is the default, and it raises an error on a string that is too long."
+        }
+      },
+      {
+        "text": "ON_ERROR = CONTINUE",
+        "why": {
+          "hy": "Այն բաց կթողնի վատ տողերը, ոչ թե կկտրի տեքստը և կբեռնի դրանք։",
+          "ru": "Он пропустит плохие строки, а не обрежет текст и загрузит их.",
+          "en": "It skips the bad rows rather than cutting the text and loading them."
+        }
+      },
+      {
+        "text": "ENFORCE_LENGTH = FALSE",
+        "correct": true,
+        "why": {
+          "hy": "Նույն անջատիչն է՝ հակառակ ուղղությամբ. FALSE-ը կտրում է տեքստը։",
+          "ru": "Тот же переключатель наоборот: FALSE обрезает строку.",
+          "en": "It is the same switch turned around: FALSE cuts the string."
+        }
+      },
+      {
+        "text": "SIZE_LIMIT = 50",
+        "why": {
+          "hy": "SIZE_LIMIT-ը սահմանափակում է բեռնվող բայթերի քանակը, ոչ թե տեքստի երկարությունը։",
+          "ru": "SIZE_LIMIT ограничивает число загружаемых байтов, а не длину строки.",
+          "en": "SIZE_LIMIT limits how many bytes are loaded, not the length of a string."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-37",
+    "ref": "3.1.2#check",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
+    "text": {
+      "hy": "COPY INTO orders FROM (SELECT $1, $3 FROM @orders_stage) հրամանին ավելացրիր VALIDATION_MODE = RETURN_ERRORS, և այն չաշխատեց։ Ինչպե՞ս գտնել նման բեռնման սխալները։",
+      "ru": "Вы добавили VALIDATION_MODE = RETURN_ERRORS к COPY INTO orders FROM (SELECT $1, $3 FROM @orders_stage), и это не сработало. Как найти ошибки такой загрузки?",
+      "en": "You added VALIDATION_MODE = RETURN_ERRORS to COPY INTO orders FROM (SELECT $1, $3 FROM @orders_stage), and it didn't work. How do you find the errors of such a load?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "RETURN_ERRORS-ը փոխել RETURN_ALL_ERRORS-ով",
+          "ru": "Заменить RETURN_ERRORS на RETURN_ALL_ERRORS",
+          "en": "Replace RETURN_ERRORS with RETURN_ALL_ERRORS"
+        },
+        "why": {
+          "hy": "VALIDATION_MODE-ի ոչ մի արժեք չի աշխատում փոխակերպող բեռնման հետ։",
+          "ru": "Ни одно значение VALIDATION_MODE не работает с загрузкой с преобразованием.",
+          "en": "No value of VALIDATION_MODE works with a load that transforms data."
+        }
+      },
+      {
+        "text": {
+          "hy": "RETURN_ERRORS-ը փոխել RETURN_10_ROWS-ով",
+          "ru": "Заменить RETURN_ERRORS на RETURN_10_ROWS",
+          "en": "Replace RETURN_ERRORS with RETURN_10_ROWS"
+        },
+        "why": {
+          "hy": "Սա էլ VALIDATION_MODE-ի արժեք է, ուստի նույն պատճառով չի աշխատի։",
+          "ru": "Это тоже значение VALIDATION_MODE, поэтому не сработает по той же причине.",
+          "en": "This is also a VALIDATION_MODE value, so it fails for the same reason."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտագործել սխալների աղյուսակը",
+          "ru": "Использовать таблицу ошибок",
+          "en": "Use the error table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տվյալները փոխակերպող բեռնումների համար սխալները գտնում են սխալների աղյուսակով։",
+          "ru": "Для загрузок с преобразованием ошибки ищут через таблицу ошибок.",
+          "en": "For loads that transform data, the error table is the way to find errors."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բեռնումից հետո կանչել VALIDATE ֆունկցիան",
+          "ru": "После загрузки вызвать функцию VALIDATE",
+          "en": "Call the VALIDATE function after the load"
+        },
+        "why": {
+          "hy": "VALIDATE-ն էլ չի աշխատում տվյալները փոխակերպող COPY INTO-ի հետ։",
+          "ru": "VALIDATE тоже не работает с COPY INTO, который преобразует данные.",
+          "en": "VALIDATE doesn't work with a COPY INTO that transforms data either."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-38",
+    "ref": "3.1.2#check",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-table",
+    "text": {
+      "hy": "Որոշ ֆայլեր նախկինում մասամբ են բեռնվել ON_ERROR = CONTINUE-ով։ VALIDATION_MODE-ի ո՞ր արժեքն է վերադարձնում նաև այդ ֆայլերի սխալները։",
+      "ru": "Некоторые файлы раньше были загружены частично с ON_ERROR = CONTINUE. Какое значение VALIDATION_MODE возвращает и ошибки этих файлов?",
+      "en": "Some files were partly loaded earlier with ON_ERROR = CONTINUE. Which VALIDATION_MODE value also returns the errors from those files?"
+    },
+    "options": [
+      {
+        "text": "RETURN_ALL_ERRORS",
+        "correct": true,
+        "why": {
+          "hy": "Այն վերադարձնում է բոլոր սխալները և ավելացնում նախկինում մասամբ բեռնված ֆայլերի սխալները։",
+          "ru": "Он возвращает все ошибки и добавляет ошибки файлов, частично загруженных раньше.",
+          "en": "It returns all errors and adds those from files that were partly loaded earlier."
+        }
+      },
+      {
+        "text": "RETURN_10_ROWS",
+        "why": {
+          "hy": "Ստուգում է 10 տող և կանգ է առնում առաջին սխալի վրա։",
+          "ru": "Проверяет 10 строк и останавливается на первой ошибке.",
+          "en": "It checks 10 rows and stops at the first error."
+        }
+      },
+      {
+        "text": "RETURN_FAILED_ONLY",
+        "why": {
+          "hy": "Սա COPY INTO-ի առանձին տարբերակ է, որը արդյունքում ցույց է տալիս միայն չհաջողված ֆայլերը. VALIDATION_MODE-ի արժեք չէ։",
+          "ru": "Это отдельная опция COPY INTO, которая показывает в результате только неудачные файлы. Это не значение VALIDATION_MODE.",
+          "en": "This is a separate COPY INTO option that lists only failed files in the result. It isn't a VALIDATION_MODE value."
+        }
+      },
+      {
+        "text": "RETURN_ERRORS",
+        "why": {
+          "hy": "Վերադարձնում է միայն այս հրամանի ֆայլերի սխալները։",
+          "ru": "Возвращает только ошибки файлов этой команды.",
+          "en": "It returns only the errors in the files of this command."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-39",
+    "ref": "3.1.3#refresh",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto-s3",
+    "text": {
+      "hy": "S3-ի external stage-ի directory table-ը պետք է թարմանա ինքնաբերաբար։ Որտե՞ղ գտնել SQS հերթի ARN-ը, որին պետք է ուղղել bucket-ի event notification-ները։",
+      "ru": "Directory table external stage на S3 должна обновляться автоматически. Где найти ARN очереди SQS, на которую надо направить event notifications бакета?",
+      "en": "The directory table of an external stage on S3 must refresh automatically. Where do you find the ARN of the SQS queue that the bucket's event notifications must point to?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "SELECT * FROM DIRECTORY(@stage)-ի արդյունքում",
+          "ru": "В результате SELECT * FROM DIRECTORY(@stage)",
+          "en": "In the result of SELECT * FROM DIRECTORY(@stage)"
+        },
+        "why": {
+          "hy": "Այս հարցումը վերադարձնում է ֆայլերի ցուցակը, ոչ թե stage-ի կարգավորումները։",
+          "ru": "Этот запрос возвращает список файлов, а не настройки stage.",
+          "en": "This query returns the list of files, not the settings of the stage."
+        }
+      },
+      {
+        "text": {
+          "hy": "DESCRIBE STORAGE INTEGRATION-ի STORAGE_AWS_IAM_USER_ARN-ում",
+          "ru": "В STORAGE_AWS_IAM_USER_ARN из DESCRIBE STORAGE INTEGRATION",
+          "en": "In STORAGE_AWS_IAM_USER_ARN of DESCRIBE STORAGE INTEGRATION"
+        },
+        "why": {
+          "hy": "Սա Snowflake-ի IAM օգտատերն է bucket-ին մուտքի համար, ոչ թե SQS հերթը։",
+          "ru": "Это пользователь IAM Snowflake для доступа к бакету, а не очередь SQS.",
+          "en": "This is Snowflake's IAM user for access to the bucket, not an SQS queue."
+        }
+      },
+      {
+        "text": {
+          "hy": "DESCRIBE STAGE-ի directory_notification_channel սյունակում",
+          "ru": "В столбце directory_notification_channel из DESCRIBE STAGE",
+          "en": "In the directory_notification_channel column of DESCRIBE STAGE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այստեղ է հենց այս stage-ի directory table-ի SQS հերթի ARN-ը։",
+          "ru": "Здесь ARN очереди SQS для directory table именно этого stage.",
+          "en": "This holds the ARN of the SQS queue for this stage's directory table."
+        }
+      },
+      {
+        "text": {
+          "hy": "SHOW PIPES-ի notification_channel սյունակում",
+          "ru": "В столбце notification_channel из SHOW PIPES",
+          "en": "In the notification_channel column of SHOW PIPES"
+        },
+        "why": {
+          "hy": "Սա pipe-ի հերթն է Snowpipe-ի համար, ոչ թե directory table-ի։",
+          "ru": "Это очередь pipe для Snowpipe, а не для directory table.",
+          "en": "That is a pipe's queue for Snowpipe, not the directory table's."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-40",
+    "ref": "3.1.3#refresh",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto",
+    "text": {
+      "hy": "Ո՞ր stage-երի directory table-ները կարող են այսօր թարմանալ ինքնաբերաբար։",
+      "ru": "Directory tables каких stages сегодня могут обновляться автоматически?",
+      "en": "Directory tables of which stages can refresh automatically today?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Միայն internal stage-երի",
+          "ru": "Только internal stages",
+          "en": "Only internal stages"
+        },
+        "why": {
+          "hy": "External stage-երն ինքնաբերաբար թարմանում են cloud-ի event notification-ներով։",
+          "ru": "External stages обновляются автоматически через event notifications облака.",
+          "en": "External stages refresh automatically through cloud event notifications."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն external stage-երի",
+          "ru": "Только external stages",
+          "en": "Only external stages"
+        },
+        "why": {
+          "hy": "Այդպես են գրում հին նյութերը. այսօր AWS-ում կարող են նաև internal stage-երը։",
+          "ru": "Так пишут старые материалы: сегодня на AWS могут и internal stages.",
+          "en": "That's what older material says; today internal stages on AWS can do it too."
+        }
+      },
+      {
+        "text": {
+          "hy": "External stage-երի, իսկ AWS-ի account-ներում՝ նաև internal stage-երի (preview)",
+          "ru": "External stages, а в аккаунтах на AWS также internal stages (preview)",
+          "en": "External stages, and on AWS accounts also internal stages (in preview)"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Internal stage-երի համար AUTO_REFRESH-ն առայժմ preview է և միայն AWS-ում։",
+          "ru": "Для internal stages AUTO_REFRESH пока в preview и только на AWS.",
+          "en": "For internal stages AUTO_REFRESH is for now in preview and only on AWS."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի stage-ի. միշտ պետք է ALTER STAGE … REFRESH",
+          "ru": "Ни у каких: всегда нужен ALTER STAGE … REFRESH",
+          "en": "None: ALTER STAGE … REFRESH is always needed"
+        },
+        "why": {
+          "hy": "Ձեռքով թարմացումը հնարավոր է բոլորի համար, բայց պարտադիր չէ։",
+          "ru": "Ручное обновление возможно для всех, но оно не обязательно.",
+          "en": "A manual refresh works for all of them but isn't required."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-41",
+    "ref": "3.1.4#path",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/get",
+    "text": {
+      "hy": "GET-ի ո՞ր տարբերակն է որոշում ներբեռնման thread-երի քանակը։",
+      "ru": "Какая опция GET задаёт число потоков скачивания?",
+      "en": "Which GET option sets the number of download threads?"
+    },
+    "options": [
+      {
+        "text": "SINGLE",
+        "why": {
+          "hy": "Սա COPY INTO <location>-ի տարբերակ է, որը գրում է մեկ ֆայլ։",
+          "ru": "Это опция COPY INTO <location>, которая пишет один файл.",
+          "en": "This is a COPY INTO <location> option that writes one file."
+        }
+      },
+      {
+        "text": "PATTERN",
+        "why": {
+          "hy": "PATTERN-ը ֆայլերն ընտրում է regular expression-ով։",
+          "ru": "PATTERN выбирает файлы по регулярному выражению.",
+          "en": "PATTERN picks files by a regular expression."
+        }
+      },
+      {
+        "text": "MAX_FILE_SIZE",
+        "why": {
+          "hy": "Սա COPY INTO <location>-ի տարբերակ է՝ ֆայլի չափի համար։",
+          "ru": "Это опция COPY INTO <location> для размера файла.",
+          "en": "This is a COPY INTO <location> option for file size."
+        }
+      },
+      {
+        "text": "PARALLEL",
+        "correct": true,
+        "why": {
+          "hy": "Այն որոշում է thread-երի քանակը, լռելյայն՝ 10։",
+          "ru": "Она задаёт число потоков, по умолчанию 10.",
+          "en": "It sets the number of threads, 10 by default."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-42",
+    "ref": "3.1.4#files",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-location",
+    "text": {
+      "hy": "Կատարում ես COPY INTO @orders_stage/export/orders_ FROM orders; ։ Ինչպե՞ս կկոչվեն ֆայլերը։",
+      "ru": "Вы выполняете COPY INTO @orders_stage/export/orders_ FROM orders;. Как будут называться файлы?",
+      "en": "You run COPY INTO @orders_stage/export/orders_ FROM orders;. What will the files be called?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "data_-ով սկսվող ֆայլեր export/orders_/ պանակում",
+          "ru": "Файлы на data_ в папке export/orders_/",
+          "en": "Files starting with data_ in the folder export/orders_/"
+        },
+        "why": {
+          "hy": "Առանց վերջի / նշանի orders_-ը պանակ չէ, այլ նախածանց։",
+          "ru": "Без / в конце orders_ не папка, а префикс.",
+          "en": "Without a trailing / orders_ isn't a folder but a prefix."
+        }
+      },
+      {
+        "text": {
+          "hy": "Անունները կսկսվեն orders_-ով export/ պանակում",
+          "ru": "Имена будут начинаться с orders_ в папке export/",
+          "en": "Their names will start with orders_ in the folder export/"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ճանապարհի վերջին մասը դառնում է անունների նախածանցը data_-ի փոխարեն։",
+          "ru": "Последняя часть пути становится префиксом имён вместо data_.",
+          "en": "The last part of the path becomes the name prefix instead of data_."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ ֆայլ՝ ճիշտ orders_ անունով",
+          "ru": "Один файл с именем ровно orders_",
+          "en": "One file named exactly orders_"
+        },
+        "why": {
+          "hy": "Մեկ ֆայլ գրվում է միայն SINGLE = TRUE-ով։",
+          "ru": "Один файл пишется только с SINGLE = TRUE.",
+          "en": "Only SINGLE = TRUE writes one file."
+        }
+      },
+      {
+        "text": {
+          "hy": "data_-ով սկսվող ֆայլեր export/ պանակում",
+          "ru": "Файлы на data_ в папке export/",
+          "en": "Files starting with data_ in the folder export/"
+        },
+        "why": {
+          "hy": "data_-ը լռելյայն նախածանցն է, բայց այստեղ ճանապարհը վերջանում է քո նախածանցով։",
+          "ru": "data_ это префикс по умолчанию, но здесь путь заканчивается вашим префиксом.",
+          "en": "data_ is the default prefix, but here the path ends with your own prefix."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.1-43",
+    "ref": "3.1.4#files",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/copy-into-location",
+    "text": {
+      "hy": "COPY INTO @orders_stage-ի տարբերակների ո՞ր համադրությունը սխալ կտա։",
+      "ru": "Какое сочетание опций COPY INTO @orders_stage даст ошибку?",
+      "en": "Which combination of COPY INTO @orders_stage options fails?"
+    },
+    "options": [
+      {
+        "text": "INCLUDE_QUERY_ID = TRUE, MAX_FILE_SIZE = 104857600",
+        "why": {
+          "hy": "Ֆայլի նպատակային չափը կարելի է տալ query ID-ի հետ միասին։",
+          "ru": "Целевой размер файла можно задать вместе с ID запроса.",
+          "en": "A target file size works together with the query ID."
+        }
+      },
+      {
+        "text": "SINGLE = TRUE, MAX_FILE_SIZE = 104857600",
+        "why": {
+          "hy": "Մեկ ֆայլի համար MAX_FILE_SIZE-ը որոշում է դրա առավելագույն չափը։",
+          "ru": "Для одного файла MAX_FILE_SIZE задаёт его наибольший размер.",
+          "en": "With one file, MAX_FILE_SIZE sets its maximum size."
+        }
+      },
+      {
+        "text": "SINGLE = TRUE, OVERWRITE = TRUE",
+        "why": {
+          "hy": "Մեկ ֆայլը կարելի է գրել նախկինի վրա։",
+          "ru": "Один файл можно записать поверх прежнего.",
+          "en": "One file can be written over the old one."
+        }
+      },
+      {
+        "text": "INCLUDE_QUERY_ID = TRUE, SINGLE = TRUE",
+        "correct": true,
+        "why": {
+          "hy": "INCLUDE_QUERY_ID = TRUE-ն չի կարելի միացնել SINGLE = TRUE-ի կամ OVERWRITE = TRUE-ի հետ։",
+          "ru": "INCLUDE_QUERY_ID = TRUE нельзя сочетать с SINGLE = TRUE или OVERWRITE = TRUE.",
+          "en": "INCLUDE_QUERY_ID = TRUE can't be combined with SINGLE = TRUE or OVERWRITE = TRUE."
+        }
+      }
+    ]
   }
 ]

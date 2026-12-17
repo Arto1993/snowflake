@@ -34,7 +34,7 @@ All of this must be true:
 - **The text is exactly the same.** A different letter case or a table alias is already another query.
 - **The data hasn't changed.** It's enough for the table's micro-partitions to change, for example because of reclustering.
 - **The role has the privileges** on all the tables of the query. The user and the warehouse may be different.
-- **There are no functions with a new answer each time**, such as `RANDOM` or `UUID_STRING`, and no external functions.
+- **There are no functions with a new answer each time**, such as `RANDOM`, `RANDSTR` or `UUID_STRING`, and no external functions.
 - **The query doesn't read hybrid tables.**
 - **Settings that affect the result** are the same.
 

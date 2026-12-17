@@ -22,6 +22,8 @@ GET @orders_stage/export/ file:///tmp/export/;
 
 `GET`-ն աշխատում է միայն internal stage-երի հետ։ External stage-ից ֆայլերը ներբեռնում են cloud-ի գործիքներով։
 
+`GET`-ը ներբեռնելիս վերծանում է ֆայլերը։ `PATTERN`-ն ընտրում է ֆայլերը regular expression-ով, իսկ `PARALLEL`-ը որոշում է ներբեռնման thread-երի քանակը՝ լռելյայն 10։
+
 </Section>
 
 <Section id="formats" title="Երեք ձևաչափ">
@@ -50,6 +52,8 @@ COPY INTO @orders_stage/json/
 
 Լռելյայն warehouse-ը զուգահեռ մի քանի ֆայլ է գրում և անվանում օրինակ այսպես՝ `data_0_0_0.csv.gz`։
 
+Ֆայլերի քանակը կախված է տվյալների ծավալից և նրանից, թե warehouse-ի քանի node է զուգահեռ աշխատում։ `data_`-ն անունների լռելյայն նախածանցն է։ Քոնը տալու համար ճանապարհն ավարտիր դրանով. `@orders_stage/export/orders_`-ի դեպքում անունները սկսվում են `orders_`-ով։
+
 | Կարգավորում | Ինչ է անում | Լռելյայն |
 |---|---|---|
 | `SINGLE` | Մի քանի ֆայլի փոխարեն գրում է մեկը | `FALSE` |
@@ -58,7 +62,7 @@ COPY INTO @orders_stage/json/
 | `OVERWRITE` | Փոխարինում է նույն անունով ֆայլերը | `FALSE` |
 | `INCLUDE_QUERY_ID` | Անուններին ավելացնում է հարցման եզակի ID-ն | `FALSE` |
 
-`PARTITION BY`-ը չի կարելի համատեղել `SINGLE = TRUE`-ի և `OVERWRITE = TRUE`-ի հետ։ Դրա դեպքում հարցման ID-ն անուններին միշտ ավելացվում է։
+`PARTITION BY`-ը չի կարելի համատեղել `SINGLE = TRUE`-ի և `OVERWRITE = TRUE`-ի հետ։ Դրա դեպքում հարցման ID-ն անուններին միշտ ավելացվում է։ `INCLUDE_QUERY_ID = TRUE`-ն էլ չի կարելի համատեղել `SINGLE = TRUE`-ի և `OVERWRITE = TRUE`-ի հետ։
 
 Հավաքիր արտահանումը և տես հրամանն ու ֆայլերի անունները։
 

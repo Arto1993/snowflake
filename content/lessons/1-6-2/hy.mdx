@@ -68,6 +68,8 @@ FROM shop.sales.reviews;
 
 `AI_AGG`-ը կարող է կարդալ ավելի շատ տող, քան տեղավորվում է մոդելի context window-ում։ `AI_COMPLETE`-ը չի կարող. մեկ կանչը մեկ prompt է։
 
+`AI_COMPLETE`-ն ընդունում է նաև `model_parameters`՝ `temperature` 0-ից 1 (լռելյայն 0. որքան մեծ է արժեքը, այնքան բազմազան են պատասխանները), `max_tokens` (լռելյայն 4096. փոքր արժեքը կկտրի պատասխանը) և `guardrails`։
+
 Հին անունները, օրինակ՝ `SNOWFLAKE.CORTEX.COMPLETE` և `SNOWFLAKE.CORTEX.SENTIMENT`, նույն ֆունկցիաների նախորդ տարբերակներն են։
 
 </Section>
@@ -123,6 +125,16 @@ AS
 - Վճարում ես warehouse-ի համար, երբ index-ը թարմանում է, վեկտորների համար, նաև index-ի չափի համար, քանի դեռ ծառայությունը հասանելի է, նույնիսկ եթե ոչ ոք չի որոնում։
 
 Գլխավոր կիրառությունը **RAG**-ն է՝ retrieval-augmented generation։ Մոդելը քո փաստաթղթերը չգիտի։ Դրա համար նախ որոնումը գտնում է հարմար հատվածները, հետո մոդելը պատասխանում է դրանց հիման վրա։ Պատասխանը հենվում է թարմ տվյալների վրա, և մոդելը սովորեցնել պետք չէ։
+
+<Beyond id="beyond-embeddings" title="Ինչպես է որոնումը գտնում իմաստը, ոչ միայն բառերը">
+
+Cortex Search-ն ամեն տեքստ վերածում է **embedding**-ի՝ թվերի երկար ցուցակի, վեկտորի։ Դրանք ստեղծող մոդելը սովորեցված է այնպես, որ նման իմաստ ունեցող տեքստերի վեկտորները մոտավորապես նույն ուղղությամբ են նայում։ «Ծանրոցը կոտրված հասավ» և «առաքման վնաս» արտահայտություններում ընդհանուր բառ չկա, բայց դրանց վեկտորները մոտ են։
+
+Հետո հարցի վեկտորը համեմատվում է տեքստերի վեկտորների հետ։ Նույնը կարող ես անել ձեռքով. `AI_EMBED`-ը վեկտոր է ստեղծում, `VECTOR` տվյալների տիպը պահում է այն, իսկ `VECTOR_COSINE_SIMILARITY`-ի նման ֆունկցիաները չափում են, թե որքան մոտ են երկու վեկտորները։
+
+Cortex Search-ն ավելացնում է ևս երկու քայլ՝ որոնում բանալի բառերով, որը գտնում է ճշգրիտ անուններն ու կոդերը, և լավագույն արդյունքների վերադասավորում։ Լռելյայն embedding մոդելն աշխատում է անգլերենի հետ։ Այլ լեզուների համար կարող ես ընտրել բազմալեզու մոդել։
+
+</Beyond>
 
 </Section>
 
@@ -195,6 +207,7 @@ Fine-tuning-ը մոդելին թարմ փաստեր տալու միջոց չէ. 
 - Մեծ warehouse-ը AI ֆունկցիաները չի արագացնում։ Snowflake-ը խորհուրդ է տալիս Medium-ից մեծ չվերցնել։
 - Նախ ստուգիր 100 տողի վրա, հետո գործարկիր ամբողջ աղյուսակի համար։ `AI_COUNT_TOKENS`-ը ցույց է տալիս, թե տեքստում քանի token կա։
 - Ծախսը երևում է `SNOWFLAKE.ACCOUNT_USAGE.CORTEX_FUNCTIONS_USAGE_HISTORY`-ում։
+- Մոդելների գները կարող են տարբեր լինել։ Snowflake Service Consumption Table-ում նշված են credit-ները մեկ միլիոն token-ի համար։
 
 **Հասանելիություն։** AI ֆունկցիա կանչելու համար դերին պետք է երկու բան՝ account-ի `USE AI FUNCTIONS` իրավունքը և `SNOWFLAKE.CORTEX_USER` database role-ը։ Սկզբում երկուսն էլ ունի `PUBLIC`-ը, դրա համար AI-ը հասանելի է բոլորին։ Սահմանափակելու համար.
 
@@ -256,4 +269,6 @@ USE AI FUNCTIONS իրավունքը և CORTEX_USER database role-ը սկզբից
 - [Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)
 - [AI Functions-ի արժեքը](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-cost)
 - [AI Functions-ի իրավունքները](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access)
+- [AI_COMPLETE](https://docs.snowflake.com/en/sql-reference/functions/ai_complete-single-string)
+- [Vector embeddings](https://docs.snowflake.com/en/user-guide/snowflake-cortex/vector-embeddings)
 </Docs>

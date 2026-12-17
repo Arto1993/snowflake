@@ -2477,5 +2477,491 @@
         }
       }
     ]
+  },
+  {
+    "id": "2.1-44",
+    "ref": "2.1.2#database",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-clone",
+    "text": {
+      "hy": "shop database-ում կա shop.reader database role-ը։ Ո՞ր հրամանն է ստեղծում պատճեն, որում կլինի նաև այս դերը։",
+      "ru": "В базе shop есть database role shop.reader. Какая команда создаёт копию, в которой будет и эта роль?",
+      "en": "The database shop has the database role shop.reader. Which command creates a copy that includes this role?"
+    },
+    "options": [
+      {
+        "text": "CREATE SCHEMA shop.sales_dev CLONE shop.sales",
+        "why": {
+          "hy": "Schema-ի clone-ը database role-երը չի պատճենում։",
+          "ru": "Клон схемы не копирует database roles.",
+          "en": "Cloning a schema doesn’t copy database roles."
+        }
+      },
+      {
+        "text": "CREATE DATABASE shop_dev CLONE shop",
+        "correct": true,
+        "why": {
+          "hy": "Database-ը clone անելիս դրա database role-երը clone են արվում դրա հետ։",
+          "ru": "При клонировании базы её database roles клонируются вместе с ней.",
+          "en": "When you clone a database, its database roles are cloned with it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկը. database role-երը երբեք clone չեն արվում",
+          "ru": "Никакая: database roles никогда не клонируются",
+          "en": "None: database roles are never cloned"
+        },
+        "why": {
+          "hy": "Database-ի clone-ի դեպքում դրանք պատճենվում են։",
+          "ru": "При клонировании базы они копируются.",
+          "en": "They are copied when the database is cloned."
+        }
+      },
+      {
+        "text": "CREATE TABLE shop.sales.orders_dev CLONE shop.sales.orders",
+        "why": {
+          "hy": "Աղյուսակի clone-ը նույնպես database role-երը չի պատճենում։",
+          "ru": "Клон таблицы тоже не копирует database roles.",
+          "en": "Cloning a table doesn’t copy database roles either."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-45",
+    "ref": "2.1.3#sso",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/admin-security-fed-auth-configure-idp",
+    "text": {
+      "hy": "Նոր աշխատակցին ավելացրել են Okta-ում, և գործընկերների համար SSO-ն Snowflake-ում աշխատում է։ Snowflake-ում նրա համար օգտատեր չեն ստեղծել։ Ինչո՞ւ է նրա մուտքը մերժվում։",
+      "ru": "Нового сотрудника добавили в Okta, и у коллег SSO в Snowflake работает. Пользователя в Snowflake для него не создали. Почему его вход не проходит?",
+      "en": "A new employee was added in Okta, and SSO to Snowflake works for colleagues. No user was created for him in Snowflake. Why is his sign-in refused?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowflake-ը փնտրում է օգտատեր, որի LOGIN_NAME-ը համընկնում է IdP-ի ուղարկած անվան հետ, և այդպիսին չկա",
+          "ru": "Snowflake ищет пользователя, чей LOGIN_NAME совпадает с именем от IdP, а такого нет",
+          "en": "Snowflake looks for a user whose LOGIN_NAME matches the name the IdP sends, and there is none"
+        },
+        "correct": true,
+        "why": {
+          "hy": "SAML-ում դա NameID-ն է, սովորաբար email։ Օգտատերը պետք է արդեն լինի Snowflake-ում։",
+          "ru": "В SAML это NameID, обычно email. Пользователь должен уже существовать в Snowflake.",
+          "en": "In SAML it is the NameID, usually an email. The user must already exist in Snowflake."
+        }
+      },
+      {
+        "text": {
+          "hy": "Օգտատերը կստեղծվի առաջին մուտքի ժամանակ, ուրեմն IdP-ն սխալ է կարգավորված",
+          "ru": "Пользователь создаётся при первом входе, значит IdP настроен неверно",
+          "en": "The user is created at the first sign-in, so the IdP is set up wrong"
+        },
+        "why": {
+          "hy": "SSO-ն ինքը օգտատերեր չի ստեղծում. դրա համար են ձեռքով ստեղծումը կամ SCIM-ը։",
+          "ru": "SSO сам пользователей не создаёт: для этого создают вручную или через SCIM.",
+          "en": "SSO doesn’t create users by itself: they are created by hand or through SCIM."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նա նախ պետք է կարգավորի Snowflake-ի MFA-ն",
+          "ru": "Сначала он должен настроить MFA в Snowflake",
+          "en": "He has to set up Snowflake MFA first"
+        },
+        "why": {
+          "hy": "MFA-ն այստեղ կապ չունի. Snowflake-ը պարզապես օգտատեր չի գտնում։",
+          "ru": "MFA тут ни при чём: Snowflake просто не находит пользователя.",
+          "en": "MFA has nothing to do with it: Snowflake simply finds no user."
+        }
+      },
+      {
+        "text": {
+          "hy": "Okta-ում նրան պետք է Snowflake-ի դեր տալ",
+          "ru": "В Okta ему нужно выдать роль Snowflake",
+          "en": "He has to be given a Snowflake role in Okta"
+        },
+        "why": {
+          "hy": "Snowflake-ի դերերը տրվում են Snowflake-ում, ոչ թե IdP-ում։",
+          "ru": "Роли Snowflake выдаются в Snowflake, а не в IdP.",
+          "en": "Snowflake roles are granted in Snowflake, not in the IdP."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-46",
+    "ref": "2.1.3#policy",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-authentication-policy",
+    "text": {
+      "hy": "Snowflake-ի MFA-ն պետք է պարտադիր լինի միայն նրանց համար, ովքեր մտնում են գաղտնաբառով, ոչ թե SSO-ով։ Authentication policy-ի ո՞ր կարգավորումն է դա անում։",
+      "ru": "MFA Snowflake должна быть обязательной только для тех, кто входит по паролю, а не через SSO. Какая настройка authentication policy это делает?",
+      "en": "Snowflake MFA must be required only for people who sign in with a password, not for those who come through SSO. Which setting of an authentication policy does this?"
+    },
+    "options": [
+      {
+        "text": "MFA_ENROLLMENT = 'REQUIRED_PASSWORD_ONLY'",
+        "correct": true,
+        "why": {
+          "hy": "Այս արժեքով MFA կարգավորելու պահանջը վերաբերում է միայն գաղտնաբառ ունեցողներին։",
+          "ru": "С этим значением требование настроить MFA касается только тех, у кого есть пароль.",
+          "en": "With this value the requirement to set up MFA applies only to those with a password."
+        }
+      },
+      {
+        "text": "MFA_POLICY = (ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION = 'ALL')",
+        "why": {
+          "hy": "Սա հակառակն է անում՝ Snowflake-ի MFA-ն պահանջում է նաև SSO-ից հետո։",
+          "ru": "Это делает обратное: требует MFA Snowflake и после SSO.",
+          "en": "This does the opposite: it requires Snowflake MFA after SSO too."
+        }
+      },
+      {
+        "text": "MFA_ENROLLMENT = 'REQUIRED'",
+        "why": {
+          "hy": "Այս արժեքով MFA պետք է կարգավորեն նաև SSO-ով մտնողները։",
+          "ru": "С этим значением MFA должны настроить и те, кто входит через SSO.",
+          "en": "With this value people who sign in through SSO must set up MFA too."
+        }
+      },
+      {
+        "text": "MFA_POLICY = (ALLOWED_METHODS = ('TOTP'))",
+        "why": {
+          "hy": "ALLOWED_METHODS-ը սահմանափակում է երկրորդ գործոնի տեսակները, ոչ թե որոշում, թե ում է պետք MFA։",
+          "ru": "ALLOWED_METHODS ограничивает виды второго фактора, а не решает, кому нужна MFA.",
+          "en": "ALLOWED_METHODS limits the kinds of second factor, it doesn’t decide who needs MFA."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-47",
+    "ref": "2.1.3#policy",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-authentication-policy",
+    "text": {
+      "hy": "Ընկերությունը մտնում է Okta-ով, բայց անվտանգության թիմը ուզում է, որ SSO-ից հետո մարդիկ անցնեն նաև Snowflake-ի սեփական MFA-ն։ Ի՞նչ դնես authentication policy-ում։",
+      "ru": "Компания входит через Okta, но служба безопасности хочет, чтобы после SSO люди проходили и собственную MFA Snowflake. Что задать в authentication policy?",
+      "en": "The company signs in through Okta, but security wants people to pass Snowflake’s own MFA after SSO too. What should you set in the authentication policy?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ. Snowflake-ը SSO-ից հետո իր MFA-ն լռելյայն պահանջում է",
+          "ru": "Ничего: Snowflake по умолчанию требует свою MFA после SSO",
+          "en": "Nothing: Snowflake asks for its MFA after SSO by default"
+        },
+        "why": {
+          "hy": "Լռելյայն չի պահանջում. երկրորդ գործոնի համար պատասխանատու է IdP-ն։",
+          "ru": "По умолчанию не требует: за второй фактор отвечает IdP.",
+          "en": "It doesn’t by default: the IdP is responsible for the second factor."
+        }
+      },
+      {
+        "text": "ALTER USER … SET MINS_TO_BYPASS_MFA = 0",
+        "why": {
+          "hy": "Սա ժամանակավոր բաց թողնելու հատկություն է, այն MFA չի պահանջում SSO-ից հետո։",
+          "ru": "Это свойство для временного пропуска MFA, оно не требует MFA после SSO.",
+          "en": "That property is for skipping MFA for a while, it doesn’t require MFA after SSO."
+        }
+      },
+      {
+        "text": "MFA_ENROLLMENT = 'REQUIRED_PASSWORD_ONLY'",
+        "why": {
+          "hy": "Սա MFA-ն պահանջում է միայն գաղտնաբառով մտնողներից։",
+          "ru": "Это требует MFA только от тех, кто входит по паролю.",
+          "en": "This requires MFA only from people who sign in with a password."
+        }
+      },
+      {
+        "text": "MFA_POLICY = (ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION = 'ALL')",
+        "correct": true,
+        "why": {
+          "hy": "Այս կարգավորումով SSO-ով եկողները նույնպես անցնում են Snowflake-ի MFA-ն։",
+          "ru": "С этой настройкой пришедшие через SSO тоже проходят MFA Snowflake.",
+          "en": "With this setting people who come through SSO pass Snowflake MFA too."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-48",
+    "ref": "2.1.3#policy",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-authentication-policy",
+    "text": {
+      "hy": "Անվտանգության ինժեների դերը SECURITYADMIN չէ, բայց այն պետք է authentication policy-ներ դնի օգտատերերի վրա։ Ի՞նչ իրավունք տալ դրան։",
+      "ru": "Роль инженера по безопасности — не SECURITYADMIN, но она должна назначать authentication policies пользователям. Какое право ей выдать?",
+      "en": "A security engineer’s role isn’t SECURITYADMIN, but it must set authentication policies on users. Which privilege should it get?"
+    },
+    "options": [
+      {
+        "text": "MONITOR",
+        "why": {
+          "hy": "MONITOR-ը թույլ է տալիս տեսնել, ոչ թե փոխել։",
+          "ru": "MONITOR позволяет смотреть, а не менять.",
+          "en": "MONITOR lets you look, not change."
+        }
+      },
+      {
+        "text": "APPLY AUTHENTICATION POLICY",
+        "correct": true,
+        "why": {
+          "hy": "Policy-ն դնում է SECURITYADMIN-ը կամ այս իրավունքն ունեցող դերը։",
+          "ru": "Политику назначает SECURITYADMIN или роль с этим правом.",
+          "en": "A policy is set by SECURITYADMIN or by a role with this privilege."
+        }
+      },
+      {
+        "text": "CREATE USER",
+        "why": {
+          "hy": "Այն թույլ է տալիս ստեղծել օգտատերեր, ոչ թե policy դնել։",
+          "ru": "Оно позволяет создавать пользователей, а не назначать политики.",
+          "en": "It lets the role create users, not set policies."
+        }
+      },
+      {
+        "text": "ATTACH POLICY",
+        "why": {
+          "hy": "Այս գլոբալ իրավունքը account-ի վրա network policy ակտիվացնելու համար է։",
+          "ru": "Это глобальное право — для активации network policy на аккаунте.",
+          "en": "This global privilege is for activating a network policy on the account."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-49",
+    "ref": "2.1.4#levels",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/network-policies",
+    "text": {
+      "hy": "Account-ի վրա ակտիվ է office_only policy-ն։ Ադմինիստրատորը կատարում է ALTER ACCOUNT SET NETWORK_POLICY = vpn_only։ Ո՞րն է հիմա գործում։",
+      "ru": "На аккаунте активна политика office_only. Администратор выполняет ALTER ACCOUNT SET NETWORK_POLICY = vpn_only. Что действует теперь?",
+      "en": "The policy office_only is active for the account. An administrator runs ALTER ACCOUNT SET NETWORK_POLICY = vpn_only. What applies now?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երկուսն էլ, միացումը պետք է անցնի երկուսի ստուգումը",
+          "ru": "Обе, подключение должно пройти проверку каждой",
+          "en": "Both, a connection must pass each of them"
+        },
+        "why": {
+          "hy": "Ակտիվ է միայն մեկը՝ վերջին դրվածը։",
+          "ru": "Активна только одна, заданная последней.",
+          "en": "Only one is active, the one set last."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն vpn_only-ն. այն փոխարինում է office_only-ին",
+          "ru": "Только vpn_only: она заменяет office_only",
+          "en": "Only vpn_only: it replaces office_only"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Account-ը միաժամանակ ունի միայն մեկ ակտիվ network policy։",
+          "ru": "У аккаунта одновременно только одна активная network policy.",
+          "en": "The account has only one active network policy at a time."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն office_only-ն. նախ պետք է այն հանել",
+          "ru": "Только office_only: сначала её нужно снять",
+          "en": "Only office_only: it has to be unset first"
+        },
+        "why": {
+          "hy": "SET-ը պարզապես փոխարինում է ակտիվ policy-ն։",
+          "ru": "SET просто заменяет активную политику.",
+          "en": "SET simply replaces the active policy."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսն էլ, հասցեների ցանկերը գումարվում են",
+          "ru": "Обе, списки адресов складываются",
+          "en": "Both, the lists of addresses are added together"
+        },
+        "why": {
+          "hy": "Երկու policy միաժամանակ ակտիվ չեն լինում։",
+          "ru": "Две политики одновременно не активны.",
+          "en": "Two policies aren’t active at the same time."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-50",
+    "ref": "2.1.4#levels",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/network-policies",
+    "text": {
+      "hy": "etl_admin դերը etl_svc օգտատիրոջ տերն է և ունի USAGE etl_only network policy-ի վրա։ Ուրիշ հատուկ իրավունքներ չունի։ Ի՞նչ կարող է անել։",
+      "ru": "Роль etl_admin владеет пользователем etl_svc и имеет USAGE на network policy etl_only. Других особых прав у неё нет. Что она может сделать?",
+      "en": "The role etl_admin owns the user etl_svc and has USAGE on the network policy etl_only. It has no other special privileges. What can it do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ. network policy-ն ակտիվացնում է միայն SECURITYADMIN-ը",
+          "ru": "Ничего: network policy активирует только SECURITYADMIN",
+          "en": "Nothing: only SECURITYADMIN activates network policies"
+        },
+        "why": {
+          "hy": "Օգտատիրոջ մակարդակում դա կարող է անել նաև նրա տերը, եթե ունի policy-ի USAGE։",
+          "ru": "На уровне пользователя это может и его владелец, если у него есть USAGE на политику.",
+          "en": "At the user level its owner can do it too, if it has USAGE on the policy."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ակտիվացնել etl_only-ն նաև account-ի համար",
+          "ru": "Активировать etl_only и для аккаунта",
+          "en": "Activate etl_only for the account too"
+        },
+        "why": {
+          "hy": "Account-ի համար պետք է SECURITYADMIN կամ ավելի բարձր դեր, կամ ATTACH POLICY իրավունք։",
+          "ru": "Для аккаунта нужна роль SECURITYADMIN или выше либо право ATTACH POLICY.",
+          "en": "For the account you need SECURITYADMIN or higher, or the privilege ATTACH POLICY."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ակտիվացնել etl_svc-ի համար միայն ATTACH POLICY ստանալուց հետո",
+          "ru": "Активировать для etl_svc только после получения ATTACH POLICY",
+          "en": "Activate it for etl_svc only after getting ATTACH POLICY"
+        },
+        "why": {
+          "hy": "ATTACH POLICY-ն պետք է account-ի համար, ոչ թե մեկ օգտատիրոջ։",
+          "ru": "ATTACH POLICY нужно для аккаунта, а не для одного пользователя.",
+          "en": "ATTACH POLICY is needed for the account, not for one user."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ակտիվացնել etl_only-ն etl_svc-ի համար, բայց ոչ account-ի համար",
+          "ru": "Активировать etl_only для etl_svc, но не для аккаунта",
+          "en": "Activate etl_only for etl_svc, but not for the account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մեկ օգտատիրոջ համար բավական են նրա OWNERSHIP-ը և policy-ի USAGE-ը։",
+          "ru": "Для одного пользователя достаточно OWNERSHIP на него и USAGE на политику.",
+          "en": "For one user, OWNERSHIP on the user and USAGE on the policy are enough."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-51",
+    "ref": "2.1.4#levels",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/network-policies",
+    "text": {
+      "hy": "Ինչպե՞ս ստուգել, թե etl_svc օգտատիրոջ համար որ network policy-ն է ակտիվ։",
+      "ru": "Как проверить, какая network policy активна для пользователя etl_svc?",
+      "en": "How do you check which network policy is active for the user etl_svc?"
+    },
+    "options": [
+      {
+        "text": "SHOW NETWORK RULES",
+        "why": {
+          "hy": "Network rule-երը հասցեների ցանկեր են, դրանք չեն ասում, թե որ policy-ն է ակտիվ։",
+          "ru": "Network rules — это списки адресов, они не говорят, какая политика активна.",
+          "en": "Network rules are lists of addresses, they don’t say which policy is active."
+        }
+      },
+      {
+        "text": "SHOW NETWORK POLICIES",
+        "why": {
+          "hy": "Այն ցույց է տալիս բոլոր policy-ները, ոչ թե որն է ակտիվ այս օգտատիրոջ համար։",
+          "ru": "Она показывает все политики, а не какая активна для этого пользователя.",
+          "en": "It lists all policies, not which one is active for this user."
+        }
+      },
+      {
+        "text": "SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN USER etl_svc",
+        "correct": true,
+        "why": {
+          "hy": "NETWORK_POLICY պարամետրը ցույց է տալիս օգտատիրոջ վրա ակտիվ policy-ն։ Account-ի համար՝ IN ACCOUNT։",
+          "ru": "Параметр NETWORK_POLICY показывает политику, активную для пользователя. Для аккаунта — IN ACCOUNT.",
+          "en": "The parameter NETWORK_POLICY shows the policy active for the user. For the account, use IN ACCOUNT."
+        }
+      },
+      {
+        "text": "DESCRIBE NETWORK POLICY etl_only",
+        "why": {
+          "hy": "Այն ցույց է տալիս policy-ի կանոնները, ոչ թե որտեղ է այն ակտիվ։",
+          "ru": "Она показывает правила политики, а не где она активна.",
+          "en": "It shows the rules of the policy, not where it is active."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.1-52",
+    "ref": "2.1.4#levels",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/alter-user",
+    "text": {
+      "hy": "Օգտատերը ճամփորդում է և network policy-ի պատճառով չի կարողանում միանալ։ Ադմինիստրատորն ուզում է մեկ ժամով թույլ տալ նրան շրջանցել policy-ն, ինչպես MINS_TO_BYPASS_MFA-ն է անում MFA-ի համար։ Ո՞րն է ճիշտ։",
+      "ru": "Пользователь в поездке и не может подключиться из-за network policy. Администратор хочет на час позволить ему обойти политику, как MINS_TO_BYPASS_MFA делает это для MFA. Что верно?",
+      "en": "A user is travelling and can’t connect because of the network policy. The administrator wants to let him bypass the policy for an hour, the way MINS_TO_BYPASS_MFA does for MFA. What is true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "SECURITYADMIN-ը կատարում է ALTER USER … SET MINS_TO_BYPASS_NETWORK_POLICY = 60",
+          "ru": "SECURITYADMIN выполняет ALTER USER … SET MINS_TO_BYPASS_NETWORK_POLICY = 60",
+          "en": "SECURITYADMIN runs ALTER USER … SET MINS_TO_BYPASS_NETWORK_POLICY = 60"
+        },
+        "why": {
+          "hy": "Այս հատկությունը ադմինիստրատորի համար հասանելի չէ. այն դնում է միայն Snowflake-ը։",
+          "ru": "Это свойство администратору недоступно: его задаёт только Snowflake.",
+          "en": "This property isn’t available to administrators: only Snowflake sets it."
+        }
+      },
+      {
+        "text": {
+          "hy": "MINS_TO_BYPASS_MFA = 60-ը նաև network policy-ն է շրջանցում",
+          "ru": "MINS_TO_BYPASS_MFA = 60 обходит и network policy",
+          "en": "MINS_TO_BYPASS_MFA = 60 bypasses the network policy too"
+        },
+        "why": {
+          "hy": "Այն վերաբերում է միայն MFA-ին։",
+          "ru": "Оно касается только MFA.",
+          "en": "It applies only to MFA."
+        }
+      },
+      {
+        "text": {
+          "hy": "MINS_TO_BYPASS_NETWORK_POLICY-ն կարող է դնել միայն Snowflake-ը՝ Support-ի միջոցով",
+          "ru": "MINS_TO_BYPASS_NETWORK_POLICY может задать только Snowflake, через Support",
+          "en": "Only Snowflake can set MINS_TO_BYPASS_NETWORK_POLICY, through Support"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ի տարբերություն MINS_TO_BYPASS_MFA-ի, այս հատկությունը ադմինիստրատորը դնել չի կարող։",
+          "ru": "В отличие от MINS_TO_BYPASS_MFA, это свойство администратор задать не может.",
+          "en": "Unlike MINS_TO_BYPASS_MFA, an administrator can’t set this property."
+        }
+      },
+      {
+        "text": {
+          "hy": "Network policy-ն ոչ մի կերպ հնարավոր չէ շրջանցել",
+          "ru": "Network policy обойти никак нельзя",
+          "en": "A network policy can’t be bypassed in any way"
+        },
+        "why": {
+          "hy": "Կարելի է՝ Snowflake Support-ի միջոցով։",
+          "ru": "Можно, через Snowflake Support.",
+          "en": "It can, through Snowflake Support."
+        }
+      }
+    ]
   }
 ]

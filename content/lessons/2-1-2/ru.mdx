@@ -123,6 +123,7 @@ GRANT DATABASE ROLE shop.reader TO ROLE analyst;
 - Вместе с database role роль аккаунта получает `USAGE` на базу.
 - Роль аккаунта нельзя выдать database role.
 - Database roles можно положить в share (урок 5.2.1).
+- При клонировании базы её database roles клонируются вместе с ней. При клонировании схемы или таблицы они не копируются.
 
 | Тип | Где встречается |
 |---|---|
@@ -182,4 +183,5 @@ GRANT DATABASE ROLE shop.reader TO ROLE analyst;
 - [USE SECONDARY ROLES](https://docs.snowflake.com/en/sql-reference/sql/use-secondary-roles)
 - [CREATE DATABASE ROLE](https://docs.snowflake.com/en/sql-reference/sql/create-database-role)
 - [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)
+- [CREATE … CLONE](https://docs.snowflake.com/en/sql-reference/sql/create-clone)
 </Docs>

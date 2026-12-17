@@ -29,6 +29,7 @@ GRANT SELECT ON VIEW shop.sales.big_orders TO ROLE analyst;
 - View-ի միջոցով տող ավելացնել կամ փոխել չի կարելի։
 - `ALTER VIEW`-ն հարցումը չի փոխում։ View-ն նորից ստեղծիր `CREATE OR REPLACE VIEW … COPY GRANTS`-ով, որ իրավունքները մնան։
 - View-ն աղյուսակին չի հետևում։ Եթե ստեղծվել է `SELECT *`-ով, իսկ աղյուսակում սյունակ են ավելացրել կամ ջնջել, view-ն սխալ կտա։
+- Եթե աղյուսակը ջնջել են, view-ի հարցումները սխալով են ավարտվում։ Երբ նույն անունով և սյունակներով աղյուսակը նորից հայտնվի, view-ն կրկին կաշխատի՝ առանց փոփոխության։
 - View կարելի է կառուցել ուրիշ view-երի վրա, մինչև 20 մակարդակ։ Սովորական view-ն կարող է հղվել նաև ինքն իրեն, դա օգնում է հիերարխիաների հարցում։
 
 </Section>
@@ -66,7 +67,7 @@ ALTER VIEW shop.sales.big_orders UNSET SECURE;
 
 - Օպտիմալացումների մի մասն անջատված է, ուստի secure view-ն կարող է ավելի դանդաղ լինել։ Եթե view-ն միայն հարմարության համար է, թող սովորական մնա։
 - Թե որ view-երն են secure, ցույց է տալիս `SHOW VIEWS`-ի `is_secure` սյունակը։
-- Ադմինիստրատորները տեքստն այնուամենայնիվ կարող են գտնել `SNOWFLAKE.ACCOUNT_USAGE.VIEWS`-ում։
+- `SHOW VIEWS`-ը, `GET_DDL`-ը և `INFORMATION_SCHEMA.VIEWS`-ը տեքստը թաքցնում են մյուս դերերից։ Բայց `SNOWFLAKE.ACCOUNT_USAGE.VIEWS`-ը այն ցույց է տալիս այդ schema-ին հասանելիություն ունեցող դերերին, օրինակ՝ `ACCOUNTADMIN`-ին կամ `SNOWFLAKE.OBJECT_VIEWER` database role-ին։
 - Տարբեր դերեր կարող են տարբեր տողեր տեսնել, եթե պայմանում կա `CURRENT_ROLE()`։ Share-ում դրա փոխարեն պետք է `CURRENT_ACCOUNT()`, դաս 5.2.1։
 
 </Section>
@@ -92,14 +93,26 @@ GROUP BY order_date;
 
 | Կարելի է | Չի կարելի |
 |---|---|
-| Մեկ աղյուսակ | Join-եր, ուրիշ view-եր, dynamic և hybrid table-ներ |
+| Մեկ աղյուսակ | Join-եր, ուրիշ view-եր, UDTF-ներ, dynamic և hybrid table-ներ |
 | `WHERE`, `GROUP BY` | `HAVING`, `ORDER BY`, `LIMIT` |
 | `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | Window ֆունկցիաներ, UDF-ներ |
 
 - Դրա մեջ տող ավելացնել, միայն այն clone անել կամ անցյալը Time Travel-ով կարդալ չի կարելի։
 - Աղյուսակի նոր սյունակը դրանում չի հայտնվում։
-- Եթե աղյուսակի սյունակը փոխել կամ ջնջել են, view-ն կանգնում է։ Այն պետք է նորից ստեղծել։
+- Եթե աղյուսակը ջնջել են կամ դրա սյունակը փոխել կամ ջնջել են, view-ն կանգնում է։ Այն պետք է նորից ստեղծել։
 - Կարող է ունենալ clustering key և կարող է նույնպես secure լինել՝ `CREATE SECURE MATERIALIZED VIEW`։
+- `SHOW MATERIALIZED VIEWS`-ը ցույց է տալիս, թե երբ է այն վերջին անգամ թարմացվել (`refreshed_on`) և որքան է հետ մնում աղյուսակից (`behind_by`)։
+- `ALTER MATERIALIZED VIEW … SUSPEND`-ը կանգնեցնում է թարմացումները, դրա հետ նաև reclustering-ը։ Մինչև `RESUME`-ը դրա հարցումները սխալ են տալիս։
+
+<Beyond id="beyond-mv-maintenance" title="Ինչու են հաճախ փոխվող աղյուսակները materialized view-ն թանկացնում">
+
+Ամեն materialized view թարմ է պահում հետին պլանի ծառայությունը։ Երբ աղյուսակում տողեր են ավելացնում, այն **թարմացնում** է view-ն (refresh)։ Երբ տողեր են ջնջում, այն **խտացնում** է view-ն (compaction) և հանում դրանք։
+
+Աղյուսակի micro-partition-ների ամեն փոփոխություն աշխատանք է այս ծառայության համար։ Աղյուսակը, որը մի քանի վայրկյանը մեկ փոքր փոփոխություններ է ստանում, այն զբաղված է պահում գրեթե անընդհատ, և ամեն գործարկում credit-ներ է ծախսում։ Եթե փոփոխությունները հավաքես ավելի քիչ, բայց մեծ փաթեթներով, ավելի էժան կլինի։
+
+View-ն կանգնեցնելը այդ աշխատանքը չի խնայում, միայն հետաձգում է։ Փոփոխությունները կուտակվում են, և `RESUME`-ից հետո ավելի շատ բան պետք է հասցնել։
+
+</Beyond>
 
 </Section>
 
@@ -159,6 +172,7 @@ Optimizer-ն ինքն է որոշում՝ ձեռնտո՞ւ է materialized view-
 - [CREATE VIEW](https://docs.snowflake.com/en/sql-reference/sql/create-view)
 - [Secure view-եր](https://docs.snowflake.com/en/user-guide/views-secure)
 - [Materialized view-եր](https://docs.snowflake.com/en/user-guide/views-materialized)
+- [ALTER MATERIALIZED VIEW](https://docs.snowflake.com/en/sql-reference/sql/alter-materialized-view)
 - [ALTER VIEW](https://docs.snowflake.com/en/sql-reference/sql/alter-view)
 - [Երբ ընտրել dynamic table](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
 </Docs>

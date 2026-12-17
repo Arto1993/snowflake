@@ -55,6 +55,14 @@ totals.show()
 - Python-ով գրած քո ֆունկցիան կարող է դառնալ UDF, իսկ ամբողջ ծրագիրը՝ պրոցեդուրա (դաս 1.3.2)։ Այդ դեպքում այն կաշխատի ժամանակացույցով՝ առանց քո համակարգչի։
 - Եթե սովոր ես pandas-ին, կա **pandas on Snowflake**. pandas-ի շարահյուսությունը մնում է, իսկ մեծ տվյալները մշակվում են Snowflake-ում։
 
+<Beyond id="beyond-spark" title="Snowpark, թե Spark connector">
+
+Snowflake-ի տվյալները կոդով մշակելու մեկ այլ եղանակ է Apache Spark-ը՝ Snowflake Connector for Spark-ով (դաս 3.3.1)։ Spark-ն աշխատում է իր սեփական կլաստերի վրա՝ Snowflake-ից դուրս, ուստի տվյալները շարժվում են երկու համակարգերի միջև։
+
+Snowpark-ին առանձին կլաստեր պետք չէ։ DataFrame-ի քայլերը դառնում են SQL, ծանր աշխատանքը կատարում է Snowflake-ը, և քո ծրագրին հասնում է միայն արդյունքը։ Նույնիսկ քո սեփական ֆունկցիաներն աշխատում են տվյալների կողքին՝ որպես UDF, և տողերը նախ քեզ մոտ գալու կարիք չունեն։
+
+</Beyond>
+
 </Section>
 
 <Section id="session" title="Որտեղից է գալիս session-ը">
@@ -93,12 +101,14 @@ Notebook-ում աշխատում է երկու տեսակի compute.
 
 Երբ առաջին անգամ ես գործարկում notebook, Snowflake-ը քեզ համար ստեղծում է **notebook service**։ Այն զբաղեցնում է pool-ի մեկ node, և դրանից օգտվում ես միայն դու։ Քո մի քանի notebook կարող է աշխատել նույն service-ի վրա։
 
-- Լռելյայն service-ը կանգնում է 24 ժամ պարապ մնալուց հետո։ Քիչ վճարելու համար ընտրիր ավելի կարճ ժամանակ։
+- Լռելյայն service-ը կանգնում է 24 ժամ պարապ մնալուց հետո։ Քիչ վճարելու համար ընտրիր ավելի կարճ ժամանակ։ Պարապ ժամանակի հաշվարկը սկսվում է միայն այն պահից, երբ service-ին միացած ոչ մի notebook-ում ոչ մի բջիջ չի կատարվում։
 - Երբ service-ը կանգնում է, փոփոխականներն ու տեղադրած փաթեթները կորում են։ Notebook-ի ֆայլը մնում է։
 - Notebook-ը բազան ինքը չի ընտրում։ Գրիր `USE DATABASE` և `USE SCHEMA` կամ նշիր լրիվ անունները։
 - Տարբերակների պատմության համար notebook-ը բացիր Git workspace-ում։
+- Ամեն SQL բջջի արդյունքը անուն է ստանում, օրինակ՝ `dataframe_1`։ Python-ն այն օգտագործում է որպես DataFrame, իսկ SQL-ը դրան, ինչպես և Python-ի ցանկացած փոփոխականի, դիմում է կրկնակի ձևավոր փակագծերով՝ `{{dataframe_1}}`։
+- `pip install`-ն աշխատում է Python բջջում, բայց PyPI-ի փաթեթների համար պետք է external access integration, որը կարգավորում է ադմինիստրատորը։
 
-Notebook-ը **ժամանակացույցով** գործարկելու համար այն պետք է տեղադրել (deploy)։ Snowflake-ը workspace-ի ֆայլերը պատճենում է schema-ի օբյեկտի՝ **Code Bundle**-ի մեջ, և այն գործարկում է task-ը։ Workspace-ում հետագա փոփոխությունները ժամանակացույցով աշխատանքի վրա չեն ազդում, մինչև նորից չտեղադրես։
+Notebook-ը **ժամանակացույցով** գործարկելու համար այն պետք է տեղադրել (deploy)։ Snowflake-ը workspace-ի ֆայլերը պատճենում է schema-ի օբյեկտի՝ **Code Bundle**-ի մեջ, և այն գործարկում է task-ը։ Workspace-ում հետագա փոփոխությունները ժամանակացույցով աշխատանքի վրա չեն ազդում, մինչև նորից չտեղադրես։ Հին նյութերում Code Bundle-ը կոչվում է Notebook Project Object, և `NOTEBOOK PROJECT` հրամանները դեռ աշխատում են։
 
 **Legacy Notebooks**-ը նախորդ տարբերակն է, schema-ի առանձին օբյեկտ։ Այնտեղ ընտրում էին runtime՝ Warehouse կամ Container։ 2026-ի ապրիլից հետո բացված account-ներում դրանք ստեղծել արդեն չի կարելի։ Մյուսներում այդպես կլինի 2027-ի ապրիլի 30-ից, իսկ 2027-ի մայիսի 31-ին կդադարեն աշխատել նաև մնացածները։ Դրանք պետք է տեղափոխել Workspaces։
 
@@ -134,6 +144,8 @@ GRANT USAGE ON SCHEMA shop.apps TO ROLE support;
 GRANT USAGE ON STREAMLIT shop.apps.sales_app TO ROLE support;
 ```
 
+Հավելված ստեղծելու համար դերին պետք են `CREATE STREAMLIT` schema-ի վրա և `USAGE` warehouse-ի վրա։ Container runtime-ի համար պետք է նաև `USAGE` compute pool-ի վրա։
+
 Լռելյայն հավելվածն աշխատում է **տիրոջ իրավունքներով** (owner's rights)՝ սովորական պրոցեդուրայի պես։ `support` դերը տեսնում է այն ամենը, ինչ հավելվածը ցույց է տալիս, նույնիսկ եթե աղյուսակները նրան հասանելի չեն։ Դրա համար մտածիր, թե ինչ ես հանում էջին։ Դիտողը պետք է քո account-ի օգտատեր լինի։
 
 </Section>
@@ -145,7 +157,7 @@ GRANT USAGE ON STREAMLIT shop.apps.sales_app TO ROLE support;
 | Python-ն աշխատում է | Warehouse-ի վրա | Compute pool-ի node-ի վրա |
 | Հավելվածի պատճեն | Ամեն դիտողին՝ մեկ | Բոլորին՝ մեկ |
 | Բացվում է | Ավելի դանդաղ | Ավելի արագ |
-| Փաթեթները | Snowflake Anaconda ալիքից | PyPI-ից |
+| Փաթեթները | Snowflake Anaconda ալիքից, ցանկը՝ `environment.yml`-ում | PyPI-ից, ցանկը՝ `requirements.txt`-ում կամ `pyproject.toml`-ում, external access integration-ով |
 | Restricted caller’s rights | Ոչ | Այո |
 
 Հավելվածի SQL-ը երկու դեպքում էլ կատարում է warehouse-ը։
@@ -198,4 +210,7 @@ Python բջիջները միշտ աշխատում են compute pool-ի վրա։ 
 - [Legacy Notebooks-ի փակման ժամկետները](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-disable-legacy-notebooks)
 - [Streamlit in Snowflake](https://docs.snowflake.com/en/developer-guide/streamlit/about-streamlit)
 - [Streamlit հավելվածների runtime-ները](https://docs.snowflake.com/en/developer-guide/streamlit/app-development/runtime-environments)
+- [Editing and running notebooks](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-edit-run)
+- [Packages in notebooks](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-packages-runtime)
+- [Privileges for Streamlit apps](https://docs.snowflake.com/en/developer-guide/streamlit/object-management/privileges)
 </Docs>

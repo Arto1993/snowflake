@@ -29,6 +29,8 @@ SELECT SYSTEM$CLUSTERING_INFORMATION(
 | `total_partition_count` | The fewer pieces there are, the less there is to skip |
 | `average_depth` | The larger it is, the worse the order by these columns |
 | `average_overlaps` | How many other pieces overlap with one piece |
+| `total_constant_partition_count` | Pieces whose values have settled. Reclustering hardly helps them |
+| `partition_depth_histogram` | How many pieces have each depth |
 | `notes` | Advice from Snowflake, for example about an unsuitable column |
 
 You can ask about columns that aren't in any key yet. This way you check a candidate before paying for it.

@@ -28,7 +28,9 @@ ALTER TABLE shop.sales.customers
 - **Որոնում։** Գտնում ես անձնական տվյալներով բոլոր սյունակները, ինչ անուն էլ ունենան։
 - **Պաշտպանություն։** Masking policy-ն կցում ես tag-ին, և այն պաշտպանում է այդ tag-ն ունեցող ամեն սյունակ։
 
-Սահմաններ. մեկ օբյեկտը կարող է ունենալ մինչև 50 tag, իսկ մեկ աղյուսակի բոլոր սյունակները միասին՝ ևս 50 տարբեր tag։ `ALLOWED_VALUES`-ը պարտադիր չէ. առանց դրա ցանկացած տեքստ կընդունվի։
+Սահմաններ. մեկ օբյեկտը կարող է ունենալ մինչև 50 tag, իսկ մեկ աղյուսակի բոլոր սյունակները միասին՝ ևս 50 տարբեր tag։ `ALLOWED_VALUES`-ը պարտադիր չէ. առանց դրա ցանկացած տեքստ կընդունվի։ Ցուցակը ցույց է տալիս `SYSTEM$GET_TAG_ALLOWED_VALUES`-ը։
+
+Tag ստեղծելու համար դերին պետք է սխեմայի `CREATE TAG`-ը։ Օբյեկտին tag դնելու համար պետք է կամ account-ի `APPLY TAG`-ը, կամ այդ tag-ի `APPLY`-ը՝ գումարած օբյեկտի տիրոջ իրավունքը։
 
 Tag-եր կան բոլոր edition-ներում։ Տարածման և tag-based masking-ի համար պետք է Enterprise։
 
@@ -60,6 +62,8 @@ FROM TABLE(shop.INFORMATION_SCHEMA.TAG_REFERENCES(
   'shop.sales.customers', 'TABLE'
 ));
 ```
+
+`SNOWFLAKE.ACCOUNT_USAGE.TAG_REFERENCES` view-ն ընդգրկում է ամբողջ account-ը, բայց ցույց է տալիս միայն օբյեկտին ուղիղ դրված tag-երը, ոչ թե ժառանգածները։ Դրա ուշացումը մինչև 2 ժամ է։
 
 </Section>
 
@@ -169,6 +173,7 @@ ALTER TABLE shop.sales.customers
 <Traps>
 - Ժառանգումը գնում է հիերարխիայով ներքև և միշտ աշխատում է։ View-ն աղյուսակի տակ չէ, դրա համար նրան տարածում է պետք։
 - Tag-ն ունի մեկական masking policy ամեն տիպի համար։
+- `ACCOUNT_USAGE.TAG_REFERENCES`-ը ժառանգված tag-երը ցույց չի տալիս։ `TAG_REFERENCES` ֆունկցիան՝ ցույց է տալիս։
 - Ուղիղ սյունակի վրա դրած policy-ն հաղթում է tag-ի policy-ին։
 - `SEMANTIC_CATEGORY`-ն ասում է՝ ինչ է դա, `PRIVACY_CATEGORY`-ն՝ որքան զգայուն է։
 - Projection policy-ն սյունակը թաքցնում է արդյունքից, բայց ոչ `WHERE`-ից։
@@ -199,4 +204,7 @@ Tag-ը ժառանգվում է հիերարխիայով ներքև՝ schema, ա�
 - [Projection policy-ներ](https://docs.snowflake.com/en/user-guide/projection-policies)
 - [Join policy-ներ](https://docs.snowflake.com/en/user-guide/join-policies)
 - [Differential privacy](https://docs.snowflake.com/en/user-guide/diff-privacy/differential-privacy-overview)
+- [Tag-երի մոնիթորինգ](https://docs.snowflake.com/en/user-guide/object-tagging/monitor)
+- [TAG_REFERENCES view](https://docs.snowflake.com/en/sql-reference/account-usage/tag_references)
+- [Աշխատանք tag-երի հետ](https://docs.snowflake.com/en/user-guide/object-tagging/work)
 </Docs>

@@ -55,6 +55,14 @@ totals.show()
 - Ваша функция на Python может стать UDF, а целая программа — процедурой (урок 1.3.2). Тогда она сможет работать по расписанию без вашего компьютера.
 - Если вы привыкли к pandas, есть **pandas on Snowflake**: синтаксис pandas остаётся, а большие данные обрабатываются в Snowflake.
 
+<Beyond id="beyond-spark" title="Snowpark или Spark connector">
+
+Другой способ обрабатывать данные Snowflake в коде — Apache Spark с Snowflake Connector for Spark (урок 3.3.1). Spark работает на собственном кластере вне Snowflake, поэтому данные перемещаются между двумя системами.
+
+Snowpark не нужен отдельный кластер. Шаги DataFrame превращаются в SQL, тяжёлую работу выполняет Snowflake, а до вашей программы доходит только результат. Даже ваши собственные функции работают рядом с данными как UDF, и строкам не нужно сначала приходить к вам.
+
+</Beyond>
+
 </Section>
 
 <Section id="session" title="Откуда берётся сессия">
@@ -93,12 +101,14 @@ session = st.connection("snowflake").session()
 
 Когда вы впервые запускаете notebook, Snowflake создаёт для вас **notebook service**. Он занимает один узел пула, и пользуетесь им только вы. Несколько ваших notebooks могут работать на одном сервисе.
 
-- По умолчанию сервис останавливается после 24 часов простоя. Чтобы платить меньше, выберите время покороче.
+- По умолчанию сервис останавливается после 24 часов простоя. Чтобы платить меньше, выберите время покороче. Время простоя начинает отсчитываться, только когда ни в одном подключённом к сервису notebook не выполняется ни одна ячейка.
 - Когда сервис останавливается, переменные и установленные пакеты пропадают. Сам файл остаётся.
 - Базу данных notebook сам не выбирает. Напишите `USE DATABASE` и `USE SCHEMA` или указывайте полные имена.
 - Чтобы хранить историю версий, откройте notebook в Git workspace.
+- Результат каждой SQL-ячейки получает имя, например `dataframe_1`. Python работает с ним как с DataFrame, а SQL обращается к нему, как и к любой переменной Python, в двойных фигурных скобках: `{{dataframe_1}}`.
+- `pip install` работает в ячейке Python, но для пакетов из PyPI нужна external access integration, которую настраивает администратор.
 
-Чтобы запускать notebook **по расписанию**, его нужно развернуть (deploy). Snowflake копирует файлы из workspace в объект схемы, **Code Bundle**, и его запускает task. Дальнейшие изменения в workspace не влияют на запуски по расписанию, пока вы не развернёте их снова.
+Чтобы запускать notebook **по расписанию**, его нужно развернуть (deploy). Snowflake копирует файлы из workspace в объект схемы, **Code Bundle**, и его запускает task. Дальнейшие изменения в workspace не влияют на запуски по расписанию, пока вы не развернёте их снова. В старых материалах Code Bundle называется Notebook Project Object, и команды `NOTEBOOK PROJECT` по-прежнему работают.
 
 **Legacy Notebooks** — это предыдущая версия, отдельный объект в схеме. Там выбирали среду выполнения: Warehouse или Container. В аккаунтах, открытых после апреля 2026 года, создать их уже нельзя. В остальных так будет с 30 апреля 2027 года, а 31 мая 2027 года перестанут работать и оставшиеся. Их нужно перенести в Workspaces.
 
@@ -134,6 +144,8 @@ GRANT USAGE ON SCHEMA shop.apps TO ROLE support;
 GRANT USAGE ON STREAMLIT shop.apps.sales_app TO ROLE support;
 ```
 
+Чтобы создать приложение, роли нужны `CREATE STREAMLIT` на схему и `USAGE` на warehouse. Для container runtime нужен ещё `USAGE` на compute pool.
+
 По умолчанию приложение работает с **правами владельца** (owner's rights), как обычная процедура. Роль `support` видит в нём всё, что оно показывает, даже если к таблицам у неё доступа нет. Поэтому думайте, что вы выводите на страницу. Зритель должен быть пользователем вашего аккаунта.
 
 </Section>
@@ -145,7 +157,7 @@ GRANT USAGE ON STREAMLIT shop.apps.sales_app TO ROLE support;
 | Python приложения работает | На warehouse | На узле compute pool |
 | Копий приложения | По одной на зрителя | Одна на всех |
 | Открывается | Медленнее | Быстрее |
-| Пакеты берутся | Из канала Snowflake Anaconda | Из PyPI |
+| Пакеты берутся | Из канала Snowflake Anaconda, список в `environment.yml` | Из PyPI, список в `requirements.txt` или `pyproject.toml`, через external access integration |
 | Restricted caller’s rights | Нет | Да |
 
 SQL приложения в обоих случаях выполняет warehouse.
@@ -198,4 +210,7 @@ SQL приложения в обоих случаях выполняет warehou
 - [Сроки закрытия Legacy Notebooks](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-disable-legacy-notebooks)
 - [Streamlit in Snowflake](https://docs.snowflake.com/en/developer-guide/streamlit/about-streamlit)
 - [Среды выполнения для приложений Streamlit](https://docs.snowflake.com/en/developer-guide/streamlit/app-development/runtime-environments)
+- [Editing and running notebooks](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-edit-run)
+- [Packages in notebooks](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-packages-runtime)
+- [Privileges for Streamlit apps](https://docs.snowflake.com/en/developer-guide/streamlit/object-management/privileges)
 </Docs>

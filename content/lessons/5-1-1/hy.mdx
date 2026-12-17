@@ -36,7 +36,7 @@ Time Travel-ի տևողությունը որոշում է `DATA_RETENTION_TIME_I
 | Transient | 0–1 օր | 0–1 օր |
 | Temporary | 0–1 օր, մինչև session-ի վերջը | 0–1 օր, մինչև session-ի վերջը |
 
-Կարող ես այն նշել account-ի, բազայի, schema-ի կամ աղյուսակի համար։ Ներքևի մակարդակն արժեքը վերցնում է վերևից, եթե իրենը չունի։
+Կարող ես այն նշել account-ի, բազայի, schema-ի կամ աղյուսակի համար։ Ներքևի մակարդակն արժեքը վերցնում է վերևից, եթե իրենը չունի։ Account-ի մակարդակում այն կարող է նշել միայն `ACCOUNTADMIN`-ը։
 
 ```sql
 ALTER DATABASE shop SET DATA_RETENTION_TIME_IN_DAYS = 30;
@@ -128,6 +128,20 @@ Clone-ն անկախ օբյեկտ է։ Կարող ես այն փոխել, և աղ
 
 Permanent աղյուսակի clone-ը կարող է լինել permanent, transient կամ temporary։ Transient կամ temporary աղյուսակից permanent clone ստանալ չես կարող։
 
+Առանձին կարելի է clone անել բազաներ, schema-ներ, աղյուսակներ (այդ թվում dynamic table-ներ), stream-եր, task-եր, alert-ներ, file format-եր, sequence-ներ և external stage-եր։ View-երը, pipe-երը և named internal stage-երը clone են արվում միայն բազայի կամ schema-ի կազմում։ Աղյուսակը clone անելու համար դերին պետք է `SELECT` դրա վրա։ Stream-երի, task-երի, alert-ների և pipe-երի համար պետք է `OWNERSHIP`, իսկ մնացած օբյեկտների համար՝ `USAGE`։
+
+`AT`-ով կամ `BEFORE`-ով clone-ը սխալ կտա, եթե այդ պահին աղբյուրը դեռ չկար։
+
+<Beyond id="beyond-clone-time" title="Առանց պատճենման, բայց ոչ ակնթարթորեն">
+
+Clone-ը տվյալներ չի պատճենում, միայն metadata՝ ամեն աղյուսակի micro-partition-ների ցուցակը։ Դրա համար էլ այն արագ է ստեղծվում և սկզբում ոչինչ չարժե։
+
+Բայց Snowflake-ը գրում է, որ cloning-ը արագ է, ոչ թե ակնթարթային։ Հազարավոր աղյուսակներով բազայում metadata-ն շատ է, և այն գրելը կարող է րոպեներ տևել։
+
+Եթե clone անելու ընթացքում ինչ-որ մեկը փոխում կամ ջնջում է աղբյուրի օբյեկտները, clone-ը կարող է սխալ տալ կամ տվյալների մի մասը չստանալ։ Մեծ clone-ը ավելի լավ է անել հանգիստ պահի։
+
+</Beyond>
+
 </Section>
 
 <Section id="copied" title="Ինչ չի պատճենում clone-ը">
@@ -138,6 +152,7 @@ Permanent աղյուսակի clone-ը կարող է լինել permanent, transi
 |---|---|
 | Աղյուսակի իրավունքներ | Չեն պատճենվում, եթե չգրես `COPY GRANTS` |
 | Բեռնումների պատմություն | Դատարկ է. `COPY INTO`-ն կարող է նույն ֆայլերը նորից բեռնել |
+| Table stage | Դատարկ է. սկզբնական աղյուսակի stage-ի ֆայլերը չեն պատճենվում |
 | Automatic Clustering | Կանգնած է |
 | Task-եր և alert-ներ | Կանգնած են |
 | Stream-եր | Առանց դեռ չկարդացված փոփոխությունների. clone-ում դրանք հասանելի չեն |

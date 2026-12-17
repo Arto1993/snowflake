@@ -18,6 +18,8 @@
 
 Ամենաշատը session-ի պարամետրերն են։ Account-ի պարամետրը չես կարող փոխել մեկ օգտատիրոջ կամ աղյուսակի համար։
 
+Օբյեկտի ամեն կարգավորում չէ, որ պարամետր է։ `WAREHOUSE_SIZE`-ը, `AUTO_SUSPEND`-ը և `AUTO_RESUME`-ը warehouse-ի **հատկություններ** (properties) են. դրանք պատկանում են միայն այդ warehouse-ին և account-ից չեն ժառանգվում։ Warehouse-ն ունի ընդամենը երեք պարամետր՝ `MAX_CONCURRENCY_LEVEL`, `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` և `STATEMENT_TIMEOUT_IN_SECONDS`։
+
 </Section>
 
 <Section id="precedence" title="Հաղթում է ամենամոտ մակարդակը">
@@ -145,6 +147,7 @@ UNSET min_price;
 - `SHOW PARAMETERS`-ն առանց `IN`-ի օբյեկտների պարամետրերը ցույց չի տալիս։
 - `DEFAULT_ROLE`-ը դերը չի տալիս օգտատիրոջը։
 - Պարամետրը տալիս են `ALTER … SET`-ով, փոփոխականը՝ պարզապես `SET`-ով։
+- `WAREHOUSE_SIZE`-ն ու `AUTO_SUSPEND`-ը հատկություններ են, ոչ թե պարամետրեր։ `MAX_CONCURRENCY_LEVEL`-ն ու `STATEMENT_TIMEOUT_IN_SECONDS`-ը պարամետրեր են։
 </Traps>
 
 <Checks>
@@ -166,6 +169,7 @@ Session-ի փոփոխականը գոյություն ունի միայն իր se
 <Docs>
 - [Պարամետրեր](https://docs.snowflake.com/en/sql-reference/parameters)
 - [SHOW PARAMETERS](https://docs.snowflake.com/en/sql-reference/sql/show-parameters)
+- [CREATE WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse)
 - [Պարամետրերի կառավարում](https://docs.snowflake.com/en/user-guide/admin-account-management)
 - [ALTER SESSION](https://docs.snowflake.com/en/sql-reference/sql/alter-session)
 - [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)

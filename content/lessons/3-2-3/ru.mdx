@@ -22,6 +22,10 @@ AS
 
 Нужны только три вещи: запрос, допустимое отставание и warehouse для обновлений. Исходные таблицы Snowflake определяет по запросу и сам замечает изменения в них.
 
+Чтобы создать dynamic table, роли нужны `CREATE DYNAMIC TABLE` на схеме, `SELECT` на источниках и `USAGE` на warehouse. Эта роль становится владельцем таблицы.
+
+По умолчанию первое обновление выполняется прямо внутри `CREATE` (`INITIALIZE = ON_CREATE`). Если оно завершится ошибкой, таблица не создастся. С `INITIALIZE = ON_SCHEDULE` таблица остаётся пустой до первого обновления по расписанию. Изменить этот параметр потом нельзя.
+
 Результат хранится как обычная таблица, поэтому читается быстро. Но менять строки в ней самому нельзя: `INSERT`, `UPDATE` и `DELETE`, как правило, завершатся ошибкой.
 
 </Section>
@@ -59,7 +63,7 @@ ALTER DYNAMIC TABLE daily_sales REFRESH;
 
 Инкрементальное обновление выгодно, когда меняется небольшая часть данных, примерно до 5%. Его поддерживает не каждый запрос: для `EXCEPT`, `INTERSECT` и точной медианы (`PERCENTILE_CONT`) нужны все строки, поэтому возможен только `FULL`.
 
-Если для такого запроса выбрать `INCREMENTAL`, таблица не создастся. Какой режим выбрал `AUTO`, показывает `SHOW DYNAMIC TABLES`.
+Если для такого запроса выбрать `INCREMENTAL`, таблица не создастся. Какой режим выбрал `AUTO`, показывает `SHOW DYNAMIC TABLES`. В старых материалах сказано, что `AUTO` выбирает `INCREMENTAL`, когда это возможно. Сегодня он выбирает `ADAPTIVE` или `FULL`.
 
 </Section>
 
@@ -130,4 +134,5 @@ ALTER DYNAMIC TABLE daily_sales REFRESH;
 - [Refresh modes](https://docs.snowflake.com/en/user-guide/dynamic-tables/refresh-modes)
 - [Decision guide](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
 - [Understanding costs](https://docs.snowflake.com/en/user-guide/dynamic-tables/cost)
+- [CREATE DYNAMIC TABLE](https://docs.snowflake.com/en/sql-reference/sql/create-dynamic-table)
 </Docs>

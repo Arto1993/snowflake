@@ -22,6 +22,8 @@ GET @orders_stage/export/ file:///tmp/export/;
 
 `GET` работает только с internal stages. Из external stage файлы скачивают инструментами облака.
 
+`GET` расшифровывает файлы при скачивании. `PATTERN` отбирает файлы по регулярному выражению, а `PARALLEL` задаёт число потоков скачивания, по умолчанию 10.
+
 </Section>
 
 <Section id="formats" title="Три формата">
@@ -50,6 +52,8 @@ COPY INTO @orders_stage/json/
 
 По умолчанию warehouse пишет несколько файлов параллельно и называет их, например, `data_0_0_0.csv.gz`.
 
+Число файлов зависит от объёма данных и от того, сколько узлов warehouse работает параллельно. `data_` — префикс имён по умолчанию. Чтобы задать свой, закончите им путь: с `@orders_stage/export/orders_` имена начинаются с `orders_`.
+
 | Параметр | Что делает | По умолчанию |
 |---|---|---|
 | `SINGLE` | Записывает один файл вместо нескольких | `FALSE` |
@@ -58,7 +62,7 @@ COPY INTO @orders_stage/json/
 | `OVERWRITE` | Заменяет файлы с тем же именем | `FALSE` |
 | `INCLUDE_QUERY_ID` | Добавляет к именам уникальный ID запроса | `FALSE` |
 
-`PARTITION BY` нельзя сочетать с `SINGLE = TRUE` и `OVERWRITE = TRUE`. С ним ID запроса добавляется к именам всегда.
+`PARTITION BY` нельзя сочетать с `SINGLE = TRUE` и `OVERWRITE = TRUE`. С ним ID запроса добавляется к именам всегда. `INCLUDE_QUERY_ID = TRUE` тоже нельзя сочетать с `SINGLE = TRUE` и `OVERWRITE = TRUE`.
 
 Соберите выгрузку и посмотрите на команду и имена файлов.
 

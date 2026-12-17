@@ -70,6 +70,10 @@ A pipe does not support `PURGE`, `FORCE`, `FILES`, `SIZE_LIMIT`, `VALIDATION_MOD
 
 You can't edit the command inside a pipe, you can only recreate the pipe. Its load history is lost, so a careless `REFRESH` afterwards can load the same files twice.
 
+A pipe paused for more than 14 days becomes **stale**: files that waited in its queue that long may be dropped. `PIPE_EXECUTION_PAUSED = FALSE` no longer resumes it. You need `SYSTEM$PIPE_FORCE_RESUME` with the `STALENESS_CHECK_OVERRIDE` argument, which confirms that you know the pipe is stale.
+
+The owner of a pipe can be changed only while the pipe is paused: otherwise `GRANT OWNERSHIP` fails.
+
 </Section>
 
 <Section id="streaming" title="Rows without files">
@@ -85,7 +89,11 @@ Rows travel through a **channel**. There are two kinds:
 | Delivery | At least once, duplicates are possible | Exactly once, using offset tokens |
 | Example | Sensor data and logs | Kafka, changes from another database |
 
-In older materials you will see an architecture that is now called **Classic**. For new projects Snowflake recommends the high-performance architecture described here.
+Rows reach the table through a pipe. You don't have to create one: the first time a client connects, Snowflake creates a **default pipe** named `<TABLE>-STREAMING`. You can't create, alter or drop it, and it doesn't transform data. If you need transformations, or want rows clustered as they arrive (`CLUSTER_AT_INGEST_TIME = TRUE`), create your own pipe.
+
+A Named Channel that receives no data for 30 days is removed automatically, together with its offset token.
+
+In older materials you will see an architecture that is now called **Classic**. For new projects Snowflake recommends the high-performance architecture described here. Older materials also say that every channel keeps the order of rows and delivers them exactly once. Today this is true only for Named Channels.
 
 </Section>
 
@@ -150,4 +158,6 @@ The application sends rows directly through an SDK, the REST API or the Kafka co
 - [Snowpipe costs](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing)
 - [Snowpipe Streaming](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/data-load-snowpipe-streaming-overview)
 - [Choosing a channel type](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-choosing-channel-type)
+- [The PIPE object for Snowpipe Streaming](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-pipe-object)
+- [Named Channels and exactly-once delivery](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-channels)
 </Docs>

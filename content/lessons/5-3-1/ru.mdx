@@ -116,11 +116,23 @@ SELECT * FROM ORGDATACLOUD$INTERNAL$SALES_DATA.public.orders;
 
 **Data Exchange** — закрытая площадка для аккаунтов, которые вы пригласили, в том числе из других компаний. Администратор решает, кто даёт данные, кто их получает, а кто делает и то и другое. По умолчанию она выключена: её запрашивают у поддержки Snowflake.
 
+Аккаунт, на котором размещена площадка, — её **Data Exchange Admin**. Его `ACCOUNTADMIN` может:
+
+- добавлять и удалять участников и назначать каждому роль provider, consumer или обе
+- одобрять или отклонять listings и provider profiles, которые присылают участники
+- передавать эти задачи другим ролям
+
+Внутри Data Exchange listing бывает бесплатным или **personalized**: consumer отправляет запрос, а provider решает.
+
 </Section>
 
 <Section id="apps" title="Native App: код вместе с данными">
 
 Через share consumer только читает данные. Если вы хотите дать ещё логику и интерфейс, создайте **Snowflake Native App**. Provider собирает данные, код, manifest и setup script в **application package** и прикрепляет его к listing. Consumer устанавливает приложение в своём аккаунте.
+
+Manifest описывает настройки приложения и указывает, где лежит setup script. Setup script — это SQL, который выполняется, когда consumer устанавливает или обновляет приложение. В package хранятся и версии приложения с их patches. **Release directive** определяет, какую версию и patch получают consumers. Все получают приложение из release channel `DEFAULT`. Каналы `QA` и `ALPHA` позволяют выбранным вами аккаунтам сначала попробовать новую версию.
+
+Consumer не видит, что внутри приложения: его код, логика и данные provider скрыты. Consumer пользуется только тем, что приложение открывает через свои **application roles**.
 
 | | Share | Native App |
 |---|---|---|
@@ -168,6 +180,7 @@ SHOW GRANTS TO APPLICATION scoring;
 - Listing не обязан быть открытым для всех. Private listing видят только указанные аккаунты.
 - Native App работает в аккаунте consumer, но по умолчанию не видит его таблиц.
 - Internal Marketplace — для одной организации. В Data Exchange могут быть и другие компании.
+- Listings типа «personalized» есть в Data Exchange. На Marketplace варианты такие: бесплатный, limited trial и платный.
 </Traps>
 
 <Checks>
@@ -198,4 +211,6 @@ Consumer платит, только если решил купить listing.
 - [Что такое Data Exchange](https://docs.snowflake.com/en/user-guide/data-exchange)
 - [Native App Framework](https://docs.snowflake.com/en/developer-guide/native-apps/native-apps-about)
 - [Как Native App работает в вашем аккаунте](https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-model)
+- [Управление Data Exchange](https://docs.snowflake.com/en/user-guide/data-exchange-marketplace-privileges)
+- [Release channels](https://docs.snowflake.com/en/developer-guide/native-apps/release-channels)
 </Docs>

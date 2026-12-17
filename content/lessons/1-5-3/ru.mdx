@@ -29,6 +29,7 @@ GRANT SELECT ON VIEW shop.sales.big_orders TO ROLE analyst;
 - Через view нельзя вставлять и менять строки.
 - `ALTER VIEW` не меняет запрос. Создайте view заново через `CREATE OR REPLACE VIEW … COPY GRANTS`, чтобы права сохранились.
 - View не следит за таблицей. Если она создана через `SELECT *`, а в таблицу добавили столбец или удалили его, view вернёт ошибку.
+- Если таблицу удалили, запросы к view завершаются ошибкой. Когда снова появится таблица с тем же именем и столбцами, view опять заработает без изменений.
 - View можно строить на других view, до 20 уровней. Обычная view может ссылаться и на саму себя, это помогает с иерархиями.
 
 </Section>
@@ -66,7 +67,7 @@ ALTER VIEW shop.sales.big_orders UNSET SECURE;
 
 - Часть оптимизаций отключена, поэтому secure view может работать медленнее. Если view нужна только для удобства, оставьте её обычной.
 - Какие view защищены, показывает столбец `is_secure` в `SHOW VIEWS`.
-- Администраторы всё же могут найти текст в `SNOWFLAKE.ACCOUNT_USAGE.VIEWS`.
+- `SHOW VIEWS`, `GET_DDL` и `INFORMATION_SCHEMA.VIEWS` скрывают текст от других ролей. Но `SNOWFLAKE.ACCOUNT_USAGE.VIEWS` показывает его ролям с доступом к этой схеме, например `ACCOUNTADMIN` или роли базы данных `SNOWFLAKE.OBJECT_VIEWER`.
 - Разные роли могут видеть разные строки, если в условии есть `CURRENT_ROLE()`. В share вместо неё нужна `CURRENT_ACCOUNT()`, урок 5.2.1.
 
 </Section>
@@ -92,14 +93,26 @@ GROUP BY order_date;
 
 | Можно | Нельзя |
 |---|---|
-| Одна таблица | Joins, другие view, dynamic и hybrid tables |
+| Одна таблица | Joins, другие view, UDTF, dynamic и hybrid tables |
 | `WHERE`, `GROUP BY` | `HAVING`, `ORDER BY`, `LIMIT` |
 | `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | Оконные функции, UDF |
 
 - В неё нельзя вставить строки, её нельзя клонировать отдельно, а прошлое нельзя прочитать через Time Travel.
 - Новый столбец таблицы в ней не появляется.
-- Если столбец таблицы изменили или удалили, view приостанавливается. Её нужно создать заново.
+- Если таблицу удалили или её столбец изменили или удалили, view приостанавливается. Её нужно создать заново.
 - У неё может быть clustering key, и она тоже может быть защищённой: `CREATE SECURE MATERIALIZED VIEW`.
+- `SHOW MATERIALIZED VIEWS` показывает, когда она обновлялась в последний раз (`refreshed_on`) и насколько отстаёт от таблицы (`behind_by`).
+- `ALTER MATERIALIZED VIEW … SUSPEND` останавливает обновления, а заодно и её reclustering. До `RESUME` запросы к ней возвращают ошибку.
+
+<Beyond id="beyond-mv-maintenance" title="Почему частые изменения делают materialized view дорогой">
+
+Каждую materialized view поддерживает в актуальном виде фоновый сервис. Когда в таблицу добавляют строки, он **обновляет** view (refresh). Когда строки удаляют, он **уплотняет** её (compaction) и убирает их.
+
+Любое изменение micro-partitions таблицы — это работа для сервиса. Таблица, которая получает мелкие изменения каждые несколько секунд, держит его занятым почти всё время, и каждый запуск расходует credits. Если собирать изменения в меньшее число крупных пакетов, выходит дешевле.
+
+Приостановка view не экономит эту работу, а только откладывает её. Изменения копятся, и после `RESUME` догонять придётся больше.
+
+</Beyond>
 
 </Section>
 
@@ -159,6 +172,7 @@ GROUP BY order_date;
 - [CREATE VIEW](https://docs.snowflake.com/en/sql-reference/sql/create-view)
 - [Secure views](https://docs.snowflake.com/en/user-guide/views-secure)
 - [Materialized views](https://docs.snowflake.com/en/user-guide/views-materialized)
+- [ALTER MATERIALIZED VIEW](https://docs.snowflake.com/en/sql-reference/sql/alter-materialized-view)
 - [ALTER VIEW](https://docs.snowflake.com/en/sql-reference/sql/alter-view)
 - [Когда выбирать dynamic tables](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
 </Docs>

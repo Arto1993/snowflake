@@ -71,7 +71,9 @@
     "next": "Дальше: {title}",
     "previous": "Назад: {title}",
     "toQuiz": "К тесту модуля",
-    "contentsOpen": "В этом уроке"
+    "contentsOpen": "В этом уроке",
+    "beyond": "Вне экзамена",
+    "beyond": "Вне экзамена"
   },
   "quiz": {
     "title": "Тест: {module}",

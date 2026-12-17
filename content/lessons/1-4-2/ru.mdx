@@ -101,6 +101,7 @@ Warehouse остановится только тогда, когда в нём �
 
 <Traps>
 - `MIN = MAX = 3` — допустимая настройка, а не ошибка. Это режим Maximized.
+- `MIN = MAX = 1` — это не режим Maximized, а обычный warehouse с одним кластером: для multi-cluster нужен `MAX_CLUSTER_COUNT` больше 1.
 - «Maximized» — это режим, а не scaling policy. Политик только две: Standard и Economy.
 - Economy не делает дешевле каждый отдельный запрос. Она не запускает кластеры, которые скоро останутся без работы.
 - Если в вопросе указана Standard Edition, ответ с multi-cluster неверен.

@@ -2017,5 +2017,623 @@
         }
       }
     ]
+  },
+  {
+    "id": "4.4-35",
+    "ref": "4.4.1#estimate",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/approx_percentile",
+    "text": {
+      "hy": "Պետք է մոտավորապես հաշվես amount-ի 95-րդ percentile-ը։ Ո՞ր կանչն է ճիշտ։",
+      "ru": "Нужно приблизительно вычислить 95-й процентиль amount. Какой вызов правильный?",
+      "en": "You need an approximate 95th percentile of amount. Which call is right?"
+    },
+    "options": [
+      {
+        "text": "APPROX_PERCENTILE(amount, 95)",
+        "why": {
+          "hy": "95-ը տոկոս է, իսկ ֆունկցիան կոտորակ է սպասում։",
+          "ru": "95 — это процент, а функция ждёт долю.",
+          "en": "95 is a percent, but the function expects a fraction."
+        }
+      },
+      {
+        "text": "APPROX_COUNT_DISTINCT(amount, 0.95)",
+        "why": {
+          "hy": "Այս ֆունկցիան հաշվում է տարբեր արժեքների քանակը։",
+          "ru": "Эта функция считает число различных значений.",
+          "en": "This function counts distinct values."
+        }
+      },
+      {
+        "text": "APPROX_PERCENTILE(amount, 0.95)",
+        "correct": true,
+        "why": {
+          "hy": "Ֆունկցիան ընդունում է կոտորակ՝ 0-ից 1։",
+          "ru": "Функция принимает долю от 0 до 1.",
+          "en": "The function takes a fraction from 0 to 1."
+        }
+      },
+      {
+        "text": "APPROX_TOP_K(amount, 95)",
+        "why": {
+          "hy": "APPROX_TOP_K-ն գտնում է ամենահաճախ արժեքները, ոչ թե percentile։",
+          "ru": "APPROX_TOP_K ищет самые частые значения, а не процентиль.",
+          "en": "APPROX_TOP_K finds the most frequent values, not a percentile."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-36",
+    "ref": "4.4.1#estimate",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/approximate_similarity",
+    "text": {
+      "hy": "APPROXIMATE_SIMILARITY-ն երկու բազմության MinHash վիճակների համար վերադարձրել է 1։ Ի՞նչ է դա նշանակում։",
+      "ru": "APPROXIMATE_SIMILARITY вернула 1 для состояний MinHash двух множеств. Что это значит?",
+      "en": "APPROXIMATE_SIMILARITY returned 1 for the MinHash states of two sets. What does it mean?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բազմությունները ընդհանուր ոչինչ չունեն",
+          "ru": "У множеств нет ничего общего",
+          "en": "The sets have nothing in common"
+        },
+        "why": {
+          "hy": "Ընդհանուր ոչինչ չունենալը 0 է։",
+          "ru": "Отсутствие общих элементов — это 0.",
+          "en": "No overlap is 0."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բազմությունները նույնն են",
+          "ru": "Множества одинаковые",
+          "en": "The sets are identical"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Արդյունքը 0-ից 1 է, և 1-ը նշանակում է նույն բազմություններ։",
+          "ru": "Результат от 0 до 1, и 1 означает одинаковые множества.",
+          "en": "The result is from 0 to 1, and 1 means identical sets."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նմանությունը 1% է",
+          "ru": "Сходство 1%",
+          "en": "The similarity is 1%"
+        },
+        "why": {
+          "hy": "Արդյունքը կոտորակ է, ոչ թե տոկոս։",
+          "ru": "Результат — доля, а не процент.",
+          "en": "The result is a fraction, not a percent."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ունեն ճիշտ մեկ ընդհանուր տարր",
+          "ru": "У них ровно один общий элемент",
+          "en": "They have exactly one common element"
+        },
+        "why": {
+          "hy": "Ֆունկցիան տարրեր չի հաշվում, այն նմանության աստիճան է տալիս։",
+          "ru": "Функция не считает элементы, она даёт степень сходства.",
+          "en": "The function doesn’t count elements, it gives a degree of similarity."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-37",
+    "ref": "4.4.1#sample",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/constructs/sample",
+    "text": {
+      "hy": "Ուզում ես ամեն անգամ ստանալ նույն 500 պատահական տողերը, և աղյուսակը չի փոխվում։ Ի՞նչ կլինի SELECT * FROM orders SAMPLE (500 ROWS) SEED (1)-ի դեպքում։",
+      "ru": "Вы хотите каждый раз получать одни и те же 500 случайных строк, и таблица не меняется. Что будет с SELECT * FROM orders SAMPLE (500 ROWS) SEED (1)?",
+      "en": "You want the same 500 random rows every time, and the table doesn’t change. What happens with SELECT * FROM orders SAMPLE (500 ROWS) SEED (1)?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ամեն անգամ նույն 500 տողերը",
+          "ru": "Каждый раз те же 500 строк",
+          "en": "The same 500 rows every time"
+        },
+        "why": {
+          "hy": "Այդպես կլիներ տոկոսով նմուշի դեպքում, ոչ թե ROWS-ի։",
+          "ru": "Так было бы с выборкой в процентах, а не с ROWS.",
+          "en": "That would be with a percentage sample, not with ROWS."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կաշխատի, եթե SEED-ի փոխարեն գրես REPEATABLE",
+          "ru": "Сработает, если вместо SEED написать REPEATABLE",
+          "en": "It works if you write REPEATABLE instead of SEED"
+        },
+        "why": {
+          "hy": "REPEATABLE-ը SEED-ի մյուս անունն է, և ROWS-ի հետ այն էլ չի աշխատում։",
+          "ru": "REPEATABLE — другое имя SEED, и с ROWS оно тоже не работает.",
+          "en": "REPEATABLE is another name for SEED, and it doesn’t work with ROWS either."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ",
+          "ru": "Ошибка",
+          "en": "An error"
+        },
+        "correct": true,
+        "why": {
+          "hy": "SEED-ը չի աշխատում տողերի ֆիքսված քանակի հետ։",
+          "ru": "SEED не работает с фиксированным числом строк.",
+          "en": "SEED doesn’t work with a fixed number of rows."
+        }
+      },
+      {
+        "text": {
+          "hy": "500 տող, իսկ SEED-ը անտեսվում է",
+          "ru": "500 строк, а SEED игнорируется",
+          "en": "500 rows, and SEED is ignored"
+        },
+        "why": {
+          "hy": "SEED-ը չի անտեսվում. հարցումը սխալ է տալիս։",
+          "ru": "SEED не игнорируется: запрос даёт ошибку.",
+          "en": "SEED isn’t ignored: the query fails."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-38",
+    "ref": "4.4.1#sample",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/generator",
+    "text": {
+      "hy": "Հարցումը կարդում է TABLE(GENERATOR(ROWCOUNT => 1000000000, TIMELIMIT => 10))։ Միլիարդ տող ստեղծելը 10 վայրկյանից շատ կտևի։ Ի՞նչ ես ստանում։",
+      "ru": "Запрос читает TABLE(GENERATOR(ROWCOUNT => 1000000000, TIMELIMIT => 10)). Создание миллиарда строк заняло бы больше 10 секунд. Что вы получите?",
+      "en": "A query reads TABLE(GENERATOR(ROWCOUNT => 1000000000, TIMELIMIT => 10)). Creating a billion rows would take longer than 10 seconds. What do you get?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սխալ, որովհետև երկու պարամետրը միասին չեն կարող լինել",
+          "ru": "Ошибка, потому что оба параметра вместе нельзя",
+          "en": "An error, because the two parameters can’t be used together"
+        },
+        "why": {
+          "hy": "Կարելի է նշել երկուսն էլ։",
+          "ru": "Указать можно оба.",
+          "en": "Both can be given."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այնքան տող, որքան հասցվել է ստեղծել 10 վայրկյանում",
+          "ru": "Столько строк, сколько успело создаться за 10 секунд",
+          "en": "As many rows as were created in 10 seconds"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Երկու պարամետրի դեպքում հաղթում է այն սահմանը, որին առաջինն են հասնում։",
+          "ru": "При обоих параметрах побеждает предел, который достигнут первым.",
+          "en": "With both parameters, the limit reached first wins."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միլիարդ տող, որքան էլ որ տևի",
+          "ru": "Миллиард строк, сколько бы это ни заняло",
+          "en": "A billion rows, however long it takes"
+        },
+        "why": {
+          "hy": "ROWCOUNT-ը TIMELIMIT-ից ավելի կարևոր չէ։",
+          "ru": "ROWCOUNT не важнее TIMELIMIT.",
+          "en": "ROWCOUNT doesn’t take priority over TIMELIMIT."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի տող, որովհետև GENERATOR-ը սեփական սյունակներ չունի",
+          "ru": "Ни одной строки, потому что у GENERATOR нет своих столбцов",
+          "en": "No rows, because GENERATOR has no columns of its own"
+        },
+        "why": {
+          "hy": "Սյունակները ավելացնում ես SEQ4-ով կամ UNIFORM-ով, իսկ տողերը ստեղծվում են։",
+          "ru": "Столбцы добавляются через SEQ4 или UNIFORM, а строки создаются.",
+          "en": "You add columns with SEQ4 or UNIFORM, and the rows are still created."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-39",
+    "ref": "4.4.2#types",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/insert",
+    "text": {
+      "hy": "INSERT INTO raw_orders VALUES (PARSE_JSON('{\"id\": 1}'))-ը սխալ է տալիս։ Ինչպե՞ս ուղղես։",
+      "ru": "INSERT INTO raw_orders VALUES (PARSE_JSON('{\"id\": 1}')) даёт ошибку. Как это исправить?",
+      "en": "INSERT INTO raw_orders VALUES (PARSE_JSON('{\"id\": 1}')) fails. How do you fix it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "PARSE_JSON-ը փոխարինել TRY_PARSE_JSON-ով",
+          "ru": "Заменить PARSE_JSON на TRY_PARSE_JSON",
+          "en": "Replace PARSE_JSON with TRY_PARSE_JSON"
+        },
+        "why": {
+          "hy": "TRY_PARSE_JSON-ն էլ է VARIANT վերադարձնում, և VALUES-ը այն էլ չի ընդունի։",
+          "ru": "TRY_PARSE_JSON тоже возвращает VARIANT, и VALUES его тоже не примет.",
+          "en": "TRY_PARSE_JSON also returns a VARIANT, and VALUES won’t accept it either."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սյունակի տիպը VARIANT-ից փոխել OBJECT-ի",
+          "ru": "Сменить тип столбца с VARIANT на OBJECT",
+          "en": "Change the column type from VARIANT to OBJECT"
+        },
+        "why": {
+          "hy": "Խնդիրը VALUES-ն է, ոչ թե սյունակի տիպը։",
+          "ru": "Проблема в VALUES, а не в типе столбца.",
+          "en": "The problem is VALUES, not the column type."
+        }
+      },
+      {
+        "text": {
+          "hy": "VALUES-ի փոխարեն գրել INSERT … SELECT PARSE_JSON(…)",
+          "ru": "Написать INSERT … SELECT PARSE_JSON(…) вместо VALUES",
+          "en": "Write INSERT … SELECT PARSE_JSON(…) instead of VALUES"
+        },
+        "correct": true,
+        "why": {
+          "hy": "VALUES-ը semi-structured արժեքներ չի ընդունում, իսկ SELECT-ը ընդունում է։",
+          "ru": "VALUES не принимает semi-structured значения, а SELECT принимает.",
+          "en": "VALUES doesn’t accept semi-structured values, but SELECT does."
+        }
+      },
+      {
+        "text": {
+          "hy": "JSON-ը փաթաթել ARRAY_CONSTRUCT-ով",
+          "ru": "Обернуть JSON в ARRAY_CONSTRUCT",
+          "en": "Wrap the JSON in ARRAY_CONSTRUCT"
+        },
+        "why": {
+          "hy": "ARRAY_CONSTRUCT-ի արդյունքն էլ է semi-structured, և VALUES-ը այն չի ընդունում։",
+          "ru": "Результат ARRAY_CONSTRUCT тоже semi-structured, и VALUES его не принимает.",
+          "en": "The result of ARRAY_CONSTRUCT is semi-structured too, and VALUES doesn’t accept it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-40",
+    "ref": "4.4.2#types",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/semistructured-considerations",
+    "text": {
+      "hy": "JSON ֆայլը մեկ հսկայական զանգված է՝ միլիոնավոր գրառումներով։ Ինչպե՞ս բեռնես այն, որ ոչ մի VARIANT արժեք չմոտենա սահմանին։",
+      "ru": "JSON-файл — это один огромный массив с миллионами записей. Как загрузить его, чтобы ни одно значение VARIANT не приблизилось к пределу?",
+      "en": "A JSON file is one huge array with millions of records. How do you load it so that no VARIANT value comes near the limit?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "File format-ում նշել STRIP_OUTER_ARRAY = TRUE",
+          "ru": "Указать STRIP_OUTER_ARRAY = TRUE в file format",
+          "en": "Set STRIP_OUTER_ARRAY = TRUE in the file format"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Զանգվածի ամեն տարր դառնում է առանձին տող։",
+          "ru": "Каждый элемент массива становится отдельной строкой.",
+          "en": "Each element of the array becomes its own row."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բեռնել ARRAY սյունակի մեջ, ոչ թե VARIANT",
+          "ru": "Загрузить в столбец ARRAY, а не VARIANT",
+          "en": "Load it into an ARRAY column instead of VARIANT"
+        },
+        "why": {
+          "hy": "Ամբողջ զանգվածը մեկ արժեք կմնա, և նույն սահմանը կգործի։",
+          "ru": "Весь массив останется одним значением, и действует тот же предел.",
+          "en": "The whole array stays one value, and the same limit applies."
+        }
+      },
+      {
+        "text": {
+          "hy": "File format-ում նշել STRIP_NULL_VALUES = TRUE",
+          "ru": "Указать STRIP_NULL_VALUES = TRUE в file format",
+          "en": "Set STRIP_NULL_VALUES = TRUE in the file format"
+        },
+        "why": {
+          "hy": "Այն միայն JSON null-երն է հեռացնում, իսկ ամբողջ զանգվածը մնում է մեկ արժեք։",
+          "ru": "Он только убирает JSON null, а весь массив остаётся одним значением.",
+          "en": "It only removes JSON nulls, and the whole array stays one value."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բեռնելուց հետո կանչել FLATTEN RECURSIVE => TRUE-ով",
+          "ru": "После загрузки вызвать FLATTEN с RECURSIVE => TRUE",
+          "en": "Call FLATTEN with RECURSIVE => TRUE after loading"
+        },
+        "why": {
+          "hy": "Ամբողջ ֆայլը նախ պետք է բեռնվեր մեկ արժեքով, և հենց դա է խնդիրը։",
+          "ru": "Сначала весь файл пришлось бы загрузить одним значением, а в этом и проблема.",
+          "en": "The whole file would first have to be loaded as one value, and that is the problem."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-41",
+    "ref": "4.4.2#path",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/as",
+    "text": {
+      "hy": "src:qty-ում պահված է \"5\" տողը։ Ի՞նչ են վերադարձնում src:qty::NUMBER-ը և AS_INTEGER(src:qty)-ը։",
+      "ru": "В src:qty хранится строка \"5\". Что возвращают src:qty::NUMBER и AS_INTEGER(src:qty)?",
+      "en": "src:qty holds the string \"5\". What do src:qty::NUMBER and AS_INTEGER(src:qty) return?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "5 և NULL",
+          "ru": "5 и NULL",
+          "en": "5 and NULL"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Cast-ը փոխակերպում է տողը, իսկ AS_INTEGER-ը ոչինչ չի փոխակերպում և այլ տիպի դեպքում NULL է տալիս։",
+          "ru": "Cast преобразует строку, а AS_INTEGER ничего не преобразует и при другом типе даёт NULL.",
+          "en": "The cast converts the string, but AS_INTEGER converts nothing and gives NULL for another type."
+        }
+      },
+      {
+        "text": {
+          "hy": "5 և 5",
+          "ru": "5 и 5",
+          "en": "5 and 5"
+        },
+        "why": {
+          "hy": "AS_INTEGER-ը տողը թվի չի դարձնում։",
+          "ru": "AS_INTEGER не превращает строку в число.",
+          "en": "AS_INTEGER doesn’t turn a string into a number."
+        }
+      },
+      {
+        "text": {
+          "hy": "NULL և 5",
+          "ru": "NULL и 5",
+          "en": "NULL and 5"
+        },
+        "why": {
+          "hy": "Հակառակն է. խիստը AS_INTEGER-ն է։",
+          "ru": "Наоборот: строгая здесь AS_INTEGER.",
+          "en": "It’s the other way around: AS_INTEGER is the strict one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ և NULL",
+          "ru": "Ошибка и NULL",
+          "en": "An error and NULL"
+        },
+        "why": {
+          "hy": "\"5\"-ը հեշտությամբ փոխակերպվում է թվի, սխալ չկա։",
+          "ru": "\"5\" легко преобразуется в число, ошибки нет.",
+          "en": "\"5\" converts to a number easily, there is no error."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-42",
+    "ref": "4.4.2#path",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/get_path",
+    "text": {
+      "hy": "Ո՞ր արտահայտությունն է նույնը, ինչ src:customer.name-ը։",
+      "ru": "Какое выражение равно src:customer.name?",
+      "en": "Which expression is the same as src:customer.name?"
+    },
+    "options": [
+      {
+        "text": "GET(src, 'customer.name')",
+        "why": {
+          "hy": "GET-ը վերցնում է մեկ մակարդակ և կփնտրի customer.name անունով բանալի։",
+          "ru": "GET берёт один уровень и будет искать ключ с именем customer.name.",
+          "en": "GET takes one level and would look for a key named customer.name."
+        }
+      },
+      {
+        "text": "AS_VARCHAR(src, 'customer.name')",
+        "why": {
+          "hy": "AS_ ֆունկցիաները ճանապարհ չեն ընդունում, նրանք միայն VARIANT են ընդունում։",
+          "ru": "Функции AS_ не принимают путь, только VARIANT.",
+          "en": "AS_ functions take only a VARIANT, not a path."
+        }
+      },
+      {
+        "text": "src:customer.name::STRING",
+        "why": {
+          "hy": "Սա արդեն տող է, իսկ ճանապարհը VARIANT է վերադարձնում։",
+          "ru": "Это уже строка, а путь возвращает VARIANT.",
+          "en": "This is already a string, while a path returns a VARIANT."
+        }
+      },
+      {
+        "text": "GET_PATH(src, 'customer.name')",
+        "correct": true,
+        "why": {
+          "hy": "Ճանապարհը հենց GET_PATH-ի կարճ ձևն է։",
+          "ru": "Путь — это короткая форма GET_PATH.",
+          "en": "A path is a short form of GET_PATH."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-43",
+    "ref": "4.4.2#flatten",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/flatten",
+    "text": {
+      "hy": "Ի՞նչ է անում PATH => 'items'-ը FLATTEN(INPUT => r.src, PATH => 'items')-ում։",
+      "ru": "Что делает PATH => 'items' в FLATTEN(INPUT => r.src, PATH => 'items')?",
+      "en": "What does PATH => 'items' do in FLATTEN(INPUT => r.src, PATH => 'items')?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Պահում է տողը, եթե items-ը դատարկ է",
+          "ru": "Сохраняет строку, если items пустой",
+          "en": "Keeps the row when items is empty"
+        },
+        "why": {
+          "hy": "Դա OUTER => TRUE-ի գործն է։",
+          "ru": "Это делает OUTER => TRUE.",
+          "en": "That is what OUTER => TRUE does."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդյունքից թողնում է միայն PATH սյունակը",
+          "ru": "Оставляет в результате только столбец PATH",
+          "en": "Keeps only the PATH column in the output"
+        },
+        "why": {
+          "hy": "FLATTEN-ը միշտ վերադարձնում է նույն վեց սյունակները։",
+          "ru": "FLATTEN всегда возвращает те же шесть столбцов.",
+          "en": "FLATTEN always returns the same six columns."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ցույց է տալիս input-ի ներսի զանգվածը, նույնն է, ինչ INPUT => r.src:items-ը",
+          "ru": "Указывает на массив внутри input, то же, что INPUT => r.src:items",
+          "en": "Points to the array inside the input, the same as INPUT => r.src:items"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Երկու գրառումներն էլ նույն արդյունքն են տալիս։",
+          "ru": "Обе записи дают одинаковый результат.",
+          "en": "Both forms give the same result."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մտնում է items-ի տակի բոլոր մակարդակները",
+          "ru": "Заходит во все уровни под items",
+          "en": "Goes into all levels under items"
+        },
+        "why": {
+          "hy": "Դրա համար է RECURSIVE => TRUE-ն։",
+          "ru": "Для этого есть RECURSIVE => TRUE.",
+          "en": "That is what RECURSIVE => TRUE does."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-44",
+    "ref": "4.4.3#urls",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/get_presigned_url",
+    "text": {
+      "hy": "Դերը պետք է ստեղծի pre-signed URL ներքին stage-ի ֆայլի համար։ Stage-ի ո՞ր իրավունքն է նրան պետք։",
+      "ru": "Роль должна создать pre-signed URL для файла во внутреннем stage. Какое право на stage ей нужно?",
+      "en": "A role must generate a pre-signed URL for a file in an internal stage. Which privilege on the stage does it need?"
+    },
+    "options": [
+      {
+        "text": "WRITE",
+        "why": {
+          "hy": "Հղում ստեղծելու համար գրելու իրավունք պետք չէ։",
+          "ru": "Право на запись для создания ссылки не нужно.",
+          "en": "Writing isn’t needed to generate a link."
+        }
+      },
+      {
+        "text": "OWNERSHIP",
+        "why": {
+          "hy": "Տեր լինել պետք չէ, READ-ը բավական է։",
+          "ru": "Владеть не нужно, хватит READ.",
+          "en": "Ownership isn’t needed, READ is enough."
+        }
+      },
+      {
+        "text": "USAGE",
+        "why": {
+          "hy": "USAGE-ը պետք է արտաքին stage-ի համար։",
+          "ru": "USAGE нужно для внешнего stage.",
+          "en": "USAGE is needed for an external stage."
+        }
+      },
+      {
+        "text": "READ",
+        "correct": true,
+        "why": {
+          "hy": "Ներքին stage-ի համար պետք է READ։",
+          "ru": "Для внутреннего stage нужно READ.",
+          "en": "An internal stage needs READ."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.4-45",
+    "ref": "4.4.3#urls",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/get_absolute_path",
+    "text": {
+      "hy": "Ունես stage-ի նկատմամբ ֆայլի հարաբերական ճանապարհը և պետք է ստանաս նրա ամբողջական ճանապարհը cloud storage-ում։ Ո՞ր ֆունկցիան ես օգտագործում։",
+      "ru": "У вас есть путь файла относительно stage, и нужен его полный путь в cloud storage. Какую функцию вы используете?",
+      "en": "You have a file path relative to the stage and need its full path in cloud storage. Which function do you use?"
+    },
+    "options": [
+      {
+        "text": "GET_ABSOLUTE_PATH",
+        "correct": true,
+        "why": {
+          "hy": "Այն հարաբերական ճանապարհը դարձնում է ամբողջական ճանապարհ cloud storage-ում։",
+          "ru": "Она превращает относительный путь в полный путь в cloud storage.",
+          "en": "It turns a relative path into the full path in cloud storage."
+        }
+      },
+      {
+        "text": "BUILD_STAGE_FILE_URL",
+        "why": {
+          "hy": "Սա file URL է ստեղծում, ոչ թե ճանապարհ cloud storage-ում։",
+          "ru": "Она создаёт file URL, а не путь в cloud storage.",
+          "en": "It builds a file URL, not a path in cloud storage."
+        }
+      },
+      {
+        "text": "GET_STAGE_LOCATION",
+        "why": {
+          "hy": "Այն վերադարձնում է միայն stage-ի URL-ը, ոչ թե ֆայլի։",
+          "ru": "Она возвращает только URL stage, а не файла.",
+          "en": "It returns only the URL of the stage, not of the file."
+        }
+      },
+      {
+        "text": "GET_RELATIVE_PATH",
+        "why": {
+          "hy": "Սա հակառակն է անում։",
+          "ru": "Она делает обратное.",
+          "en": "It does the opposite."
+        }
+      }
+    ]
   }
 ]

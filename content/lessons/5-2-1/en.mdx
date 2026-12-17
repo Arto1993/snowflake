@@ -52,6 +52,10 @@ By default only `ACCOUNTADMIN` can do this. Other roles need these privileges on
 - `MANAGE SHARE TARGET` to add and remove accounts
 - `IMPORT SHARE` and `CREATE DATABASE` to create a database from a share
 
+Besides ordinary tables, a share can hold dynamic, external and Iceberg tables, secure views and secure materialized views, semantic views and UDFs.
+
+`SHOW SHARES` lists shares in both directions, and its `kind` column tells them apart: `OUTBOUND` for shares created in your account, `INBOUND` for shares available to it. `DESC SHARE` shows the objects in a share.
+
 </Section>
 
 <Section id="consume" title="What the consumer gets">
@@ -71,6 +75,8 @@ GRANT DATABASE ROLE shop_data.finance TO ROLE accountant;
 ```
 
 You can also create a stream on a shared table to see only the changes. You create it in your own database, and the provider has to turn on change tracking for the table first.
+
+You have probably used a share already. In newer accounts the `SNOWFLAKE_SAMPLE_DATA` database is created by default from the share `SFC_SAMPLES.SAMPLE_DATA`.
 
 </Section>
 
@@ -177,4 +183,6 @@ Loading and changing data isn't allowed in a reader account. That takes a full a
 - [Secure objects in a share](https://docs.snowflake.com/en/user-guide/data-sharing-secure-views)
 - [Share data from multiple databases](https://docs.snowflake.com/en/user-guide/data-sharing-multiple-db)
 - [Reader accounts](https://docs.snowflake.com/en/user-guide/data-sharing-reader-create)
+- [SHOW SHARES](https://docs.snowflake.com/en/sql-reference/sql/show-shares)
+- [Sample data sets](https://docs.snowflake.com/en/user-guide/sample-data-using)
 </Docs>

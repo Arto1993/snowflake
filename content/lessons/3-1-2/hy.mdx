@@ -57,6 +57,7 @@ Snowflake-ը հիշում է, թե որ ֆայլերն են բեռնվել ամ�
 | `PURGE` | Հաջող բեռնումից հետո ջնջում է ֆայլերը stage-ից | `FALSE` |
 | `SIZE_LIMIT` | Նոր ֆայլեր չի վերցնում, երբ արդեն այդքան բայթ է բեռնվել։ Առնվազն մեկ ֆայլ միշտ բեռնվում է | Սահման չկա |
 | `TRUNCATECOLUMNS` | Չափից երկար տեքստերը կտրում է՝ սխալ տալու փոխարեն | `FALSE` |
+| `ENFORCE_LENGTH` | Նույն անջատիչը՝ հակառակ ուղղությամբ. `TRUE`-ն չափից երկար տեքստի դեպքում սխալ է տալիս, `FALSE`-ը կտրում է այն | `TRUE` |
 | `MATCH_BY_COLUMN_NAME` | Ֆայլի և աղյուսակի սյունակները համադրում է ըստ անվան, ոչ թե ըստ հերթի | `NONE` |
 
 Եթե `PURGE`-ին չհաջողվի ջնջել ֆայլը, սխալի հաղորդագրություն չես ստանա։ Մեկ-մեկ stage-ը ստուգիր `LIST`-ով։
@@ -102,6 +103,14 @@ COPY INTO orders (id, amount, loaded_from)
 
 `ABORT_STATEMENT`-ով բեռնումից հետո `VALIDATE`-ը ոչինչ չի վերադարձնի։ Սխալների աղյուսակի համար օգտագործիր `ON_ERROR = CONTINUE`, այդ դեպքում կպահվի ամեն մերժված տող։
 
+`VALIDATION_MODE`-ն երեք արժեք ունի՝
+
+- `RETURN_10_ROWS` (ցանկացած թվով) ստուգում է այդքան տող և կանգ է առնում առաջին սխալի վրա
+- `RETURN_ERRORS` վերադարձնում է հրամանի ֆայլերի բոլոր սխալները
+- `RETURN_ALL_ERRORS` ավելացնում է նաև այն ֆայլերի սխալները, որոնք նախկինում մասամբ են բեռնվել `ON_ERROR = CONTINUE`-ով
+
+Ոչ `VALIDATION_MODE`-ը, ոչ էլ `VALIDATE`-ը չեն աշխատում տվյալները փոխակերպող `COPY INTO`-ի հետ։ Այդպիսի բեռնումների համար օգտագործիր սխալների աղյուսակը։
+
 `ACCOUNT_USAGE`-ի `LOAD_HISTORY` view-ն էլ է 365 օր պահում, բայց առանց Snowpipe-ի։
 
 </Section>
@@ -135,4 +144,5 @@ COPY INTO orders (id, amount, loaded_from)
 - [Transforming data during a load](https://docs.snowflake.com/en/user-guide/data-load-transform)
 - [Schema evolution](https://docs.snowflake.com/en/user-guide/data-load-schema-evolution)
 - [Error logging](https://docs.snowflake.com/en/user-guide/data-load-error-tables)
+- [VALIDATE](https://docs.snowflake.com/en/sql-reference/functions/validate)
 </Docs>

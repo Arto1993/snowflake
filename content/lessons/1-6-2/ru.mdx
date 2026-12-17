@@ -68,6 +68,8 @@ FROM shop.sales.reviews;
 
 `AI_AGG` может прочитать больше строк, чем помещается в контекстное окно модели. `AI_COMPLETE` так не может: один вызов — это один prompt.
 
+`AI_COMPLETE` также принимает `model_parameters`: `temperature` от 0 до 1 (по умолчанию 0; чем больше значение, тем разнообразнее ответы), `max_tokens` (по умолчанию 4096; маленькое значение обрежет ответ) и `guardrails`.
+
 Старые имена, например `SNOWFLAKE.CORTEX.COMPLETE` и `SNOWFLAKE.CORTEX.SENTIMENT`, — это предыдущие версии тех же функций.
 
 </Section>
@@ -123,6 +125,16 @@ AS
 - Вы платите за warehouse при обновлении индекса, за векторы, а ещё за размер индекса, пока сервис доступен, даже если никто не ищет.
 
 Главное применение — **RAG**, retrieval-augmented generation. Модель не знает ваших документов. Поэтому сначала поиск находит подходящие фрагменты, а потом модель отвечает на их основе. Ответ опирается на свежие данные, и обучать модель не нужно.
+
+<Beyond id="beyond-embeddings" title="Как поиск находит смысл, а не только слова">
+
+Cortex Search превращает каждый текст в **embedding** — длинный список чисел, вектор. Модель, которая их создаёт, обучена так, что у текстов с похожим смыслом векторы смотрят примерно в одну сторону. У «посылка пришла разбитой» и «повреждение при доставке» нет общих слов, но их векторы близки.
+
+Затем вектор вопроса сравнивается с векторами текстов. То же можно сделать вручную: `AI_EMBED` создаёт вектор, тип данных `VECTOR` его хранит, а функции вроде `VECTOR_COSINE_SIMILARITY` измеряют, насколько близки два вектора.
+
+Cortex Search добавляет ещё два шага: поиск по ключевым словам, который ловит точные названия и коды, и переранжирование лучших результатов. Модель embeddings по умолчанию работает с английским. Для других языков можно выбрать многоязычную.
+
+</Beyond>
 
 </Section>
 
@@ -195,6 +207,7 @@ CREATE SEMANTIC VIEW shop.sales.sales_model
 - Больший warehouse не ускоряет AI-функции. Snowflake рекомендует не больше Medium.
 - Сначала проверьте на 100 строках, а потом запускайте на всей таблице. `AI_COUNT_TOKENS` показывает, сколько токенов в тексте.
 - Расход видно в `SNOWFLAKE.ACCOUNT_USAGE.CORTEX_FUNCTIONS_USAGE_HISTORY`.
+- Модели могут стоить по-разному. В Snowflake Service Consumption Table указаны credits за миллион токенов.
 
 **Доступ.** Чтобы вызывать AI-функции, роли нужны две вещи: право `USE AI FUNCTIONS` на аккаунт и database role `SNOWFLAKE.CORTEX_USER`. Вначале и то, и другое есть у `PUBLIC`, поэтому AI доступен всем. Чтобы ограничить доступ:
 
@@ -256,4 +269,6 @@ GRANT USE AI FUNCTIONS ON ACCOUNT TO ROLE analyst;
 - [Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)
 - [Стоимость AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-cost)
 - [Права для AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access)
+- [AI_COMPLETE](https://docs.snowflake.com/en/sql-reference/functions/ai_complete-single-string)
+- [Vector embeddings](https://docs.snowflake.com/en/user-guide/snowflake-cortex/vector-embeddings)
 </Docs>

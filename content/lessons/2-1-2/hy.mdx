@@ -123,6 +123,7 @@ GRANT DATABASE ROLE shop.reader TO ROLE analyst;
 - Database role-ի հետ account-ի դերը ստանում է նաև բազայի `USAGE`-ը։
 - Account-ի դերը չես կարող տալ database role-ին։
 - Database role-երը կարող ես դնել share-ի մեջ (դաս 5.2.1)։
+- Երբ բազան clone ես անում, նրա database role-երն էլ են clone արվում։ Սխեման կամ աղյուսակը clone անելիս դրանք չեն պատճենվում։
 
 | Տեսակ | Որտեղ կհանդիպես |
 |---|---|
@@ -182,4 +183,5 @@ GRANT DATABASE ROLE shop.reader TO ROLE analyst;
 - [USE SECONDARY ROLES](https://docs.snowflake.com/en/sql-reference/sql/use-secondary-roles)
 - [CREATE DATABASE ROLE](https://docs.snowflake.com/en/sql-reference/sql/create-database-role)
 - [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)
+- [CREATE … CLONE](https://docs.snowflake.com/en/sql-reference/sql/create-clone)
 </Docs>

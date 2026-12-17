@@ -69,6 +69,8 @@ SELECT SYSTEM$CLUSTERING_INFORMATION(
 
 Вторая возвращает JSON с числом micro-partitions, средним пересечением и средней глубиной.
 
+Если у таблицы нет clustering key, обеим функциям нужны столбцы: без них они вернут ошибку. Если ключ есть, по умолчанию берётся он. Какой ключ у таблицы, видно в столбце `cluster_by` команды `SHOW TABLES`.
+
 Нет числа, после которого таблица становится «плохой». Смотрите на запросы: если они достаточно быстрые, порядок достаточно хорош. Если они от месяца к месяцу замедляются, проверьте глубину.
 
 </Section>
@@ -176,4 +178,5 @@ Snowflake сам разбивает каждую таблицу, в том по�
 - [SYSTEM$CLUSTERING_DEPTH](https://docs.snowflake.com/en/sql-reference/functions/system_clustering_depth)
 - [SYSTEM$CLUSTERING_INFORMATION](https://docs.snowflake.com/en/sql-reference/functions/system_clustering_information)
 - [ALTER TABLE](https://docs.snowflake.com/en/sql-reference/sql/alter-table)
+- [SHOW TABLES](https://docs.snowflake.com/en/sql-reference/sql/show-tables)
 </Docs>

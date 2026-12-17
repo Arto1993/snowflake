@@ -101,6 +101,7 @@ The warehouse suspends only when it is down to its minimum number of clusters an
 
 <Traps>
 - `MIN = MAX = 3` is a valid setting, not an error. It is Maximized mode.
+- `MIN = MAX = 1` is not Maximized mode. It is an ordinary single-cluster warehouse: multi-cluster needs `MAX_CLUSTER_COUNT` above 1.
 - "Maximized" is a mode, not a scaling policy. The policies are only Standard and Economy.
 - Economy does not make queries cheaper one by one. It avoids starting clusters that would soon be idle.
 - If the question mentions Standard Edition, multi-cluster is the wrong answer.

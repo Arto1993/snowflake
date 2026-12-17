@@ -157,6 +157,8 @@ INSERT INTO shop.sales.orders (customer) VALUES ('Anna'), ('Levon');
 - Возможны пропуски. Snowflake не обещает, что номера идут подряд.
 - По умолчанию не обещан и порядок (`NOORDER`). С `ORDER` номера растут, но параллельные вставки могут идти медленнее.
 - `CURRVAL` нет. Каждый `NEXTVAL` в запросе даёт свой номер.
+- `NEXTVAL` работает и в `SELECT`, и в `INSERT … SELECT`: каждая строка получает свой номер.
+- `START` и `INCREMENT` по умолчанию равны 1. `INCREMENT` может быть отрицательным, тогда номера убывают. Начальное значение после создания sequence изменить нельзя.
 
 Если номера нужны одной таблице, достаточно `AUTOINCREMENT` у столбца. `IDENTITY` — то же самое. Внутри тоже работает sequence, поэтому пропуски возможны и там.
 
@@ -197,4 +199,5 @@ INSERT INTO shop.sales.orders (customer) VALUES ('Anna'), ('Levon');
 - [DROP DATABASE](https://docs.snowflake.com/en/sql-reference/sql/drop-database)
 - [Удаление аккаунта](https://docs.snowflake.com/en/user-guide/organizations-manage-accounts-delete)
 - [Использование sequences](https://docs.snowflake.com/en/user-guide/querying-sequences)
+- [CREATE SEQUENCE](https://docs.snowflake.com/en/sql-reference/sql/create-sequence)
 </Docs>

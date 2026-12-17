@@ -113,6 +113,8 @@ QUALIFY ROW_NUMBER() OVER (PARTITION BY client_id ORDER BY order_date DESC) = 1;
 
 `APPROX_COUNT_DISTINCT`-ի միջին սխալը մոտ 1,6% է։ Նույն տվյալների վրա ֆունկցիան միշտ նույն արդյունքն է տալիս։
 
+`APPROX_PERCENTILE`-ը ստանում է կոտորակ, ոչ թե տոկոս. 95-րդ percentile-ի համար՝ `0.95`։ `APPROXIMATE_SIMILARITY`-ն տալիս է թիվ 0-ից (ընդհանուր արժեքներ չկան) մինչև 1 (բազմությունները նույնն են)։ `MINHASH`-ի առաջին արգումենտը hash ֆունկցիաների քանակն է՝ առավելագույնը 1024։
+
 Կարող ես ամեն օրվա միջանկյալ վիճակը պահել `HLL_ACCUMULATE`-ով, հետո օրերը միավորել `HLL_COMBINE`-ով և թիվը ստանալ `HLL_ESTIMATE`-ով։ Օրական թվերն իրար գումարել չի կարելի, որովհետև նույն հաճախորդը մի քանի անգամ կհաշվվի։
 
 </Section>
@@ -134,9 +136,16 @@ SELECT * FROM orders SAMPLE SYSTEM (3) SEED (82);
 SELECT * FROM orders SAMPLE (500 ROWS);
 ```
 
-Փակագծերի թիվը տոկոս է, եթե դրանից հետո `ROWS` բառը չկա։ Լռելյայն եղանակը `BERNOULLI`-ն է։ `SEED`-ով նմուշը նույնն է մնում, քանի դեռ աղյուսակը չի փոխվել։
+Փակագծերի թիվը տոկոս է, եթե դրանից հետո `ROWS` բառը չկա։ Լռելյայն եղանակը `BERNOULLI`-ն է։ `SEED`-ով նմուշը նույնն է մնում, քանի դեռ աղյուսակը չի փոխվել։ `REPEATABLE`-ը `SEED`-ի մեկ այլ անունն է։ Տողերի ճիշտ քանակի հետ դրանցից ոչ մեկը չի աշխատում։
 
 `LIMIT`-ը նույնպես տալիս է տողերի մի մասը, բայց ոչ պատահական. Snowflake-ը վերցնում է նրանք, որոնք ավելի արագ կստանա։
+
+Եթե իրական տողերի փոխարեն փորձնական տողեր են պետք, ստեղծիր դրանք `GENERATOR` table function-ով։ `ROWCOUNT`-ը տողերի քանակն է, `TIMELIMIT`-ը՝ վայրկյանների։ Եթե երկուսն էլ նշես, կաշխատի այն սահմանը, որին առաջինը կհասնի։ Ֆունկցիան իր սյունակները չունի, դրանք ավելացրու `SEQ4`-ի կամ `UNIFORM`-ի նման ֆունկցիաներով.
+
+```sql
+SELECT SEQ4() AS id, UNIFORM(1, 100, RANDOM()) AS amount
+FROM TABLE(GENERATOR(ROWCOUNT => 1000));
+```
 
 </Section>
 
@@ -144,6 +153,7 @@ SELECT * FROM orders SAMPLE (500 ROWS);
 - `ROLLUP (a, b)`-ն միայն `b`-ով գումարներ չի տալիս։ Դրանց համար պետք է `CUBE` կամ `GROUPING SETS`։
 - `OVER`-ի մեջ `ORDER BY` գրելիս `SUM`-ը դառնում է աճող գումար, ոչ թե խմբի ընդհանուրը։
 - `SAMPLE (10)`-ը 10 տոկոս է, իսկ `SAMPLE (10 ROWS)`-ը՝ տասը տող։
+- `SEED`-ը `ROWS`-ի հետ չի աշխատում. `SAMPLE (500 ROWS) SEED (1)`-ը սխալ է։
 - `RANK`-ը հավասար արժեքներից հետո համարներ է բաց թողնում, `DENSE_RANK`-ը՝ ոչ։
 </Traps>
 
@@ -170,4 +180,8 @@ SELECT * FROM orders SAMPLE (500 ROWS);
 - [QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
 - [Տարբեր արժեքների քանակի մոտավոր հաշվարկ](https://docs.snowflake.com/en/user-guide/querying-approximate-cardinality)
 - [SAMPLE](https://docs.snowflake.com/en/sql-reference/constructs/sample)
+- [APPROX_PERCENTILE](https://docs.snowflake.com/en/sql-reference/functions/approx_percentile)
+- [APPROXIMATE_SIMILARITY](https://docs.snowflake.com/en/sql-reference/functions/approximate_similarity)
+- [MINHASH](https://docs.snowflake.com/en/sql-reference/functions/minhash)
+- [GENERATOR](https://docs.snowflake.com/en/sql-reference/functions/generator)
 </Docs>

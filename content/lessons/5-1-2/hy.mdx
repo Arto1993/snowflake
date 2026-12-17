@@ -62,7 +62,7 @@ Secondary օբյեկտները միայն կարդալու համար են։ Բ�
 
 <Section id="setup" title="Կարգավորում և թարմացում">
 
-Նախ կազմակերպության ադմինիստրատորը միացնում է replication-ը երկու account-ի համար։ Հետո source account-ում ստեղծում ես խումբը, իսկ target account-ում՝ դրա պատճենը.
+Նախ կազմակերպության ադմինիստրատորը միացնում է replication-ը երկու account-ի համար. `SYSTEM$GLOBAL_ACCOUNT_SET_PARAMETER`-ով նրանցից ամեն մեկի համար `ENABLE_ACCOUNT_DATABASE_REPLICATION` պարամետրը դարձնում է `TRUE`։ Հետո source account-ում ստեղծում ես խումբը, իսկ target account-ում՝ դրա պատճենը.
 
 ```sql
 -- in the source account

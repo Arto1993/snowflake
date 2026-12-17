@@ -1285,5 +1285,233 @@
         }
       }
     ]
+  },
+  {
+    "id": "1.1-23",
+    "ref": "1.1.1#hybrid",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+    "text": {
+      "hy": "Ի՞նչ անուն է Snowflake-ը տալիս իր ճարտարապետությանը։",
+      "ru": "Как Snowflake называет свою архитектуру?",
+      "en": "What name does Snowflake give to its own architecture?"
+    },
+    "options": [
+      {
+        "text": "Shared-disk",
+        "why": {
+          "hy": "Snowflake-ը հիբրիդ է. մաքուր shared-disk-ը նույնպես սխալ պատասխան է։",
+          "ru": "Snowflake — гибрид, поэтому чистый shared-disk — тоже неверный ответ.",
+          "en": "Snowflake is a hybrid, so pure shared-disk is a wrong answer too."
+        }
+      },
+      {
+        "text": "Shared-nothing",
+        "why": {
+          "hy": "Snowflake-ը հիբրիդ է. մաքուր shared-nothing-ը սխալ պատասխան է։",
+          "ru": "Snowflake — гибрид, поэтому чистый shared-nothing — неверный ответ.",
+          "en": "Snowflake is a hybrid, so pure shared-nothing is a wrong answer."
+        }
+      },
+      {
+        "text": "Multi-cluster warehouse",
+        "why": {
+          "hy": "Սա հաշվողական շերտի հնարավորություն է՝ մի քանի կլաստերով warehouse, ոչ թե ճարտարապետության անուն։",
+          "ru": "Это функция вычислительного слоя, warehouse с несколькими кластерами, а не название архитектуры.",
+          "en": "This is a compute feature, a warehouse with several clusters, not the name of the architecture."
+        }
+      },
+      {
+        "text": "Multi-cluster shared data",
+        "correct": true,
+        "why": {
+          "hy": "Շատ հաշվողական կլաստերներ աշխատում են տվյալների մեկ ընդհանուր պատճենի հետ. Snowflake-ն իր ճարտարապետությունն այդպես է անվանում։",
+          "ru": "Много вычислительных кластеров работают с одной общей копией данных: так Snowflake называет свою архитектуру.",
+          "en": "Many compute clusters work with one shared copy of the data: this is Snowflake's name for its architecture."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-24",
+    "ref": "1.1.1#services",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/transactions",
+    "text": {
+      "hy": "Isolation-ի ո՞ր մակարդակն է Snowflake-ը կիրառում աղյուսակների transaction-ների համար։",
+      "ru": "Какой уровень изоляции Snowflake использует для транзакций с таблицами?",
+      "en": "Which isolation level does Snowflake use for transactions on tables?"
+    },
+    "options": [
+      {
+        "text": "REPEATABLE READ",
+        "why": {
+          "hy": "Աղյուսակների համար Snowflake-ն այս մակարդակը չունի. միակը READ COMMITTED-ն է։",
+          "ru": "Для таблиц Snowflake не предлагает этот уровень: единственный — READ COMMITTED.",
+          "en": "Snowflake doesn't offer this level for tables: the only one is READ COMMITTED."
+        }
+      },
+      {
+        "text": "READ UNCOMMITTED",
+        "why": {
+          "hy": "Հրամանը երբեք չի տեսնում ուրիշ transaction-ի դեռ commit չարված տվյալները։",
+          "ru": "Оператор никогда не видит ещё не зафиксированные данные другой транзакции.",
+          "en": "A statement never sees data that another transaction hasn't committed yet."
+        }
+      },
+      {
+        "text": "READ COMMITTED",
+        "correct": true,
+        "why": {
+          "hy": "Աղյուսակների համար սա միակ մակարդակն է. հրամանը տեսնում է միայն այն տվյալները, որոնք commit են արվել մինչև դրա սկսվելը։",
+          "ru": "Для таблиц это единственный уровень: оператор видит только данные, зафиксированные до его начала.",
+          "en": "It is the only level for tables: a statement sees only data that was committed before it began."
+        }
+      },
+      {
+        "text": "SERIALIZABLE",
+        "why": {
+          "hy": "Աղյուսակների համար Snowflake-ն այս մակարդակը չունի. միակը READ COMMITTED-ն է։",
+          "ru": "Для таблиц Snowflake не предлагает этот уровень: единственный — READ COMMITTED.",
+          "en": "Snowflake doesn't offer this level for tables: the only one is READ COMMITTED."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-25",
+    "ref": "1.1.1#services",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-compute",
+    "text": {
+      "hy": "Հաշվում ինչպե՞ս է երևում cloud services-ի օգտագործման այն մասը, որի համար չես վճարում։",
+      "ru": "Как в счёте показана та часть использования cloud services, за которую вы не платите?",
+      "en": "On the bill, how is the part of cloud services usage that you don't pay for shown?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Որպես serverless credit-ներ",
+          "ru": "Как serverless-кредиты",
+          "en": "As serverless credits"
+        },
+        "why": {
+          "hy": "Serverless հնարավորությունները 10%-ի մեջ չեն մտնում և վճարովի են առանձին։",
+          "ru": "Serverless-функции не входят в 10% и оплачиваются отдельно.",
+          "en": "Serverless features don't count towards the 10% and are paid separately."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որպես adjustment for cloud services",
+          "ru": "Как adjustment for cloud services",
+          "en": "As the adjustment for cloud services"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Warehouse-ների օրվա օգտագործման 10%-ի սահմաններում ծախսը հանվում է այս տողով։",
+          "ru": "Расход в пределах 10% дневного использования warehouse вычитается этой строкой.",
+          "en": "Usage within 10% of the day's warehouse usage is taken off in this line."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որպես պարապ warehouse-ի վերադարձված credit-ներ",
+          "ru": "Как возврат кредитов за простой warehouse",
+          "en": "As a refund of idle warehouse credits"
+        },
+        "why": {
+          "hy": "Այդպիսի տող չկա. warehouse-ի պարապ ժամանակը վճարովի է սովորականի պես։",
+          "ru": "Такой строки нет: простой warehouse оплачивается как обычно.",
+          "en": "There is no such line: a warehouse's idle time is billed as usual."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որպես Capacity-ի զեղչ",
+          "ru": "Как скидка Capacity",
+          "en": "As a Capacity discount"
+        },
+        "why": {
+          "hy": "Capacity-ն credit-ները նախապես գնելու եղանակ է և կապ չունի 10%-ի կանոնի հետ։",
+          "ru": "Capacity — это способ купить кредиты заранее, он не связан с правилом 10%.",
+          "en": "Capacity is a way to buy credits in advance and isn't tied to the 10% rule."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.1-26",
+    "ref": "1.1.2#everywhere",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-cdp",
+    "text": {
+      "hy": "Continuous Data Protection-ի ո՞ր մասի համար է պետք Enterprise Edition կամ ավելի բարձր։",
+      "ru": "Для какой части Continuous Data Protection нужна Enterprise Edition или выше?",
+      "en": "Which part of Continuous Data Protection needs Enterprise Edition or higher?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Տվյալների գաղտնագրում",
+          "ru": "Шифрование данных",
+          "en": "Encryption of data"
+        },
+        "why": {
+          "hy": "Տվյալները գաղտնագրվում են ամեն edition-ում։",
+          "ru": "Данные шифруются в каждой редакции.",
+          "en": "Data is encrypted in every edition."
+        }
+      },
+      {
+        "text": {
+          "hy": "1 օրից երկար Time Travel",
+          "ru": "Time Travel дольше 1 дня",
+          "en": "Time Travel longer than 1 day"
+        },
+        "correct": true,
+        "why": {
+          "hy": "CDP-ի մեծ մասը կա ամեն edition-ում, բայց 1 օրից երկար Time Travel-ը Enterprise է պահանջում։",
+          "ru": "Большая часть CDP есть в каждой редакции, но Time Travel дольше 1 дня требует Enterprise.",
+          "en": "Most of CDP is in every edition, but Time Travel longer than 1 day needs Enterprise."
+        }
+      },
+      {
+        "text": {
+          "hy": "MFA-ով մուտք",
+          "ru": "Вход с MFA",
+          "en": "Sign-in with MFA"
+        },
+        "why": {
+          "hy": "MFA-ն կա ամեն edition-ում։",
+          "ru": "MFA есть в каждой редакции.",
+          "en": "MFA is in every edition."
+        }
+      },
+      {
+        "text": {
+          "hy": "Network policy-ներ",
+          "ru": "Network policies",
+          "en": "Network policies"
+        },
+        "why": {
+          "hy": "Network policy-ները կան ամեն edition-ում։",
+          "ru": "Network policies есть в каждой редакции.",
+          "en": "Network policies are in every edition."
+        }
+      },
+      {
+        "text": {
+          "hy": "7 օրվա Fail-safe մշտական աղյուսակների համար",
+          "ru": "Fail-safe на 7 дней для постоянных таблиц",
+          "en": "7 days of Fail-safe for permanent tables"
+        },
+        "why": {
+          "hy": "Մշտական աղյուսակների Fail-safe-ը 7 օր է ամեն edition-ում։",
+          "ru": "Fail-safe для постоянных таблиц — 7 дней в каждой редакции.",
+          "en": "Fail-safe for permanent tables is 7 days in every edition."
+        }
+      }
+    ]
   }
 ]

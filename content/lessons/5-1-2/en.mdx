@@ -62,7 +62,7 @@ Secondary objects are read-only. But you can still create your own databases in 
 
 <Section id="setup" title="Setup and refresh">
 
-First the organization administrator enables replication for both accounts. Then you create the group in the source account and its replica in the target account:
+First the organization administrator enables replication for both accounts: `SYSTEM$GLOBAL_ACCOUNT_SET_PARAMETER` sets the parameter `ENABLE_ACCOUNT_DATABASE_REPLICATION` to `TRUE` for each of them. Then you create the group in the source account and its replica in the target account:
 
 ```sql
 -- in the source account

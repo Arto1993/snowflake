@@ -39,6 +39,8 @@ USE WAREHOUSE analytics_wh;
 
 `CREATE WAREHOUSE` создаёт X-Small, если не указать другой размер.
 
+5X-Large и 6X-Large общедоступны в регионах AWS и Azure.
+
 Больший размер не обязательно дороже. Большие и сложные запросы обычно ускоряются вместе с warehouse: если запрос идёт 40 минут на Small и 20 на Medium, расход credits одинаковый, а ответ на Medium вы получите раньше. Маленькие простые запросы от большого размера почти не выигрывают, и там вы просто платите больше.
 
 У загрузки своё правило. Её скорость зависит в основном от числа и размера файлов. Если вы не загружаете сотни или тысячи файлов одновременно, хватит Small, Medium или Large.
@@ -72,6 +74,18 @@ USE WAREHOUSE analytics_wh;
 | `INITIALLY_SUSPENDED` | Создаёт warehouse, не запуская его | `FALSE` |
 
 `AUTO_SUSPEND = 0` или `NULL` означает, что warehouse никогда не остановится сам.
+
+Простаивающие warehouses останавливает фоновый процесс, который запускается примерно раз в 30 секунд. Значение меньше 30 или не кратное 30 допустимо, но warehouse может остановиться не тогда, когда вы ожидаете.
+
+`INITIALLY_SUSPENDED` есть только в `CREATE WAREHOUSE`. Изменить его через `ALTER WAREHOUSE` нельзя.
+
+При `AUTO_RESUME = FALSE` запрос не запускает warehouse. Его нужно возобновить вручную:
+
+```sql
+ALTER WAREHOUSE etl_wh RESUME IF SUSPENDED;
+```
+
+Без `IF SUSPENDED` команда завершится ошибкой, если warehouse уже работает. `SHOW WAREHOUSES` показывает состояние каждого warehouse: `STARTED`, `SUSPENDED` или `RESIZING`.
 
 Пока warehouse работает, он хранит кэш прочитанных данных таблиц. **При остановке этот кэш сбрасывается**, поэтому первые запросы после возобновления могут идти медленнее. В этом и компромисс: короткое значение экономит credits, длинное сохраняет кэш.
 
@@ -135,6 +149,7 @@ ALTER WAREHOUSE etl_wh ABORT ALL QUERIES;
 - Минимум в 60 секунд считается **за каждый запуск**, а не за запрос.
 - «Запрос медленный, поэтому я увеличил warehouse» не поможет запросу, который уже выполняется.
 - `INITIALLY_SUSPENDED` по умолчанию `FALSE`, поэтому новый warehouse сразу начинает расходовать credits.
+- Команды `ALTER WAREHOUSE … SET INITIALLY_SUSPENDED` нет. Это свойство действует только при создании warehouse.
 </Traps>
 
 <Checks>
@@ -159,4 +174,5 @@ ALTER WAREHOUSE etl_wh ABORT ALL QUERIES;
 - [CREATE WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse)
 - [ALTER WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/alter-warehouse)
 - [Warehouse privileges](https://docs.snowflake.com/en/user-guide/security-access-control-privileges)
+- [SHOW WAREHOUSES](https://docs.snowflake.com/en/sql-reference/sql/show-warehouses)
 </Docs>

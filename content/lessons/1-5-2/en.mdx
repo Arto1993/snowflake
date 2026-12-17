@@ -25,6 +25,8 @@ CREATE TRANSIENT TABLE orders_raw (id INT);
 CREATE TEMPORARY TABLE orders_today (id INT);
 ```
 
+In `SHOW TABLES` the column `kind` tells the type: `TABLE` for permanent, `TRANSIENT` or `TEMPORARY`. The columns `is_external`, `is_iceberg` and `is_hybrid` show `Y` for those kinds of table.
+
 A transient table suits data that is easy to load again: you don't pay for Fail-safe. A temporary one suits intermediate results of one session.
 
 - The type can't be changed later. You need a new table and a copy of the data.
@@ -66,7 +68,9 @@ FILE_FORMAT = (TYPE = PARQUET);
 - It's read-only: there is no `INSERT`, `UPDATE` or `DELETE`.
 - Each row is in the `VALUE` column of type `VARIANT`. Other columns are expressions over it.
 - It reads all the formats that `COPY INTO` loads, except XML.
+- `LOCATION` is required. Without `FILE_FORMAT` the files are read as CSV.
 - Snowflake learns about new files on a refresh: automatic, by events from the cloud, or by hand with `ALTER EXTERNAL TABLE … REFRESH`.
+- `AUTO_REFRESH` is `TRUE` by default, but it works only after you set up event notifications for the storage. When the table is created, Snowflake reads the list of files once.
 - Queries are usually slower than on a regular table. Partitions by folder and a materialized view on top help.
 - There is no Time Travel and no clustering key.
 
@@ -109,6 +113,22 @@ EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED';
 If the files are in your storage, write the name of your external volume instead of `SNOWFLAKE_MANAGED` and add `BASE_LOCATION`, the folder for the table.
 
 Wherever the files are, you pay Snowflake for the warehouse that runs the queries.
+
+- An external volume is an account object. Many Iceberg tables can use one.
+- `COPY INTO`, Snowpipe and replication work only with Iceberg tables that Snowflake manages.
+- With an external catalog you give the table's name in it, `CATALOG_TABLE_NAME`. Snowflake checks the catalog for changes only with `AUTO_REFRESH = TRUE`, which is off by default. Otherwise run `ALTER ICEBERG TABLE … REFRESH`.
+
+<Beyond id="beyond-iceberg-inside" title="What is inside an Iceberg table">
+
+An Iceberg table is a set of files. The data is in Parquet files. Manifest files list the data files with their statistics. A metadata file describes the schema, the partitions and the **snapshots**.
+
+A snapshot is the state of the table at one moment. Each write adds a new snapshot and a new metadata file, and the old files stay. That is why an engine can read the table as it was earlier.
+
+The catalog keeps only one thing for each table: a pointer to the current metadata file. Moving that pointer is atomic, so all engines see the same version of the table.
+
+Iceberg is not the only open table format. Delta Lake is another one, and Snowflake can create an Iceberg table from the files of a Delta table.
+
+</Beyond>
 
 </Section>
 
@@ -188,6 +208,9 @@ Snowflake can also store them itself if you set EXTERNAL_VOLUME = 'SNOWFLAKE_MAN
 - [External tables](https://docs.snowflake.com/en/user-guide/tables-external-intro)
 - [Apache Iceberg tables](https://docs.snowflake.com/en/user-guide/tables-iceberg)
 - [Storage for Iceberg tables](https://docs.snowflake.com/en/user-guide/tables-iceberg-storage)
+- [CREATE EXTERNAL TABLE](https://docs.snowflake.com/en/sql-reference/sql/create-external-table)
+- [Loading into Iceberg tables](https://docs.snowflake.com/en/user-guide/tables-iceberg-load)
+- [SHOW TABLES](https://docs.snowflake.com/en/sql-reference/sql/show-tables)
 - [Hybrid tables](https://docs.snowflake.com/en/user-guide/tables-hybrid)
 - [Limitations of hybrid tables](https://docs.snowflake.com/en/user-guide/tables-hybrid-limitations)
 - [Event tables](https://docs.snowflake.com/en/developer-guide/logging-tracing/event-table-setting-up)

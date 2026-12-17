@@ -1676,5 +1676,67 @@
         }
       }
     ]
+  },
+  {
+    "id": "5.3-29",
+    "ref": "5.3.1#apps",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/native-apps/native-apps-about",
+    "text": {
+      "hy": "Application package-ի ո՞ր մասն է SQL, որը կատարվում է, երբ սպառողը տեղադրում կամ թարմացնում է app-ը։",
+      "ru": "Какая часть application package — это SQL, который выполняется, когда потребитель устанавливает или обновляет app?",
+      "en": "Which part of an application package is SQL that runs when the consumer installs or upgrades the app?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Setup script-ը",
+          "ru": "Setup script",
+          "en": "The setup script"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Setup script-ը կատարվում է տեղադրման և թարմացման ժամանակ։",
+          "ru": "Setup script выполняется при установке и обновлении.",
+          "en": "The setup script runs at install and upgrade."
+        }
+      },
+      {
+        "text": {
+          "hy": "Patch-ը",
+          "ru": "Patch",
+          "en": "A patch"
+        },
+        "why": {
+          "hy": "Patch-ը տարբերակի փոքր թարմացում է, որը պահվում է package-ում։",
+          "ru": "Patch — небольшое обновление версии, хранящееся в package.",
+          "en": "A patch is a small update of a version kept in the package."
+        }
+      },
+      {
+        "text": {
+          "hy": "Listing-ը",
+          "ru": "Listing",
+          "en": "The listing"
+        },
+        "why": {
+          "hy": "Listing-ը app-ը առաջարկում է սպառողներին, այն SQL չէ։",
+          "ru": "Listing предлагает app потребителям, это не SQL.",
+          "en": "The listing offers the app to consumers, it isn’t SQL."
+        }
+      },
+      {
+        "text": {
+          "hy": "Manifest-ը",
+          "ru": "Manifest",
+          "en": "The manifest"
+        },
+        "why": {
+          "hy": "Manifest-ը նկարագրում է կարգավորումը և թե որտեղ է setup script-ը, բայց ինքը չի կատարվում։",
+          "ru": "Manifest описывает конфигурацию и где лежит setup script, но сам не выполняется.",
+          "en": "The manifest describes the configuration and where the setup script is, but it doesn’t run itself."
+        }
+      }
+    ]
   }
 ]

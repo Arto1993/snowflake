@@ -50,6 +50,14 @@ ALTER USER anna SET MINS_TO_BYPASS_MFA = 30;
 
 Service օգտատերն ընդհանրապես չի կարող MFA օգտագործել։
 
+<Beyond id="beyond-passkeys" title="Ինչու passkey-ը phishing-ով չեն գողանա">
+
+Authenticator հավելվածի կոդը ընդամենը վեց թիվ է։ Եթե Snowsight-ի նման կեղծ էջը այն խնդրի, մարդը կարող է մուտքագրել, իսկ հարձակվողն անմիջապես կօգտագործի այն իսկական կայքում։
+
+Passkey-ն այլ կերպ է աշխատում։ Դա բանալիների զույգ է. փակ բանալին երբեք դուրս չի գալիս հեռախոսից, laptop-ից կամ ֆիզիկական բանալուց։ Մուտքի ժամանակ սարքը ստորագրում է պատահական հարցումը, իսկ passkey-ն կապված է իսկական կայքի domain-ին։ Կեղծ domain-ում browser-ը պարզապես այն չի առաջարկի, այնպես որ մարդը սխալմամբ տալու բան չունի։
+
+</Beyond>
+
 </Section>
 
 <Section id="sso" title="SSO. մեկ մուտք ամեն ինչի համար">
@@ -63,6 +71,7 @@ Service օգտատերն ընդհանրապես չի կարող MFA օգտագո
 - Այս կապի մեջ IdP-ն *identity provider*-ն է, իսկ Snowflake-ը՝ *service provider*-ը։
 - Հաստատումը գալիս է **SAML 2.0** կամ **OIDC** protocol-ով։ Ամեն մեկի համար ադմինիստրատորը security integration է ստեղծում՝ `TYPE = SAML2` կամ `TYPE = OIDC`։
 - Լռելյայն SSO-ից հետո Snowflake-ն իր MFA-ն չի պահանջում։ Երկրորդ գործոնի համար պատասխանում է IdP-ն։ Այն կարող ես պահանջել authentication policy-ով։
+- Snowflake-ը օգտատիրոջը գտնում է այն անունով, որն ուղարկում է IdP-ն (SAML-ում դա `NameID`-ն է, սովորաբար email)։ Այն պետք է համընկնի օգտատիրոջ `LOGIN_NAME`-ի հետ։ Դրա համար օգտատերը պետք է արդեն լինի Snowflake-ում, թե չէ մուտքը չի հաջողվի։
 
 SSO-ն օգտատեր չի ստեղծում։ Դրա համար կա **SCIM**-ը. IdP-ն ինքն է Snowflake-ում ստեղծում, փոխում և անջատում օգտատերերին, իսկ դրա խմբերը դառնում են դերեր։ Երբ աշխատակիցը գնում է, նրան անջատում ես մեկ տեղում։
 
@@ -128,6 +137,19 @@ ALTER ACCOUNT
 
 Միշտ մեկ ադմինիստրատորի ուրիշ մուտք թող։ Եթե IdP-ն դադարի աշխատել, այսպիսի policy-ով մարդիկ չեն կարողանա մուտք գործել։
 
+Նույն policy-ն կառավարում է նաև MFA-ն.
+
+```sql
+CREATE AUTHENTICATION POLICY security.net.people
+  MFA_ENROLLMENT = 'REQUIRED'
+  MFA_POLICY = (ALLOWED_METHODS = ('PASSKEY', 'TOTP'));
+```
+
+- `MFA_ENROLLMENT = 'REQUIRED'`. գաղտնաբառով կամ SSO-ով մուտք գործողները պարտավոր են MFA կարգավորել։ `'REQUIRED_PASSWORD_ONLY'`-ի դեպքում սա վերաբերում է միայն գաղտնաբառով մտնողներին։
+- `ALLOWED_METHODS`-ը սահմանափակում է երկրորդ գործոնները։ Այստեղ թույլատրված են passkey-ն ու authenticator հավելվածը, իսկ Duo-ն՝ ոչ։
+- `MFA_POLICY = (ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION = 'ALL')`-ը ստիպում է, որ SSO-ով եկողներն անցնեն նաև Snowflake-ի MFA-ն։
+- Account-ին կամ օգտատիրոջը policy է դնում `SECURITYADMIN`-ը կամ `APPLY AUTHENTICATION POLICY` իրավունք ունեցող դերը։
+
 Մուտքի ժամանակ Snowflake-ը policy-ները ստուգում է այս հերթականությամբ.
 
 1. **Network policy**. հասցեն թույլատրվա՞ծ է։ Եթե ոչ, մնացածն այլևս չի ստուգվում։
@@ -184,4 +206,6 @@ Service-ների համար կան բանալիների զույգեր, OAuth, �
 - [OAuth](https://docs.snowflake.com/en/user-guide/oauth-intro)
 - [Key-pair authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth)
 - [Authentication policy-ներ](https://docs.snowflake.com/en/user-guide/authentication-policies)
+- [CREATE AUTHENTICATION POLICY](https://docs.snowflake.com/en/sql-reference/sql/create-authentication-policy)
+- [IdP-ի կարգավորումը Snowflake-ի համար](https://docs.snowflake.com/en/user-guide/admin-security-fed-auth-configure-idp)
 </Docs>

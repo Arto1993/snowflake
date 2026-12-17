@@ -2019,5 +2019,671 @@
         }
       }
     ]
+  },
+  {
+    "id": "1.5-34",
+    "ref": "1.5.1#depth",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/system_clustering_information",
+    "text": {
+      "hy": "events աղյուսակը clustering key չունի։ Ի՞նչ կլինի, եթե կատարես SELECT SYSTEM$CLUSTERING_INFORMATION('events')։",
+      "ru": "У таблицы events нет clustering key. Что произойдёт, если выполнить SELECT SYSTEM$CLUSTERING_INFORMATION('events')?",
+      "en": "The table events has no clustering key. What happens when you run SELECT SYSTEM$CLUSTERING_INFORMATION('events')?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կվերադարձնի 1 խորություն, որովհետև աղյուսակը կլաստերավորված չէ",
+          "ru": "Вернёт глубину 1, потому что таблица не кластеризована",
+          "en": "It returns depth 1, because the table isn’t clustered"
+        },
+        "why": {
+          "hy": "Խորությունը հաշվվում է միայն տրված սյունակներով։ Այստեղ սյունակներ չկան, ուստի թիվ չի լինի։",
+          "ru": "Глубина считается только по заданным столбцам. Здесь их нет, поэтому числа не будет.",
+          "en": "Depth is measured only by given columns. There are none here, so there will be no number."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կչափի կարգն այն սյունակով, որով աղյուսակը բեռնվել է",
+          "ru": "Измерит порядок по столбцу, по которому таблицу загружали",
+          "en": "It measures the order by the column the table was loaded by"
+        },
+        "why": {
+          "hy": "Snowflake-ը նման սյունակ չի հիշում։ Առանց key-ի սյունակները դու ես նշում։",
+          "ru": "Snowflake такой столбец не запоминает. Без ключа столбцы указываете вы.",
+          "en": "Snowflake doesn’t remember such a column. Without a key you name the columns yourself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կչափի կարգը աղյուսակի բոլոր սյունակներով",
+          "ru": "Измерит порядок по всем столбцам таблицы",
+          "en": "It measures the order by all the columns of the table"
+        },
+        "why": {
+          "hy": "Ֆունկցիան ինքը սյունակներ չի ընտրում։",
+          "ru": "Функция сама столбцы не выбирает.",
+          "en": "The function doesn’t pick columns by itself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ կտա. առանց key-ի պետք է սյունակները տալ",
+          "ru": "Вернёт ошибку: без ключа нужно указать столбцы",
+          "en": "It returns an error: without a key you have to give the columns"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Key չունեցող աղյուսակի համար սյունակները տրվում են երկրորդ արգումենտով, օրինակ՝ '(event_date)'։",
+          "ru": "Для таблицы без ключа столбцы передают вторым аргументом, например '(event_date)'.",
+          "en": "For a table without a key the columns are passed as the second argument, for example '(event_date)'."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-35",
+    "ref": "1.5.1#depth",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/show-tables",
+    "text": {
+      "hy": "Ինչպե՞ս իմանալ, թե աղյուսակն ինչ clustering key ունի։",
+      "ru": "Как узнать, какой clustering key у таблицы?",
+      "en": "How do you find out which clustering key a table has?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "SHOW TABLES-ի cluster_by սյունակով",
+          "ru": "По столбцу cluster_by в SHOW TABLES",
+          "en": "From the cluster_by column of SHOW TABLES"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ երևում է key-ի արտահայտությունը, իսկ key չունեցող աղյուսակի համար այն դատարկ է։",
+          "ru": "Там видно выражение ключа, а у таблицы без ключа оно пустое.",
+          "en": "It shows the expression of the key, and it is empty for a table without one."
+        }
+      },
+      {
+        "text": {
+          "hy": "QUERY_HISTORY-ով",
+          "ru": "Через QUERY_HISTORY",
+          "en": "With QUERY_HISTORY"
+        },
+        "why": {
+          "hy": "Այնտեղ հարցումներն են, ոչ թե աղյուսակների հատկությունները։",
+          "ru": "Там запросы, а не свойства таблиц.",
+          "en": "It holds queries, not the properties of tables."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի կերպ. key-ը երևում է միայն այն ստեղծած հրամանում",
+          "ru": "Никак: ключ виден только в команде, которая его задала",
+          "en": "There is no way: the key is visible only in the command that set it"
+        },
+        "why": {
+          "hy": "Key-ը պահվում է աղյուսակի հետ և երևում է SHOW TABLES-ում։",
+          "ru": "Ключ хранится вместе с таблицей и виден в SHOW TABLES.",
+          "en": "The key is stored with the table and shown by SHOW TABLES."
+        }
+      },
+      {
+        "text": {
+          "hy": "SHOW WAREHOUSES-ով",
+          "ru": "Через SHOW WAREHOUSES",
+          "en": "With SHOW WAREHOUSES"
+        },
+        "why": {
+          "hy": "Key-ը աղյուսակի հատկություն է, ոչ թե warehouse-ի։",
+          "ru": "Ключ — свойство таблицы, а не warehouse.",
+          "en": "The key is a property of the table, not of a warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-36",
+    "ref": "1.5.2#lifetime",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/show-tables",
+    "text": {
+      "hy": "Ի՞նչ է ցույց տալիս SHOW TABLES-ի kind սյունակը transient աղյուսակի համար։",
+      "ru": "Что показывает столбец kind в SHOW TABLES для transient-таблицы?",
+      "en": "What does the kind column of SHOW TABLES show for a transient table?"
+    },
+    "options": [
+      {
+        "text": "TEMPORARY",
+        "why": {
+          "hy": "Սա ժամանակավոր աղյուսակների համար է, որոնք ապրում են մեկ session։",
+          "ru": "Это для временных таблиц, которые живут одну сессию.",
+          "en": "That is for temporary tables, which live for one session."
+        }
+      },
+      {
+        "text": "TRANSIENT",
+        "correct": true,
+        "why": {
+          "hy": "kind-ը ցույց է տալիս տեսակը՝ TABLE, TRANSIENT կամ TEMPORARY։",
+          "ru": "kind показывает тип: TABLE, TRANSIENT или TEMPORARY.",
+          "en": "kind shows the type: TABLE, TRANSIENT or TEMPORARY."
+        }
+      },
+      {
+        "text": "TABLE",
+        "why": {
+          "hy": "Սա մշտական աղյուսակների համար է։",
+          "ru": "Это для постоянных таблиц.",
+          "en": "That is for permanent tables."
+        }
+      },
+      {
+        "text": "Y",
+        "why": {
+          "hy": "Y-ը գրվում է is_external, is_iceberg և is_hybrid սյունակներում, ոչ թե kind-ում։",
+          "ru": "Y пишется в столбцах is_external, is_iceberg и is_hybrid, а не в kind.",
+          "en": "Y is shown in the columns is_external, is_iceberg and is_hybrid, not in kind."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-37",
+    "ref": "1.5.2#external",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-external-table",
+    "text": {
+      "hy": "Ստեղծում ես external table LOCATION-ով, բայց առանց FILE_FORMAT-ի։ Ինչպե՞ս կկարդացվեն ֆայլերը։",
+      "ru": "Вы создаёте external table с LOCATION, но без FILE_FORMAT. Как будут прочитаны файлы?",
+      "en": "You create an external table with LOCATION but without FILE_FORMAT. How are the files read?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հրամանը սխալ կտա, որովհետև FILE_FORMAT-ը պարտադիր է",
+          "ru": "Команда вернёт ошибку, потому что FILE_FORMAT обязателен",
+          "en": "The command fails, because FILE_FORMAT is required"
+        },
+        "why": {
+          "hy": "Պարտադիր է LOCATION-ը, ոչ թե FILE_FORMAT-ը։",
+          "ru": "Обязателен LOCATION, а не FILE_FORMAT.",
+          "en": "LOCATION is required, FILE_FORMAT isn’t."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որպես Parquet",
+          "ru": "Как Parquet",
+          "en": "As Parquet"
+        },
+        "why": {
+          "hy": "Parquet-ը պետք է նշել FILE_FORMAT = (TYPE = PARQUET)-ով։",
+          "ru": "Parquet нужно указать через FILE_FORMAT = (TYPE = PARQUET).",
+          "en": "Parquet has to be set with FILE_FORMAT = (TYPE = PARQUET)."
+        }
+      },
+      {
+        "text": {
+          "hy": "Որպես CSV",
+          "ru": "Как CSV",
+          "en": "As CSV"
+        },
+        "correct": true,
+        "why": {
+          "hy": "FILE_FORMAT-ը պարտադիր չէ, իսկ առանց դրա ֆայլերը կարդացվում են որպես CSV։",
+          "ru": "FILE_FORMAT не обязателен, а без него файлы читаются как CSV.",
+          "en": "FILE_FORMAT is optional, and without it the files are read as CSV."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ձևաչափը կորոշվի ֆայլերի ընդլայնումներից",
+          "ru": "Формат определится по расширениям файлов",
+          "en": "The format is detected from the file extensions"
+        },
+        "why": {
+          "hy": "Snowflake-ը ձևաչափը չի գուշակում ընդլայնումից։",
+          "ru": "Snowflake не угадывает формат по расширению.",
+          "en": "Snowflake doesn’t guess the format from the extension."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-38",
+    "ref": "1.5.2#external",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-external-table",
+    "text": {
+      "hy": "External table-ը ստեղծվել է առանց AUTO_REFRESH պարամետրի, և bucket-ի համար ոչ ոք event notification-ներ չի կարգավորել։ Ո՞ր ֆայլերն է տեսնում աղյուսակը։",
+      "ru": "External table создали без параметра AUTO_REFRESH, и уведомления о событиях для bucket никто не настроил. Какие файлы видит таблица?",
+      "en": "An external table was created without the AUTO_REFRESH parameter, and nobody set up event notifications for the bucket. Which files does the table see?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչ մի ֆայլ, մինչև առաջին REFRESH-ը",
+          "ru": "Ни одного файла до первого REFRESH",
+          "en": "No files until the first REFRESH"
+        },
+        "why": {
+          "hy": "Ֆայլերի ցանկը կարդացվում է արդեն աղյուսակը ստեղծելիս։",
+          "ru": "Список файлов читается уже при создании таблицы.",
+          "en": "The list of files is read already when the table is created."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բոլոր ֆայլերը, որովհետև ամեն հարցում նորից է կարդում bucket-ը",
+          "ru": "Все файлы, потому что каждый запрос заново читает bucket",
+          "en": "All files, because each query reads the bucket again"
+        },
+        "why": {
+          "hy": "Հարցումը կարդում է աղյուսակի metadata-ում գրանցված ֆայլերը։",
+          "ru": "Запрос читает файлы, записанные в метаданных таблицы.",
+          "en": "A query reads the files recorded in the metadata of the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բոլոր ֆայլերը, նաև նորերը, որովհետև AUTO_REFRESH-ը լռելյայն TRUE է",
+          "ru": "Все файлы, включая новые, потому что AUTO_REFRESH по умолчанию TRUE",
+          "en": "All files, new ones too, because AUTO_REFRESH is TRUE by default"
+        },
+        "why": {
+          "hy": "Այն իսկապես TRUE է, բայց աշխատում է միայն event notification-ներով։",
+          "ru": "Он действительно TRUE, но работает только с уведомлениями о событиях.",
+          "en": "It is TRUE indeed, but it works only with event notifications."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն այն ֆայլերը, որոնք կային աղյուսակը ստեղծելու պահին",
+          "ru": "Только те файлы, которые были на момент создания таблицы",
+          "en": "Only the files that were there when the table was created"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ստեղծելիս Snowflake-ը մեկ անգամ կարդում է ֆայլերի ցանկը։ Նորերը կերևան ALTER EXTERNAL TABLE … REFRESH-ից հետո։",
+          "ru": "При создании Snowflake один раз читает список файлов. Новые появятся после ALTER EXTERNAL TABLE … REFRESH.",
+          "en": "At creation Snowflake reads the list of files once. New ones appear after ALTER EXTERNAL TABLE … REFRESH."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-39",
+    "ref": "1.5.2#iceberg",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-iceberg-load",
+    "text": {
+      "hy": "Ո՞ր Iceberg աղյուսակներում կարելի է բեռնել COPY INTO-ով և Snowpipe-ով։",
+      "ru": "В какие Iceberg-таблицы можно загружать через COPY INTO и Snowpipe?",
+      "en": "Which Iceberg tables can you load with COPY INTO and Snowpipe?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ցանկացած Iceberg աղյուսակում",
+          "ru": "В любые Iceberg-таблицы",
+          "en": "Any Iceberg table"
+        },
+        "why": {
+          "hy": "Արտաքին catalog-ով աղյուսակները Snowflake-ը չի կառավարում, և այս եղանակներն այնտեղ չեն աշխատում։",
+          "ru": "Таблицами с внешним каталогом Snowflake не управляет, и эти способы для них не работают.",
+          "en": "Snowflake doesn’t manage tables with an external catalog, and these ways don’t work for them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն նրանց, որոնց catalog-ը Snowflake-ն է",
+          "ru": "Только в те, у которых каталог — Snowflake",
+          "en": "Only those that use Snowflake as the catalog"
+        },
+        "correct": true,
+        "why": {
+          "hy": "COPY INTO-ն, Snowpipe-ը և replication-ը աշխատում են միայն Snowflake-ի կառավարած Iceberg աղյուսակների հետ։",
+          "ru": "COPY INTO, Snowpipe и репликация работают только с Iceberg-таблицами, которыми управляет Snowflake.",
+          "en": "COPY INTO, Snowpipe and replication work only with Iceberg tables that Snowflake manages."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկում. Snowflake-ում Iceberg աղյուսակները միայն կարդալու համար են",
+          "ru": "Ни в какие: в Snowflake Iceberg-таблицы только для чтения",
+          "en": "None: in Snowflake Iceberg tables are read-only"
+        },
+        "why": {
+          "hy": "Snowflake-ի կառավարած Iceberg աղյուսակներում Snowflake-ը կարող է գրել։",
+          "ru": "В Iceberg-таблицы, которыми управляет Snowflake, он может писать.",
+          "en": "Snowflake can write to the Iceberg tables it manages."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն նրանց, որոնց catalog-ն արտաքին է, օրինակ AWS Glue",
+          "ru": "Только в те, у которых внешний каталог, например AWS Glue",
+          "en": "Only those with an external catalog such as AWS Glue"
+        },
+        "why": {
+          "hy": "Հակառակն է. արտաքին catalog-ով աղյուսակներում գրում են այլ engine-ներ։",
+          "ru": "Наоборот: в таблицы с внешним каталогом пишут другие движки.",
+          "en": "It’s the opposite: tables with an external catalog are written by other engines."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-40",
+    "ref": "1.5.2#iceberg",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-iceberg",
+    "text": {
+      "hy": "Iceberg աղյուսակի catalog-ը AWS Glue-ն է, և այն ստեղծվել է լռելյայն կարգավորումներով։ Spark-ը ամեն ժամ նոր տվյալներ է գրում դրանում, բայց Snowflake-ը ցույց է տալիս հին տողերը։ Ի՞նչ անես։",
+      "ru": "Каталог Iceberg-таблицы — AWS Glue, и её создали с настройками по умолчанию. Spark каждый час пишет в неё новые данные, но Snowflake показывает старые строки. Что делать?",
+      "en": "An Iceberg table uses AWS Glue as its catalog and was created with default settings. Spark writes new data to it every hour, but Snowflake still shows the old rows. What should you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Նոր ֆայլերը բեռնել COPY INTO-ով",
+          "ru": "Загрузить новые файлы через COPY INTO",
+          "en": "Load the new files with COPY INTO"
+        },
+        "why": {
+          "hy": "COPY INTO-ն աշխատում է միայն Snowflake-ի կառավարած Iceberg աղյուսակների հետ։",
+          "ru": "COPY INTO работает только с Iceberg-таблицами, которыми управляет Snowflake.",
+          "en": "COPY INTO works only with Iceberg tables that Snowflake manages."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ. Snowflake-ը catalog-ը ստուգում է ամեն հարցման ժամանակ",
+          "ru": "Ничего: Snowflake проверяет каталог при каждом запросе",
+          "en": "Nothing: Snowflake checks the catalog on every query"
+        },
+        "why": {
+          "hy": "Չի ստուգում։ Առանց AUTO_REFRESH-ի պետք է refresh անել ձեռքով։",
+          "ru": "Не проверяет. Без AUTO_REFRESH обновлять нужно вручную.",
+          "en": "It doesn’t. Without AUTO_REFRESH you refresh by hand."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կատարել ALTER ICEBERG TABLE … REFRESH կամ դնել AUTO_REFRESH = TRUE",
+          "ru": "Выполнить ALTER ICEBERG TABLE … REFRESH или задать AUTO_REFRESH = TRUE",
+          "en": "Run ALTER ICEBERG TABLE … REFRESH or set AUTO_REFRESH = TRUE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "AUTO_REFRESH-ը լռելյայն անջատված է, ուստի Snowflake-ն ինքը catalog-ի փոփոխությունները չի ստուգում։",
+          "ru": "AUTO_REFRESH по умолчанию выключен, поэтому Snowflake сам не проверяет изменения в каталоге.",
+          "en": "AUTO_REFRESH is off by default, so Snowflake doesn’t check the catalog for changes by itself."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կատարել ALTER EXTERNAL TABLE … REFRESH",
+          "ru": "Выполнить ALTER EXTERNAL TABLE … REFRESH",
+          "en": "Run ALTER EXTERNAL TABLE … REFRESH"
+        },
+        "why": {
+          "hy": "Այս հրամանը external table-ների համար է, ոչ թե Iceberg-ի։",
+          "ru": "Эта команда для external tables, а не для Iceberg.",
+          "en": "That command is for external tables, not for Iceberg."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-41",
+    "ref": "1.5.3#view",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-introduction",
+    "text": {
+      "hy": "orders աղյուսակը սխալմամբ ջնջեցին, իսկ սովորական view-ն կարդում է այն։ Հետո նույն սյունակներով orders աղյուսակը նորից ստեղծեցին։ Ի՞նչ կլինի view-ի հետ։",
+      "ru": "Таблицу orders по ошибке удалили, а обычная view читает её. Потом таблицу orders с теми же столбцами создали заново. Что будет с view?",
+      "en": "The table orders was dropped by mistake, and an ordinary view reads it. Later a table orders with the same columns was created again. What happens with the view?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այն նորից կաշխատի՝ առանց փոփոխության",
+          "ru": "Она снова заработает без изменений",
+          "en": "It works again without changes"
+        },
+        "correct": true,
+        "why": {
+          "hy": "View-ն պահում է միայն հարցման տեքստը, և այն նորից գտնում է նույն անունով աղյուսակը։",
+          "ru": "View хранит только текст запроса и снова находит таблицу с тем же именем.",
+          "en": "The view stores only the text of the query, and it finds the table with the same name again."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն պետք է նորից ստեղծել",
+          "ru": "Её нужно создать заново",
+          "en": "It has to be created again"
+        },
+        "why": {
+          "hy": "Սա materialized view-ի դեպքն է, ոչ թե սովորական view-ի։",
+          "ru": "Так бывает с materialized view, а не с обычной view.",
+          "en": "That is the case for a materialized view, not an ordinary one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ցույց կտա ջնջված աղյուսակի տողերը Time Travel-ից",
+          "ru": "Она покажет строки удалённой таблицы из Time Travel",
+          "en": "It shows the rows of the dropped table from Time Travel"
+        },
+        "why": {
+          "hy": "View-ն կարդում է այն աղյուսակը, որն այժմ կա այդ անունով։",
+          "ru": "View читает таблицу, которая сейчас есть под этим именем.",
+          "en": "The view reads the table that now exists under that name."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն սխալ կտա մինչև ALTER VIEW … RESUME",
+          "ru": "Она будет давать ошибку до ALTER VIEW … RESUME",
+          "en": "It returns an error until ALTER VIEW … RESUME"
+        },
+        "why": {
+          "hy": "Սովորական view-ն RESUME չունի. այն կանգնեցված չէ։",
+          "ru": "У обычной view нет RESUME: она не приостановлена.",
+          "en": "An ordinary view has no RESUME: it isn’t suspended."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-42",
+    "ref": "1.5.3#secure",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-secure",
+    "text": {
+      "hy": "Secure view-ն ստեղծել է dev դերը։ Որտե՞ղ կարող է ուրիշ դերը, որը view-ի տերը չէ, տեսնել դրա տեքստը։",
+      "ru": "Secure view создала роль dev. Где роль, которая не владеет view, всё же может увидеть её текст?",
+      "en": "A secure view was created by the role dev. Where can a role that doesn’t own the view still see its text?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "GET_DDL-ով",
+          "ru": "Через GET_DDL",
+          "en": "With GET_DDL"
+        },
+        "why": {
+          "hy": "GET_DDL-ը նույնպես տեքստը թաքցնում է մյուս դերերից։",
+          "ru": "GET_DDL тоже скрывает текст от других ролей.",
+          "en": "GET_DDL hides the text from other roles too."
+        }
+      },
+      {
+        "text": {
+          "hy": "INFORMATION_SCHEMA.VIEWS-ում",
+          "ru": "В INFORMATION_SCHEMA.VIEWS",
+          "en": "In INFORMATION_SCHEMA.VIEWS"
+        },
+        "why": {
+          "hy": "Այստեղ էլ տեքստը թաքցված է մյուս դերերից։",
+          "ru": "Здесь текст тоже скрыт от других ролей.",
+          "en": "Here the text is hidden from other roles too."
+        }
+      },
+      {
+        "text": {
+          "hy": "SNOWFLAKE.ACCOUNT_USAGE.VIEWS-ում, եթե դերը հասանելիություն ունի այդ schema-ին",
+          "ru": "В SNOWFLAKE.ACCOUNT_USAGE.VIEWS, если у роли есть доступ к этой схеме",
+          "en": "In SNOWFLAKE.ACCOUNT_USAGE.VIEWS, if the role has access to that schema"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այն տեքստը ցույց է տալիս, օրինակ, ACCOUNTADMIN-ին կամ SNOWFLAKE.OBJECT_VIEWER database role ունեցողին։",
+          "ru": "Он показывает текст, например, ACCOUNTADMIN или роли с database role SNOWFLAKE.OBJECT_VIEWER.",
+          "en": "It shows the text, for example, to ACCOUNTADMIN or to a role with the database role SNOWFLAKE.OBJECT_VIEWER."
+        }
+      },
+      {
+        "text": {
+          "hy": "SHOW VIEWS-ում",
+          "ru": "В SHOW VIEWS",
+          "en": "In SHOW VIEWS"
+        },
+        "why": {
+          "hy": "SHOW VIEWS-ը secure view-ի տեքստը թաքցնում է մյուս դերերից։",
+          "ru": "SHOW VIEWS скрывает текст secure view от других ролей.",
+          "en": "SHOW VIEWS hides the text of a secure view from other roles."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-43",
+    "ref": "1.5.3#materialized",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/alter-materialized-view",
+    "text": {
+      "hy": "Ադմինիստրատորը կատարեց ALTER MATERIALIZED VIEW daily_sales SUSPEND։ Ի՞նչ կլինի այս view-ի հարցումների հետ մինչև RESUME-ը։",
+      "ru": "Администратор выполнил ALTER MATERIALIZED VIEW daily_sales SUSPEND. Что будет с запросами к этой view до RESUME?",
+      "en": "An administrator ran ALTER MATERIALIZED VIEW daily_sales SUSPEND. What happens to queries on this view until RESUME?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դրանք սխալ կտան",
+          "ru": "Они будут возвращать ошибку",
+          "en": "They return an error"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Կանգնեցված materialized view-ն չի թարմացվում, և մինչև RESUME-ը դրա հարցումները սխալ են տալիս։",
+          "ru": "Приостановленная materialized view не обновляется, и до RESUME запросы к ней дают ошибку.",
+          "en": "A suspended materialized view isn’t updated, and until RESUME queries on it return an error."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կկարդան ուղիղ աղյուսակից",
+          "ru": "Будут читать прямо из таблицы",
+          "en": "They read the base table directly"
+        },
+        "why": {
+          "hy": "Կանգնեցված view-ն աղյուսակին չի փոխարինվում։",
+          "ru": "Приостановленную view таблица не заменяет.",
+          "en": "The table doesn’t stand in for a suspended view."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կաշխատեն ինչպես առաջ, կանգնում է միայն reclustering-ը",
+          "ru": "Будут работать как раньше, останавливается только reclustering",
+          "en": "They work as before, only the reclustering stops"
+        },
+        "why": {
+          "hy": "SUSPEND-ը կանգնեցնում է նաև թարմացումները, իսկ հարցումները սխալ են տալիս։",
+          "ru": "SUSPEND останавливает и обновления, а запросы дают ошибку.",
+          "en": "SUSPEND stops the updates too, and queries return an error."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կվերադարձնեն տվյալները կանգնեցման պահի դրությամբ",
+          "ru": "Вернут данные на момент приостановки",
+          "en": "They return the data as of the moment of suspension"
+        },
+        "why": {
+          "hy": "Snowflake-ը հին արդյունք չի տալիս. հարցումը սխալ է տալիս։",
+          "ru": "Snowflake не отдаёт старый результат: запрос даёт ошибку.",
+          "en": "Snowflake doesn’t serve an old result: the query returns an error."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.5-44",
+    "ref": "1.5.3#materialized",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/views-materialized",
+    "text": {
+      "hy": "Ինչպե՞ս տեսնել, թե materialized view-ն որքան է հետ մնում իր աղյուսակից։",
+      "ru": "Как увидеть, насколько materialized view отстаёт от своей таблицы?",
+      "en": "How can you see how far a materialized view is behind its table?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Dynamic table-ի պես TARGET_LAG-ով",
+          "ru": "Через TARGET_LAG, как у dynamic table",
+          "en": "From TARGET_LAG, like a dynamic table"
+        },
+        "why": {
+          "hy": "TARGET_LAG-ը dynamic table-ների պարամետր է, materialized view-ն այն չունի։",
+          "ru": "TARGET_LAG — параметр dynamic tables, у materialized view его нет.",
+          "en": "TARGET_LAG is a parameter of dynamic tables, a materialized view has none."
+        }
+      },
+      {
+        "text": {
+          "hy": "SYSTEM$CLUSTERING_DEPTH-ով",
+          "ru": "Через SYSTEM$CLUSTERING_DEPTH",
+          "en": "With SYSTEM$CLUSTERING_DEPTH"
+        },
+        "why": {
+          "hy": "Այն չափում է տողերի կարգը, ոչ թե ուշացումը։",
+          "ru": "Она измеряет порядок строк, а не отставание.",
+          "en": "It measures the order of rows, not the lag."
+        }
+      },
+      {
+        "text": {
+          "hy": "SHOW MATERIALIZED VIEWS-ի behind_by սյունակով",
+          "ru": "По столбцу behind_by в SHOW MATERIALIZED VIEWS",
+          "en": "From the behind_by column of SHOW MATERIALIZED VIEWS"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ է նաև refreshed_on-ը՝ վերջին թարմացման ժամանակը։",
+          "ru": "Там же есть refreshed_on, время последнего обновления.",
+          "en": "It also has refreshed_on, the time of the last refresh."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի կերպ. materialized view-ն երբեք հետ չի մնում",
+          "ru": "Никак: materialized view никогда не отстаёт",
+          "en": "There is no way: a materialized view is never behind"
+        },
+        "why": {
+          "hy": "Հետին թարմացումը կարող է հետ մնալ։ Հարցումը միևնույն է ճիշտ արդյունք է տալիս, բայց behind_by-ը ցույց է տալիս ուշացումը։",
+          "ru": "Фоновое обновление может отставать. Запрос всё равно даёт верный результат, но behind_by показывает отставание.",
+          "en": "The background update can be behind. A query still gives the right result, but behind_by shows the lag."
+        }
+      }
+    ]
   }
 ]

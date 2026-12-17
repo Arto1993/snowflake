@@ -97,6 +97,8 @@ ALTER TABLE shop.sales.customers
 - Политика фильтрует строки для `SELECT`, а также строки, которые выбирают `UPDATE`, `DELETE` и `MERGE`. **Вставлять** строки она не мешает.
 - Никто не получает ни ошибки, ни подсказки. Строк просто меньше, и `COUNT(*)` тоже меньше.
 - Поиск в таблице соответствий замедляет запросы. Простое условие быстрее.
+- У таблицы или представления одновременно может быть только **одна** row access policy. Чтобы заменить её, укажите `DROP ROW ACCESS POLICY` и `ADD ROW ACCESS POLICY` в одном `ALTER TABLE`.
+- Политику можно назначить прямо при создании таблицы: `CREATE TABLE ... WITH ROW ACCESS POLICY ... ON (country)`.
 
 </Section>
 
@@ -107,6 +109,8 @@ ALTER TABLE shop.sales.customers
 <RoleLens />
 
 Если у таблицы есть оба вида, Snowflake **сначала применяет row access policy**, а потом маскирует оставшиеся строки. Один и тот же столбец не может быть в сигнатурах обеих политик: здесь одна берёт `email`, другая — `country`.
+
+Если у представления над этой таблицей есть своя row access policy, сначала выполняется политика таблицы, а политика представления фильтрует то, что осталось.
 
 </Section>
 
@@ -170,6 +174,7 @@ FROM TABLE(shop.INFORMATION_SCHEMA.POLICY_REFERENCES(
 - Сначала применяется row access policy, маскирование — после неё.
 - Владелец таблицы и `ACCOUNTADMIN` политики не обходят.
 - `CURRENT_ROLE()` не учитывает наследование, а `IS_ROLE_IN_SESSION` учитывает.
+- У таблицы или представления не больше одной row access policy.
 - В редакции Standard нет ни той, ни другой политики. Secure views есть во всех редакциях.
 </Traps>
 
@@ -196,4 +201,5 @@ FROM TABLE(shop.INFORMATION_SCHEMA.POLICY_REFERENCES(
 - [Как использовать row access policies](https://docs.snowflake.com/en/user-guide/security-row-using)
 - [IS_ROLE_IN_SESSION](https://docs.snowflake.com/en/sql-reference/functions/is_role_in_session)
 - [POLICY_CONTEXT](https://docs.snowflake.com/en/sql-reference/functions/policy_context)
+- [ALTER TABLE](https://docs.snowflake.com/en/sql-reference/sql/alter-table)
 </Docs>

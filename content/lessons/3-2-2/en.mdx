@@ -99,6 +99,10 @@ Don't forget the last line: **a new task is always suspended**. To run it once f
 
 The schedule is either an interval, such as `'10 MINUTES'`, or a `CRON` expression with a time zone. If the previous run has not finished, the next one is skipped.
 
+An interval counts from the moment you resume the task. With `'10 MINUTES'` resumed at 9:03, the first run is at 9:13 or a little later, never earlier.
+
+To resume or suspend a task, a role needs `OWNERSHIP` or `OPERATE` on it. On resume, Snowflake also checks that the owner role has `USAGE` on the warehouse and the global `EXECUTE TASK` privilege. Only `ACCOUNTADMIN` can grant `EXECUTE TASK`.
+
 </Section>
 
 <Section id="together" title="A stream and a task together">
@@ -140,6 +144,7 @@ AS
 - Tasks with the same predecessor run in parallel. There are no loops.
 - A **finalizer** (`FINALIZE = root_task`) runs at the very end, even if something has failed.
 - One graph can have up to 1,000 tasks, and they all have one owner and are in one schema.
+- One task can have at most 100 predecessors and 100 child tasks.
 
 To change any task in the graph, first suspend the root task. `SYSTEM$TASK_DEPENDENTS_ENABLE` resumes the whole graph at once. `TASK_HISTORY` shows past runs.
 
@@ -174,4 +179,5 @@ A new task is suspended. You need `ALTER TASK … RESUME`.
 - [Introduction to tasks](https://docs.snowflake.com/en/user-guide/tasks-intro)
 - [Triggered tasks](https://docs.snowflake.com/en/user-guide/tasks-triggered)
 - [Task graphs](https://docs.snowflake.com/en/user-guide/tasks-graphs)
+- [ALTER TASK](https://docs.snowflake.com/en/sql-reference/sql/alter-task)
 </Docs>

@@ -116,11 +116,23 @@ SELECT * FROM ORGDATACLOUD$INTERNAL$SALES_DATA.public.orders;
 
 **Data Exchange**-ը փակ հարթակ է այն account-ների համար, որոնց դու ես հրավիրել, նաև ուրիշ ընկերություններից։ Ադմինիստրատորը որոշում է, թե ով է տվյալներ տալիս, ով է դրանք ստանում, և ով է երկուսն էլ անում։ Լռելյայն այն միացված չէ. պետք է դիմել Snowflake-ի աջակցությանը։
 
+Այն account-ը, որտեղ հարթակը տեղակայված է, դրա **Data Exchange Admin**-ն է։ Դրա `ACCOUNTADMIN`-ը կարող է՝
+
+- ավելացնել և հեռացնել մասնակիցներին և ամեն մեկին նշանակել provider, consumer կամ երկուսը միասին
+- հաստատել կամ մերժել այն listing-ներն ու provider profile-ները, որոնք ուղարկում են մասնակիցները
+- այս գործերը փոխանցել այլ դերերի
+
+Data Exchange-ի ներսում listing-ը կամ անվճար է, կամ **personalized**. consumer-ը հարցում է ուղարկում, իսկ provider-ը որոշում է։
+
 </Section>
 
 <Section id="apps" title="Native App՝ կոդը տվյալների հետ միասին">
 
 Share-ի դեպքում consumer-ը միայն կարդում է տվյալները։ Եթե ուզում ես նաև տրամաբանություն և ինտերֆեյս տալ, ստեղծիր **Snowflake Native App**։ Provider-ը տվյալները, կոդը, manifest-ը և setup script-ը հավաքում է **application package**-ի մեջ և կցում listing-ին։ Consumer-ը հավելվածը տեղադրում է իր account-ում։
+
+Manifest-ը նկարագրում է հավելվածի կարգավորումները և ցույց է տալիս, թե որտեղ է setup script-ը։ Setup script-ը SQL է, որը կատարվում է, երբ consumer-ը հավելվածը տեղադրում կամ թարմացնում է։ Package-ում պահվում են նաև հավելվածի version-ներն ու patch-երը։ **Release directive**-ը որոշում է, թե որ version-ն ու patch-ը կստանան consumer-ները։ Բոլորը հավելվածը ստանում են `DEFAULT` release channel-ից։ `QA` և `ALPHA` channel-ները թույլ են տալիս, որ քո ընտրած account-ները նոր version-ը փորձեն առաջինը։
+
+Consumer-ը չի տեսնում, թե ինչ կա հավելվածի ներսում. դրա կոդը, տրամաբանությունը և provider-ի տվյալները թաքնված են։ Consumer-ն օգտվում է միայն նրանից, ինչ հավելվածը բացում է իր **application role**-ների միջոցով։
 
 | | Share | Native App |
 |---|---|---|
@@ -168,6 +180,7 @@ Marketplace-ում կան նաև **Connected App**-եր։ Դրանք աշխատ�
 - Listing-ը պարտադիր չէ, որ հրապարակային լինի։ Private listing-ը տեսնում են միայն նշված account-ները։
 - Native App-ն աշխատում է consumer-ի account-ում, բայց լռելյայն չի տեսնում նրա աղյուսակները։
 - Internal Marketplace-ը մեկ կազմակերպության համար է։ Data Exchange-ում կարող են լինել նաև ուրիշ ընկերություններ։
+- «Personalized» listing-ներ կան Data Exchange-ում։ Marketplace-ում տարբերակներն են՝ անվճար, limited trial և վճարովի։
 </Traps>
 
 <Checks>
@@ -198,4 +211,6 @@ Consumer-ը վճարում է միայն այն դեպքում, երբ որոշ�
 - [Ինչ է Data Exchange-ը](https://docs.snowflake.com/en/user-guide/data-exchange)
 - [Native App Framework](https://docs.snowflake.com/en/developer-guide/native-apps/native-apps-about)
 - [Ինչպես է Native App-ն աշխատում քո account-ում](https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-model)
+- [Data Exchange-ի կառավարումը](https://docs.snowflake.com/en/user-guide/data-exchange-marketplace-privileges)
+- [Release channel-ներ](https://docs.snowflake.com/en/developer-guide/native-apps/release-channels)
 </Docs>

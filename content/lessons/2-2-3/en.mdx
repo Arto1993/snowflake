@@ -61,12 +61,14 @@ In Snowflake all data is encrypted, in every edition. There is nothing to turn o
 
 | Where the data is | How it's protected |
 |---|---|
-| On the way to Snowflake and back | TLS |
+| On the way to Snowflake and back | TLS 1.2 or higher |
 | In tables | AES |
-| In an internal stage | The client encrypts the file before `PUT`, and it's encrypted in the stage too |
+| In an internal stage | The client encrypts the file before `PUT`, and in the stage it's encrypted again with AES-256 |
 | In an external stage | You're responsible. Snowflake recommends encrypting files before upload |
 
 For an external stage with client-side encryption you give Snowflake your master key, so it can read the files. Once loaded into a table, the data is encrypted by Snowflake in any case.
+
+With `PUT` the client uses 128-bit AES keys by default. For 256-bit keys, set the account parameter `CLIENT_ENCRYPTION_KEY_SIZE = 256`.
 
 </Section>
 
@@ -85,6 +87,16 @@ Root key                  in a hardware module (HSM)
 - Only file keys encrypt data itself. The upper keys encrypt other keys. This is called **wrapping**.
 - Each account has its own master key, so accounts are separated by encryption too, not only by access rights.
 - The root key is created and kept in an **HSM**, a special device of the cloud provider.
+
+<Beyond id="beyond-key-wrapping" title="Why keys lock other keys">
+
+Each key protects only a small part of the data. If one file key leaked, it would open one file. A table master key opens one table, and one account's keys are useless for another account.
+
+Wrapping also makes keys cheap to replace. A key that sits higher up encrypts only a few short keys, not terabytes of data. So it can be replaced by encrypting those keys again, without touching the data. This pattern is often called *envelope encryption*.
+
+The root key never leaves the HSM in plain form: the device does the encryption inside itself. On Google Cloud, the cloud's key management service (Cloud KMS) plays this role.
+
+</Beyond>
 
 </Section>
 
@@ -171,4 +183,7 @@ Without the customer's key the composite key can't be put together, and the data
 - [Encryption key management](https://docs.snowflake.com/en/user-guide/security-encryption-manage)
 - [Tri-Secret Secure](https://docs.snowflake.com/en/user-guide/security-encryption-tss)
 - [Snowflake editions](https://docs.snowflake.com/en/user-guide/intro-editions)
+- [CREATE STAGE](https://docs.snowflake.com/en/sql-reference/sql/create-stage)
+- [Parameters](https://docs.snowflake.com/en/sql-reference/parameters)
+- [JDBC Driver connection parameters](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-parameters)
 </Docs>

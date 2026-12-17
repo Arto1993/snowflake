@@ -22,6 +22,10 @@ AS
 
 Պետք է միայն երեք բան՝ հարցումը, թույլատրելի ուշացումը և warehouse թարմացումների համար։ Սկզբնական աղյուսակները Snowflake-ը որոշում է հարցումից և ինքն է նկատում դրանց փոփոխությունները։
 
+Dynamic table ստեղծելու համար դերին պետք են `CREATE DYNAMIC TABLE` schema-ի վրա, `SELECT` աղբյուրների վրա և `USAGE` warehouse-ի վրա։ Այդ դերը դառնում է աղյուսակի տերը։
+
+Լռելյայն առաջին թարմացումը կատարվում է հենց `CREATE`-ի ներսում (`INITIALIZE = ON_CREATE`)։ Եթե այն ձախողվի, աղյուսակը չի ստեղծվի։ `INITIALIZE = ON_SCHEDULE`-ի դեպքում աղյուսակը դատարկ է մնում մինչև առաջին պլանային թարմացումը։ Այս կարգավորումը հետո փոխել չի կարելի։
+
 Արդյունքը պահվում է սովորական աղյուսակի պես, ուստի արագ է կարդացվում։ Բայց դրա տողերն ինքդ փոխել չես կարող. `INSERT`-ը, `UPDATE`-ը և `DELETE`-ը, որպես կանոն, սխալ կտան։
 
 </Section>
@@ -59,7 +63,7 @@ ALTER DYNAMIC TABLE daily_sales REFRESH;
 
 Incremental թարմացումը շահավետ է, երբ փոխվում է տվյալների փոքր մասը՝ մոտ մինչև 5%-ը։ Այն ամեն հարցում չի աջակցում. `EXCEPT`-ի, `INTERSECT`-ի և ճշգրիտ մեդիանի (`PERCENTILE_CONT`) համար պետք են բոլոր տողերը, ուստի հնարավոր է միայն `FULL`։
 
-Եթե այդպիսի հարցման համար ընտրես `INCREMENTAL`, աղյուսակը չի ստեղծվի։ Թե որ ռեժիմն է ընտրել `AUTO`-ն, ցույց է տալիս `SHOW DYNAMIC TABLES`-ը։
+Եթե այդպիսի հարցման համար ընտրես `INCREMENTAL`, աղյուսակը չի ստեղծվի։ Թե որ ռեժիմն է ընտրել `AUTO`-ն, ցույց է տալիս `SHOW DYNAMIC TABLES`-ը։ Հին նյութերում գրված է, որ `AUTO`-ն ընտրում է `INCREMENTAL`, երբ դա հնարավոր է։ Այսօր այն ընտրում է `ADAPTIVE` կամ `FULL`։
 
 </Section>
 
@@ -130,4 +134,5 @@ Incremental թարմացումը շահավետ է, երբ փոխվում է տ�
 - [Refresh modes](https://docs.snowflake.com/en/user-guide/dynamic-tables/refresh-modes)
 - [Decision guide](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
 - [Understanding costs](https://docs.snowflake.com/en/user-guide/dynamic-tables/cost)
+- [CREATE DYNAMIC TABLE](https://docs.snowflake.com/en/sql-reference/sql/create-dynamic-table)
 </Docs>

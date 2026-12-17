@@ -2402,5 +2402,373 @@
         }
       }
     ]
+  },
+  {
+    "id": "2.2-41",
+    "ref": "2.2.1#rows",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/alter-table",
+    "text": {
+      "hy": "customers աղյուսակն ունի rap_old row access policy-ն։ Պետք է այն փոխարինել rap_new-ով այնպես, որ աղյուսակը ոչ մի պահ առանց պաշտպանության չմնա։ Ինչպե՞ս անել։",
+      "ru": "У таблицы customers есть row access policy rap_old. Её нужно заменить на rap_new так, чтобы таблица ни на миг не осталась без защиты. Как это сделать?",
+      "en": "The table customers has the row access policy rap_old. You need to replace it with rap_new so that the table is never left unprotected. How do you do it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երկու առանձին ALTER TABLE՝ նախ DROP, հետո ADD",
+          "ru": "Два отдельных ALTER TABLE: сначала DROP, потом ADD",
+          "en": "Two separate ALTER TABLE statements: DROP first, then ADD"
+        },
+        "why": {
+          "hy": "Երկու հրամանի միջև աղյուսակը մնում է առանց policy-ի, և բոլոր տողերը տեսանելի են։",
+          "ru": "Между двумя командами таблица остаётся без политики, и видны все строки.",
+          "en": "Between the two statements the table has no policy, and all rows are visible."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նոր policy-ն կցել աղյուսակի վրա կառուցված view-ին",
+          "ru": "Назначить новую политику view над таблицей",
+          "en": "Attach the new policy to a view over the table"
+        },
+        "why": {
+          "hy": "Աղյուսակի policy-ն կմնա rap_old-ը, իսկ աղյուսակին ուղիղ հարցումները view-ի policy-ով չեն անցնի։",
+          "ru": "У таблицы останется rap_old, а прямые запросы к таблице не пройдут через политику view.",
+          "en": "The table keeps rap_old, and direct queries on the table don't go through the view's policy."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելացնել rap_new-ը, թող երկուսն էլ միասին աշխատեն, հետո հանել rap_old-ը",
+          "ru": "Добавить rap_new, пусть обе работают вместе, потом снять rap_old",
+          "en": "Add rap_new so that both work together, then remove rap_old"
+        },
+        "why": {
+          "hy": "Աղյուսակը կարող է ունենալ միայն մեկ row access policy, ուստի երկրորդն ավելացնելը սխալ կտա։",
+          "ru": "У таблицы может быть только одна row access policy, поэтому добавление второй даст ошибку.",
+          "en": "A table can have only one row access policy, so adding a second one fails."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեկ ALTER TABLE, որում կա և՛ DROP ROW ACCESS POLICY rap_old, և՛ ADD ROW ACCESS POLICY rap_new",
+          "ru": "Один ALTER TABLE, в котором есть и DROP ROW ACCESS POLICY rap_old, и ADD ROW ACCESS POLICY rap_new",
+          "en": "One ALTER TABLE with both DROP ROW ACCESS POLICY rap_old and ADD ROW ACCESS POLICY rap_new"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Երկու գործողությունը մեկ հրամանում են, ուստի պաշտպանության մեջ բաց չի առաջանում։",
+          "ru": "Оба действия в одной команде, поэтому разрыва в защите нет.",
+          "en": "Both actions are in one statement, so there is no gap in protection."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-42",
+    "ref": "2.2.1#eyes",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/security-row-intro",
+    "text": {
+      "hy": "orders աղյուսակի row access policy-ն ANALYST-ին ցույց է տալիս Հայաստանի և Վրաստանի տողերը։ Դրա վրա կառուցված v_orders view-ն ունի իր row access policy-ն, որը ANALYST-ին ցույց է տալիս Վրաստանի և Իրանի տողերը։ Ի՞նչ կտեսնի ANALYST-ը v_orders-ում։",
+      "ru": "Row access policy таблицы orders показывает ANALYST строки Армении и Грузии. У view v_orders над ней своя row access policy, которая показывает ANALYST строки Грузии и Ирана. Что увидит ANALYST в v_orders?",
+      "en": "The row access policy of the table orders shows ANALYST the rows of Armenia and Georgia. The view v_orders over it has its own row access policy, which shows ANALYST the rows of Georgia and Iran. What will ANALYST see in v_orders?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցումը սխալ կտա, որովհետև երկու policy կա",
+          "ru": "Запрос даст ошибку, потому что политик две",
+          "en": "The query fails because there are two policies"
+        },
+        "why": {
+          "hy": "Ամեն օբյեկտ ունի մեկ policy, իսկ view-ի և աղյուսակի policy-ները կարող են աշխատել միասին։",
+          "ru": "У каждого объекта одна политика, а политики view и таблицы могут работать вместе.",
+          "en": "Each object has one policy, and the policies of a view and its table can work together."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն Վրաստանի տողերը",
+          "ru": "Только строки Грузии",
+          "en": "Only the rows of Georgia"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Նախ աշխատում է աղյուսակի policy-ն, հետո view-ի policy-ն ֆիլտրում է մնացածը, ուստի մնում է երկուսի ընդհանուր մասը։",
+          "ru": "Сначала работает политика таблицы, потом политика view фильтрует оставшееся, так что остаётся общее для обеих.",
+          "en": "The table's policy runs first and the view's policy filters what is left, so only what both allow remains."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հայաստանի, Վրաստանի և Իրանի տողերը",
+          "ru": "Строки Армении, Грузии и Ирана",
+          "en": "The rows of Armenia, Georgia and Iran"
+        },
+        "why": {
+          "hy": "Policy-ները չեն գումարվում. երկրորդը ֆիլտրում է այն, ինչ թողել է առաջինը։",
+          "ru": "Политики не складываются: вторая фильтрует то, что оставила первая.",
+          "en": "The policies don't add up: the second filters what the first one left."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վրաստանի և Իրանի տողերը",
+          "ru": "Строки Грузии и Ирана",
+          "en": "The rows of Georgia and Iran"
+        },
+        "why": {
+          "hy": "View-ի policy-ն չի փոխարինում աղյուսակի policy-ին. Իրանի տողերն արդեն հեռացվել են աղյուսակի մակարդակում։",
+          "ru": "Политика view не заменяет политику таблицы: строки Ирана уже отброшены на уровне таблицы.",
+          "en": "The view's policy doesn't replace the table's: the rows of Iran were already removed at the table."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-43",
+    "ref": "2.2.2#tags",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/object-tagging/work",
+    "text": {
+      "hy": "Ծրագրի թիմի դերը պետք է cost_center tag-ը դնի իրեն պատկանող warehouse-ների վրա, բայց ուրիշ tag-եր դնել չկարողանա։ Ի՞նչ տալ այդ դերին։",
+      "ru": "Роль команды проекта должна ставить tag cost_center на свои warehouses, но не должна ставить другие tags. Что выдать этой роли?",
+      "en": "A project team's role must set the tag cost_center on the warehouses it owns, but must not set any other tags. What should the role get?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "CREATE TAG schema-ի վրա",
+          "ru": "CREATE TAG на схему",
+          "en": "CREATE TAG on the schema"
+        },
+        "why": {
+          "hy": "Սա tag ստեղծելու իրավունք է, ոչ թե գոյություն ունեցողը դնելու։",
+          "ru": "Это право создавать tags, а не ставить существующий.",
+          "en": "This is the privilege to create tags, not to set an existing one."
+        }
+      },
+      {
+        "text": {
+          "hy": "APPLY TAG account-ի վրա",
+          "ru": "APPLY TAG на аккаунт",
+          "en": "APPLY TAG on the account"
+        },
+        "why": {
+          "hy": "Դա թույլ կտա ցանկացած tag դնել ցանկացած օբյեկտի։",
+          "ru": "Это позволит ставить любой tag на любой объект.",
+          "en": "This lets the role set any tag on any object."
+        }
+      },
+      {
+        "text": {
+          "hy": "cost_center tag-ի OWNERSHIP-ը",
+          "ru": "OWNERSHIP на tag cost_center",
+          "en": "OWNERSHIP of the tag cost_center"
+        },
+        "why": {
+          "hy": "Այդ դեպքում թիմը կկարողանա փոխել կամ ջնջել tag-ը, ինչը պետք չէ։",
+          "ru": "Тогда команда сможет менять или удалять tag, а это не нужно.",
+          "en": "Then the team could change or drop the tag, which isn't needed."
+        }
+      },
+      {
+        "text": {
+          "hy": "APPLY cost_center tag-ի վրա",
+          "ru": "APPLY на tag cost_center",
+          "en": "APPLY on the tag cost_center"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Tag-ի APPLY-ը՝ գումարած օբյեկտի տիրոջ իրավունքը, թույլ է տալիս դնել հենց այս tag-ը իր օբյեկտներին։",
+          "ru": "APPLY на tag вместе с владением объектом позволяет ставить именно этот tag на свои объекты.",
+          "en": "APPLY on the tag together with ownership of the object lets it set exactly this tag on its own objects."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-44",
+    "ref": "2.2.2#inheritance",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/tag_references",
+    "text": {
+      "hy": "pii tag-ը երեկ դրվել է crm schema-ի վրա։ Այսօր SNOWFLAKE.ACCOUNT_USAGE.TAG_REFERENCES view-ում crm-ի աղյուսակներն այդ tag-ով չեն երևում։ Ինչո՞ւ։",
+      "ru": "Tag pii вчера поставили на схему crm. Сегодня во view SNOWFLAKE.ACCOUNT_USAGE.TAG_REFERENCES таблицы crm с этим tag не видны. Почему?",
+      "en": "The tag pii was set on the schema crm yesterday. Today the tables of crm don't appear with this tag in the view SNOWFLAKE.ACCOUNT_USAGE.TAG_REFERENCES. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Tag-ին պետք էր PROPAGATE տալ",
+          "ru": "Tag нужно было задать PROPAGATE",
+          "en": "The tag needed PROPAGATE"
+        },
+        "why": {
+          "hy": "PROPAGATE-ը tag-ը տանում է տվյալների հետ նոր օբյեկտներ, իսկ ժառանգությունն աշխատում է առանց դրա։",
+          "ru": "PROPAGATE переносит tag вместе с данными в новые объекты, а наследование работает и без него.",
+          "en": "PROPAGATE carries a tag with data to new objects; inheritance works without it."
+        }
+      },
+      {
+        "text": {
+          "hy": "View-ի ուշացումը դեռ չի անցել",
+          "ru": "Задержка view ещё не прошла",
+          "en": "The delay of the view hasn't passed yet"
+        },
+        "why": {
+          "hy": "Ուշացումը մինչև 2 ժամ է, իսկ tag-ը դրվել է երեկ։",
+          "ru": "Задержка до 2 часов, а tag поставили вчера.",
+          "en": "The delay is up to 2 hours, and the tag was set yesterday."
+        }
+      },
+      {
+        "text": {
+          "hy": "View-ն ցույց է տալիս միայն ուղիղ դրված tag-երը, իսկ աղյուսակները tag-ը ժառանգել են",
+          "ru": "View показывает только поставленные напрямую tags, а таблицы tag унаследовали",
+          "en": "The view shows only tags set directly, and the tables inherited the tag"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ժառանգված tag-երը կտեսնես TAG_REFERENCES ֆունկցիայով։",
+          "ru": "Унаследованные tags видны через функцию TAG_REFERENCES.",
+          "en": "Inherited tags are shown by the TAG_REFERENCES function."
+        }
+      },
+      {
+        "text": {
+          "hy": "Schema-ի tag-ը չի տարածվում դրա աղյուսակների վրա",
+          "ru": "Tag схемы не переходит на её таблицы",
+          "en": "A tag on a schema doesn't pass to its tables"
+        },
+        "why": {
+          "hy": "Աղյուսակները ժառանգում են schema-ի tag-ը, պարզապես այս view-ն դա ցույց չի տալիս։",
+          "ru": "Таблицы наследуют tag схемы, просто этот view этого не показывает.",
+          "en": "Tables do inherit the schema's tag, this view just doesn't show it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-45",
+    "ref": "2.2.3#encryption",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/parameters",
+    "text": {
+      "hy": "Անվտանգության թիմը պահանջում է, որ PUT-ով ուղարկվող ֆայլերը client-ը գաղտնագրի 256-բիթանոց AES բանալիով։ Ի՞նչ անել։",
+      "ru": "Команда безопасности требует, чтобы файлы, отправляемые через PUT, клиент шифровал 256-битным ключом AES. Что сделать?",
+      "en": "The security team requires the client to encrypt files sent with PUT using a 256-bit AES key. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ, 256 բիթը լռելյայն է",
+          "ru": "Ничего, 256 бит стоит по умолчанию",
+          "en": "Nothing, 256 bits is the default"
+        },
+        "why": {
+          "hy": "PUT-ի ժամանակ client-ը լռելյայն օգտագործում է 128-բիթանոց բանալի։",
+          "ru": "При PUT клиент по умолчанию использует 128-битные ключи.",
+          "en": "With PUT the client uses 128-bit keys by default."
+        }
+      },
+      {
+        "text": "ALTER ACCOUNT SET CLIENT_ENCRYPTION_KEY_SIZE = 256",
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն client-ը օգտագործում է 128-բիթանոց բանալի, և այս account-ի պարամետրը այն դարձնում է 256։",
+          "ru": "По умолчанию клиент использует 128-битный ключ, и этот параметр аккаунта делает его 256-битным.",
+          "en": "By default the client uses 128-bit keys, and this account parameter switches it to 256."
+        }
+      },
+      {
+        "text": {
+          "hy": "PUT-ին ավելացնել OVERWRITE = TRUE",
+          "ru": "Добавить в PUT OVERWRITE = TRUE",
+          "en": "Add OVERWRITE = TRUE to PUT"
+        },
+        "why": {
+          "hy": "Այն միայն փոխարինում է նույն անունով ֆայլը և գաղտնագրման հետ կապ չունի։",
+          "ru": "Он только заменяет файл с тем же именем и с шифрованием не связан.",
+          "en": "It only replaces a file with the same name and has nothing to do with encryption."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միացնել Tri-Secret Secure-ը",
+          "ru": "Включить Tri-Secret Secure",
+          "en": "Turn on Tri-Secret Secure"
+        },
+        "why": {
+          "hy": "Այն ավելացնում է քո բանալին բանալիների շղթայում, բայց client-ի բանալու չափը չի փոխում։",
+          "ru": "Он добавляет ваш ключ в цепочку ключей, но не меняет размер ключа клиента.",
+          "en": "It adds your key to the key hierarchy but doesn't change the client's key size."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.2-46",
+    "ref": "2.2.4#lineage",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-lineage",
+    "text": {
+      "hy": "DATA_STEWARD դերն ունի VIEW LINEAGE, բայց lineage-ում որոշ օբյեկտներ մոխրագույն են, որովհետև դրանց վրա իրավունք չունի։ Ի՞նչ տալ, որպեսզի դերը տեսնի ամբողջ lineage-ը։",
+      "ru": "У роли DATA_STEWARD есть VIEW LINEAGE, но некоторые объекты в lineage серые, потому что прав на них у неё нет. Что выдать, чтобы роль видела весь lineage?",
+      "en": "The role DATA_STEWARD has VIEW LINEAGE, but some objects in the lineage are gray because it has no privileges on them. What should it get to see the full lineage?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "VIEW LINEAGE-ը նորից տալ անմիջապես դերին, ոչ թե PUBLIC-ի միջոցով",
+          "ru": "Выдать VIEW LINEAGE ещё раз напрямую роли, а не через PUBLIC",
+          "en": "Grant VIEW LINEAGE again directly to the role, not through PUBLIC"
+        },
+        "why": {
+          "hy": "Դերն արդեն ունի VIEW LINEAGE, և ինչպես է այն ստացել, նշանակություն չունի։",
+          "ru": "VIEW LINEAGE у роли уже есть, и как она его получила, не важно.",
+          "en": "The role already has VIEW LINEAGE, and how it got it doesn't matter."
+        }
+      },
+      {
+        "text": {
+          "hy": "RESOLVE ALL account-ի վրա",
+          "ru": "RESOLVE ALL на аккаунт",
+          "en": "RESOLVE ALL on the account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "VIEW LINEAGE-ի հետ միասին այն ցույց է տալիս lineage-ը նաև այն օբյեկտներով, որոնց վրա դերն իրավունք չունի։",
+          "ru": "Вместе с VIEW LINEAGE он показывает lineage и с объектами, на которые у роли нет прав.",
+          "en": "Together with VIEW LINEAGE it shows the lineage including objects the role has no privileges on."
+        }
+      },
+      {
+        "text": {
+          "hy": "IMPORTED PRIVILEGES SNOWFLAKE բազայի վրա",
+          "ru": "IMPORTED PRIVILEGES на базу SNOWFLAKE",
+          "en": "IMPORTED PRIVILEGES on the SNOWFLAKE database"
+        },
+        "why": {
+          "hy": "Սա բացում է ACCOUNT_USAGE-ի view-երը, բայց lineage-ի մոխրագույն օբյեկտները չի բացում։",
+          "ru": "Это открывает views ACCOUNT_USAGE, но серые объекты lineage не открывает.",
+          "en": "This opens the ACCOUNT_USAGE views but doesn't reveal the gray objects in the lineage."
+        }
+      },
+      {
+        "text": {
+          "hy": "MANAGE GRANTS account-ի վրա",
+          "ru": "MANAGE GRANTS на аккаунт",
+          "en": "MANAGE GRANTS on the account"
+        },
+        "why": {
+          "hy": "Սա իրավունքներ տալու և հանելու համար է, ոչ թե lineage տեսնելու։",
+          "ru": "Это право выдавать и отзывать привилегии, а не смотреть lineage.",
+          "en": "This is for granting and revoking privileges, not for seeing lineage."
+        }
+      }
+    ]
   }
 ]

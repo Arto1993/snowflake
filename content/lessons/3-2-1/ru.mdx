@@ -70,6 +70,10 @@ Pipe не поддерживает `PURGE`, `FORCE`, `FILES`, `SIZE_LIMIT`, `VAL
 
 Отредактировать команду внутри pipe нельзя, можно только пересоздать его. История загрузки при этом теряется, поэтому неосторожный `REFRESH` после этого может загрузить те же файлы второй раз.
 
+Pipe, приостановленный дольше 14 дней, становится **stale**: файлы, которые ждали в его очереди так долго, могут быть удалены. `PIPE_EXECUTION_PAUSED = FALSE` его уже не запускает. Нужна функция `SYSTEM$PIPE_FORCE_RESUME` с аргументом `STALENESS_CHECK_OVERRIDE`, который подтверждает, что вы знаете о его состоянии.
+
+Владельца pipe можно сменить только пока pipe приостановлен: иначе `GRANT OWNERSHIP` завершится ошибкой.
+
 </Section>
 
 <Section id="streaming" title="Строки без файлов">
@@ -85,7 +89,11 @@ Pipe не поддерживает `PURGE`, `FORCE`, `FILES`, `SIZE_LIMIT`, `VAL
 | Доставка | Хотя бы один раз, возможны дубли | Ровно один раз, с помощью offset tokens |
 | Пример | Данные датчиков и логи | Kafka, изменения из другой базы |
 
-В старых материалах вам встретится архитектура, которая теперь называется **Classic**. Для новых проектов Snowflake советует high-performance архитектуру, которая описана здесь.
+Строки попадают в таблицу через pipe. Создавать его не обязательно: при первом подключении клиента Snowflake сам создаёт **default pipe** с именем `<TABLE>-STREAMING`. Его нельзя создать, изменить или удалить, и он не преобразует данные. Если нужны преобразования или кластеризация строк при поступлении (`CLUSTER_AT_INGEST_TIME = TRUE`), создайте свой pipe.
+
+Named Channel, в который 30 дней не поступают данные, удаляется автоматически вместе со своим offset token.
+
+В старых материалах вам встретится архитектура, которая теперь называется **Classic**. Для новых проектов Snowflake советует high-performance архитектуру, которая описана здесь. Там же сказано, что любой channel сохраняет порядок строк и доставляет их ровно один раз. Сегодня это верно только для Named Channels.
 
 </Section>
 
@@ -150,4 +158,6 @@ Snowpipe запоминает и неудачные файлы, а сравни�
 - [Snowpipe costs](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing)
 - [Snowpipe Streaming](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/data-load-snowpipe-streaming-overview)
 - [Choosing a channel type](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-choosing-channel-type)
+- [The PIPE object for Snowpipe Streaming](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-pipe-object)
+- [Named Channels and exactly-once delivery](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-channels)
 </Docs>

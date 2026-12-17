@@ -36,7 +36,7 @@ The parameter `DATA_RETENTION_TIME_IN_DAYS` sets the length of Time Travel. The 
 | Transient | 0–1 day | 0–1 day |
 | Temporary | 0–1 day, until the session ends | 0–1 day, until the session ends |
 
-You can set it for the account, a database, a schema or a table. A lower level takes the value from above, unless it has its own.
+You can set it for the account, a database, a schema or a table. A lower level takes the value from above, unless it has its own. At the account level only `ACCOUNTADMIN` can set it.
 
 ```sql
 ALTER DATABASE shop SET DATA_RETENTION_TIME_IN_DAYS = 30;
@@ -128,6 +128,20 @@ This is why a test environment from a large database costs almost nothing at fir
 
 A clone of a permanent table can be permanent, transient or temporary. From a transient or temporary table you can't make a permanent clone.
 
+On their own you can clone databases, schemas, tables (dynamic tables too), streams, tasks, alerts, file formats, sequences and external stages. Views, pipes and named internal stages are cloned only as part of a database or a schema. To clone a table, a role needs `SELECT` on it. For streams, tasks, alerts and pipes it needs `OWNERSHIP`, and for other objects `USAGE`.
+
+A clone with `AT` or `BEFORE` fails if the source didn't exist at that moment.
+
+<Beyond id="beyond-clone-time" title="Zero-copy, but not zero-time">
+
+A clone copies no data, only metadata: the list of micro-partitions that belong to each table. That is why it is fast and costs nothing at first.
+
+Still, Snowflake says that cloning is fast, not instant. For a database with thousands of tables there is a lot of metadata to write, and it can take minutes.
+
+If someone changes or drops objects in the source while the clone is being made, the clone can fail or miss data. For a large clone, choose a quiet moment.
+
+</Beyond>
+
 </Section>
 
 <Section id="copied" title="What a clone doesn't copy">
@@ -138,6 +152,7 @@ The structure and the data are the same, but the clone doesn't behave exactly li
 |---|---|
 | Privileges on the table | Not copied, unless you add `COPY GRANTS` |
 | Load history | Empty: `COPY INTO` can load the same files again |
+| Table stage | Empty: the files in the source table's stage are not copied |
 | Automatic Clustering | Suspended |
 | Tasks and alerts | Suspended |
 | Streams | Without the changes nobody has read yet: they can’t be reached in the clone |

@@ -99,6 +99,10 @@ ALTER TASK load_orders RESUME;
 
 Расписание — это интервал, например `'10 MINUTES'`, или выражение `CRON` с часовым поясом. Если предыдущий запуск ещё не закончился, следующий пропускается.
 
+Интервал отсчитывается с момента, когда вы запустили task. Если task с `'10 MINUTES'` запущен в 9:03, первый запуск будет в 9:13 или чуть позже, но не раньше.
+
+Чтобы запустить или приостановить task, роли нужен `OWNERSHIP` или `OPERATE` на нём. При запуске Snowflake также проверяет, что у роли-владельца есть `USAGE` на warehouse и глобальная привилегия `EXECUTE TASK`. Выдать `EXECUTE TASK` может только `ACCOUNTADMIN`.
+
 </Section>
 
 <Section id="together" title="Stream и task вместе">
@@ -140,6 +144,7 @@ AS
 - Tasks с общим предшественником выполняются параллельно. Циклов быть не может.
 - **Finalizer** (`FINALIZE = root_task`) выполняется в самом конце, даже если что-то завершилось ошибкой.
 - В одном графе может быть до 1000 tasks, у всех один владелец, и все лежат в одной схеме.
+- У одного task может быть не больше 100 предшественников и 100 дочерних tasks.
 
 Чтобы изменить любой task в графе, сначала приостановите root task. `SYSTEM$TASK_DEPENDENTS_ENABLE` возобновляет сразу весь граф. Прошлые запуски показывает `TASK_HISTORY`.
 
@@ -174,4 +179,5 @@ Standard stream показывает итоговую разницу. Append-onl
 - [Introduction to tasks](https://docs.snowflake.com/en/user-guide/tasks-intro)
 - [Triggered tasks](https://docs.snowflake.com/en/user-guide/tasks-triggered)
 - [Task graphs](https://docs.snowflake.com/en/user-guide/tasks-graphs)
+- [ALTER TASK](https://docs.snowflake.com/en/sql-reference/sql/alter-task)
 </Docs>

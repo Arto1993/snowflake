@@ -116,11 +116,23 @@ SELECT * FROM ORGDATACLOUD$INTERNAL$SALES_DATA.public.orders;
 
 **Data Exchange** is a closed hub for accounts that you invite, including other companies. The administrator decides who provides data, who consumes it and who does both. It isn't on by default: you request it from Snowflake Support.
 
+The account that hosts the exchange is its **Data Exchange Admin**. Its `ACCOUNTADMIN` can:
+
+- add and remove members, and make each one a provider, a consumer or both
+- approve or deny the listings and provider profiles that members submit
+- delegate these tasks to other roles
+
+Inside an exchange a listing is either free or **personalized**: the consumer sends a request, and the provider decides.
+
 </Section>
 
 <Section id="apps" title="Native App: code together with data">
 
 With a share the consumer only reads data. If you also want to give it logic and an interface, build a **Snowflake Native App**. The provider puts data, code, a manifest and a setup script into an **application package** and attaches it to a listing. The consumer installs the app in its own account.
+
+The manifest describes the app's configuration and where its setup script is. The setup script is SQL that runs when the consumer installs or upgrades the app. The package also keeps the app's versions and patches. A **release directive** says which version and patch consumers get. Everyone gets the app from the `DEFAULT` release channel. The `QA` and `ALPHA` channels let accounts you choose try a new version first.
+
+The consumer can't see what's inside the app: its code, logic and the provider's data stay hidden. The consumer uses only what the app exposes through its **application roles**.
 
 | | Share | Native App |
 |---|---|---|
@@ -168,6 +180,7 @@ The Marketplace also has **Connected Apps**. They run outside Snowflake and conn
 - A listing doesn't have to be public. Only the accounts you name see a private listing.
 - A Native App runs in the consumer's account, but by default it doesn't see the consumer's tables.
 - The Internal Marketplace is for one organization. A Data Exchange can include other companies.
+- "Personalized" listings exist in a Data Exchange. On the Marketplace the options are free, limited trial and paid.
 </Traps>
 
 <Checks>
@@ -198,4 +211,6 @@ The consumer pays only after choosing to buy the listing.
 - [About Data Exchange](https://docs.snowflake.com/en/user-guide/data-exchange)
 - [Native App Framework](https://docs.snowflake.com/en/developer-guide/native-apps/native-apps-about)
 - [How a Native App works in your account](https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-model)
+- [Manage a Data Exchange](https://docs.snowflake.com/en/user-guide/data-exchange-marketplace-privileges)
+- [Release channels](https://docs.snowflake.com/en/developer-guide/native-apps/release-channels)
 </Docs>

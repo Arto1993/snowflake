@@ -50,6 +50,14 @@ ALTER USER anna SET MINS_TO_BYPASS_MFA = 30;
 
 A service user can't use MFA at all.
 
+<Beyond id="beyond-passkeys" title="Why a passkey can't be phished">
+
+A code from an authenticator app is just six digits. If a fake page that looks like Snowsight asks for it, a person can type it in, and the attacker uses it at once on the real site.
+
+A passkey works differently. It's a key pair: the private key never leaves your phone, laptop or hardware key. At sign-in the device signs a random challenge, and the passkey is tied to the domain of the real site. On a fake domain the browser simply doesn't offer it, so there is nothing a person could hand over by mistake.
+
+</Beyond>
+
 </Section>
 
 <Section id="sso" title="SSO: one sign-in for everything">
@@ -63,6 +71,7 @@ With **SSO** the company keeps passwords in one place, the **identity provider**
 - In this scheme the IdP is the *identity provider*, and Snowflake is the *service provider*.
 - The proof comes over the **SAML 2.0** or **OIDC** protocol. For each, an administrator creates a security integration: `TYPE = SAML2` or `TYPE = OIDC`.
 - Snowflake doesn't ask for its own MFA after SSO by default. The IdP is responsible for the second factor. You can require it with an authentication policy.
+- Snowflake finds the user by the name the IdP sends (in SAML it's the `NameID`, usually an email). It must match the user's `LOGIN_NAME`. So the user must already exist in Snowflake, or the sign-in fails.
 
 SSO doesn't create users. For that there is **SCIM**: the IdP itself creates, changes and disables users in Snowflake, and its groups become roles. When an employee leaves, you disable them in one place.
 
@@ -128,6 +137,19 @@ ALTER ACCOUNT
 
 Always leave one administrator another way in. If the IdP stops working, people won't be able to sign in with such a policy.
 
+The same policy controls MFA:
+
+```sql
+CREATE AUTHENTICATION POLICY security.net.people
+  MFA_ENROLLMENT = 'REQUIRED'
+  MFA_POLICY = (ALLOWED_METHODS = ('PASSKEY', 'TOTP'));
+```
+
+- `MFA_ENROLLMENT = 'REQUIRED'`: people who sign in with a password or SSO must set up MFA. With `'REQUIRED_PASSWORD_ONLY'` this applies only to those with a password.
+- `ALLOWED_METHODS` limits the second factors. Here a passkey and an authenticator app are allowed, and Duo isn't.
+- `MFA_POLICY = (ENFORCE_MFA_ON_EXTERNAL_AUTHENTICATION = 'ALL')` makes people who come through SSO pass Snowflake's MFA too.
+- A policy is set on the account or a user by `SECURITYADMIN` or a role with the privilege `APPLY AUTHENTICATION POLICY`.
+
 At sign-in Snowflake checks the policies in this order:
 
 1. **Network policy**: is the address allowed? If not, nothing else is checked.
@@ -184,4 +206,6 @@ For a while both keys work: the old one and the new one.
 - [OAuth](https://docs.snowflake.com/en/user-guide/oauth-intro)
 - [Key-pair authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth)
 - [Authentication policies](https://docs.snowflake.com/en/user-guide/authentication-policies)
+- [CREATE AUTHENTICATION POLICY](https://docs.snowflake.com/en/sql-reference/sql/create-authentication-policy)
+- [Configuring an IdP for Snowflake](https://docs.snowflake.com/en/user-guide/admin-security-fed-auth-configure-idp)
 </Docs>

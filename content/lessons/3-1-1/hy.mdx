@@ -21,6 +21,8 @@ COPY INTO orders
 
 Քիչ ֆայլերի դեպքում կարելի է առանց SQL-ի. Snowsight-ը միանգամից բեռնում է մինչև 250 ֆայլ, ամեն մեկը մինչև 250 MB։ Մի քանի տողի համար `INSERT`-ն էլ է բավական։ Մեծ ծավալը դրանով տող առ տող մի բեռնիր։
 
+`INSERT OVERWRITE`-ն այլ կերպ է աշխատում. նախ ջնջում է աղյուսակի բոլոր տողերը, հետո ավելացնում նորերը։
+
 </Section>
 
 <Section id="stages" title="Stage-ի չորս տեսակ">
@@ -70,6 +72,8 @@ Stage-ի cloud-ը պարտադիր չէ, որ համընկնի account-ի cloud-
 
 `PUT`-ը և `GET`-ը աշխատում են միայն internal stage-երի հետ, և դրանք Snowsight-ի SQL խմբագրիչում կատարել չի կարելի։ Պետք է Snowflake CLI կամ driver։ External stage-ի համար օգտագործիր քո cloud-ի գործիքները։
 
+`PUT`-ը բաց է թողնում ֆայլը, եթե stage-ում արդեն կա նույն անունով չփոխված ֆայլ, որովհետև լռելյայն `OVERWRITE = FALSE` է։ Այն փոխարինելու համար դիր `OVERWRITE = TRUE`։ Internal stage-ի ֆայլերը միշտ գաղտնագրված են. `PUT`-ը դրանք գաղտնագրում է դեռ քո համակարգչում՝ ուղարկելուց առաջ, իսկ Snowflake-ը պահելիս նորից է գաղտնագրում։
+
 Ֆայլերի մեջ կարելի է նայել նախքան բեռնելը։ `$1`-ը ֆայլի առաջին սյունակն է.
 
 ```sql
@@ -101,6 +105,8 @@ CREATE FILE FORMAT csv_format
 
 Format-ը կարելի է տալ երեք տեղում։ Գերակա է `COPY INTO`-ն, հետո՝ stage-ը, հետո՝ աղյուսակը։ Կարգավորումները **չեն գումարվում**. եթե `COPY INTO`-ն ունի իր `FILE_FORMAT`-ը, stage-ի բոլոր կարգավորումներն անտեսվում են, նույնիսկ նրանք, որոնք `COPY INTO`-ում նշված չեն։
 
+File format-ն ունի նաև լռելյայն արժեքներ՝ `TYPE = CSV`, UTF-8 կոդավորում և `COMPRESSION = AUTO`, որն ինքն է որոշում, թե ինչպես է ֆայլը սեղմված։
+
 </Section>
 
 <Section id="sizes" title="Ֆայլերի չափը">
@@ -110,6 +116,8 @@ Format-ը կարելի է տալ երեք տեղում։ Գերակա է `COPY I
 - Մեծ ֆայլերը բաժանիր, իսկ շատ փոքրերը միավորիր, որովհետև ամեն ֆայլ լրացուցիչ աշխատանք է պահանջում։
 - Խուսափիր 100 GB և ավելի մեծ ֆայլերից։
 - Ֆայլերը դասավորիր ըստ ամսաթվի պանակներով, օրինակ՝ `orders/2026/12/16/`։ Այդ դեպքում մեկ `COPY INTO`-ն կկարդա միայն պետքական մասը։
+
+Snowflake-ը խորհուրդ է տալիս բեռնման և հարցումների համար առանձին warehouse-եր ունենալ, որպեսզի մեծ բեռնումը չդանդաղեցնի հաշվետվությունները։ Բեռնման համար սովորաբար բավական է Small, Medium կամ Large warehouse-ը։
 
 Եթե ֆայլերը քիչ են, ավելի մեծ warehouse-ը չի օգնի։ Մեկ ֆայլը սովորաբար ավելի արագ չի բեռնվում նրանից, որ կողքին ավելի շատ սերվեր կա։
 
@@ -144,4 +152,7 @@ Table stage-ն առանձին օբյեկտ չէ, ուստի սեփական իր�
 - [Preparing to load data](https://docs.snowflake.com/en/user-guide/data-load-prepare)
 - [Preparing your data files](https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare)
 - [PUT](https://docs.snowflake.com/en/sql-reference/sql/put)
+- [Planning a data load](https://docs.snowflake.com/en/user-guide/data-load-considerations-plan)
+- [CREATE FILE FORMAT](https://docs.snowflake.com/en/sql-reference/sql/create-file-format)
+- [INSERT](https://docs.snowflake.com/en/sql-reference/sql/insert)
 </Docs>

@@ -44,9 +44,11 @@ A scoped URL is encoded: the stage and the path can't be seen in it. It lives as
 
 A file URL never expires, but it isn't a pass. At each request Snowflake checks that the role has `READ` on an internal stage or `USAGE` on an external one.
 
-A pre-signed URL opens in any browser without signing in. The third argument is the lifetime in seconds: 3600 by default, at most 604800, which is 7 days. For an S3 stage that connects through an IAM role, the maximum is 60 minutes.
+A pre-signed URL opens in any browser without signing in. The third argument is the lifetime in seconds: 3600 by default, at most 604800, which is 7 days. For an S3 stage that connects through an IAM role, the maximum is 60 minutes. To generate the link, the role needs `USAGE` on an external stage or `READ` on an internal one.
 
 Programs open scoped and file URLs through the REST API: they send `GET /api/files/…` with an authorization token.
+
+Three more functions work with paths, not links: `GET_STAGE_LOCATION` returns the URL of the stage, `GET_ABSOLUTE_PATH` turns a path relative to the stage into the full path in cloud storage, and `GET_RELATIVE_PATH` does the opposite.
 
 </Section>
 

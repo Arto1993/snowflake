@@ -18,6 +18,8 @@
 
 Most parameters are session parameters. An account parameter can't be overridden for one user or table.
 
+Not every setting of an object is a parameter. `WAREHOUSE_SIZE`, `AUTO_SUSPEND` and `AUTO_RESUME` are **properties** of a warehouse: they belong to that warehouse only and don't come down from the account. A warehouse has just three parameters: `MAX_CONCURRENCY_LEVEL`, `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` and `STATEMENT_TIMEOUT_IN_SECONDS`.
+
 </Section>
 
 <Section id="precedence" title="The closest level wins">
@@ -145,6 +147,7 @@ Snowflake now also has **schema variables**. You create one with `CREATE VARIABL
 - `SHOW PARAMETERS` without `IN` shows no object parameters.
 - `DEFAULT_ROLE` doesn't grant the role.
 - A parameter is set with `ALTER … SET`, a variable just with `SET`.
+- `WAREHOUSE_SIZE` and `AUTO_SUSPEND` are properties, not parameters. `MAX_CONCURRENCY_LEVEL` and `STATEMENT_TIMEOUT_IN_SECONDS` are parameters.
 </Traps>
 
 <Checks>
@@ -166,6 +169,7 @@ A session variable exists only in its own session.
 <Docs>
 - [Parameters](https://docs.snowflake.com/en/sql-reference/parameters)
 - [SHOW PARAMETERS](https://docs.snowflake.com/en/sql-reference/sql/show-parameters)
+- [CREATE WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse)
 - [Parameter management](https://docs.snowflake.com/en/user-guide/admin-account-management)
 - [ALTER SESSION](https://docs.snowflake.com/en/sql-reference/sql/alter-session)
 - [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)

@@ -20,6 +20,8 @@ For most accounts, warehouses are the first place to look: they are the part you
 
 Serverless features don't use your warehouse. Each one is a separate line on the bill, and the 10% rule doesn't apply to them.
 
+Snowflake calls this discount the **adjustment for cloud services**. It is calculated every day. In `SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY` it is the `CREDITS_ADJUSTMENT_CLOUD_SERVICES` column, a negative number, and `CREDITS_BILLED` is what remains after it.
+
 </Section>
 
 <Section id="storage" title="Storage and data transfer">
@@ -30,6 +32,8 @@ You pay for **compressed** data. Snowflake measures it every day and takes the a
 - the history kept for Time Travel and Fail-safe
 - files in internal stages, until you remove them
 - data that was deleted from a table but is still used by its clone
+
+The price per TB depends on the type of account, Capacity or On Demand, and on the region.
 
 A new clone costs nothing. It starts to take up space when it or the original changes.
 
@@ -127,6 +131,14 @@ A budget doesn't stop anything **by itself**. If you want it to, write a procedu
 
 Snowflake also looks for **cost anomalies** on its own: days when spending falls outside the expected range.
 
+<Beyond id="beyond-overshoot" title="Why a large warehouse can run far past the quota">
+
+Snowflake says that resource monitors aren't meant for strict control of spending hour by hour. Stopping takes time even with `SUSPEND_IMMEDIATE`, and with `SUSPEND` a query that started before the threshold runs to its end.
+
+The size of the warehouse turns that delay into credits. An X-Small uses 1 credit per hour, a 4X-Large uses 128, which is about two credits a minute, and each extra cluster adds as much again. The same few minutes cost almost nothing on the first and a noticeable amount on the second. That's why a strict limit on a large warehouse needs a threshold well below 100 percent.
+
+</Beyond>
+
 </Section>
 
 <Section id="control" title="Prevent the spending and find who spent">
@@ -200,4 +212,6 @@ Only to one. The account monitor works in addition to it.
 - [Budgets](https://docs.snowflake.com/en/user-guide/budgets)
 - [Warehouse cost controls](https://docs.snowflake.com/en/user-guide/cost-controlling-controls)
 - [Attributing cost](https://docs.snowflake.com/en/user-guide/cost-attributing)
+- [Compute cost](https://docs.snowflake.com/en/user-guide/cost-understanding-compute)
+- [METERING_DAILY_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history)
 </Docs>

@@ -82,6 +82,10 @@ A policy can be activated at three levels. They aren't added together: only the 
 
 ```sql
 ALTER USER etl_svc SET NETWORK_POLICY = etl_only;
+
+-- which policy is active
+SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN ACCOUNT;
+SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN USER etl_svc;
 ```
 
 The account has the policy `office_only` from the previous section. The program `etl_svc` works from the address `198.51.100.7`. Try who can connect from where:
@@ -90,6 +94,9 @@ The account has the policy `office_only` from the previous section. The program 
 
 - Snowflake won't let you activate a policy for the account if your own current address isn't allowed in it.
 - If someone is already signed in from a forbidden address, their next queries won't run.
+- The account has only one active network policy at a time, and so does each user.
+- For the account, a policy is activated by `SECURITYADMIN` or higher, or by a role with the global privilege `ATTACH POLICY`. For one user, `OWNERSHIP` on the user and `USAGE` on the policy are enough.
+- A user can't be let past the network policy for a while by an administrator: `MINS_TO_BYPASS_NETWORK_POLICY` is set only by Snowflake, through Support. Compare `MINS_TO_BYPASS_MFA`, which an administrator sets.
 
 </Section>
 
@@ -180,6 +187,7 @@ WHERE record_type = 'LOG';
 - A network rule does nothing on its own. It has to be in an active policy.
 - In SQL there is a period between the organization and the account, in a URL there is a hyphen.
 - Until you set `LOG_LEVEL`, messages from procedures aren't saved.
+- An administrator can let a user skip MFA with `MINS_TO_BYPASS_MFA`. The property `MINS_TO_BYPASS_NETWORK_POLICY` can be set only by Snowflake, through Support.
 </Traps>
 
 <Checks>

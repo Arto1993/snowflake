@@ -157,6 +157,8 @@ INSERT INTO shop.sales.orders (customer) VALUES ('Anna'), ('Levon');
 - Կարող են բացթողումներ լինել։ Snowflake-ը չի խոստանում, որ համարներն իրար հաջորդում են։
 - Լռելյայն հերթականությունն էլ խոստացված չէ (`NOORDER`)։ `ORDER`-ով համարներն աճում են, բայց զուգահեռ ավելացումները կարող են դանդաղել։
 - `CURRVAL` չկա։ Հարցման մեջ ամեն `NEXTVAL` իր համարն է տալիս։
+- `NEXTVAL`-ն աշխատում է նաև `SELECT`-ում և `INSERT … SELECT`-ում. ամեն տող ստանում է իր համարը։
+- `START`-ն ու `INCREMENT`-ը լռելյայն 1 են։ `INCREMENT`-ը կարող է բացասական լինել, այդ դեպքում համարները նվազում են։ Սկզբնական արժեքը sequence-ը ստեղծելուց հետո փոխել չի կարելի։
 
 Եթե համարները պետք են մեկ աղյուսակի, բավական է սյունակի `AUTOINCREMENT`-ը։ `IDENTITY`-ն նույնն է։ Ներսում դա էլ է sequence-ով աշխատում, ուստի այնտեղ էլ կարող են բացթողումներ լինել։
 
@@ -197,4 +199,5 @@ INSERT INTO shop.sales.orders (customer) VALUES ('Anna'), ('Levon');
 - [DROP DATABASE](https://docs.snowflake.com/en/sql-reference/sql/drop-database)
 - [Account-ի ջնջումը](https://docs.snowflake.com/en/user-guide/organizations-manage-accounts-delete)
 - [Sequence-ների օգտագործումը](https://docs.snowflake.com/en/user-guide/querying-sequences)
+- [CREATE SEQUENCE](https://docs.snowflake.com/en/sql-reference/sql/create-sequence)
 </Docs>

@@ -2194,5 +2194,502 @@
         }
       }
     ]
+  },
+  {
+    "id": "1.6-36",
+    "ref": "1.6.1#notebooks",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-overview",
+    "text": {
+      "hy": "Երկու notebook միացած են նույն notebook service-ին։ Մեկում երկար բջիջ է կատարվում, իսկ մյուսին մեկ օր է՝ ոչ ոք չի դիպել։ Կկանգնի՞ service-ը պարապ մնալու ժամանակից հետո։",
+      "ru": "Два notebook подключены к одному notebook service. В одном выполняется долгая ячейка, а другой никто не трогал сутки. Остановится ли service после тайм-аута простоя?",
+      "en": "Two notebooks are connected to one notebook service. In one a long cell is running, and nobody has touched the other for a day. Will the service stop after its idle timeout?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչ. պարապ ժամանակը սկսվում է, երբ ոչ մի միացած notebook-ում բջիջ չի կատարվում",
+          "ru": "Нет: простой начинается, когда ни в одном подключённом notebook не выполняется ячейка",
+          "en": "No: idle time starts only when no cell is running in any connected notebook"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Քանի դեռ մեկ notebook-ում բջիջ է աշխատում, service-ը պարապ չի համարվում։",
+          "ru": "Пока в одном notebook работает ячейка, service не считается простаивающим.",
+          "en": "While a cell runs in one notebook, the service doesn’t count as idle."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այո, բայց փոփոխականները կկորցնի միայն չդիպված notebook-ը",
+          "ru": "Да, но переменные потеряет только нетронутый notebook",
+          "en": "Yes, but only the untouched notebook loses its variables"
+        },
+        "why": {
+          "hy": "Service-ը չի կանգնում, և կանգ առնելիս բոլոր notebook-ները կորցնում են փոփոխականները։",
+          "ru": "Service не остановится, а при остановке переменные теряют все notebook.",
+          "en": "The service doesn’t stop, and when it stops, all notebooks lose their variables."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ. notebook service-ը երբեք ինքը չի կանգնում",
+          "ru": "Нет: notebook service никогда не останавливается сам",
+          "en": "No: a notebook service never stops by itself"
+        },
+        "why": {
+          "hy": "Լռելյայն այն կանգնում է 24 ժամ պարապ մնալուց հետո։",
+          "ru": "По умолчанию он останавливается после 24 часов простоя.",
+          "en": "By default it stops after 24 idle hours."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այո. չդիպված notebook-ը պարապ է համարվում",
+          "ru": "Да: нетронутый notebook считается простаивающим",
+          "en": "Yes: the untouched notebook counts as idle"
+        },
+        "why": {
+          "hy": "Պարապը հաշվվում է ամբողջ service-ի համար, ոչ թե առանձին notebook-ի։",
+          "ru": "Простой считается для всего service, а не для отдельного notebook.",
+          "en": "Idle time is counted for the whole service, not for one notebook."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-37",
+    "ref": "1.6.1#notebooks",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-edit-run",
+    "text": {
+      "hy": "Notebook-ի SQL բջջի արդյունքը ստացել է dataframe_1 անունը։ Ինչպե՞ս դրան դիմել հաջորդ SQL բջջում։",
+      "ru": "Результат SQL-ячейки в notebook получил имя dataframe_1. Как сослаться на него в следующей SQL-ячейке?",
+      "en": "The result of an SQL cell in a notebook got the name dataframe_1. How does the next SQL cell refer to it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչ մի կերպ. արդյունքը հասանելի է միայն Python-ում",
+          "ru": "Никак: результат доступен только в Python",
+          "en": "It can’t: the result is available only in Python"
+        },
+        "why": {
+          "hy": "Python-ը այն օգտագործում է որպես DataFrame, բայց SQL-ն էլ կարող է դիմել դրան։",
+          "ru": "Python использует его как DataFrame, но SQL тоже может на него сослаться.",
+          "en": "Python uses it as a DataFrame, but SQL can refer to it too."
+        }
+      },
+      {
+        "text": ":dataframe_1",
+        "why": {
+          "hy": "Այս գրելաձևը notebook-ի բջիջների համար չէ։",
+          "ru": "Такая запись не для ячеек notebook.",
+          "en": "This syntax isn’t for notebook cells."
+        }
+      },
+      {
+        "text": "{{dataframe_1}}",
+        "correct": true,
+        "why": {
+          "hy": "SQL-ը կրկնակի ձևավոր փակագծերով դիմում է բջիջների արդյունքներին և Python-ի փոփոխականներին։",
+          "ru": "SQL ссылается на результаты ячеек и переменные Python в двойных фигурных скобках.",
+          "en": "SQL refers to cell results and Python variables in double curly braces."
+        }
+      },
+      {
+        "text": "$dataframe_1",
+        "why": {
+          "hy": "Այսպես են դիմում session-ի SQL փոփոխականներին, ոչ թե բջջի արդյունքին։",
+          "ru": "Так обращаются к SQL-переменным сессии, а не к результату ячейки.",
+          "en": "That is how you refer to session variables in SQL, not to a cell result."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-38",
+    "ref": "1.6.1#notebooks",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-packages-runtime",
+    "text": {
+      "hy": "Notebook-ի Python բջջում pip install-ը PyPI-ի փաթեթի համար ցանցի սխալ է տալիս։ Ի՞նչն է պակասում։",
+      "ru": "В Python-ячейке notebook pip install пакета из PyPI падает с сетевой ошибкой. Чего не хватает?",
+      "en": "In a notebook’s Python cell, pip install of a package from PyPI fails with a network error. What is missing?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ավելի մեծ warehouse",
+          "ru": "Warehouse большего размера",
+          "en": "A larger warehouse"
+        },
+        "why": {
+          "hy": "Python բջիջներն աշխատում են compute pool-ի վրա, իսկ չափը ցանցի հետ կապ չունի։",
+          "ru": "Python-ячейки работают на compute pool, а размер к сети отношения не имеет.",
+          "en": "Python cells run on a compute pool, and size has nothing to do with the network."
+        }
+      },
+      {
+        "text": {
+          "hy": "External access integration, որը կարգավորում է ադմինիստրատորը",
+          "ru": "External access integration, которую настраивает администратор",
+          "en": "An external access integration, set up by an administrator"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Առանց դրա կոդը Snowflake-ից դուրս չի կարող դիմել, ներառյալ PyPI-ին։",
+          "ru": "Без неё код не может обращаться за пределы Snowflake, в том числе к PyPI.",
+          "en": "Without it the code can’t reach outside Snowflake, PyPI included."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ. pip install-ը notebook-ներում չի աշխատում",
+          "ru": "Ничего: pip install в notebook не работает",
+          "en": "Nothing: pip install doesn’t work in notebooks"
+        },
+        "why": {
+          "hy": "pip install-ն աշխատում է Python բջջում, պետք է միայն integration։",
+          "ru": "pip install работает в Python-ячейке, нужна только интеграция.",
+          "en": "pip install works in a Python cell, it only needs the integration."
+        }
+      },
+      {
+        "text": {
+          "hy": "Network policy, որը թույլատրում է pypi.org-ը",
+          "ru": "Network policy, которая разрешает pypi.org",
+          "en": "A network policy that allows pypi.org"
+        },
+        "why": {
+          "hy": "Network policy-ն վերահսկում է մուտքային միացումները դեպի Snowflake, ոչ թե ելքայինները։",
+          "ru": "Network policy управляет входящими подключениями к Snowflake, а не исходящими.",
+          "en": "A network policy controls incoming connections to Snowflake, not outgoing ones."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-39",
+    "ref": "1.6.1#streamlit",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/streamlit/object-management/privileges",
+    "text": {
+      "hy": "Դերն արդեն ունի USAGE database-ի և schema-ի վրա։ Ո՞ր երկու իրավունքն են ևս պետք, որ այն ստեղծի Streamlit հավելված warehouse runtime-ով։",
+      "ru": "У роли уже есть USAGE на базу и схему. Какие два права ей ещё нужны, чтобы создать приложение Streamlit с warehouse runtime?",
+      "en": "A role already has USAGE on the database and the schema. Which two more privileges does it need to create a Streamlit app with a warehouse runtime?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "CREATE STREAMLIT schema-ի վրա",
+          "ru": "CREATE STREAMLIT на схему",
+          "en": "CREATE STREAMLIT on the schema"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հավելվածը schema-ի օբյեկտ է, և այն ստեղծելու համար պետք է այս իրավունքը։",
+          "ru": "Приложение — объект схемы, и для его создания нужно это право.",
+          "en": "The app is a schema object, and creating it needs this privilege."
+        }
+      },
+      {
+        "text": {
+          "hy": "USAGE warehouse-ի վրա",
+          "ru": "USAGE на warehouse",
+          "en": "USAGE on the warehouse"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Warehouse runtime-ում հավելվածն աշխատում է այս warehouse-ի վրա։",
+          "ru": "В warehouse runtime приложение работает на этом warehouse.",
+          "en": "In a warehouse runtime the app runs on this warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "OWNERSHIP database-ի վրա",
+          "ru": "OWNERSHIP на базу",
+          "en": "OWNERSHIP on the database"
+        },
+        "why": {
+          "hy": "Database-ի տեր լինել պետք չէ. բավական են schema-ի և warehouse-ի իրավունքները։",
+          "ru": "Владеть базой не нужно: хватает прав на схему и warehouse.",
+          "en": "Owning the database isn’t needed: the schema and warehouse privileges are enough."
+        }
+      },
+      {
+        "text": {
+          "hy": "USAGE compute pool-ի վրա",
+          "ru": "USAGE на compute pool",
+          "en": "USAGE on a compute pool"
+        },
+        "why": {
+          "hy": "Սա պետք է միայն container runtime-ի համար։",
+          "ru": "Это нужно только для container runtime.",
+          "en": "That is needed only for a container runtime."
+        }
+      },
+      {
+        "text": {
+          "hy": "CREATE TABLE schema-ի վրա",
+          "ru": "CREATE TABLE на схему",
+          "en": "CREATE TABLE on the schema"
+        },
+        "why": {
+          "hy": "Հավելվածը աղյուսակ չէ, և այս իրավունքը դրա համար պետք չէ։",
+          "ru": "Приложение не таблица, и это право для него не нужно.",
+          "en": "An app isn’t a table, and this privilege isn’t needed for it."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-40",
+    "ref": "1.6.1#runtime",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/streamlit/app-development/runtime-environments",
+    "text": {
+      "hy": "Container runtime-ով հավելվածին պետք է PyPI-ի փաթեթ։ Որտե՞ղ այն նշել, և ի՞նչ է ևս պետք։",
+      "ru": "Приложению с container runtime нужен пакет из PyPI. Где его указать и что ещё нужно?",
+      "en": "An app with a container runtime needs a package from PyPI. Where do you list it, and what else is needed?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "requirements.txt-ում կամ pyproject.toml-ում, և external access integration",
+          "ru": "В requirements.txt или pyproject.toml, и external access integration",
+          "en": "In requirements.txt or pyproject.toml, plus an external access integration"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Container runtime-ը փաթեթները բերում է PyPI-ից, իսկ դրա համար պետք է ելք դեպի ինտերնետ։",
+          "ru": "Container runtime берёт пакеты из PyPI, а для этого нужен выход в интернет.",
+          "en": "A container runtime takes packages from PyPI, and that needs a way out to the internet."
+        }
+      },
+      {
+        "text": {
+          "hy": "environment.yml-ում, ուրիշ ոչինչ",
+          "ru": "В environment.yml, больше ничего",
+          "en": "In environment.yml, nothing else"
+        },
+        "why": {
+          "hy": "environment.yml-ը warehouse runtime-ի համար է, որը փաթեթները վերցնում է Snowflake Anaconda channel-ից։",
+          "ru": "environment.yml — для warehouse runtime, который берёт пакеты из Snowflake Anaconda channel.",
+          "en": "environment.yml is for a warehouse runtime, which takes packages from the Snowflake Anaconda channel."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի տեղ. container runtime-ը փաթեթներն ինքն է տեղադրում",
+          "ru": "Нигде: container runtime ставит пакеты сам",
+          "en": "Nowhere: a container runtime installs packages by itself"
+        },
+        "why": {
+          "hy": "Փաթեթները պետք է նշել ցանկում, և PyPI-ի համար պետք է integration։",
+          "ru": "Пакеты нужно перечислить, а для PyPI нужна интеграция.",
+          "en": "The packages have to be listed, and PyPI needs an integration."
+        }
+      },
+      {
+        "text": {
+          "hy": "environment.yml-ում, և external access integration",
+          "ru": "В environment.yml, и external access integration",
+          "en": "In environment.yml, plus an external access integration"
+        },
+        "why": {
+          "hy": "Container runtime-ը փաթեթների ցանկը կարդում է requirements.txt-ից կամ pyproject.toml-ից։",
+          "ru": "Container runtime читает список пакетов из requirements.txt или pyproject.toml.",
+          "en": "A container runtime reads the list of packages from requirements.txt or pyproject.toml."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-41",
+    "ref": "1.6.2#functions",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/ai_complete-single-string",
+    "text": {
+      "hy": "AI_COMPLETE-ը երկար հաշվետվություններ է գրում, բայց դրանք կտրվում են նախադասության մեջտեղում։ model_parameters-ի ո՞ր կարգավորումը փոխես։",
+      "ru": "AI_COMPLETE пишет длинные отчёты, но они обрываются посреди предложения. Какую настройку в model_parameters нужно изменить?",
+      "en": "AI_COMPLETE writes long reports, but they stop in the middle of a sentence. Which setting in model_parameters should you change?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մեծացնել temperature-ը",
+          "ru": "Увеличить temperature",
+          "en": "Increase temperature"
+        },
+        "why": {
+          "hy": "Այն պատասխանները դարձնում է ավելի բազմազան, բայց երկարության վրա չի ազդում։",
+          "ru": "Она делает ответы разнообразнее, но на длину не влияет.",
+          "en": "It makes answers more varied, but doesn’t affect their length."
+        }
+      },
+      {
+        "text": {
+          "hy": "Վերցնել ավելի մեծ warehouse",
+          "ru": "Взять warehouse большего размера",
+          "en": "Use a larger warehouse"
+        },
+        "why": {
+          "hy": "Սա model_parameters-ի կարգավորում չէ, և warehouse-ի չափը պատասխանի երկարության վրա չի ազդում։",
+          "ru": "Это не настройка model_parameters, и размер warehouse на длину ответа не влияет.",
+          "en": "That isn’t a setting in model_parameters, and warehouse size doesn’t affect the length of the answer."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ավելացնել guardrails",
+          "ru": "Добавить guardrails",
+          "en": "Add guardrails"
+        },
+        "why": {
+          "hy": "Guardrails-ը զտում է վնասակար բովանդակությունը, ոչ թե երկարացնում պատասխանը։",
+          "ru": "Guardrails фильтруют вредный контент, а не удлиняют ответ.",
+          "en": "Guardrails filter harmful content, they don’t make answers longer."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեծացնել max_tokens-ը",
+          "ru": "Увеличить max_tokens",
+          "en": "Increase max_tokens"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն այն 4096 է, իսկ փոքր արժեքը կտրում է պատասխանը։",
+          "ru": "По умолчанию он 4096, а маленькое значение обрезает ответ.",
+          "en": "It is 4096 by default, and a small value cuts the answer short."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-42",
+    "ref": "1.6.2#functions",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/ai_complete-single-string",
+    "text": {
+      "hy": "AI_COMPLETE-ը նույն prompt-ին ամեն անգամ գրեթե նույն պատասխանն է տալիս, իսկ մարքեթինգին պետք են ավելի բազմազան կարգախոսներ։ Ի՞նչ փոխես։",
+      "ru": "На один и тот же prompt AI_COMPLETE каждый раз даёт почти одинаковый ответ, а маркетингу нужны более разнообразные слоганы. Что изменить?",
+      "en": "AI_COMPLETE gives almost the same answer to the same prompt every time, but marketing wants more varied slogans. What should you change?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բարձրացնել temperature-ը model_parameters-ում, օրինակ՝ 0.7",
+          "ru": "Поднять temperature в model_parameters, например до 0.7",
+          "en": "Raise temperature in model_parameters, for example to 0.7"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Լռելյայն temperature-ը 0 է։ Ավելի բարձր արժեքը, մինչև 1, տալիս է ավելի բազմազան պատասխաններ։",
+          "ru": "По умолчанию temperature равна 0. Значение выше, до 1, даёт более разнообразные ответы.",
+          "en": "temperature is 0 by default. A higher value, up to 1, gives more varied answers."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բարձրացնել max_tokens-ը",
+          "ru": "Поднять max_tokens",
+          "en": "Raise max_tokens"
+        },
+        "why": {
+          "hy": "max_tokens-ը սահմանափակում է պատասխանի երկարությունը, ոչ թե բազմազանությունը։",
+          "ru": "max_tokens ограничивает длину ответа, а не разнообразие.",
+          "en": "max_tokens limits the length of the answer, not its variety."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ. temperature-ը միշտ 0 է և չի փոխվում",
+          "ru": "Ничего: temperature всегда 0 и не меняется",
+          "en": "Nothing: temperature is always 0 and can’t be changed"
+        },
+        "why": {
+          "hy": "0-ն միայն լռելյայն արժեքն է. այն կարելի է դնել 0-ից 1։",
+          "ru": "0 — только значение по умолчанию: её можно задать от 0 до 1.",
+          "en": "0 is only the default: it can be set from 0 to 1."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործարկել ավելի մեծ warehouse-ի վրա",
+          "ru": "Запускать на warehouse большего размера",
+          "en": "Run it on a larger warehouse"
+        },
+        "why": {
+          "hy": "Warehouse-ի չափը մոդելի պատասխանի վրա չի ազդում։",
+          "ru": "Размер warehouse не влияет на ответ модели.",
+          "en": "The warehouse size doesn’t affect the model’s answer."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.6-43",
+    "ref": "1.6.2#cost",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-cost",
+    "text": {
+      "hy": "Որտե՞ղ տեսնել, թե AI-ի ամեն մոդելը քանի credit արժե մեկ միլիոն token-ի համար։",
+      "ru": "Где посмотреть, сколько credits за миллион токенов стоит каждая AI-модель?",
+      "en": "Where do you find how many credits per million tokens each AI model costs?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "CORTEX_FUNCTIONS_USAGE_HISTORY-ում",
+          "ru": "В CORTEX_FUNCTIONS_USAGE_HISTORY",
+          "en": "In CORTEX_FUNCTIONS_USAGE_HISTORY"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս արդեն կատարված օգտագործումը, ոչ թե մոդելների գնացուցակը։",
+          "ru": "Он показывает уже прошедшее использование, а не цены моделей.",
+          "en": "It shows usage that already happened, not the price list of models."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մի տեղ. բոլոր մոդելներն արժեն նույնը",
+          "ru": "Нигде: все модели стоят одинаково",
+          "en": "Nowhere: all models cost the same"
+        },
+        "why": {
+          "hy": "Մոդելները կարող են տարբեր գին ունենալ։",
+          "ru": "Модели могут стоить по-разному.",
+          "en": "Models can differ in price."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake Service Consumption Table-ում",
+          "ru": "В Snowflake Service Consumption Table",
+          "en": "In the Snowflake Service Consumption Table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Մոդելների գները կարող են տարբեր լինել, և այս աղյուսակում նշված են credit-ները միլիոն token-ի համար։",
+          "ru": "Цены моделей могут различаться, и в этой таблице указаны credits за миллион токенов.",
+          "en": "Models can differ in price, and this table lists the credits per million tokens."
+        }
+      },
+      {
+        "text": {
+          "hy": "SHOW WAREHOUSES-ում",
+          "ru": "В SHOW WAREHOUSES",
+          "en": "In SHOW WAREHOUSES"
+        },
+        "why": {
+          "hy": "AI ֆունկցիաների token-ները warehouse-ի գնով չեն հաշվվում։",
+          "ru": "Токены AI-функций не считаются по цене warehouse.",
+          "en": "The tokens of AI functions aren’t priced by the warehouse."
+        }
+      }
+    ]
   }
 ]

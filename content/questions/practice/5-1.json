@@ -1833,5 +1833,333 @@
         }
       }
     ]
+  },
+  {
+    "id": "5.1-31",
+    "ref": "5.1.1#retention",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-time-travel",
+    "text": {
+      "hy": "Ո՞ր դերը կարող է DATA_RETENTION_TIME_IN_DAYS-ը սահմանել account-ի մակարդակում։",
+      "ru": "Какая роль может задать DATA_RETENTION_TIME_IN_DAYS на уровне account?",
+      "en": "Which role can set DATA_RETENTION_TIME_IN_DAYS at the account level?"
+    },
+    "options": [
+      {
+        "text": "SYSADMIN",
+        "why": {
+          "hy": "SYSADMIN-ը կարող է այն սահմանել իր բազաների համար, բայց ոչ account-ի։",
+          "ru": "SYSADMIN может задать его для своих баз, но не для account.",
+          "en": "SYSADMIN can set it for its databases, but not for the account."
+        }
+      },
+      {
+        "text": "ACCOUNTADMIN",
+        "correct": true,
+        "why": {
+          "hy": "Account-ի մակարդակում միայն ACCOUNTADMIN-ը կարող է այն սահմանել։",
+          "ru": "На уровне account его может задать только ACCOUNTADMIN.",
+          "en": "Only ACCOUNTADMIN can set it at the account level."
+        }
+      },
+      {
+        "text": "SECURITYADMIN",
+        "why": {
+          "hy": "Այս դերը կառավարում է իրավունքները, ոչ թե account-ի պարամետրերը։",
+          "ru": "Эта роль управляет правами, а не параметрами account.",
+          "en": "This role manages privileges, not account parameters."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ցանկացած դեր, որը բոլոր բազաների տերն է",
+          "ru": "Любая роль, владеющая всеми базами",
+          "en": "Any role that owns all databases"
+        },
+        "why": {
+          "hy": "Բազաների տեր լինելը account-ի պարամետր փոխելու իրավունք չի տալիս։",
+          "ru": "Владение базами не даёт права менять параметр account.",
+          "en": "Owning databases doesn’t give the right to change an account parameter."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-32",
+    "ref": "5.1.1#clone",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/object-clone",
+    "text": {
+      "hy": "Ո՞ր օբյեկտը չի կարելի clone անել առանձին, այլ միայն բազայի կամ schema-ի հետ։",
+      "ru": "Какой объект нельзя клонировать отдельно, а только вместе с базой или схемой?",
+      "en": "Which object can’t be cloned on its own, only as part of a database or a schema?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Sequence",
+          "ru": "Sequence",
+          "en": "A sequence"
+        },
+        "why": {
+          "hy": "Sequence-ը կարելի է clone անել առանձին։",
+          "ru": "Sequence можно клонировать отдельно.",
+          "en": "A sequence can be cloned on its own."
+        }
+      },
+      {
+        "text": {
+          "hy": "File format",
+          "ru": "File format",
+          "en": "A file format"
+        },
+        "why": {
+          "hy": "File format-ը կարելի է clone անել առանձին։",
+          "ru": "File format можно клонировать отдельно.",
+          "en": "A file format can be cloned on its own."
+        }
+      },
+      {
+        "text": {
+          "hy": "View",
+          "ru": "View",
+          "en": "A view"
+        },
+        "correct": true,
+        "why": {
+          "hy": "View-ները clone են արվում միայն բազայի կամ schema-ի կազմում։",
+          "ru": "Views клонируются только в составе базы или схемы.",
+          "en": "Views are cloned only as part of a database or a schema."
+        }
+      },
+      {
+        "text": {
+          "hy": "Stream",
+          "ru": "Stream",
+          "en": "A stream"
+        },
+        "why": {
+          "hy": "Stream-ը կարելի է clone անել առանձին, եթե դերն ունի OWNERSHIP։",
+          "ru": "Stream можно клонировать отдельно, если у роли есть OWNERSHIP.",
+          "en": "A stream can be cloned on its own if the role has OWNERSHIP."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-33",
+    "ref": "5.1.1#clone",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-clone",
+    "text": {
+      "hy": "dev դերը ուզում է առանձին clone անել nightly_load task-ը։ Task-ի ո՞ր իրավունքն է նրան պետք։",
+      "ru": "Роль dev хочет отдельно клонировать task nightly_load. Какое право на task ей нужно?",
+      "en": "The role dev wants to clone the task nightly_load on its own. Which privilege on the task does it need?"
+    },
+    "options": [
+      {
+        "text": "OPERATE",
+        "why": {
+          "hy": "OPERATE-ը թույլ է տալիս task-ը կանգնեցնել ու շարունակել, ոչ թե clone անել։",
+          "ru": "OPERATE позволяет приостанавливать и запускать task, но не клонировать.",
+          "en": "OPERATE lets a role suspend and resume a task, not clone it."
+        }
+      },
+      {
+        "text": "USAGE",
+        "why": {
+          "hy": "USAGE-ը բավական է մյուս օբյեկտների համար, բայց ոչ task-ի։",
+          "ru": "USAGE хватает для других объектов, но не для task.",
+          "en": "USAGE is enough for other objects, but not for a task."
+        }
+      },
+      {
+        "text": "SELECT",
+        "why": {
+          "hy": "SELECT-ը պետք է աղյուսակ clone անելու համար։",
+          "ru": "SELECT нужен для клонирования таблицы.",
+          "en": "SELECT is needed to clone a table."
+        }
+      },
+      {
+        "text": "OWNERSHIP",
+        "correct": true,
+        "why": {
+          "hy": "Stream-ների, task-երի, alert-ների և pipe-երի clone-ի համար պետք է OWNERSHIP։",
+          "ru": "Для клонирования streams, tasks, alerts и pipes нужно OWNERSHIP.",
+          "en": "Cloning streams, tasks, alerts and pipes needs OWNERSHIP."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-34",
+    "ref": "5.1.1#clone",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-clone",
+    "text": {
+      "hy": "orders աղյուսակը ստեղծվել է 6 ժամ առաջ, իսկ Time Travel-ը 1 օր է։ Կատարում ես CREATE TABLE orders_copy CLONE orders AT (OFFSET => -36000)։ Ի՞նչ կլինի։",
+      "ru": "Таблица orders создана 6 часов назад, Time Travel — 1 день. Вы выполняете CREATE TABLE orders_copy CLONE orders AT (OFFSET => -36000). Что произойдёт?",
+      "en": "The table orders was created 6 hours ago, and Time Travel is 1 day. You run CREATE TABLE orders_copy CLONE orders AT (OFFSET => -36000). What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղյուսակի clone-ը ներկա վիճակով",
+          "ru": "Клон таблицы в текущем состоянии",
+          "en": "A clone of the table in its current state"
+        },
+        "why": {
+          "hy": "AT-ը չի անտեսվում։",
+          "ru": "AT не игнорируется.",
+          "en": "AT isn’t ignored."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ, որովհետև 10 ժամ առաջ աղյուսակը դեռ գոյություն չուներ",
+          "ru": "Ошибка, потому что 10 часов назад таблицы ещё не было",
+          "en": "An error, because the table didn’t exist 10 hours ago"
+        },
+        "correct": true,
+        "why": {
+          "hy": "AT-ով կամ BEFORE-ով clone-ը ձախողվում է, եթե աղբյուրն այդ պահին չկար։",
+          "ru": "Клон с AT или BEFORE не создаётся, если источника в тот момент не было.",
+          "en": "A clone with AT or BEFORE fails if the source didn’t exist at that moment."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դատարկ աղյուսակ նույն սյունակներով",
+          "ru": "Пустая таблица с теми же столбцами",
+          "en": "An empty table with the same columns"
+        },
+        "why": {
+          "hy": "Snowflake-ը դատարկ վիճակ չի հորինում. հարցումը սխալ է տալիս։",
+          "ru": "Snowflake не придумывает пустое состояние: команда даёт ошибку.",
+          "en": "Snowflake doesn’t invent an empty state: the command fails."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակի clone-ը իր ամենավաղ վիճակով",
+          "ru": "Клон таблицы в её самом раннем состоянии",
+          "en": "A clone of the table in its earliest state"
+        },
+        "why": {
+          "hy": "Snowflake-ը ինքնուրույն ուրիշ պահ չի ընտրում։",
+          "ru": "Snowflake сам не выбирает другой момент.",
+          "en": "Snowflake doesn’t pick another moment by itself."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-35",
+    "ref": "5.1.1#copied",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/object-clone",
+    "text": {
+      "hy": "orders աղյուսակի stage-ում (@%orders) կան ֆայլեր, որոնք դեռ չեն բեռնվել։ Աղյուսակը clone են անում orders_dev անունով։ Ի՞նչ կա @%orders_dev-ում։",
+      "ru": "В stage таблицы orders (@%orders) лежат файлы, которые ещё не загружены. Таблицу клонируют в orders_dev. Что лежит в @%orders_dev?",
+      "en": "The table stage of orders (@%orders) holds files that aren’t loaded yet. The table is cloned as orders_dev. What is in @%orders_dev?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ, այն դատարկ է",
+          "ru": "Ничего, он пустой",
+          "en": "Nothing, it’s empty"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Աղբյուր աղյուսակի stage-ի ֆայլերը չեն պատճենվում։",
+          "ru": "Файлы из stage исходной таблицы не копируются.",
+          "en": "Files in the source table’s stage are not copied."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հղումներ աղբյուրի ֆայլերին",
+          "ru": "Ссылки на файлы источника",
+          "en": "Pointers to the source’s files"
+        },
+        "why": {
+          "hy": "Zero-copy-ն վերաբերում է micro-partition-ներին, ոչ թե stage-ի ֆայլերին։",
+          "ru": "Zero-copy касается micro-partitions, а не файлов в stage.",
+          "en": "Zero-copy applies to micro-partitions, not to files in the stage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նույն ֆայլերը",
+          "ru": "Те же файлы",
+          "en": "The same files"
+        },
+        "why": {
+          "hy": "Table stage-ը clone-ում դատարկ է։",
+          "ru": "Table stage в клоне пустой.",
+          "en": "The table stage of the clone is empty."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն արդեն բեռնված ֆայլերը",
+          "ru": "Только уже загруженные файлы",
+          "en": "Only the files that were already loaded"
+        },
+        "why": {
+          "hy": "Clone-ը table stage-ից ոչ մի ֆայլ չի ստանում։",
+          "ru": "Клон не получает из table stage ни одного файла.",
+          "en": "The clone gets no files from the table stage."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.1-36",
+    "ref": "5.1.2#setup",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/account-replication-config",
+    "text": {
+      "hy": "Կազմակերպության ադմինիստրատորը պետք է account-ի համար միացնի replication-ը։ Ո՞ր հրամանն է դա անում։",
+      "ru": "Администратор организации должен включить replication для account. Какая команда это делает?",
+      "en": "The organization administrator must enable replication for an account. Which command does it?"
+    },
+    "options": [
+      {
+        "text": "GRANT REPLICATE ON ACCOUNT TO ROLE ORGADMIN;",
+        "why": {
+          "hy": "Replication-ը իրավունքով չի միացվում, այն account-ի պարամետր է։",
+          "ru": "Replication не включается правом, это параметр account.",
+          "en": "Replication isn’t enabled by a grant, it’s an account parameter."
+        }
+      },
+      {
+        "text": "CREATE FAILOVER GROUP shop_fg ALLOWED_ACCOUNTS = myorg.account_eu;",
+        "why": {
+          "hy": "Խումբը ստեղծվում է միայն այն բանից հետո, երբ replication-ը միացված է։",
+          "ru": "Группа создаётся только после того, как replication включён.",
+          "en": "The group is created only after replication has been enabled."
+        }
+      },
+      {
+        "text": "ALTER ACCOUNT SET ENABLE_REPLICATION = TRUE;",
+        "why": {
+          "hy": "Այդպիսի պարամետր չկա, և replication-ը միացվում է կազմակերպության մակարդակից։",
+          "ru": "Такого параметра нет, а replication включается на уровне организации.",
+          "en": "There is no such parameter, and replication is enabled at the organization level."
+        }
+      },
+      {
+        "text": "SELECT SYSTEM$GLOBAL_ACCOUNT_SET_PARAMETER('myorg.account_eu', 'ENABLE_ACCOUNT_DATABASE_REPLICATION', 'true');",
+        "correct": true,
+        "why": {
+          "hy": "Այս ֆունկցիան account-ի համար ENABLE_ACCOUNT_DATABASE_REPLICATION-ը դարձնում է TRUE։",
+          "ru": "Эта функция ставит ENABLE_ACCOUNT_DATABASE_REPLICATION в TRUE для account.",
+          "en": "This function sets ENABLE_ACCOUNT_DATABASE_REPLICATION to TRUE for the account."
+        }
+      }
+    ]
   }
 ]

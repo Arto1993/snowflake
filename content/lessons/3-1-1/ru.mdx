@@ -21,6 +21,8 @@ COPY INTO orders
 
 Для небольшого числа файлов можно обойтись без SQL: Snowsight загружает до 250 файлов за раз, каждый до 250 MB. Для нескольких строк подойдёт `INSERT`. Большой объём построчно им загружать не стоит.
 
+`INSERT OVERWRITE` работает иначе: сначала удаляет все строки таблицы, а затем вставляет новые.
+
 </Section>
 
 <Section id="stages" title="Четыре вида stage">
@@ -70,6 +72,8 @@ CREATE STAGE s3_stage
 
 `PUT` и `GET` работают только с internal stages, и в редакторе SQL в Snowsight их выполнить нельзя. Нужен Snowflake CLI или драйвер. Для external stage используйте инструменты своего облака.
 
+`PUT` пропускает файл, если в stage уже есть неизменённый файл с тем же именем: по умолчанию `OVERWRITE = FALSE`. Чтобы заменить его, задайте `OVERWRITE = TRUE`. Файлы во internal stage всегда зашифрованы: `PUT` шифрует их ещё на вашем компьютере перед отправкой, а Snowflake шифрует их повторно при хранении.
+
 В файлы можно заглянуть до загрузки. `$1` — это первый столбец файла:
 
 ```sql
@@ -101,6 +105,8 @@ CREATE FILE FORMAT csv_format
 
 Формат можно задать в трёх местах. Важнее всего `COPY INTO`, затем stage, затем таблица. Настройки **не складываются**: если в `COPY INTO` есть свой `FILE_FORMAT`, всё заданное в stage игнорируется, даже параметры, которые в `COPY INTO` не упомянуты.
 
+У file format есть и значения по умолчанию: `TYPE = CSV`, кодировка UTF-8 и `COMPRESSION = AUTO`, которое само определяет, как сжат файл.
+
 </Section>
 
 <Section id="sizes" title="Размер файлов">
@@ -110,6 +116,8 @@ CREATE FILE FORMAT csv_format
 - Большие файлы делите, а совсем маленькие объединяйте: на каждый файл есть накладные расходы.
 - Избегайте файлов от 100 GB.
 - Раскладывайте файлы по папкам с датой, например `orders/2026/12/16/`. Тогда один `COPY INTO` прочитает только нужную часть.
+
+Snowflake рекомендует отдельные warehouses для загрузки и для запросов, чтобы большая загрузка не замедляла отчёты. Для загрузки обычно хватает warehouse размера Small, Medium или Large.
 
 Если файлов мало, больший warehouse не поможет. Один файл обычно не загружается быстрее оттого, что рядом больше серверов.
 
@@ -144,4 +152,7 @@ Table stage — не отдельный объект, собственных п�
 - [Preparing to load data](https://docs.snowflake.com/en/user-guide/data-load-prepare)
 - [Preparing your data files](https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare)
 - [PUT](https://docs.snowflake.com/en/sql-reference/sql/put)
+- [Planning a data load](https://docs.snowflake.com/en/user-guide/data-load-considerations-plan)
+- [CREATE FILE FORMAT](https://docs.snowflake.com/en/sql-reference/sql/create-file-format)
+- [INSERT](https://docs.snowflake.com/en/sql-reference/sql/insert)
 </Docs>

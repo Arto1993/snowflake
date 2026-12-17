@@ -20,6 +20,8 @@ Account-ների մեծ մասում արժե սկսել warehouse-ներից. �
 
 Serverless հնարավորությունները քո warehouse-ը չեն օգտագործում։ Ամեն մեկը հաշվում առանձին տող է, և 10%-ի կանոնը դրանց վրա չի գործում։
 
+Snowflake-ն այս զեղչն անվանում է **adjustment for cloud services**։ Այն հաշվվում է ամեն օր։ `SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY`-ում դա `CREDITS_ADJUSTMENT_CLOUD_SERVICES` սյունակն է՝ բացասական թվով, իսկ `CREDITS_BILLED`-ը այն է, ինչ մնում է դրանից հետո։
+
 </Section>
 
 <Section id="storage" title="Պահպանում և փոխանցում">
@@ -30,6 +32,8 @@ Serverless հնարավորությունները քո warehouse-ը չեն օգ�
 - Time Travel-ի և Fail-safe-ի պատմությունը
 - ներքին stage-երի ֆայլերը, մինչև չջնջես դրանք
 - աղյուսակից ջնջված տվյալները, որոնք դեռ պետք են դրա կլոնին
+
+Մեկ TB-ի գինը կախված է account-ի տեսակից՝ Capacity կամ On Demand, և տարածաշրջանից։
 
 Նոր կլոնը ոչինչ չարժե։ Այն սկսում է տեղ զբաղեցնել, երբ փոխվում է ինքը կամ բնօրինակը։
 
@@ -127,6 +131,14 @@ Budget-ը **ինքը** ոչինչ չի կանգնեցնում։ Եթե դա է �
 
 Բացի դրանից, Snowflake-ն ինքն է փնտրում **ծախսերի շեղումները** (cost anomalies)՝ օրերը, երբ ծախսը դուրս է գալիս սպասելի սահմաններից։
 
+<Beyond id="beyond-overshoot" title="Ինչու կարող է մեծ warehouse-ը քվոտան շատ անցնել">
+
+Snowflake-ը գրում է, որ resource monitor-ները նախատեսված չեն ծախսերը ժամ առ ժամ խստորեն վերահսկելու համար։ Կանգնելը ժամանակ է պահանջում նույնիսկ `SUSPEND_IMMEDIATE`-ի դեպքում, իսկ `SUSPEND`-ի դեպքում շեմից առաջ սկսված հարցումը կատարվում է մինչև վերջ։
+
+Warehouse-ի չափն այդ ուշացումը վերածում է credit-ների։ X-Small-ը ժամում ծախսում է 1 credit, 4X-Large-ը՝ 128, այսինքն՝ րոպեում մոտ երկու credit, և ամեն լրացուցիչ կլաստեր ավելացնում է նույնքան։ Նույն մի քանի րոպեն առաջինի վրա գրեթե ոչինչ չարժե, իսկ երկրորդի վրա՝ նկատելի գումար։ Դրա համար մեծ warehouse-ի խիստ սահմանի համար շեմը պետք է 100 տոկոսից զգալիորեն ցածր լինի։
+
+</Beyond>
+
 </Section>
 
 <Section id="control" title="Կանխել ծախսը և գտնել, թե ով է ծախսել">
@@ -200,4 +212,6 @@ Snowpipe-ը serverless է։ Monitor-ը տեսնում է միայն warehouse-ն
 - [Budget-ներ](https://docs.snowflake.com/en/user-guide/budgets)
 - [Warehouse-ների ծախսի վերահսկում](https://docs.snowflake.com/en/user-guide/cost-controlling-controls)
 - [Ծախսերի բաշխում](https://docs.snowflake.com/en/user-guide/cost-attributing)
+- [Compute cost](https://docs.snowflake.com/en/user-guide/cost-understanding-compute)
+- [METERING_DAILY_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history)
 </Docs>

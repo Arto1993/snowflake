@@ -120,6 +120,17 @@ alias snowsql='snow sql'
 - Snowflake CLI doesn't accept `-o`. You have to change scripts that use it.
 - You can keep both programs on one computer.
 
+<Beyond id="beyond-snowsql-scripts" title="Reading old SnowSQL scripts">
+
+You will still meet SnowSQL in older scripts and courses. A few things help you read them:
+
+- There is no flag for the password. SnowSQL asks for it, reads `password` from the config file (in plain text) or takes it from the `SNOWSQL_PWD` environment variable.
+- Commands that start with `!` belong to SnowSQL, not to SQL. For example, `!define db=dev_db` sets a variable.
+- A variable can also come from `-D` or from the `[variables]` part of the config file.
+- `&db` is replaced only when `variable_substitution` is on, for example with `-o variable_substitution=true`. Otherwise the text stays as it is.
+
+</Beyond>
+
 </Section>
 
 <Section id="vscode" title="Snowflake in VS Code">
@@ -183,6 +194,7 @@ The extension only sends the query. It runs in Snowflake, on the warehouse of yo
 - [SQL in Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/sql/execute-sql)
 - [CI/CD](https://docs.snowflake.com/en/developer-guide/cicd)
 - [From SnowSQL to Snowflake CLI](https://docs.snowflake.com/en/user-guide/snowsql-migrate)
+- [Using SnowSQL](https://docs.snowflake.com/en/user-guide/snowsql-use)
 - [VS Code extension](https://docs.snowflake.com/en/user-guide/vscode-ext)
 - [Terraform provider](https://docs.snowflake.com/en/user-guide/terraform)
 - [CoCo (Cortex Code)](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)

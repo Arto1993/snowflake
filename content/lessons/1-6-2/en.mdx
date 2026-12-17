@@ -68,6 +68,8 @@ FROM shop.sales.reviews;
 
 `AI_AGG` can read more rows than fit into the model's context window. `AI_COMPLETE` can't: one call is one prompt.
 
+`AI_COMPLETE` also takes `model_parameters`: `temperature` from 0 to 1 (default 0; a higher value gives more varied answers), `max_tokens` (default 4096; a small value cuts the answer short) and `guardrails`.
+
 Older names such as `SNOWFLAKE.CORTEX.COMPLETE` and `SNOWFLAKE.CORTEX.SENTIMENT` are previous versions of these functions.
 
 </Section>
@@ -123,6 +125,16 @@ AS
 - You pay for the warehouse when the index is refreshed, for the vectors, and also for the size of the index while the service is available, even if nobody is searching.
 
 The main use is **RAG**, retrieval-augmented generation. A model doesn't know your documents. So first the search finds suitable passages, and then the model answers on the basis of them. The answer is based on fresh data, and the model doesn't have to be trained.
+
+<Beyond id="beyond-embeddings" title="How search finds a meaning, not just words">
+
+Cortex Search turns each text into an **embedding**: a long list of numbers, a vector. The model that makes them is trained so that texts with a similar meaning get vectors pointing in roughly the same direction. "The parcel arrived broken" and "shipping damage" share no words, but their vectors are close.
+
+Then the vector of the question is compared with the vectors of the texts. You can do the same by hand: `AI_EMBED` makes a vector, the `VECTOR` data type stores it, and functions such as `VECTOR_COSINE_SIMILARITY` measure how close two vectors are.
+
+Cortex Search adds two more steps: a keyword search, which catches exact names and codes, and a reranking of the best results. Its default embedding model works with English. For other languages you can choose a multilingual one.
+
+</Beyond>
 
 </Section>
 
@@ -195,6 +207,7 @@ Fine-tuning isn't a way to give a model fresh facts: after each change you would
 - A larger warehouse doesn't make AI functions faster. Snowflake recommends no larger than Medium.
 - Check on 100 rows first, then run the whole table. `AI_COUNT_TOKENS` shows how many tokens a text has.
 - Usage is in `SNOWFLAKE.ACCOUNT_USAGE.CORTEX_FUNCTIONS_USAGE_HISTORY`.
+- Models can differ in price. The Snowflake Service Consumption Table lists the credits per million tokens.
 
 **Access.** To call AI functions, a role needs two things: the `USE AI FUNCTIONS` privilege on the account and the `SNOWFLAKE.CORTEX_USER` database role. At first `PUBLIC` has both, so everyone can use AI. To limit it:
 
@@ -256,4 +269,6 @@ The model only writes SQL. A warehouse runs the query, and the number comes from
 - [Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)
 - [Cost of AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-cost)
 - [Privileges for AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql-privileges-and-access)
+- [AI_COMPLETE](https://docs.snowflake.com/en/sql-reference/functions/ai_complete-single-string)
+- [Vector embeddings](https://docs.snowflake.com/en/user-guide/snowflake-cortex/vector-embeddings)
 </Docs>

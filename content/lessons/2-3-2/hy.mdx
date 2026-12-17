@@ -10,7 +10,7 @@
 
 **INFORMATION_SCHEMA**-ն կա **ամեն բազայում**։ Այն ստեղծում է Snowflake-ը, և կարող ես միայն կարդալ։ Այնտեղ կան՝
 
-- **view-եր** այս բազայի օբյեկտների մասին՝ `TABLES`, `COLUMNS`, `VIEWS`
+- **view-եր** այս բազայի օբյեկտների մասին (`TABLES`, `COLUMNS`, `VIEWS`) և մի քանիսը՝ account-ի մակարդակի օբյեկտների մասին (`DATABASES`, `ENABLED_ROLES`, `APPLICABLE_ROLES`)
 - **աղյուսակային ֆունկցիաներ** ամբողջ account-ի պատմությամբ՝ `QUERY_HISTORY()`, `LOGIN_HISTORY()`
 
 **ACCOUNT_USAGE**-ը schema է **SNOWFLAKE** բազայում, որը Snowflake-ը share է անում ամեն account-ի հետ։ Այնտեղ միայն view-եր են (և մեկ ֆունկցիա), և դրանք միանգամից ամբողջ account-ի մասին են։
@@ -35,6 +35,14 @@ WHERE start_time > DATEADD('month', -3,
 ```
 
 Երկու բան նկատիր։ Ֆունկցիան կանչում ես `TABLE(...)`-ի մեջ։ Իսկ առանց չակերտի անունները պահվում են մեծատառով, դրա համար գրիր `'SALES'`, ոչ թե `'sales'`։
+
+<Beyond id="beyond-ansi" title="Հին ստանդարտ նոր բազայում">
+
+`INFORMATION_SCHEMA`-ն Snowflake-ը չի հորինել։ Այն հիմնված է SQL-92 ANSI ստանդարտի *Information Schema*-ի վրա։ Դրա համար PostgreSQL-ում, MySQL-ում և SQL Server-ում կա նույն անունով schema՝ նման view-երով, օրինակ՝ `TABLES` և `COLUMNS`։
+
+Այնպես որ `SELECT table_name FROM information_schema.tables`-ի նման հարցումը հաճախ աշխատում է մի քանի բազայում գրեթե առանց փոփոխության։ Snowflake-ը վրան ավելացրել է իր մասերը՝ պատմությամբ աղյուսակային ֆունկցիաներ, view-եր stage-երի, pipe-երի և Snowflake-ի այլ օբյեկտների համար։
+
+</Beyond>
 
 </Section>
 

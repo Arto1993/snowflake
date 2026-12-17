@@ -123,6 +123,7 @@ GRANT DATABASE ROLE shop.reader TO ROLE analyst;
 - Together with the database role, the account role gets `USAGE` on the database.
 - An account role can't be granted to a database role.
 - Database roles can be put into a share (lesson 5.2.1).
+- When you clone a database, its database roles are cloned with it. Cloning a schema or a table doesn't copy them.
 
 | Type | Where you meet it |
 |---|---|
@@ -182,4 +183,5 @@ The owner is only the primary role.
 - [USE SECONDARY ROLES](https://docs.snowflake.com/en/sql-reference/sql/use-secondary-roles)
 - [CREATE DATABASE ROLE](https://docs.snowflake.com/en/sql-reference/sql/create-database-role)
 - [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)
+- [CREATE … CLONE](https://docs.snowflake.com/en/sql-reference/sql/create-clone)
 </Docs>

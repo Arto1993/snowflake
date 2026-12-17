@@ -69,6 +69,8 @@ SELECT SYSTEM$CLUSTERING_INFORMATION(
 
 Երկրորդը տալիս է JSON, որտեղ կան micro-partition-ների քանակը, միջին համընկնումը և միջին խորությունը։
 
+Եթե աղյուսակը clustering key չունի, երկու ֆունկցիային էլ սյունակներ են պետք. առանց դրանց սխալ կտան։ Եթե key ունի, լռելյայն այն է վերցվում։ Թե աղյուսակն ինչ key ունի, երևում է `SHOW TABLES`-ի `cluster_by` սյունակում։
+
 Չկա այնպիսի թիվ, որից հետո աղյուսակը «վատն» է։ Նայիր հարցումներին. եթե բավականաչափ արագ են, կարգն էլ բավականաչափ լավ է։ Եթե ամսեամիս դանդաղում են, ստուգիր խորությունը։
 
 </Section>
@@ -176,4 +178,5 @@ Snowflake-ն ինքն է բաժանում ամեն աղյուսակ, այն հե
 - [SYSTEM$CLUSTERING_DEPTH](https://docs.snowflake.com/en/sql-reference/functions/system_clustering_depth)
 - [SYSTEM$CLUSTERING_INFORMATION](https://docs.snowflake.com/en/sql-reference/functions/system_clustering_information)
 - [ALTER TABLE](https://docs.snowflake.com/en/sql-reference/sql/alter-table)
+- [SHOW TABLES](https://docs.snowflake.com/en/sql-reference/sql/show-tables)
 </Docs>

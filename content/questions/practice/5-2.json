@@ -1770,5 +1770,175 @@
         }
       }
     ]
+  },
+  {
+    "id": "5.2-30",
+    "ref": "5.2.1#create",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/show-shares",
+    "text": {
+      "hy": "SHOW SHARES-ի արդյունքում kind սյունակի ո՞ր արժեքն է նշում share, որը ուրիշ account է կիսել քո account-ի հետ։",
+      "ru": "Какое значение столбца kind в выводе SHOW SHARES обозначает share, которым другой account поделился с вашим?",
+      "en": "In the output of SHOW SHARES, which value of the kind column marks a share that another account shared with yours?"
+    },
+    "options": [
+      {
+        "text": "INBOUND",
+        "correct": true,
+        "why": {
+          "hy": "INBOUND նշանակում է քո account-ին հասանելի share։",
+          "ru": "INBOUND означает share, доступный вашему account.",
+          "en": "INBOUND means a share available to your account."
+        }
+      },
+      {
+        "text": "OUTBOUND",
+        "why": {
+          "hy": "OUTBOUND-ը քո account-ում ստեղծված share-երն են։",
+          "ru": "OUTBOUND — это shares, созданные в вашем account.",
+          "en": "OUTBOUND is for shares created in your account."
+        }
+      },
+      {
+        "text": "SECURE",
+        "why": {
+          "hy": "Secure-ը view-ի հատկություն է, ոչ թե share-ի ուղղություն։",
+          "ru": "Secure — свойство view, а не направление share.",
+          "en": "Secure is a property of a view, not a share direction."
+        }
+      },
+      {
+        "text": "IMPORTED",
+        "why": {
+          "hy": "Այդպիսի արժեք kind սյունակում չկա։",
+          "ru": "Такого значения в столбце kind нет.",
+          "en": "The kind column has no such value."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-31",
+    "ref": "5.2.1#create",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-sharing-provider",
+    "text": {
+      "hy": "Սրանցից ո՞րը կարելի է ավելացնել share-ի մեջ։",
+      "ru": "Что из этого можно добавить в share?",
+      "en": "Which of these can be added to a share?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Named internal stage",
+          "ru": "Named internal stage",
+          "en": "A named internal stage"
+        },
+        "why": {
+          "hy": "Stage-ները share-ի օբյեկտների ցանկում չեն։",
+          "ru": "Stages нет в списке объектов share.",
+          "en": "Stages aren’t among the objects a share can hold."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սովորական, ոչ secure view",
+          "ru": "Обычный, не secure view",
+          "en": "An ordinary, non-secure view"
+        },
+        "why": {
+          "hy": "Share-ում view-ները պետք է secure լինեն։",
+          "ru": "Views в share должны быть secure.",
+          "en": "Views in a share must be secure."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse",
+          "ru": "Warehouse",
+          "en": "A warehouse"
+        },
+        "why": {
+          "hy": "Share-ը տվյալներ է տալիս, ոչ թե compute. սպառողն օգտագործում է իր warehouse-ը։",
+          "ru": "Share даёт данные, а не compute: потребитель использует свой warehouse.",
+          "en": "A share gives data, not compute: the consumer uses its own warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Iceberg աղյուսակ",
+          "ru": "Iceberg-таблицу",
+          "en": "An Iceberg table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Share-ը կարող է պարունակել dynamic, external և Iceberg աղյուսակներ։",
+          "ru": "Share может содержать dynamic, external и Iceberg tables.",
+          "en": "A share can hold dynamic, external and Iceberg tables."
+        }
+      }
+    ]
+  },
+  {
+    "id": "5.2-32",
+    "ref": "5.2.1#consume",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/sample-data-using",
+    "text": {
+      "hy": "Նոր account-ում կա SNOWFLAKE_SAMPLE_DATA բազան։ Որտեղի՞ց է այն եկել։",
+      "ru": "В новом account есть база SNOWFLAKE_SAMPLE_DATA. Откуда она взялась?",
+      "en": "A new account has the database SNOWFLAKE_SAMPLE_DATA. Where does it come from?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Snowflake-ի բազայի zero-copy clone է",
+          "ru": "Это zero-copy clone базы Snowflake",
+          "en": "It’s a zero-copy clone of a Snowflake database"
+        },
+        "why": {
+          "hy": "Clone-ը աշխատում է միայն մեկ account-ի ներսում։",
+          "ru": "Clone работает только внутри одного account.",
+          "en": "Cloning works only within one account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստեղծվել է SFC_SAMPLES.SAMPLE_DATA share-ից",
+          "ru": "Создана из share SFC_SAMPLES.SAMPLE_DATA",
+          "en": "It was created from the share SFC_SAMPLES.SAMPLE_DATA"
+        },
+        "correct": true,
+        "why": {
+          "en": "It’s a read-only database created from a share. Snowflake shares the sample data with every account.",
+          "ru": "Это база только для чтения, созданная из share. Snowflake открывает демонстрационные данные каждому account.",
+          "hy": "Սա share-ից ստեղծված, միայն կարդալու համար նախատեսված բազա է։ Snowflake-ը օրինակ տվյալները կիսում է ամեն account-ի հետ։"
+        }
+      },
+      {
+        "text": {
+          "hy": "Սովորական բազա է, որի տվյալները կարող ես փոխել",
+          "ru": "Обычная база, данные которой можно менять",
+          "en": "An ordinary database whose data you can change"
+        },
+        "why": {
+          "hy": "Share-ից ստեղծված բազան միայն կարդալու համար է։",
+          "ru": "База из share доступна только для чтения.",
+          "en": "A database created from a share is read-only."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ի account-ից replication-ով պատճեն է",
+          "ru": "Это копия из account Snowflake через replication",
+          "en": "It’s a copy replicated from a Snowflake account"
+        },
+        "why": {
+          "hy": "Տվյալները չեն պատճենվում, դրանք հասանելի են share-ով։",
+          "ru": "Данные не копируются, они доступны через share.",
+          "en": "The data isn’t copied, it’s available through a share."
+        }
+      }
+    ]
   }
 ]

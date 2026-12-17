@@ -57,6 +57,7 @@ Snowflake remembers the files loaded into each table: the name, the size, the ch
 | `PURGE` | Deletes files from the stage after a successful load | `FALSE` |
 | `SIZE_LIMIT` | Stops taking new files once this many bytes are loaded. At least one file is always loaded | No limit |
 | `TRUNCATECOLUMNS` | Cuts strings that are too long instead of raising an error | `FALSE` |
+| `ENFORCE_LENGTH` | The same switch turned around: `TRUE` raises an error on a string that is too long, `FALSE` cuts it | `TRUE` |
 | `MATCH_BY_COLUMN_NAME` | Matches file columns to table columns by name, not by order | `NONE` |
 
 If `PURGE` fails to delete a file, you get no error message. Check the stage from time to time with `LIST`.
@@ -102,6 +103,14 @@ Columns don't always have to be written by hand. `INFER_SCHEMA` reads them from 
 
 `VALIDATE` returns nothing after a load with `ABORT_STATEMENT`. For the error table, use `ON_ERROR = CONTINUE`: then every rejected row is saved.
 
+`VALIDATION_MODE` has three values:
+
+- `RETURN_10_ROWS` (any number) checks that many rows and stops at the first error
+- `RETURN_ERRORS` returns all errors in the files of the command
+- `RETURN_ALL_ERRORS` also adds errors from files that were partly loaded earlier with `ON_ERROR = CONTINUE`
+
+Neither `VALIDATION_MODE` nor `VALIDATE` works with a `COPY INTO` that transforms data. For such loads, use the error table.
+
 The `LOAD_HISTORY` view in `ACCOUNT_USAGE` also covers 365 days, but it does not include Snowpipe.
 
 </Section>
@@ -135,4 +144,5 @@ It only checks the files. To load good rows and skip bad ones, use `ON_ERROR = C
 - [Transforming data during a load](https://docs.snowflake.com/en/user-guide/data-load-transform)
 - [Schema evolution](https://docs.snowflake.com/en/user-guide/data-load-schema-evolution)
 - [Error logging](https://docs.snowflake.com/en/user-guide/data-load-error-tables)
+- [VALIDATE](https://docs.snowflake.com/en/sql-reference/functions/validate)
 </Docs>

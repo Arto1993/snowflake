@@ -97,6 +97,8 @@ ALTER TABLE shop.sales.customers
 - Policy-ն ֆիլտրում է `SELECT`-ի տողերը, նաև այն տողերը, որոնք ընտրում են `UPDATE`-ը, `DELETE`-ը և `MERGE`-ը։ Տող **ավելացնելուն** այն չի խանգարում։
 - Ոչ ոք ո՛չ սխալ է ստանում, ո՛չ հուշում։ Տողերը պարզապես քիչ են, և `COUNT(*)`-ն էլ է ավելի փոքր։
 - Համապատասխանության աղյուսակում փնտրելը դանդաղեցնում է հարցումները։ Պարզ պայմանն ավելի արագ է։
+- Աղյուսակը կամ view-ն միաժամանակ կարող է ունենալ միայն **մեկ** row access policy։ Այն փոխելու համար `DROP ROW ACCESS POLICY`-ն ու `ADD ROW ACCESS POLICY`-ն գրիր նույն `ALTER TABLE`-ում։
+- Policy-ն կարող ես դնել հենց աղյուսակը ստեղծելիս՝ `CREATE TABLE ... WITH ROW ACCESS POLICY ... ON (country)`։
 
 </Section>
 
@@ -107,6 +109,8 @@ ALTER TABLE shop.sales.customers
 <RoleLens />
 
 Եթե աղյուսակն ունի երկու տեսակն էլ, Snowflake-ը **նախ կիրառում է row access policy-ն**, հետո դիմակ է դնում մնացած տողերին։ Նույն սյունակը չի կարող լինել երկու policy-ի ստորագրության մեջ էլ. այստեղ մեկը վերցնում է `email`-ը, մյուսը՝ `country`-ն։
+
+Եթե այս աղյուսակի վրա կառուցված view-ն ունի իր row access policy-ն, նախ աշխատում է աղյուսակի policy-ն, իսկ view-ի policy-ն ֆիլտրում է մնացածը։
 
 </Section>
 
@@ -170,6 +174,7 @@ FROM TABLE(shop.INFORMATION_SCHEMA.POLICY_REFERENCES(
 - Նախ կիրառվում է row access policy-ն, դիմակը՝ դրանից հետո։
 - Աղյուսակի տերն ու `ACCOUNTADMIN`-ը policy-ները չեն շրջանցում։
 - `CURRENT_ROLE()`-ը ժառանգումը հաշվի չի առնում, `IS_ROLE_IN_SESSION`-ը՝ առնում է։
+- Աղյուսակը կամ view-ն ունի առավելագույնը մեկ row access policy։
 - Standard edition-ում այս policy-ներից ոչ մեկը չկա։ Secure view-եր կան բոլոր edition-ներում։
 </Traps>
 
@@ -196,4 +201,5 @@ FROM TABLE(shop.INFORMATION_SCHEMA.POLICY_REFERENCES(
 - [Ինչպես օգտագործել row access policy](https://docs.snowflake.com/en/user-guide/security-row-using)
 - [IS_ROLE_IN_SESSION](https://docs.snowflake.com/en/sql-reference/functions/is_role_in_session)
 - [POLICY_CONTEXT](https://docs.snowflake.com/en/sql-reference/functions/policy_context)
+- [ALTER TABLE](https://docs.snowflake.com/en/sql-reference/sql/alter-table)
 </Docs>

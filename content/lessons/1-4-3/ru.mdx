@@ -19,7 +19,7 @@ Gen2 — не отдельный тип. Это новое поколение с
 
 <Section id="gen2" title="Generation 2">
 
-Gen2 работает на более быстром оборудовании и ускоряет `DELETE`, `UPDATE`, `MERGE` и сканирование таблиц. Большинство запросов завершится раньше, но Snowflake советует проверить это на своей нагрузке. Ставки credits отличаются от Gen1, поэтому таблица из первого урока здесь не подходит.
+Gen2 работает на более быстром оборудовании и ускоряет `DELETE`, `UPDATE`, `MERGE` и сканирование таблиц. Большинство запросов завершится раньше, но Snowflake советует проверить это на своей нагрузке. Gen2 тратит больше credits в час, чем Gen1 того же размера, и ставка зависит ещё и от облака. Ставки приведены в Snowflake Service Consumption Table, а не в таблице из первого урока. Запросы завершаются быстрее, поэтому итог всё равно может оказаться меньше. Сравнивайте на своей нагрузке.
 
 ```sql
 ALTER WAREHOUSE etl_wh SET GENERATION = '2';
@@ -33,9 +33,9 @@ ALTER WAREHOUSE etl_wh SET GENERATION = '2';
 
 Переключайте остановленный warehouse, чтобы не платить дважды, или работающий, чтобы обойтись без простоя.
 
-В Enterprise Edition и выше у **нового** Gen2 или multi-cluster warehouse включена служба Query Acceleration Service. Когда запросы её используют, её serverless credits оплачиваются отдельно. При переводе существующего warehouse она не включается. Отключить её можно через `ENABLE_QUERY_ACCELERATION = FALSE`.
+В Enterprise Edition и выше у каждого **нового** стандартного warehouse, Gen1 или Gen2, с одним кластером или multi-cluster, включена служба Query Acceleration Service. У Snowpark-optimized warehouses — нет. Когда запросы её используют, её serverless credits оплачиваются отдельно. При изменении существующего warehouse, например при переводе на Gen2 или в multi-cluster, она не включается. Отключить её можно через `ENABLE_QUERY_ACCELERATION = FALSE`. В старых материалах сказано, что её получают только новые Gen2 и multi-cluster warehouses.
 
-Какое поколение вы получите без `GENERATION`, зависит от региона и от того, когда создана ваша организация. Страницы самой Snowflake здесь противоречат друг другу, поэтому указывайте его явно. Столбец `resource_constraint` в `SHOW WAREHOUSES` покажет, что используется.
+Без `GENERATION` новый стандартный warehouse создаётся как Gen2, если Gen2 доступен в вашем регионе. В старых материалах может быть написано Gen1, поэтому в скриптах указывайте поколение явно. Столбец `generation` в `SHOW WAREHOUSES` покажет, что используется.
 
 </Section>
 
@@ -48,14 +48,27 @@ ALTER WAREHOUSE etl_wh SET GENERATION = '2';
 | `RESOURCE_CONSTRAINT` | Память | Наименьший размер |
 |---|---|---|
 | `MEMORY_1X` | 16 ГБ | X-Small |
+| `MEMORY_1X_x86` | 16 ГБ, CPU x86 | X-Small |
 | `MEMORY_16X` (по умолчанию) | 256 ГБ | Medium |
+| `MEMORY_16X_x86` | 256 ГБ, CPU x86 | Medium |
 | `MEMORY_64X` | 1 ТБ, только AWS, в preview | Large |
+| `MEMORY_64X_x86` | 1 ТБ, CPU x86, только AWS, в preview | Large |
+
+Варианты `_x86` дают тот же объём памяти на архитектуре CPU x86 — для кода, который от неё зависит. До 5X-Large и 6X-Large доходит только `MEMORY_16X`.
 
 Создание и возобновление могут занимать больше времени, чем у стандартного. Запросы без Snowpark могут не получить никакого выигрыша.
 
 Соберите warehouse и посмотрите, какие сочетания примет Snowflake.
 
 <WarehouseBuilder />
+
+<Beyond id="beyond-one-node" title="Почему важна память одного узла">
+
+Warehouse выполняет SQL параллельно на всех своих узлах, поэтому с большим размером у запроса больше памяти в сумме. Но не всякую работу на Python можно так разделить. Stored procedure, которая обучает модель, выполняет свой Python в одном процессе на одном узле, и всё, что она держит, должно поместиться в память этого узла.
+
+То же происходит, когда код Snowpark вызывает `to_pandas()`: все строки переходят в память процесса Python. Здесь не помогут ни дополнительные кластеры, ни дополнительные узлы. Поэтому тип Snowpark-optimized увеличивает память каждого узла.
+
+</Beyond>
 
 </Section>
 
@@ -103,4 +116,5 @@ ALTER WAREHOUSE etl_wh SET GENERATION = '2';
 - [Snowpark-optimized warehouses](https://docs.snowflake.com/en/user-guide/warehouses-snowpark-optimized)
 - [Query Acceleration Service](https://docs.snowflake.com/en/user-guide/query-acceleration-service)
 - [CREATE WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse)
+- [SHOW WAREHOUSES](https://docs.snowflake.com/en/sql-reference/sql/show-warehouses)
 </Docs>

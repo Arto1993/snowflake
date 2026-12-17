@@ -112,6 +112,12 @@ FROM TABLE(SNOWFLAKE.CORE.GET_LINEAGE(
 
 You need the privilege `VIEW LINEAGE` on the account (by default `PUBLIC` has it) and any privilege on the object itself. `REFERENCES` is enough: a person sees the lineage but not the data. Objects they have no rights to are shown in gray.
 
+To see the full lineage, including objects it has no privileges on, a role needs `RESOLVE ALL` on the account, together with `VIEW LINEAGE`:
+
+```sql
+GRANT RESOLVE ALL ON ACCOUNT TO ROLE data_steward;
+```
+
 </Section>
 
 <Section id="sources" title="Lineage, dependencies or access history?">

@@ -61,12 +61,14 @@ Snowflake-ում բոլոր տվյալները գաղտնագրված են, ցա
 
 | Որտեղ են տվյալները | Ինչով են պաշտպանված |
 |---|---|
-| Snowflake գնալիս և հետ գալիս | TLS |
+| Snowflake գնալիս և հետ գալիս | TLS 1.2 կամ ավելի նոր |
 | Աղյուսակներում | AES |
-| Internal stage-ում | Client-ը ֆայլը գաղտնագրում է `PUT`-ից առաջ, stage-ում էլ է գաղտնագրվում |
+| Internal stage-ում | Client-ը ֆայլը գաղտնագրում է `PUT`-ից առաջ, իսկ stage-ում այն նորից գաղտնագրվում է AES-256-ով |
 | External stage-ում | Պատասխանատուն դու ես։ Snowflake-ը խորհուրդ է տալիս ֆայլերը գաղտնագրել նախքան վերբեռնելը |
 
 Եթե external stage-ի ֆայլերը client-ի կողմում ես գաղտնագրում, Snowflake-ին տալիս ես քո master key-ը, որ այն կարողանա դրանք կարդալ։ Աղյուսակ բեռնելուց հետո տվյալները ամեն դեպքում գաղտնագրում է Snowflake-ը։
+
+`PUT`-ի ժամանակ client-ը լռելյայն օգտագործում է 128-բիթանոց AES բանալիներ։ 256-բիթանոցի համար account-ի վրա դիր `CLIENT_ENCRYPTION_KEY_SIZE = 256` պարամետրը։
 
 </Section>
 
@@ -85,6 +87,16 @@ Root key                  in a hardware module (HSM)
 - Հենց տվյալները գաղտնագրում են միայն ֆայլերի բանալիները։ Վերևի բանալիները գաղտնագրում են ուրիշ բանալիներ։ Դա կոչվում է **wrapping**։
 - Ամեն account ունի իր master key-ը, դրա համար account-ներն իրարից բաժանված են ոչ միայն իրավունքներով, այլև գաղտնագրումով։
 - Արմատային բանալին ստեղծվում և պահվում է **HSM**-ում՝ cloud մատակարարի հատուկ սարքում։
+
+<Beyond id="beyond-key-wrapping" title="Ինչու են բանալիները կողպում ուրիշ բանալիներ">
+
+Ամեն բանալի պաշտպանում է տվյալների միայն փոքր մասը։ Եթե ֆայլի մեկ բանալի արտահոսեր, այն կբացեր մեկ ֆայլ։ Table master key-ը բացում է մեկ աղյուսակ, իսկ մի account-ի բանալիներն անօգուտ են մյուս account-ի համար։
+
+Wrapping-ի շնորհիվ բանալիները հեշտ է նաև փոխել։ Վերևում գտնվող բանալին գաղտնագրում է ընդամենը մի քանի կարճ բանալի, ոչ թե տերաբայթերով տվյալներ։ Դրա համար այն կարելի է փոխել՝ այդ բանալիները նորից գաղտնագրելով, առանց տվյալներին դիպչելու։ Այս սխեման հաճախ անվանում են *envelope encryption*։
+
+Արմատային բանալին երբեք բաց տեսքով դուրս չի գալիս HSM-ից. սարքը գաղտնագրում է իր ներսում։ Google Cloud-ում այս դերը կատարում է cloud-ի բանալիների կառավարման ծառայությունը (Cloud KMS)։
+
+</Beyond>
 
 </Section>
 
@@ -171,4 +183,7 @@ Snowflake's key  +  your key  =  composite master key
 - [Գաղտնագրման բանալիների կառավարում](https://docs.snowflake.com/en/user-guide/security-encryption-manage)
 - [Tri-Secret Secure](https://docs.snowflake.com/en/user-guide/security-encryption-tss)
 - [Snowflake-ի edition-ները](https://docs.snowflake.com/en/user-guide/intro-editions)
+- [CREATE STAGE](https://docs.snowflake.com/en/sql-reference/sql/create-stage)
+- [Պարամետրեր](https://docs.snowflake.com/en/sql-reference/parameters)
+- [JDBC Driver-ի միացման պարամետրեր](https://docs.snowflake.com/en/developer-guide/jdbc/jdbc-parameters)
 </Docs>

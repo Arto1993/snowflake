@@ -45,6 +45,10 @@ CALL shop.sales.delete_old(365);
 
 Написать `SELECT delete_old(365)` нельзя. Есть одно исключение: процедура, которая возвращает таблицу и только читает данные, может стоять во `FROM`: `SELECT * FROM TABLE(my_proc())`.
 
+Значение, которое возвращает процедура, нельзя использовать и в выражении: у `CALL` нет места, куда его сохранить. Внутри блока Snowflake Scripting его всё же можно поймать в переменную. Процедура может вызывать другие процедуры и саму себя.
+
+Вернуть таблицу (`RETURNS TABLE`) могут только процедуры на Snowflake Scripting, Python, Java и Scala. Процедура на JavaScript всегда возвращает одно значение.
+
 </Section>
 
 <Section id="kinds" title="Виды UDF">
@@ -140,6 +144,11 @@ END;
 - Есть циклы `FOR`, `WHILE`, `REPEAT` и `LOOP`, а также курсоры, чтобы пройти по строкам результата.
 - Блок работает и без процедуры. Это **анонимный блок**: он выполняется один раз и не сохраняется.
 - `BEGIN` здесь начинает блок, а не транзакцию. Транзакцию начинайте командой `BEGIN TRANSACTION`.
+- Внутри `BEGIN … END` переменную можно объявить через `LET`: `LET n INT := 0;`. Если тип не указан, Snowflake выводит его из значения.
+- В `DECLARE` объявляют не только переменные, но и курсоры, `RESULTSET` и исключения.
+- `RESULTSET` выполняет свой запрос в момент присваивания, а курсор — только при `OPEN`. Процедура возвращает `RESULTSET` как таблицу через `RETURN TABLE(res)`.
+- Переменная видна в своём блоке и во вложенных в него блоках.
+- Некоторые клиенты, например Snowflake CLI и Classic Console, неправильно разбирают блок. Там его передают как строку: `EXECUTE IMMEDIATE $$ … $$`. В worksheets Snowsight это не нужно.
 
 На Snowflake Scripting можно написать и UDF. В ней есть условия и циклы, но не может быть команд SQL, даже `SELECT`.
 
@@ -177,6 +186,16 @@ DROP FUNCTION shop.sales.label(DATE);
 
 Сегодня UDF или процедура на Python часто может сама обратиться к сервису через external access integration. Эти два способа сравнивает урок 3.3.2.
 
+<Beyond id="beyond-external-batches" title="Как строки попадают во внешний сервис">
+
+Snowflake не отправляет строки по одной. Он делит их на пакеты, и сервис возвращает по одному пакету ответов на каждый полученный пакет. Если вызов не уложился во время, Snowflake обычно повторяет весь пакет, поэтому сервис должен давать один и тот же ответ на одни и те же данные.
+
+Медленный сервис может ответить «ещё работаю». Тогда Snowflake продолжает запрашивать результат, пока он не будет готов или пока не истечёт время функции.
+
+Счёт складывается из трёх частей: ваш warehouse работает, пока запрос ждёт, передача данных оплачивается как обычно, а поставщик внешнего сервиса, например AWS, берёт плату за свою часть.
+
+</Beyond>
+
 </Section>
 
 <Section id="choose" title="Что создать">
@@ -201,6 +220,7 @@ DROP FUNCTION shop.sales.label(DATE);
 - UDF не может выполнить `INSERT`, `UPDATE` или `CREATE`, на каком бы языке она ни была.
 - Даже с правами владельца процедура использует warehouse вызывающего.
 - Чтобы вызвать процедуру, нужен `USAGE` на неё. Привилегии `EXECUTE` для процедур нет.
+- Процедура на JavaScript не может вернуть таблицу, и никакую процедуру нельзя вызвать внутри выражения.
 </Traps>
 
 <Checks>
@@ -223,9 +243,11 @@ DROP FUNCTION shop.sales.label(DATE);
 - [Stored procedure или UDF](https://docs.snowflake.com/en/developer-guide/stored-procedures-vs-udfs)
 - [Обзор UDF](https://docs.snowflake.com/en/developer-guide/udf/udf-overview)
 - [Обзор stored procedures](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview)
+- [CREATE PROCEDURE](https://docs.snowflake.com/en/sql-reference/sql/create-procedure)
 - [Права вызывающего и владельца](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights)
 - [SELECT из stored procedure](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-selecting-from)
 - [Snowflake Scripting](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/index)
+- [Работа с RESULTSET](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/resultsets)
 - [UDF на Snowflake Scripting](https://docs.snowflake.com/en/developer-guide/udf/sql/udf-sql-procedural-functions)
 - [Имена и перегрузка](https://docs.snowflake.com/en/developer-guide/udf-stored-procedure-naming-conventions)
 - [Secure UDF и процедуры](https://docs.snowflake.com/en/developer-guide/secure-udf-procedure)

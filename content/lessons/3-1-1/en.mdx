@@ -21,6 +21,8 @@ COPY INTO orders
 
 For a small set of files you can do without SQL: Snowsight loads up to 250 files at a time, each up to 250 MB. `INSERT` is fine for a few rows. Don't use it to load a large volume row by row.
 
+`INSERT OVERWRITE` is a different case: it first removes all rows from the table and then inserts the new ones.
+
 </Section>
 
 <Section id="stages" title="Four kinds of stages">
@@ -70,6 +72,8 @@ The cloud of the stage does not have to match the cloud of the account. An accou
 
 `PUT` and `GET` work only with internal stages, and you can't run them in the Snowsight SQL editor. You need Snowflake CLI or a driver. For an external stage, use the tools of your cloud provider.
 
+`PUT` skips a file if the stage already has an unchanged file with the same name, because `OVERWRITE = FALSE` is the default. To replace it, set `OVERWRITE = TRUE`. Files in an internal stage are always encrypted: `PUT` encrypts them on your computer before sending, and Snowflake encrypts them again in storage.
+
 You can look inside files before loading them. `$1` is the first column of the file:
 
 ```sql
@@ -101,6 +105,8 @@ CREATE FILE FORMAT csv_format
 
 A format can be set in three places. `COPY INTO` wins, then the stage, then the table. The settings are **not added together**: if `COPY INTO` has its own `FILE_FORMAT`, everything set on the stage is ignored, including options that `COPY INTO` does not mention.
 
+A file format has defaults too: `TYPE = CSV`, UTF-8 encoding and `COMPRESSION = AUTO`, which recognises by itself how a file is compressed.
+
 </Section>
 
 <Section id="sizes" title="File size">
@@ -110,6 +116,8 @@ Aim for files of about **100–250 MB compressed**. A warehouse loads several fi
 - Split large files, and combine very small ones: every file adds some overhead.
 - Avoid files of 100 GB and larger.
 - Put files in folders by date, such as `orders/2026/12/16/`. Then one `COPY INTO` reads only the part it needs.
+
+Snowflake recommends separate warehouses for loading and for queries, so that a large load doesn't slow down reports. For loading, a Small, Medium or Large warehouse is usually enough.
 
 A larger warehouse does not help if there are few files. One file usually does not load faster because there are more servers around it.
 
@@ -144,4 +152,7 @@ The format from `COPY INTO` replaces the stage's format completely. `SKIP_HEADER
 - [Preparing to load data](https://docs.snowflake.com/en/user-guide/data-load-prepare)
 - [Preparing your data files](https://docs.snowflake.com/en/user-guide/data-load-considerations-prepare)
 - [PUT](https://docs.snowflake.com/en/sql-reference/sql/put)
+- [Planning a data load](https://docs.snowflake.com/en/user-guide/data-load-considerations-plan)
+- [CREATE FILE FORMAT](https://docs.snowflake.com/en/sql-reference/sql/create-file-format)
+- [INSERT](https://docs.snowflake.com/en/sql-reference/sql/insert)
 </Docs>

@@ -19,7 +19,7 @@ Gen2-ն առանձին տեսակ չէ։ Դա ստանդարտ warehouse-ի նո
 
 <Section id="gen2" title="Generation 2">
 
-Gen2-ն աշխատում է ավելի արագ սարքավորման վրա և արագացնում է `DELETE`, `UPDATE`, `MERGE` գործողություններն ու աղյուսակների ընթերցումը։ Հարցումների մեծ մասն ավելի շուտ կավարտվի, բայց Snowflake-ը խորհուրդ է տալիս ստուգել սեփական աշխատանքի վրա։ Credit-ների դրույքները Gen1-ից տարբերվում են, ուստի առաջին դասի աղյուսակն այստեղ չի գործում։
+Gen2-ն աշխատում է ավելի արագ սարքավորման վրա և արագացնում է `DELETE`, `UPDATE`, `MERGE` գործողություններն ու աղյուսակների ընթերցումը։ Հարցումների մեծ մասն ավելի շուտ կավարտվի, բայց Snowflake-ը խորհուրդ է տալիս ստուգել սեփական աշխատանքի վրա։ Gen2-ը ժամում ավելի շատ credit է ծախսում, քան նույն չափի Gen1-ը, և դրույքը կախված է նաև cloud-ից։ Դրույքները Snowflake Service Consumption Table-ում են, ոչ թե առաջին դասի աղյուսակում։ Քանի որ հարցումներն ավելի շուտ են ավարտվում, ընդհանուր գումարը կարող է նույնիսկ փոքր լինել, ուստի համեմատիր քո աշխատանքի վրա։
 
 ```sql
 ALTER WAREHOUSE etl_wh SET GENERATION = '2';
@@ -33,9 +33,9 @@ ALTER WAREHOUSE etl_wh SET GENERATION = '2';
 
 Փոխիր կանգնած warehouse-ը, որ կրկնակի չվճարես, կամ աշխատողը, որ աշխատանքը չընդհատվի։
 
-Enterprise Edition-ում և ավելի բարձր տարբերակներում **նոր** Gen2 կամ multi-cluster warehouse-ը ստեղծվում է միացված Query Acceleration Service-ով։ Երբ հարցումներն օգտվում են դրանից, serverless credit-ները հաշվարկվում են առանձին։ Գոյություն ունեցող warehouse-ը փոխակերպելիս այն չի միանում։ Անջատելու համար նշիր `ENABLE_QUERY_ACCELERATION = FALSE`։
+Enterprise Edition-ում և ավելի բարձր տարբերակներում ամեն **նոր** ստանդարտ warehouse՝ Gen1 թե Gen2, մեկ կլաստերով թե multi-cluster, ստեղծվում է միացված Query Acceleration Service-ով։ Snowpark-optimized warehouse-ները՝ ոչ։ Երբ հարցումներն օգտվում են դրանից, serverless credit-ները հաշվարկվում են առանձին։ Գոյություն ունեցող warehouse-ը փոխելիս, օրինակ՝ Gen2-ի կամ multi-cluster-ի անցնելիս, այն չի միանում։ Անջատելու համար նշիր `ENABLE_QUERY_ACCELERATION = FALSE`։ Հին նյութերում գրված է, որ այն ստանում են միայն նոր Gen2 և multi-cluster warehouse-ները։
 
-Թե որ սերունդը կստանաս առանց `GENERATION` նշելու, կախված է տարածաշրջանից և քո կազմակերպության ստեղծման ժամանակից։ Այս հարցում Snowflake-ի սեփական էջերն իրար հակասում են, դրա համար այն միշտ բացահայտ նշիր։ `SHOW WAREHOUSES`-ի `resource_constraint` սյունակը ցույց կտա, թե որն է օգտագործվում։
+Առանց `GENERATION`-ի նոր ստանդարտ warehouse-ը Gen2 է, եթե քո տարածաշրջանում Gen2 կա։ Հին նյութերում կարող է Gen1 գրված լինել, դրա համար script-երում այն բացահայտ նշիր։ `SHOW WAREHOUSES`-ի `generation` սյունակը ցույց կտա, թե որն է օգտագործվում։
 
 </Section>
 
@@ -48,14 +48,27 @@ Snowpark-ի կոդն աշխատում է նաև ստանդարտ warehouse-ի վ
 | `RESOURCE_CONSTRAINT` | Հիշողություն | Ամենափոքր չափը |
 |---|---|---|
 | `MEMORY_1X` | 16 ԳԲ | X-Small |
+| `MEMORY_1X_x86` | 16 ԳԲ, x86 CPU | X-Small |
 | `MEMORY_16X` (լռելյայն) | 256 ԳԲ | Medium |
+| `MEMORY_16X_x86` | 256 ԳԲ, x86 CPU | Medium |
 | `MEMORY_64X` | 1 ՏԲ, միայն AWS, preview փուլում | Large |
+| `MEMORY_64X_x86` | 1 ՏԲ, x86 CPU, միայն AWS, preview փուլում | Large |
+
+`_x86` տարբերակները նույն հիշողությունն են տալիս x86 CPU ճարտարապետության վրա՝ այն կոդի համար, որը դրանից կախված է։ Մինչև 5X-Large և 6X-Large հասնում է միայն `MEMORY_16X`-ը։
 
 Ստեղծելը կամ վերսկսելը կարող է ավելի երկար տևել, քան ստանդարտի դեպքում։ Snowpark չօգտագործող հարցումները կարող են ոչինչ չշահել։
 
 Հավաքիր warehouse և տես, թե որ համադրությունները Snowflake-ը կընդունի։
 
 <WarehouseBuilder />
+
+<Beyond id="beyond-one-node" title="Ինչու է կարևոր մեկ հանգույցի հիշողությունը">
+
+Warehouse-ը SQL-ը կատարում է զուգահեռ՝ իր բոլոր հանգույցների վրա, ուստի մեծ չափի դեպքում հարցումն ընդհանուր առմամբ ավելի շատ հիշողություն ունի։ Բայց Python-ով ամեն աշխատանք չէ, որ այդպես կարելի է բաժանել։ Մոդել մարզող stored procedure-ն իր Python-ը կատարում է մեկ պրոցեսում՝ մեկ հանգույցի վրա, և այն ամենը, ինչ պահում է, պետք է տեղավորվի այդ հանգույցի հիշողության մեջ։
+
+Նույնն է լինում, երբ Snowpark-ի կոդը կանչում է `to_pandas()`. բոլոր տողերը տեղափոխվում են Python պրոցեսի հիշողություն։ Այստեղ չեն օգնի ո՛չ նոր կլաստերները, ո՛չ նոր հանգույցները։ Դրա համար էլ Snowpark-optimized տեսակը մեծացնում է ամեն հանգույցի հիշողությունը։
+
+</Beyond>
 
 </Section>
 
@@ -103,4 +116,5 @@ MEMORY_16X-ի համար պետք է Medium կամ ավելի մեծ չափ։
 - [Snowpark-optimized warehouses](https://docs.snowflake.com/en/user-guide/warehouses-snowpark-optimized)
 - [Query Acceleration Service](https://docs.snowflake.com/en/user-guide/query-acceleration-service)
 - [CREATE WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse)
+- [SHOW WAREHOUSES](https://docs.snowflake.com/en/sql-reference/sql/show-warehouses)
 </Docs>

@@ -55,6 +55,14 @@ Build a chain of steps and see what is sent:
 - Your own Python function can become a UDF, and a whole program can become a stored procedure (lesson 1.3.2). Then it can run on a schedule without your computer.
 - If you are used to pandas, there is **pandas on Snowflake**: the syntax of pandas stays, and large data is processed in Snowflake.
 
+<Beyond id="beyond-spark" title="Snowpark or the Spark connector">
+
+Another way to process Snowflake data in code is Apache Spark with the Snowflake Connector for Spark (lesson 3.3.1). Spark runs on its own cluster outside Snowflake, so data travels between the two systems.
+
+Snowpark needs no separate cluster. The steps of a DataFrame become SQL, Snowflake does the heavy work, and only the result reaches your program. Even your own functions run next to the data as UDFs, so the rows don't have to come to you first.
+
+</Beyond>
+
 </Section>
 
 <Section id="session" title="Where the session comes from">
@@ -93,12 +101,14 @@ Two kinds of compute work in a notebook:
 
 When you first run a notebook, Snowflake starts a **notebook service** for you. It takes one node of the pool, and only you use it. Several of your notebooks can share it.
 
-- By default the service stops after 24 idle hours. To pay less, choose a shorter timeout.
+- By default the service stops after 24 idle hours. To pay less, choose a shorter timeout. Idle time starts only when no cell is running in any notebook connected to the service.
 - When the service stops, variables and installed packages are lost. The notebook file stays.
 - A notebook doesn't choose a database by itself. Write `USE DATABASE` and `USE SCHEMA`, or use full names.
 - For version control, open the notebook in a Git workspace.
+- Each SQL cell's result gets a name, such as `dataframe_1`. Python uses it as a DataFrame, and SQL refers to it, or to any Python variable, in double curly braces: `{{dataframe_1}}`.
+- `pip install` works in a Python cell, but packages from PyPI need an external access integration, set up by an administrator.
 
-To run a notebook **on a schedule**, you deploy it. Snowflake copies the files of the workspace into a schema object, a **Code Bundle**, and a task runs it. Later changes in the workspace don't affect the scheduled run until you deploy again.
+To run a notebook **on a schedule**, you deploy it. Snowflake copies the files of the workspace into a schema object, a **Code Bundle**, and a task runs it. Later changes in the workspace don't affect the scheduled run until you deploy again. Older material calls a Code Bundle a Notebook Project Object, and the `NOTEBOOK PROJECT` commands still work.
 
 **Legacy Notebooks** are the previous version, a separate object in a schema. There you chose a runtime: Warehouse or Container. In accounts opened after April 2026 they can't be created at all. In the others this will be so from April 30, 2027, and on May 31, 2027 the remaining ones stop working. They have to be moved to Workspaces.
 
@@ -134,6 +144,8 @@ GRANT USAGE ON SCHEMA shop.apps TO ROLE support;
 GRANT USAGE ON STREAMLIT shop.apps.sales_app TO ROLE support;
 ```
 
+To create an app, a role needs `CREATE STREAMLIT` on the schema and `USAGE` on the warehouse. For a container runtime it also needs `USAGE` on the compute pool.
+
 By default an app runs with **owner's rights**, like an ordinary procedure. The `support` role sees in the app everything the app shows, even if it has no access to the tables. So think about what you put on the page. The viewer needs to be a user of your account.
 
 </Section>
@@ -145,7 +157,7 @@ By default an app runs with **owner's rights**, like an ordinary procedure. The 
 | The app’s Python runs on | A warehouse | A node of a compute pool |
 | Copies of the app | One per viewer | One for everyone |
 | Opening | Slower | Faster |
-| Packages from | The Snowflake Anaconda channel | PyPI |
+| Packages from | The Snowflake Anaconda channel, listed in `environment.yml` | PyPI, listed in `requirements.txt` or `pyproject.toml`, through an external access integration |
 | Restricted caller’s rights | No | Yes |
 
 The SQL of the app runs on a warehouse in both cases.
@@ -198,4 +210,7 @@ Python cells always run on a compute pool. The choice of a warehouse runtime exi
 - [Legacy Notebooks timeline](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-disable-legacy-notebooks)
 - [Streamlit in Snowflake](https://docs.snowflake.com/en/developer-guide/streamlit/about-streamlit)
 - [Runtime environments for Streamlit apps](https://docs.snowflake.com/en/developer-guide/streamlit/app-development/runtime-environments)
+- [Editing and running notebooks](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-edit-run)
+- [Packages in notebooks](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-packages-runtime)
+- [Privileges for Streamlit apps](https://docs.snowflake.com/en/developer-guide/streamlit/object-management/privileges)
 </Docs>

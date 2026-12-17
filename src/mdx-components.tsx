@@ -1,6 +1,7 @@
 import type { MDXComponents } from 'mdx/types';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { ChevronIcon } from '@/components/icons';
 import { AlertBuilder } from '@/components/interactive/AlertBuilder';
 import { AppPermissions } from '@/components/interactive/AppPermissions';
 import { AuthChooser } from '@/components/interactive/AuthChooser';
@@ -92,6 +93,26 @@ function Checks({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Something worth knowing that the exam doesn't ask: folded, and set apart by colour and a label,
+ * so it never mixes with what has to be learned.
+ */
+function Beyond({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  const t = useTranslations('lesson');
+  return (
+    <details id={id} className="group my-6 max-w-[44rem] rounded-lg border border-dashed border-line bg-surface">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span className="flex grow flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+          <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-semibold text-primary">{t('beyond')}</span>
+          <span className="font-medium">{title}</span>
+        </span>
+        <ChevronIcon className="size-5 shrink-0 text-muted transition-transform group-open:rotate-90" />
+      </summary>
+      <div className="border-t border-dashed border-line px-4 pb-2 text-muted [&_strong]:text-ink">{children}</div>
+    </details>
+  );
+}
+
 function Docs({ children }: { children: ReactNode }) {
   const t = useTranslations('lesson');
   return (
@@ -104,6 +125,7 @@ function Docs({ children }: { children: ReactNode }) {
 
 const components: MDXComponents = {
   Section,
+  Beyond,
   Goals,
   Traps,
   Checks,

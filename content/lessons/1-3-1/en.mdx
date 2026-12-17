@@ -157,6 +157,8 @@ INSERT INTO shop.sales.orders (customer) VALUES ('Anna'), ('Levon');
 - There can be gaps. Snowflake doesn't promise consecutive numbers.
 - By default the order isn't promised either (`NOORDER`). With `ORDER` the numbers grow, but parallel inserts can be slower.
 - There is no `CURRVAL`. Each `NEXTVAL` in a query gives its own number.
+- `NEXTVAL` also works in `SELECT` and in `INSERT … SELECT`: each row gets its own number.
+- `START` and `INCREMENT` are 1 by default. `INCREMENT` can be negative, then the numbers go down. The start value can't be changed after the sequence is created.
 
 If one table needs the numbers, `AUTOINCREMENT` on the column is enough. `IDENTITY` means the same. Inside it works through a sequence too, so gaps are also possible there.
 
@@ -197,4 +199,5 @@ The numbers are unique, but there can be gaps. Snowflake doesn't promise consecu
 - [DROP DATABASE](https://docs.snowflake.com/en/sql-reference/sql/drop-database)
 - [Dropping an account](https://docs.snowflake.com/en/user-guide/organizations-manage-accounts-delete)
 - [Using sequences](https://docs.snowflake.com/en/user-guide/querying-sequences)
+- [CREATE SEQUENCE](https://docs.snowflake.com/en/sql-reference/sql/create-sequence)
 </Docs>

@@ -90,6 +90,26 @@ Connector-ը տվյալները փոխանցում է stage-ի միջով։ Այ
 
 </Section>
 
+<Section id="partners" title="Գործընկերների գործիքներ. փորձնական տարբերակ Snowflake-ից">
+
+Snowflake-ն աշխատում է շատ սերտիֆիկացված տեխնոլոգիական գործընկերների հետ. դրանք գործիքներ են տվյալների ինտեգրման, business intelligence-ի, machine learning-ի, անվտանգության և այլ խնդիրների համար։ Դրանք կգտնես Snowflake-ի կայքի Snowflake Partner Network-ում։
+
+Snowflake Marketplace-ի որոշ listing-ներ թույլ են տալիս գործընկերոջ հավելվածի անվճար փորձնական տարբերակը սկսել հենց Snowsight-ից։ Հին նյութերում սա կոչվում է **Partner Connect**, և դրա մասին փաստաթղթերի հին էջն այժմ տանում է այս փորձնական տարբերակներին։ Երբ սկսում ես այն, Snowflake-ը քո account-ում գործընկերոջ համար օբյեկտներ է ստեղծում՝ `PC_` նախածանցով.
+
+| Օբյեկտ | Անուն | Նշում |
+|---|---|---|
+| Բազա | `PC_<PROVIDER>_DB` | Դատարկ է, գործընկերոջ տվյալների համար |
+| Warehouse | `PC_<PROVIDER>_WH` | Լռելյայն X-Small |
+| Օգտատեր | `PC_<PROVIDER>_USER` | Գործընկերոջ հավելվածը մտնում է այս օգտատիրոջով |
+| Դեր | `PC_<PROVIDER>_ROLE` | Ունի `PUBLIC`, և տրված է `SYSADMIN`-ին |
+
+- Պետք է `ACCOUNTADMIN` կամ դեր, որը կարող է ստեղծել այս օբյեկտները, և հաստատված email հասցե։
+- Գործընկերոջը հասանելի է միայն այն, ինչ հասանելի է այս դերին։ Այլ տվյալներ տալու համար `PC_<PROVIDER>_ROLE`-ին լրացուցիչ դերեր տուր։
+- Փորձնական շրջանում listing-ն անվճար է, բայց `PC_<PROVIDER>_WH`-ի հարցումները քո credit-ներն են ծախսում։
+- Եթե network policy-ն սահմանափակում է IP հասցեները, ավելացրու գործընկերոջ հասցեները։ Այլապես դրա հավելվածը չի կարողանա միանալ։
+
+</Section>
+
 <Section id="choose" title="Որն ընտրել">
 
 Կա նաև **Openflow**՝ Apache NiFi-ի վրա հիմնված կառավարվող ծառայություն։ Այն միանում է շատ աղբյուրների, օրինակ՝ SharePoint-ին և Google Drive-ին, և բեռնում է ոչ միայն աղյուսակներ, այլև փաստաթղթեր, նկարներ և աուդիո։
@@ -114,6 +134,7 @@ Connector-ը տվյալները փոխանցում է stage-ի միջով։ Այ
 - Connector for Kafka-ն միայն բեռնում է տվյալներ Snowflake։ Connector for Spark-ն աշխատում է երկու ուղղությամբ։
 - Connector for Kafka-ն Snowflake-ի օբյեկտ չէ։ Այն աշխատում է Kafka Connect-ում՝ քո կողմում։
 - Snowpark-ը տվյալները մշակում է Snowflake-ում, իսկ pandas-ը՝ այնտեղ, որտեղ աշխատում է քո ծրագիրը։
+- Գործընկերոջ փորձնական տարբերակն աշխատում է քո account-ի warehouse-ում, և դրա credit-ների համար վճարում ես դու։
 </Traps>
 
 <Checks>
@@ -139,4 +160,6 @@ Connector for Python-ն աշխատում է ինքնուրույն՝ առանց 
 - [SQL API](https://docs.snowflake.com/en/developer-guide/sql-api/index)
 - [Connector for Kafka](https://docs.snowflake.com/en/user-guide/kafka-connector/index)
 - [Connector for Spark](https://docs.snowflake.com/en/user-guide/spark-connector-overview)
+- [Snowflake-ի էկոհամակարգը](https://docs.snowflake.com/en/user-guide/ecosystem)
+- [SaaS հավելվածների փորձնական տարբերակները listing-ներից](https://docs.snowflake.com/en/collaboration/consumer-saas-trials)
 </Docs>

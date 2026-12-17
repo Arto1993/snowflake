@@ -97,6 +97,8 @@ ALTER TABLE shop.sales.customers
 - The policy filters rows for `SELECT`, and also the rows that `UPDATE`, `DELETE` and `MERGE` pick. It doesn't stop anyone from **inserting** rows.
 - Nobody gets an error or a hint. There are just fewer rows, and `COUNT(*)` is smaller too.
 - A lookup in a mapping table slows queries down. A simple condition is faster.
+- A table or view can have only **one** row access policy at a time. To swap it, put `DROP ROW ACCESS POLICY` and `ADD ROW ACCESS POLICY` in one `ALTER TABLE`.
+- You can attach the policy right when you create the table: `CREATE TABLE ... WITH ROW ACCESS POLICY ... ON (country)`.
 
 </Section>
 
@@ -107,6 +109,8 @@ The table `customers` has both policies from above. The mapping table gives `ANA
 <RoleLens />
 
 If a table has both kinds, Snowflake applies the **row access policy first** and masks the remaining rows after. The same column can't be in the signature of both policies: here one takes `email`, the other `country`.
+
+If a view over this table has its own row access policy, the table's policy runs first, and the view's policy filters what is left.
 
 </Section>
 
@@ -170,6 +174,7 @@ FROM TABLE(shop.INFORMATION_SCHEMA.POLICY_REFERENCES(
 - The row access policy is applied first, masking after it.
 - The owner of the table and `ACCOUNTADMIN` don't bypass policies.
 - `CURRENT_ROLE()` doesn't take inheritance into account, `IS_ROLE_IN_SESSION` does.
+- A table or view has at most one row access policy.
 - Standard Edition has neither policy. Secure views are available in all editions.
 </Traps>
 
@@ -196,4 +201,5 @@ The input and output types must match. For a number return, for example, NULL or
 - [Using row access policies](https://docs.snowflake.com/en/user-guide/security-row-using)
 - [IS_ROLE_IN_SESSION](https://docs.snowflake.com/en/sql-reference/functions/is_role_in_session)
 - [POLICY_CONTEXT](https://docs.snowflake.com/en/sql-reference/functions/policy_context)
+- [ALTER TABLE](https://docs.snowflake.com/en/sql-reference/sql/alter-table)
 </Docs>

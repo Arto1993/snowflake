@@ -25,6 +25,8 @@ CREATE TRANSIENT TABLE orders_raw (id INT);
 CREATE TEMPORARY TABLE orders_today (id INT);
 ```
 
+В `SHOW TABLES` тип показывает столбец `kind`: `TABLE` для постоянной таблицы, `TRANSIENT` или `TEMPORARY`. Столбцы `is_external`, `is_iceberg` и `is_hybrid` показывают `Y` для таблиц этих видов.
+
 Transient подходит для данных, которые легко загрузить заново: за Fail-safe вы не платите. Temporary подходит для промежуточных результатов одной сессии.
 
 - Сменить тип потом нельзя. Нужна новая таблица и копия данных.
@@ -66,7 +68,9 @@ FILE_FORMAT = (TYPE = PARQUET);
 - Она только для чтения: `INSERT`, `UPDATE` и `DELETE` не работают.
 - Каждая строка лежит в столбце `VALUE` типа `VARIANT`. Остальные столбцы — выражения над ним.
 - Читает все форматы, которые загружает `COPY INTO`, кроме XML.
+- `LOCATION` обязателен. Без `FILE_FORMAT` файлы читаются как CSV.
 - О новых файлах Snowflake узнаёт при обновлении: автоматически, по событиям облака, или вручную через `ALTER EXTERNAL TABLE … REFRESH`.
+- `AUTO_REFRESH` по умолчанию равен `TRUE`, но работает, только когда настроены уведомления о событиях хранилища. При создании таблицы Snowflake один раз читает список файлов.
 - Запросы обычно медленнее, чем к обычной таблице. Помогают партиции по папкам и materialized view поверх неё.
 - Time Travel и clustering key для неё нет.
 
@@ -109,6 +113,22 @@ EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED';
 Если файлы лежат у вас, вместо `SNOWFLAKE_MANAGED` напишите имя своего external volume и добавьте `BASE_LOCATION`, папку для таблицы.
 
 Где бы ни лежали файлы, за warehouse, который выполняет запросы, вы платите Snowflake.
+
+- External volume — объект аккаунта. Одним могут пользоваться много Iceberg-таблиц.
+- `COPY INTO`, Snowpipe и репликация работают только с Iceberg-таблицами, которыми управляет Snowflake.
+- При внешнем каталоге вы указываете имя таблицы в нём, `CATALOG_TABLE_NAME`. Snowflake проверяет изменения в каталоге, только если `AUTO_REFRESH = TRUE`, а по умолчанию это выключено. Иначе выполняйте `ALTER ICEBERG TABLE … REFRESH`.
+
+<Beyond id="beyond-iceberg-inside" title="Что внутри Iceberg-таблицы">
+
+Iceberg-таблица — это набор файлов. Данные лежат в файлах Parquet. Manifest-файлы перечисляют файлы данных вместе с их статистикой. Файл метаданных описывает схему, партиции и **snapshots**.
+
+Snapshot — это состояние таблицы в один момент. Каждая запись добавляет новый snapshot и новый файл метаданных, а старые файлы остаются. Поэтому движок может прочитать таблицу такой, какой она была раньше.
+
+Каталог хранит для каждой таблицы только одно: указатель на текущий файл метаданных. Этот указатель меняется атомарно, поэтому все движки видят одну и ту же версию таблицы.
+
+Iceberg — не единственный открытый формат таблиц. Есть ещё Delta Lake, и Snowflake может создать Iceberg-таблицу из файлов Delta-таблицы.
+
+</Beyond>
 
 </Section>
 
@@ -188,6 +208,9 @@ Snowflake может хранить их и сам, если указать EXTE
 - [External tables](https://docs.snowflake.com/en/user-guide/tables-external-intro)
 - [Таблицы Apache Iceberg](https://docs.snowflake.com/en/user-guide/tables-iceberg)
 - [Хранилище для Iceberg-таблиц](https://docs.snowflake.com/en/user-guide/tables-iceberg-storage)
+- [CREATE EXTERNAL TABLE](https://docs.snowflake.com/en/sql-reference/sql/create-external-table)
+- [Загрузка в Iceberg-таблицы](https://docs.snowflake.com/en/user-guide/tables-iceberg-load)
+- [SHOW TABLES](https://docs.snowflake.com/en/sql-reference/sql/show-tables)
 - [Hybrid tables](https://docs.snowflake.com/en/user-guide/tables-hybrid)
 - [Чего не умеют hybrid tables](https://docs.snowflake.com/en/user-guide/tables-hybrid-limitations)
 - [Event tables](https://docs.snowflake.com/en/developer-guide/logging-tracing/event-table-setting-up)

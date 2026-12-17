@@ -20,6 +20,8 @@
 
 Serverless-функции не используют ваш warehouse. Каждая идёт в счёте отдельной строкой, и правило 10% на них не распространяется.
 
+Snowflake называет эту скидку **adjustment for cloud services**. Она считается каждый день. В `SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY` это столбец `CREDITS_ADJUSTMENT_CLOUD_SERVICES` с отрицательным числом, а `CREDITS_BILLED` — то, что остаётся после неё.
+
 </Section>
 
 <Section id="storage" title="Хранение и передача данных">
@@ -30,6 +32,8 @@ Serverless-функции не используют ваш warehouse. Кажда
 - история для Time Travel и Fail-safe
 - файлы во внутренних stages, пока вы их не удалите
 - данные, удалённые из таблицы, но ещё нужные её клону
+
+Цена за TB зависит от типа аккаунта, Capacity или On Demand, и от региона.
 
 Новый клон ничего не стоит. Он начинает занимать место, когда меняется он сам или оригинал.
 
@@ -127,6 +131,14 @@ CALL etl_budget!SET_SPENDING_LIMIT(500);
 
 Ещё Snowflake сам ищет **аномалии расходов** (cost anomalies): дни, когда траты выходят за ожидаемые границы.
 
+<Beyond id="beyond-overshoot" title="Почему большой warehouse может далеко выйти за квоту">
+
+Snowflake пишет, что resource monitors не предназначены для строгого контроля расходов по часам. Остановка занимает время даже с `SUSPEND_IMMEDIATE`, а с `SUSPEND` запрос, начатый до порога, выполняется до конца.
+
+Размер warehouse превращает эту задержку в credits. X-Small тратит 1 credit в час, 4X-Large — 128, то есть около двух credits в минуту, и каждый лишний кластер добавляет столько же. Те же несколько минут почти ничего не стоят на первом и заметно стоят на втором. Поэтому для строгого лимита на большом warehouse порог нужен заметно ниже 100 процентов.
+
+</Beyond>
+
 </Section>
 
 <Section id="control" title="Не допустить расход и найти, кто потратил">
@@ -200,4 +212,6 @@ Snowpipe — serverless. Monitor видит только warehouses.
 - [Budgets](https://docs.snowflake.com/en/user-guide/budgets)
 - [Контроль расходов warehouses](https://docs.snowflake.com/en/user-guide/cost-controlling-controls)
 - [Распределение расходов](https://docs.snowflake.com/en/user-guide/cost-attributing)
+- [Compute cost](https://docs.snowflake.com/en/user-guide/cost-understanding-compute)
+- [METERING_DAILY_HISTORY](https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history)
 </Docs>

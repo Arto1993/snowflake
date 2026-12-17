@@ -47,6 +47,8 @@ ALTER STAGE docs_stage REFRESH;
 
 For an external stage, the list is also filled once when the stage is created, unless you turn this off.
 
+For S3, run `DESCRIBE STAGE`: the `directory_notification_channel` column holds the ARN of an SQS queue. Point the event notifications of the bucket at that queue.
+
 Both ways cost a little, but they look different on the bill: automatic refreshes appear as Snowpipe charges, and manual ones as cloud services.
 
 </Section>
@@ -91,6 +93,7 @@ Now people search for a contract by client and get a link to the file. Snowflake
 - You can't grant privileges on a directory table. Grant them on the stage.
 - `SNOWFLAKE_SSE` does not mean "without encryption". The files are encrypted, only not on your computer.
 - If a question mentions Tri-Secret Secure, the internal stage needs `SNOWFLAKE_FULL`.
+- Older material says that only external stages refresh automatically. Today internal stages on AWS can do it too, in preview.
 </Traps>
 
 <Checks>
@@ -115,4 +118,5 @@ The type is set only when the stage is created. You have to create a new stage a
 - [Automated refreshes](https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto)
 - [Introduction to unstructured data](https://docs.snowflake.com/en/user-guide/unstructured-intro)
 - [CREATE STAGE](https://docs.snowflake.com/en/sql-reference/sql/create-stage)
+- [Automated refreshes for Amazon S3](https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto-s3)
 </Docs>

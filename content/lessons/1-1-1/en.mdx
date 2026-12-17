@@ -16,6 +16,18 @@ Databases that run on many machines usually follow one of two designs. In shared
 
 That is why storage and compute are separate. You can add data without buying more compute, and add compute without moving data.
 
+Snowflake calls this design the **multi-cluster shared data architecture**: many compute clusters work with one shared copy of the data. Exam questions may use this name.
+
+<Beyond id="beyond-why-hybrid" title="Why not just pick one design?">
+
+In a pure shared-nothing system, every node owns its part of the data on its own disks. Compute and storage are tied together. If you add or remove a node, large amounts of data have to be moved between nodes, and the same nodes must keep answering queries meanwhile. The hardware is also a compromise: loading needs fast disks, complex queries need strong processors.
+
+In a data center, nodes change rarely, so this can be tolerated. In the cloud, nodes come and go all the time. So Snowflake's founders kept the data in cloud object storage and let each compute node cache only the data it needs on local SSD. Once the cache is warm, speed comes close to a shared-nothing system.
+
+Snowflake started on AWS; Azure and Google Cloud came later. Its first paper also describes how warehouses belong to one customer, while cloud services is shared by many customers. That shared layer is upgraded every week, old and new versions run side by side for a while, and users notice no downtime.
+
+</Beyond>
+
 </Section>
 
 <Section id="layers" title="Three layers">
@@ -79,6 +91,8 @@ Sizes, credits and scaling are covered in module 1.4.
 
 This layer ties the others together. It handles authentication and access control, query parsing and optimization, metadata, and infrastructure management.
 
+Transactions in Snowflake are ACID. The only isolation level for tables is `READ COMMITTED`: a statement sees only data that was committed before it began.
+
 Some statements need only this layer:
 
 ```sql
@@ -97,7 +111,7 @@ You pay for cloud services only when a day's usage is above 10% of that day's wa
 | 100 | 8 | 0 |
 | 100 | 14 | 4 |
 
-The calculation is done every day in UTC. Serverless features do not count towards the 10%.
+The calculation is done every day in UTC. Serverless features do not count towards the 10%. On the bill, the part that you don't pay appears as the **adjustment for cloud services**.
 
 </Section>
 
@@ -126,6 +140,7 @@ There is nothing to install, configure or update: Snowflake maintains the hardwa
 <Traps>
 - The optimizer and metadata belong to cloud services, not to compute. A warehouse only carries out a finished plan.
 - Cloud services is not always free. It is free only within 10% of the day's warehouse usage.
+- "Multi-cluster shared data" is the name of Snowflake's architecture. Don't confuse it with a multi-cluster warehouse, which is a feature of compute.
 - "Pure shared-disk" and "pure shared-nothing" are both wrong answers. Snowflake is a hybrid.
 - Serverless does not mean "without compute". It means that Snowflake manages the compute, and you still pay for it.
 </Traps>
@@ -152,4 +167,5 @@ Snowflake runs only on public cloud infrastructure. For strict isolation there i
 - [Understanding compute cost](https://docs.snowflake.com/en/user-guide/cost-understanding-compute)
 - [Optimizing cloud services](https://docs.snowflake.com/en/user-guide/cost-optimize-cloud-services)
 - [Supported cloud platforms](https://docs.snowflake.com/en/user-guide/intro-cloud-platforms)
+- [Transactions](https://docs.snowflake.com/en/sql-reference/transactions)
 </Docs>

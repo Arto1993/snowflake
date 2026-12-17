@@ -45,6 +45,10 @@ CALL shop.sales.delete_old(365);
 
 You can't write `SELECT delete_old(365)`. There is one exception: a procedure that returns a table and only reads data can stand in `FROM`, as `SELECT * FROM TABLE(my_proc())`.
 
+The value a procedure returns can't be used in an expression either: `CALL` has no place to store it. Inside a Snowflake Scripting block you can still catch it in a variable. A procedure can call other procedures and also itself.
+
+Only procedures in Snowflake Scripting, Python, Java and Scala can return a table (`RETURNS TABLE`). A JavaScript procedure always returns one value.
+
 </Section>
 
 <Section id="kinds" title="Kinds of UDF">
@@ -140,6 +144,11 @@ END;
 - There are the loops `FOR`, `WHILE`, `REPEAT` and `LOOP`, and cursors to go through the rows of a result.
 - A block also works without a procedure. This is an **anonymous block**: it runs once and isn't stored.
 - `BEGIN` here starts a block, not a transaction. Start a transaction with `BEGIN TRANSACTION`.
+- Inside `BEGIN … END` you can declare a variable with `LET`: `LET n INT := 0;`. Without a type, Snowflake infers it from the value.
+- `DECLARE` holds not only variables, but also cursors, `RESULTSET`s and exceptions.
+- A `RESULTSET` runs its query when you assign it, a cursor only when you `OPEN` it. A procedure returns a `RESULTSET` as a table with `RETURN TABLE(res)`.
+- A variable is visible in its own block and in the blocks inside it.
+- Some clients, such as Snowflake CLI and the Classic Console, don't parse a block correctly. There you pass it as a string: `EXECUTE IMMEDIATE $$ … $$`. Snowsight worksheets don't need this.
 
 You can write a UDF in Snowflake Scripting as well. It has conditions and loops, but can't contain SQL statements, not even `SELECT`.
 
@@ -177,6 +186,16 @@ An **external function** is a UDF whose code isn't in Snowflake. It sends rows t
 
 Today a Python UDF or procedure can often call the service itself through an external access integration. Lesson 3.3.2 compares the two ways.
 
+<Beyond id="beyond-external-batches" title="How rows travel to a remote service">
+
+Snowflake doesn't send rows one by one. It splits them into batches, and the service returns one batch of answers for each batch it receives. If a call times out, Snowflake usually retries the whole batch, so the service should give the same answer for the same input.
+
+A slow service can answer "still working". Then Snowflake keeps asking for the result until it is ready or the function times out.
+
+The bill has three parts: your warehouse runs while the query waits, data transfer is charged as usual, and the provider of the remote service, such as AWS, charges for its own part.
+
+</Beyond>
+
 </Section>
 
 <Section id="choose" title="What to create">
@@ -201,6 +220,7 @@ Today a Python UDF or procedure can often call the service itself through an ext
 - A UDF can't run `INSERT`, `UPDATE` or `CREATE`, in any language.
 - With owner's rights the procedure still uses the caller's warehouse.
 - To call a procedure you need `USAGE` on it. There is no `EXECUTE` privilege for procedures.
+- A JavaScript procedure can't return a table, and no procedure can be called inside an expression.
 </Traps>
 
 <Checks>
@@ -223,9 +243,11 @@ It can't. Pass the value as an argument or use caller's rights.
 - [Stored procedure or UDF](https://docs.snowflake.com/en/developer-guide/stored-procedures-vs-udfs)
 - [UDF overview](https://docs.snowflake.com/en/developer-guide/udf/udf-overview)
 - [Stored procedures overview](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview)
+- [CREATE PROCEDURE](https://docs.snowflake.com/en/sql-reference/sql/create-procedure)
 - [Caller's rights and owner's rights](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights)
 - [Selecting from a stored procedure](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-selecting-from)
 - [Snowflake Scripting](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/index)
+- [Working with RESULTSETs](https://docs.snowflake.com/en/developer-guide/snowflake-scripting/resultsets)
 - [Snowflake Scripting UDFs](https://docs.snowflake.com/en/developer-guide/udf/sql/udf-sql-procedural-functions)
 - [Names and overloading](https://docs.snowflake.com/en/developer-guide/udf-stored-procedure-naming-conventions)
 - [Secure UDFs and procedures](https://docs.snowflake.com/en/developer-guide/secure-udf-procedure)

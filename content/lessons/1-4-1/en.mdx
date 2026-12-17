@@ -39,6 +39,8 @@ The size sets how much compute each cluster has. Every step up doubles the credi
 
 `CREATE WAREHOUSE` makes an X-Small unless you say otherwise.
 
+5X-Large and 6X-Large are generally available in AWS and Azure regions.
+
 A larger size does not have to cost more. Large, complex queries usually scale with the warehouse: if a query takes 40 minutes on Small and 20 on Medium, both runs use the same credits, and Medium gives you the answer sooner. Small, simple queries gain almost nothing from a bigger size, so there you simply pay more.
 
 Loading follows its own rule. Speed depends mostly on the number and size of the files. Unless you load hundreds or thousands of files at once, Small, Medium or Large is enough.
@@ -72,6 +74,18 @@ Try it yourself. Look at how much of the bill is idle time.
 | `INITIALLY_SUSPENDED` | Creates the warehouse without starting it | `FALSE` |
 
 `AUTO_SUSPEND = 0` or `NULL` means the warehouse never stops by itself.
+
+A background process suspends idle warehouses about every 30 seconds. A value below 30, or one that isn't a multiple of 30, is allowed, but the warehouse may not stop when you expect.
+
+`INITIALLY_SUSPENDED` exists only in `CREATE WAREHOUSE`. You can't change it with `ALTER WAREHOUSE`.
+
+With `AUTO_RESUME = FALSE`, a query doesn't wake the warehouse. Someone has to resume it:
+
+```sql
+ALTER WAREHOUSE etl_wh RESUME IF SUSPENDED;
+```
+
+Without `IF SUSPENDED`, the command fails if the warehouse is already running. `SHOW WAREHOUSES` shows the state of each warehouse: `STARTED`, `SUSPENDED` or `RESIZING`.
 
 While it runs, a warehouse keeps a cache of the table data it has read. **Suspending drops that cache**, so the first queries after a resume can be slower. This is the trade-off: a short value saves credits, a long one keeps the cache warm.
 
@@ -135,6 +149,7 @@ What a role can do depends on its privileges on the warehouse:
 - The minimum is 60 seconds **per start**, not per query.
 - "The query is slow, so I resized the warehouse" does not help the query that is already running.
 - `INITIALLY_SUSPENDED` is `FALSE` by default, so a new warehouse starts using credits right away.
+- There is no `ALTER WAREHOUSE … SET INITIALLY_SUSPENDED`. The property works only when the warehouse is created.
 </Traps>
 
 <Checks>
@@ -159,4 +174,5 @@ Nothing is provisioned until the warehouse is resumed.
 - [CREATE WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse)
 - [ALTER WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/alter-warehouse)
 - [Warehouse privileges](https://docs.snowflake.com/en/user-guide/security-access-control-privileges)
+- [SHOW WAREHOUSES](https://docs.snowflake.com/en/sql-reference/sql/show-warehouses)
 </Docs>

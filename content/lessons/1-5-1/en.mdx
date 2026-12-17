@@ -69,6 +69,8 @@ SELECT SYSTEM$CLUSTERING_INFORMATION(
 
 The second one returns JSON with the number of micro-partitions, the average overlap and the average depth.
 
+If the table has no clustering key, both functions need the columns: without them they return an error. If it has a key, the key is used by default. Which key a table has is shown in the `cluster_by` column of `SHOW TABLES`.
+
 There is no number at which a table becomes “bad”. Look at the queries: if they are fast enough, the order is good enough. If they get slower from month to month, check the depth.
 
 </Section>
@@ -176,4 +178,5 @@ Maintenance costs credits. A key pays off for very large tables that are read of
 - [SYSTEM$CLUSTERING_DEPTH](https://docs.snowflake.com/en/sql-reference/functions/system_clustering_depth)
 - [SYSTEM$CLUSTERING_INFORMATION](https://docs.snowflake.com/en/sql-reference/functions/system_clustering_information)
 - [ALTER TABLE](https://docs.snowflake.com/en/sql-reference/sql/alter-table)
+- [SHOW TABLES](https://docs.snowflake.com/en/sql-reference/sql/show-tables)
 </Docs>

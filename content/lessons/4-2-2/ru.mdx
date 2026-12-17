@@ -71,7 +71,7 @@ ALTER WAREHOUSE bi_wh SET
   QUERY_ACCELERATION_MAX_SCALE_FACTOR = 5;
 ```
 
-У новых Gen2 и multi-cluster warehouses она уже включена. Об этом урок 1.4.3.
+В Enterprise Edition она уже включена у каждого нового стандартного warehouse. У Snowpark-optimized warehouses — нет. Об этом урок 1.4.3.
 
 Какие запросы ускорять, Snowflake решает сам. Частые причины отказа:
 
@@ -94,6 +94,18 @@ ORDER BY eligible_query_acceleration_time DESC
 LIMIT 10;
 ```
 
+Оценка возвращает JSON. `status` равен `eligible` или `ineligible`. `originalQueryTime` — сколько длился запрос, `estimatedQueryTimes` — ожидаемое время для нескольких scale factors, а `upperLimitScaleFactor` — верхняя граница scale factor для этого запроса. Для неподходящего запроса `ineligibleReason` объясняет причину, например `NO_LARGE_ENOUGH_SCAN`.
+
+Чтобы проверить, был ли запрос действительно ускорен, откройте его Query Profile. В части **Query Acceleration** обзора видны *Partitions scanned by service* и *Scans selected for acceleration*.
+
+<Beyond id="beyond-offload" title="Где появляются дополнительные серверы">
+
+Query Acceleration не увеличивает ваш warehouse. Она берёт части запроса, в основном чтение и фильтрацию micro-partitions, и отдаёт их общим вычислительным ресурсам Snowflake. Затем warehouse работает с гораздо меньшим результатом.
+
+Поэтому она помогает больше всего, когда запрос много читает и мало оставляет: чтение множества партиций легко разбить на части, которые идут параллельно. Если основное время уходит на другое, отдать почти нечего. А поскольку ресурсы общие, выигрыш может меняться от запуска к запуску.
+
+</Beyond>
+
 </Section>
 
 <Section id="scale" title="Scale factor: верхняя граница">
@@ -106,6 +118,9 @@ LIMIT 10;
 - `0` означает не «выключено», а **без лимита**.
 - Граница относится ко всему warehouse, сколько бы запросов ни ускорялось одновременно.
 - Эти credits идут в счёт отдельно от warehouse.
+- Допустимые значения — от 0 до 100.
+- Factor умножает credits размера warehouse. Medium warehouse (4 credits в час) с factor 5 может добавить до 20 credits в час.
+- Ресурсы службы общие, поэтому запрос может получить меньше, чем позволяет factor.
 
 </Section>
 

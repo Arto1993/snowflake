@@ -71,7 +71,9 @@
     "next": "Հաջորդը՝ {title}",
     "previous": "Նախորդը՝ {title}",
     "toQuiz": "Անցնել մոդուլի թեստին",
-    "contentsOpen": "Այս դասում"
+    "contentsOpen": "Այս դասում",
+    "beyond": "Քննությունից դուրս",
+    "beyond": "Քննությունից դուրս"
   },
   "quiz": {
     "title": "Թեստ՝ {module}",

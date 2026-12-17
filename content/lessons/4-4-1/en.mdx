@@ -113,6 +113,8 @@ An exact `COUNT(DISTINCT …)` on billions of rows takes a lot of memory and tim
 
 The average error of `APPROX_COUNT_DISTINCT` is about 1.6%. On the same data the function always returns the same result.
 
+`APPROX_PERCENTILE` takes a fraction, not a percent: `0.95` for the 95th percentile. `APPROXIMATE_SIMILARITY` returns a number from 0 (no overlap) to 1 (identical sets). The first argument of `MINHASH` is the number of hash functions, at most 1024.
+
 You can save an intermediate state for each day with `HLL_ACCUMULATE`, then combine days with `HLL_COMBINE` and get the number with `HLL_ESTIMATE`. You can't add up daily distinct counts: one client would be counted several times.
 
 </Section>
@@ -134,9 +136,16 @@ SELECT * FROM orders SAMPLE SYSTEM (3) SEED (82);
 SELECT * FROM orders SAMPLE (500 ROWS);
 ```
 
-The number in parentheses is a percentage, unless it is followed by `ROWS`. The method is `BERNOULLI` by default. With `SEED` the same sample is repeated while the table doesn't change.
+The number in parentheses is a percentage, unless it is followed by `ROWS`. The method is `BERNOULLI` by default. With `SEED` the same sample is repeated while the table doesn't change. `REPEATABLE` is another name for `SEED`. Neither works with a fixed number of rows.
 
 `LIMIT` also returns some of the rows, but not random ones: Snowflake takes those it gets fastest.
+
+If you need test rows rather than real ones, create them with the table function `GENERATOR`. `ROWCOUNT` sets the number of rows and `TIMELIMIT` the number of seconds. With both, the limit reached first wins. The function has no columns of its own, so add them with functions such as `SEQ4` or `UNIFORM`:
+
+```sql
+SELECT SEQ4() AS id, UNIFORM(1, 100, RANDOM()) AS amount
+FROM TABLE(GENERATOR(ROWCOUNT => 1000));
+```
 
 </Section>
 
@@ -144,6 +153,7 @@ The number in parentheses is a percentage, unless it is followed by `ROWS`. The 
 - `ROLLUP (a, b)` gives no totals by `b` alone. For those you need `CUBE` or `GROUPING SETS`.
 - With `ORDER BY` inside `OVER`, `SUM` becomes a running total, not the total of the group.
 - `SAMPLE (10)` is 10 percent, and `SAMPLE (10 ROWS)` is ten rows.
+- `SEED` doesn't work with `ROWS`: `SAMPLE (500 ROWS) SEED (1)` is an error.
 - `RANK` leaves gaps after equal values, `DENSE_RANK` doesn't.
 </Traps>
 
@@ -170,4 +180,8 @@ This is an error. A fixed number of rows works only with `BERNOULLI`.
 - [QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
 - [Estimating the number of distinct values](https://docs.snowflake.com/en/user-guide/querying-approximate-cardinality)
 - [SAMPLE](https://docs.snowflake.com/en/sql-reference/constructs/sample)
+- [APPROX_PERCENTILE](https://docs.snowflake.com/en/sql-reference/functions/approx_percentile)
+- [APPROXIMATE_SIMILARITY](https://docs.snowflake.com/en/sql-reference/functions/approximate_similarity)
+- [MINHASH](https://docs.snowflake.com/en/sql-reference/functions/minhash)
+- [GENERATOR](https://docs.snowflake.com/en/sql-reference/functions/generator)
 </Docs>

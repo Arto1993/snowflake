@@ -10,7 +10,7 @@
 
 **INFORMATION_SCHEMA** есть в **каждой базе**. Её создаёт Snowflake, и она только для чтения. В ней:
 
-- **views** об объектах этой базы: `TABLES`, `COLUMNS`, `VIEWS`
+- **views** об объектах этой базы (`TABLES`, `COLUMNS`, `VIEWS`) и несколько об объектах уровня аккаунта (`DATABASES`, `ENABLED_ROLES`, `APPLICABLE_ROLES`)
 - **табличные функции** с историей всего аккаунта: `QUERY_HISTORY()`, `LOGIN_HISTORY()`
 
 **ACCOUNT_USAGE** — схема в базе **SNOWFLAKE**, которой Snowflake делится с каждым аккаунтом. В ней только views (и одна функция), и они сразу обо всём аккаунте.
@@ -35,6 +35,14 @@ WHERE start_time > DATEADD('month', -3,
 ```
 
 Обратите внимание на две вещи. Функцию вызывают внутри `TABLE(...)`. А имена без кавычек хранятся в верхнем регистре, поэтому пишите `'SALES'`, а не `'sales'`.
+
+<Beyond id="beyond-ansi" title="Старый стандарт в новой базе">
+
+`INFORMATION_SCHEMA` придумал не Snowflake. Она основана на *Information Schema* из стандарта SQL-92 ANSI. Поэтому в PostgreSQL, MySQL и SQL Server есть схема с тем же именем и похожими views, например `TABLES` и `COLUMNS`.
+
+Так что запрос вроде `SELECT table_name FROM information_schema.tables` часто работает в нескольких СУБД почти без изменений. Snowflake добавил поверх свои части: табличные функции с историей, views для stages, pipes и других объектов Snowflake.
+
+</Beyond>
 
 </Section>
 

@@ -47,6 +47,8 @@ ALTER STAGE docs_stage REFRESH;
 
 У external stage список ещё и заполняется один раз при создании, если вы это не отключите.
 
+Для S3 выполните `DESCRIBE STAGE`: в столбце `directory_notification_channel` будет ARN очереди SQS. Направьте на эту очередь уведомления о событиях бакета.
+
 Оба способа стоят немного, но в счёте выглядят по-разному: автоматические обновления попадают в расходы Snowpipe, а ручные — в cloud services.
 
 </Section>
@@ -91,6 +93,7 @@ JOIN contract_info i ON i.file_url = d.file_url;
 - Выдать привилегии на directory table нельзя. Их выдают на stage.
 - `SNOWFLAKE_SSE` не значит «без шифрования». Файлы шифруются, только не на вашем компьютере.
 - Если в вопросе упомянут Tri-Secret Secure, для internal stage нужен `SNOWFLAKE_FULL`.
+- В старых материалах сказано, что автоматически обновляются только external stages. Сейчас это умеют и internal stages на AWS, пока в preview.
 </Traps>
 
 <Checks>
@@ -115,4 +118,5 @@ JOIN contract_info i ON i.file_url = d.file_url;
 - [Automated refreshes](https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto)
 - [Introduction to unstructured data](https://docs.snowflake.com/en/user-guide/unstructured-intro)
 - [CREATE STAGE](https://docs.snowflake.com/en/sql-reference/sql/create-stage)
+- [Автоматическое обновление для Amazon S3](https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto-s3)
 </Docs>

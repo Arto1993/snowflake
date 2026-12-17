@@ -15,7 +15,7 @@ Semi-structured տվյալներում դաշտերը կարող են լինել
 | `OBJECT` | Բանալի և արժեք զույգեր, ինչպես JSON-ի object-ը | `{"name": "Anna"}` |
 | `ARRAY` | Տարրեր՝ 0-ից սկսվող համարներով | `["white", "black"]` |
 
-Սովորաբար ամբողջ փաստաթուղթը պահում են մեկ `VARIANT` սյունում։ Մեկ արժեքը կարող է զբաղեցնել մինչև 128 ՄԲ՝ առանց սեղմման, իսկ գործնականում՝ մի քիչ պակաս։
+Սովորաբար ամբողջ փաստաթուղթը պահում են մեկ `VARIANT` սյունում։ Մեկ արժեքը կարող է զբաղեցնել մինչև 128 ՄԲ՝ առանց սեղմման, իսկ գործնականում՝ մի քիչ պակաս։ Եթե ֆայլը մեկ հսկայական JSON զանգված է, բեռնիր այն `STRIP_OUTER_ARRAY = TRUE`-ով. ամեն տարր կդառնա առանձին տող, և ոչ մի արժեք չի մոտենա սահմանին։
 
 ```sql
 CREATE TABLE raw_orders (src VARIANT);
@@ -25,6 +25,8 @@ INSERT INTO raw_orders
 ```
 
 `PARSE_JSON`-ը տեքստը դարձնում է `VARIANT` և սխալ է տալիս, եթե JSON-ը ճիշտ չէ։ `TRY_PARSE_JSON`-ը այդ դեպքում տալիս է `NULL`։
+
+Ուշադրություն դարձրու՝ `VALUES`-ի փոխարեն `SELECT` է։ `VALUES`-ը semi-structured արժեքներ չի ընդունում, օրինակ՝ `PARSE_JSON`-ի կամ `ARRAY_CONSTRUCT`-ի արդյունքը, ուստի դրանք ավելացնում են `INSERT … SELECT`-ով։
 
 </Section>
 
@@ -46,6 +48,10 @@ FROM raw_orders;
 <PathFinder />
 
 Ուղին միշտ տալիս է `VARIANT`։ Այդ պատճառով տեքստը կրկնակի չակերտներով է, մինչև չփոխես տիպը՝ `::STRING`։ Եթե ուղիով ոչինչ չկա, ստանում ես `NULL`, ոչ թե սխալ։ Ուստի բանալու մեջ վրիպակը հեշտ է չնկատել։
+
+Ուղին երկու ֆունկցիայի կարճ գրառումն է։ `GET_PATH(src, 'customer.name')`-ը նույնն է, ինչ `src:customer.name`-ը, իսկ `GET(src, 'id')`-ն վերցնում է մեկ մակարդակ։ `::NUMBER` փոխարկումը կանչում է նույն փոխակերպումը, ինչ `TO_NUMBER(…)`-ը։
+
+`AS_<type>` ֆունկցիաները, օրինակ՝ `AS_INTEGER`-ը կամ `AS_DATE`-ը, ավելի խիստ են։ Դրանք ընդունում են `VARIANT` և ոչինչ չեն փոխակերպում. եթե ներսի արժեքն այլ տիպի է, վերադարձնում են `NULL`։
 
 </Section>
 
@@ -76,6 +82,8 @@ FROM raw_orders r,
 
 - `OUTER => TRUE`-ն պահում է տողը, նույնիսկ եթե զանգվածը դատարկ է կամ չկա։ Լռելյայն այդպիսի պատվերը կանհետանա։
 - `RECURSIVE => TRUE`-ն անցնում է բոլոր մակարդակներով։ Այդպես հեշտ է տեսնել անծանոթ փաստաթղթի բոլոր բանալիները։
+
+`PATH`-ը ցույց է տալիս մուտքային արժեքի ներսի զանգվածը. `FLATTEN(INPUT => r.src, PATH => 'items')`-ը նույնն է, ինչ `INPUT => r.src:items`-ը։ Մեկ զանգվածի համար `TABLE(FLATTEN(…))`-ն առանց `LATERAL`-ի նույն արդյունքն է տալիս։ Երբ մի `FLATTEN`-ը կարդում է մյուսը, օգտագործիր `LATERAL`։
 
 Եթե զանգվածը ուրիշ զանգվածի մեջ է, ավելացրու երկրորդ `FLATTEN`, որը կարդում է առաջինի `VALUE`-ն.
 
@@ -125,7 +133,7 @@ JSON-ն իր `null`-ն ունի։ Snowflake-ը այն պահում է որպես
 
 <Section id="build" title="Տողերից հետ դեպի JSON">
 
-Երբեմն պետք է հակառակը՝ աղյուսակից հավաքել փաստաթուղթ։ `OBJECT_CONSTRUCT`-ը ստեղծում է object, իսկ `ARRAY_AGG`-ը խմբի արժեքները հավաքում է զանգվածի մեջ։
+Երբեմն պետք է հակառակը՝ աղյուսակից հավաքել փաստաթուղթ։ `OBJECT_CONSTRUCT`-ը ստեղծում է object, իսկ `ARRAY_AGG`-ը խմբի արժեքները հավաքում է զանգվածի մեջ։ `ARRAY_CONSTRUCT`-ը զանգված է կառուցում արժեքների ցուցակից՝ `ARRAY_CONSTRUCT(1, 2, 3)`։
 
 ```sql
 SELECT OBJECT_CONSTRUCT(
@@ -169,4 +177,7 @@ GROUP BY client_id;
 - [FLATTEN](https://docs.snowflake.com/en/sql-reference/functions/flatten)
 - [VARIANT-ում պահելու առանձնահատկությունները](https://docs.snowflake.com/en/user-guide/semistructured-considerations)
 - [Ուսումնական օրինակ. JSON-ի հիմունքները](https://docs.snowflake.com/en/user-guide/tutorials/json-basics-tutorial)
+- [AS_ ֆունկցիաներ](https://docs.snowflake.com/en/sql-reference/functions/as)
+- [GET_PATH](https://docs.snowflake.com/en/sql-reference/functions/get_path)
+- [INSERT](https://docs.snowflake.com/en/sql-reference/sql/insert)
 </Docs>

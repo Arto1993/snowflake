@@ -1871,5 +1871,507 @@
         }
       }
     ]
+  },
+  {
+    "id": "1.3-34",
+    "ref": "1.3.1#sequences",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-sequence",
+    "text": {
+      "hy": "Կատարում ես CREATE SEQUENCE s INCREMENT = -5 և ուրիշ ոչինչ։ Ի՞նչ կվերադարձնեն s.NEXTVAL-ի առաջին երկու կանչերը։",
+      "ru": "Вы выполняете CREATE SEQUENCE s INCREMENT = -5 и больше ничего. Что вернут первые два вызова s.NEXTVAL?",
+      "en": "You run CREATE SEQUENCE s INCREMENT = -5 and nothing else. What do the first two calls of s.NEXTVAL return?"
+    },
+    "options": [
+      {
+        "text": "0, -5",
+        "why": {
+          "hy": "START-ը լռելյայն 1 է, ոչ թե 0։",
+          "ru": "START по умолчанию равен 1, а не 0.",
+          "en": "START is 1 by default, not 0."
+        }
+      },
+      {
+        "text": "-5, -10",
+        "why": {
+          "hy": "Սկիզբը INCREMENT-ից չի վերցվում. START-ը լռելյայն 1 է։",
+          "ru": "Начало не берётся из INCREMENT: START по умолчанию равен 1.",
+          "en": "The start isn't taken from INCREMENT: START is 1 by default."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ. INCREMENT-ը չի կարող բացասական լինել",
+          "ru": "Ошибку: INCREMENT не может быть отрицательным",
+          "en": "An error: INCREMENT can't be negative"
+        },
+        "why": {
+          "hy": "INCREMENT-ը կարող է բացասական լինել, այդ դեպքում համարները նվազում են։",
+          "ru": "INCREMENT может быть отрицательным, тогда номера идут вниз.",
+          "en": "INCREMENT can be negative, and then the numbers go down."
+        }
+      },
+      {
+        "text": "1, -4",
+        "correct": true,
+        "why": {
+          "hy": "START-ը լռելյայն 1 է, իսկ բացասական INCREMENT-ի դեպքում համարները նվազում են։",
+          "ru": "START по умолчанию равен 1, а при отрицательном INCREMENT номера идут вниз.",
+          "en": "START is 1 by default, and with a negative INCREMENT the numbers go down."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-35",
+    "ref": "1.3.1#sequences",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-sequences",
+    "text": {
+      "hy": "customers աղյուսակում 3 տող կա։ Կատարում ես INSERT INTO ids SELECT s.NEXTVAL, name FROM customers։ Ի՞նչ կընկնի առաջին սյունակ։",
+      "ru": "В таблице customers 3 строки. Вы выполняете INSERT INTO ids SELECT s.NEXTVAL, name FROM customers. Что попадёт в первый столбец?",
+      "en": "The table customers has 3 rows. You run INSERT INTO ids SELECT s.NEXTVAL, name FROM customers. What goes into the first column?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Սխալ. NEXTVAL-ը թույլատրված է միայն VALUES-ում",
+          "ru": "Ошибку: NEXTVAL разрешён только в VALUES",
+          "en": "An error: NEXTVAL is allowed only in VALUES"
+        },
+        "why": {
+          "hy": "NEXTVAL-ն աշխատում է նաև SELECT-ում և INSERT … SELECT-ում։",
+          "ru": "NEXTVAL работает и в SELECT, и в INSERT … SELECT.",
+          "en": "NEXTVAL also works in SELECT and in INSERT … SELECT."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երեք տարբեր համար",
+          "ru": "Три разных номера",
+          "en": "Three different numbers"
+        },
+        "correct": true,
+        "why": {
+          "hy": "NEXTVAL-ն աշխատում է նաև INSERT … SELECT-ում, և ամեն տող իր համարն է ստանում։",
+          "ru": "NEXTVAL работает и в INSERT … SELECT, и каждая строка получает свой номер.",
+          "en": "NEXTVAL also works in INSERT … SELECT, and each row gets its own number."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նույն համարը երեք տողում",
+          "ru": "Один и тот же номер во всех трёх строках",
+          "en": "The same number in all three rows"
+        },
+        "why": {
+          "hy": "NEXTVAL-ը հաշվվում է ամեն տողի համար առանձին։",
+          "ru": "NEXTVAL вычисляется для каждой строки отдельно.",
+          "en": "NEXTVAL is evaluated for each row separately."
+        }
+      },
+      {
+        "text": {
+          "hy": "NULL, որովհետև sequence-ն աշխատում է միայն որպես սյունակի DEFAULT",
+          "ru": "NULL, потому что sequence работает только как DEFAULT столбца",
+          "en": "NULL, because a sequence works only as a column DEFAULT"
+        },
+        "why": {
+          "hy": "Sequence-ը կարելի է օգտագործել ոչ միայն DEFAULT-ում, այլ նաև հարցումներում։",
+          "ru": "Sequence можно использовать не только в DEFAULT, но и в запросах.",
+          "en": "A sequence can be used not only in DEFAULT but also in queries."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-36",
+    "ref": "1.3.1#sequences",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-sequence",
+    "text": {
+      "hy": "s sequence-ը ստեղծվել է START = 1-ով։ Հիմա համարները պետք է սկսվեն 1000-ից։ Ի՞նչ կարող ես անել։",
+      "ru": "Sequence s создана со START = 1. Теперь номера должны начинаться с 1000. Что вы можете сделать?",
+      "en": "The sequence s was created with START = 1. Now the numbers have to start from 1000. What can you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ստեղծել նոր sequence START = 1000-ով",
+          "ru": "Создать новую sequence со START = 1000",
+          "en": "Create a new sequence with START = 1000"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սկզբնական արժեքը sequence-ը ստեղծելուց հետո փոխել չի կարելի, ուստի պետք է նորը։",
+          "ru": "Начальное значение нельзя изменить после создания sequence, поэтому нужна новая.",
+          "en": "The start value can't be changed after the sequence is created, so you need a new one."
+        }
+      },
+      {
+        "text": "ALTER SEQUENCE s RESTART WITH 1000;",
+        "why": {
+          "hy": "Snowflake-ում այսպիսի տարբերակ չկա. սկիզբը որոշվում է sequence-ը ստեղծելիս։",
+          "ru": "В Snowflake такого варианта нет: начало задаётся при создании sequence.",
+          "en": "Snowflake has no such option: the start is fixed when the sequence is created."
+        }
+      },
+      {
+        "text": "ALTER SEQUENCE s SET START = 1000;",
+        "why": {
+          "hy": "Սկզբնական արժեքը ստեղծելուց հետո փոխել չի կարելի։",
+          "ru": "Начальное значение нельзя изменить после создания.",
+          "en": "The start value can't be changed after the sequence is created."
+        }
+      },
+      {
+        "text": "ALTER SEQUENCE s SET INCREMENT = 1000;",
+        "why": {
+          "hy": "Սա փոխում է քայլը, ոչ թե այն արժեքը, որից համարները սկսվում են։",
+          "ru": "Это меняет шаг, а не значение, с которого начинаются номера.",
+          "en": "This changes the step, not the value the numbers start from."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-37",
+    "ref": "1.3.2#difference",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-procedure",
+    "text": {
+      "hy": "Procedure-ը պետք է հարցման տողերը վերադարձնի որպես աղյուսակ (RETURNS TABLE)։ Ո՞ր լեզվով չես կարող այն գրել։",
+      "ru": "Процедура должна вернуть строки запроса в виде таблицы (RETURNS TABLE). На каком языке её нельзя написать?",
+      "en": "A procedure has to return the rows of a query as a table (RETURNS TABLE). In which language can't you write it?"
+    },
+    "options": [
+      {
+        "text": "Python",
+        "why": {
+          "hy": "Python procedure-ը կարող է աղյուսակ վերադարձնել։",
+          "ru": "Процедура на Python может вернуть таблицу.",
+          "en": "A Python procedure can return a table."
+        }
+      },
+      {
+        "text": "Java",
+        "why": {
+          "hy": "Java procedure-ը կարող է աղյուսակ վերադարձնել։",
+          "ru": "Процедура на Java может вернуть таблицу.",
+          "en": "A Java procedure can return a table."
+        }
+      },
+      {
+        "text": "JavaScript",
+        "correct": true,
+        "why": {
+          "hy": "JavaScript procedure-ը միշտ մեկ արժեք է վերադարձնում և աղյուսակ վերադարձնել չի կարող։",
+          "ru": "Процедура на JavaScript всегда возвращает одно значение и не может вернуть таблицу.",
+          "en": "A JavaScript procedure always returns one value and can't return a table."
+        }
+      },
+      {
+        "text": "Snowflake Scripting",
+        "why": {
+          "hy": "Snowflake Scripting-ով procedure-ը կարող է աղյուսակ վերադարձնել, օրինակ՝ RETURN TABLE(res)-ով։",
+          "ru": "Процедура на Snowflake Scripting может вернуть таблицу, например через RETURN TABLE(res).",
+          "en": "A Snowflake Scripting procedure can return a table, for example with RETURN TABLE(res)."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-38",
+    "ref": "1.3.2#difference",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview",
+    "text": {
+      "hy": "get_limit() procedure-ը NUMBER է վերադարձնում։ Որտե՞ղ կարող ես այդ արժեքն օգտագործել։",
+      "ru": "Процедура get_limit() возвращает NUMBER. Где вы можете использовать это значение?",
+      "en": "The procedure get_limit() returns a NUMBER. Where can you use this value?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ուրիշ աղյուսակի սյունակի DEFAULT-ում",
+          "ru": "В DEFAULT столбца другой таблицы",
+          "en": "In the DEFAULT of a column in another table"
+        },
+        "why": {
+          "hy": "DEFAULT-ը արտահայտություն է, իսկ procedure-ը արտահայտության մեջ կանչել չի կարելի։",
+          "ru": "DEFAULT — это выражение, а процедуру нельзя вызвать в выражении.",
+          "en": "DEFAULT is an expression, and a procedure can't be called in an expression."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցման մեջ, օրինակ՝ SELECT get_limit() * 2",
+          "ru": "В запросе, например SELECT get_limit() * 2",
+          "en": "In a query, such as SELECT get_limit() * 2"
+        },
+        "why": {
+          "hy": "Procedure-ը հարցման ներսում չի կանչվում. այն սկսվում է CALL-ով։",
+          "ru": "Процедура не вызывается внутри запроса: её запускают через CALL.",
+          "en": "A procedure isn't called inside a query: it is started with CALL."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake Scripting բլոկի ներսում՝ փոփոխականի մեջ",
+          "ru": "В переменной внутри блока Snowflake Scripting",
+          "en": "In a variable inside a Snowflake Scripting block"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Բլոկի ներսում CALL-ի արդյունքը կարելի է պահել փոփոխականի մեջ։",
+          "ru": "Внутри блока результат CALL можно сохранить в переменной.",
+          "en": "Inside a block you can catch the value of CALL in a variable."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արտահայտության մեջ, օրինակ՝ CALL get_limit() * 2",
+          "ru": "В выражении, например CALL get_limit() * 2",
+          "en": "In an expression, such as CALL get_limit() * 2"
+        },
+        "why": {
+          "hy": "CALL-ն արժեքը պահելու տեղ չունի, ուստի այն չի կարող արտահայտության մաս լինել։",
+          "ru": "У CALL нет места, где хранить значение, поэтому он не может быть частью выражения.",
+          "en": "CALL has no place to store the value, so it can't be part of an expression."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-39",
+    "ref": "1.3.2#scripting",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-scripting/resultsets",
+    "text": {
+      "hy": "Snowflake Scripting բլոկում ե՞րբ է կատարվում RESULTSET-ի հարցումը, և ե՞րբ՝ cursor-ի հարցումը։",
+      "ru": "Когда в блоке Snowflake Scripting выполняется запрос RESULTSET, а когда — запрос курсора?",
+      "en": "In a Snowflake Scripting block, when does the query of a RESULTSET run, and when does the query of a cursor run?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "RESULTSET-ինը՝ OPEN-ի ժամանակ, cursor-ինը՝ վերագրելիս",
+          "ru": "У RESULTSET — при OPEN, у курсора — при присваивании",
+          "en": "A RESULTSET's when it is opened with OPEN, a cursor's when it is assigned"
+        },
+        "why": {
+          "hy": "Հակառակն է. OPEN-ը cursor-ի համար է, իսկ RESULTSET-ն աշխատում է վերագրելիս։",
+          "ru": "Наоборот: OPEN нужен курсору, а RESULTSET срабатывает при присваивании.",
+          "en": "It is the other way round: OPEN is for a cursor, and a RESULTSET runs when assigned."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսինն էլ՝ DECLARE-ում հայտարարելիս",
+          "ru": "У обоих — при объявлении в DECLARE",
+          "en": "Both when they are declared in DECLARE"
+        },
+        "why": {
+          "en": "A cursor's query doesn't run until OPEN, even when the cursor is declared in DECLARE.",
+          "ru": "Запрос курсора не выполняется до OPEN, даже если курсор объявлен в DECLARE.",
+          "hy": "Cursor-ի հարցումը չի կատարվում մինչև OPEN, նույնիսկ եթե cursor-ը հայտարարված է DECLARE-ում։"
+        }
+      },
+      {
+        "text": {
+          "hy": "RESULTSET-ինը՝ վերագրելիս, cursor-ինը՝ OPEN-ի ժամանակ",
+          "ru": "У RESULTSET — при присваивании, у курсора — при OPEN",
+          "en": "A RESULTSET's when it is assigned, a cursor's when it is opened with OPEN"
+        },
+        "correct": true,
+        "why": {
+          "hy": "RESULTSET-ը հարցումը կատարում է հենց վերագրման պահին, իսկ cursor-ը սպասում է OPEN-ին։",
+          "ru": "RESULTSET выполняет запрос сразу при присваивании, а курсор ждёт OPEN.",
+          "en": "A RESULTSET runs its query as soon as it is assigned, while a cursor waits for OPEN."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսինն էլ՝ միայն RETURN TABLE-ով վերադարձնելիս",
+          "ru": "У обоих — только при возврате через RETURN TABLE",
+          "en": "Both only when the block returns them with RETURN TABLE"
+        },
+        "why": {
+          "hy": "RETURN TABLE(res)-ը միայն վերադարձնում է արդեն ստացված արդյունքը։",
+          "ru": "RETURN TABLE(res) только возвращает уже полученный результат.",
+          "en": "RETURN TABLE(res) only returns a result that is already there."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-40",
+    "ref": "1.3.2#scripting",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/developer-guide/snowflake-scripting/index",
+    "text": {
+      "hy": "Snowflake Scripting-ի անանուն բլոկն աշխատում է Snowsight worksheet-ում, բայց Snowflake CLI-ից կատարելիս շարահյուսական սխալ է տալիս։ Ի՞նչ կանես։",
+      "ru": "Анонимный блок Snowflake Scripting работает в worksheet Snowsight, но при запуске из Snowflake CLI выдаёт синтаксическую ошибку. Что вы сделаете?",
+      "en": "An anonymous Snowflake Scripting block works in a Snowsight worksheet but gives a syntax error when run from Snowflake CLI. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Բլոկը կփոխանցեմ որպես տող՝ EXECUTE IMMEDIATE $$ … $$",
+          "ru": "Передам блок как строку: EXECUTE IMMEDIATE $$ … $$",
+          "en": "Pass the block as a string: EXECUTE IMMEDIATE $$ … $$"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Snowflake CLI-ը և Classic Console-ը բլոկը ճիշտ չեն վերլուծում, ուստի այն փոխանցվում է որպես տող։",
+          "ru": "Snowflake CLI и Classic Console неправильно разбирают блок, поэтому его передают строкой.",
+          "en": "Snowflake CLI and the Classic Console don't parse a block correctly, so it is passed as a string."
+        }
+      },
+      {
+        "text": {
+          "hy": "CLI-ի օգտատիրոջը warehouse-ի վրա USAGE կտամ",
+          "ru": "Выдам пользователю CLI USAGE на warehouse",
+          "en": "Grant the CLI user USAGE on the warehouse"
+        },
+        "why": {
+          "hy": "Արտոնության բացակայությունը շարահյուսական սխալ չի տալիս. խնդիրն այն է, թե ինչպես է client-ը բաժանում բլոկը։",
+          "ru": "Нехватка привилегии не даёт синтаксической ошибки: проблема в том, как клиент разбивает блок.",
+          "en": "A missing privilege doesn't cause a syntax error: the problem is how the client splits the block."
+        }
+      },
+      {
+        "text": {
+          "hy": "BEGIN-ը կփոխարինեմ BEGIN TRANSACTION-ով",
+          "ru": "Заменю BEGIN на BEGIN TRANSACTION",
+          "en": "Replace BEGIN with BEGIN TRANSACTION"
+        },
+        "why": {
+          "hy": "BEGIN TRANSACTION-ը transaction է սկսում, ոչ թե բլոկ։",
+          "ru": "BEGIN TRANSACTION начинает транзакцию, а не блок.",
+          "en": "BEGIN TRANSACTION starts a transaction, not a block."
+        }
+      },
+      {
+        "text": {
+          "hy": "DECLARE-ը կհանեմ և փոփոխականները կհայտարարեմ LET-ով",
+          "ru": "Уберу DECLARE и объявлю переменные через LET",
+          "en": "Remove DECLARE and declare the variables with LET"
+        },
+        "why": {
+          "hy": "Դա չի փոխում այն, թե ինչպես է client-ը վերլուծում բլոկը։",
+          "ru": "Это не меняет то, как клиент разбирает блок.",
+          "en": "This doesn't change how the client parses the block."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-41",
+    "ref": "1.3.3#types",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/parameters",
+    "text": {
+      "hy": "Սրանցից ո՞րն է warehouse-ի պարամետր, ոչ թե հատկություն։",
+      "ru": "Что из этого — параметр warehouse, а не свойство?",
+      "en": "Which of these is a parameter of a warehouse, not a property?"
+    },
+    "options": [
+      {
+        "text": "WAREHOUSE_SIZE",
+        "why": {
+          "hy": "Սա հատկություն է. այն պատկանում է միայն այդ warehouse-ին։",
+          "ru": "Это свойство: оно принадлежит только этому warehouse.",
+          "en": "This is a property: it belongs to that warehouse only."
+        }
+      },
+      {
+        "text": "AUTO_RESUME",
+        "why": {
+          "hy": "Սա հատկություն է, ոչ թե պարամետր։",
+          "ru": "Это свойство, а не параметр.",
+          "en": "This is a property, not a parameter."
+        }
+      },
+      {
+        "text": "AUTO_SUSPEND",
+        "why": {
+          "hy": "Սա հատկություն է և account-ից չի ժառանգվում։",
+          "ru": "Это свойство, и оно не наследуется от аккаунта.",
+          "en": "This is a property and doesn't come down from the account."
+        }
+      },
+      {
+        "text": "STATEMENT_TIMEOUT_IN_SECONDS",
+        "correct": true,
+        "why": {
+          "hy": "Սա warehouse-ի երեք պարամետրերից մեկն է՝ MAX_CONCURRENCY_LEVEL-ի և STATEMENT_QUEUED_TIMEOUT_IN_SECONDS-ի հետ։",
+          "ru": "Это один из трёх параметров warehouse, вместе с MAX_CONCURRENCY_LEVEL и STATEMENT_QUEUED_TIMEOUT_IN_SECONDS.",
+          "en": "It is one of a warehouse's three parameters, with MAX_CONCURRENCY_LEVEL and STATEMENT_QUEUED_TIMEOUT_IN_SECONDS."
+        }
+      }
+    ]
+  },
+  {
+    "id": "1.3-42",
+    "ref": "1.3.3#types",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-warehouse",
+    "text": {
+      "hy": "Ադմինիստրատորն ուզում է account-ի մակարդակում մեկ անգամ դնել AUTO_SUSPEND = 60, որ բոլոր warehouse-ները ստանան այն։ Կստացվի՞։",
+      "ru": "Администратор хочет один раз задать AUTO_SUSPEND = 60 на уровне аккаунта, чтобы все warehouse получили это значение. Получится ли?",
+      "en": "An administrator wants to set AUTO_SUSPEND = 60 once at the account level so that every warehouse gets it. Will this work?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այո, բայց միայն փոփոխությունից հետո ստեղծված warehouse-ների համար",
+          "ru": "Да, но только для warehouse, созданных после изменения",
+          "en": "Yes, but only for warehouses created after the change"
+        },
+        "why": {
+          "hy": "Account-ից ոչինչ չի ժառանգվում ո՛չ նոր, ո՛չ հին warehouse-ների համար։",
+          "ru": "От аккаунта ничего не наследуется ни новыми, ни старыми warehouse.",
+          "en": "Nothing comes down from the account, to new or old warehouses."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այո, ALTER ACCOUNT SET AUTO_SUSPEND = 60-ով",
+          "ru": "Да, через ALTER ACCOUNT SET AUTO_SUSPEND = 60",
+          "en": "Yes, with ALTER ACCOUNT SET AUTO_SUSPEND = 60"
+        },
+        "why": {
+          "hy": "AUTO_SUSPEND-ը պարամետր չէ, ուստի account-ի մակարդակում այն դնել չի կարելի։",
+          "ru": "AUTO_SUSPEND не параметр, поэтому его нельзя задать на уровне аккаунта.",
+          "en": "AUTO_SUSPEND isn't a parameter, so it can't be set at the account level."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ. AUTO_SUSPEND-ը ամեն warehouse-ի հատկություն է և account-ից չի ժառանգվում",
+          "ru": "Нет: AUTO_SUSPEND — свойство каждого warehouse и не наследуется от аккаунта",
+          "en": "No: AUTO_SUSPEND is a property of each warehouse and doesn't come down from the account"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հատկությունը պատկանում է միայն իր warehouse-ին, ուստի այն պետք է դնել ամեն warehouse-ի վրա։",
+          "ru": "Свойство принадлежит только своему warehouse, поэтому его задают на каждом warehouse.",
+          "en": "A property belongs to its own warehouse only, so it is set on each warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այո, եթե այն դնի որպես սեսիայի պարամետր ամեն օգտատիրոջ համար",
+          "ru": "Да, если задать его как параметр сессии для каждого пользователя",
+          "en": "Yes, if it is set as a session parameter for each user"
+        },
+        "why": {
+          "hy": "AUTO_SUSPEND-ն ընդհանրապես պարամետր չէ, ուստի ո՛չ account-ը, ո՛չ սեսիան այն չեն կարող դնել։",
+          "ru": "AUTO_SUSPEND вообще не параметр, поэтому ни аккаунт, ни сессия не могут его задать.",
+          "en": "AUTO_SUSPEND isn't a parameter at all, so neither the account nor a session can set it."
+        }
+      }
+    ]
   }
 ]

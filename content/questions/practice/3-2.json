@@ -1890,5 +1890,701 @@
         }
       }
     ]
+  },
+  {
+    "id": "3.2-33",
+    "ref": "3.2.1#manage",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-manage",
+    "text": {
+      "hy": "orders_pipe-ը դադարեցված է եղել 20 օր։ ALTER PIPE orders_pipe SET PIPE_EXECUTION_PAUSED = FALSE-ն այն չի վերագործարկում։ Ի՞նչ անել։",
+      "ru": "orders_pipe был приостановлен 20 дней. ALTER PIPE orders_pipe SET PIPE_EXECUTION_PAUSED = FALSE его не возобновляет. Что сделать?",
+      "en": "orders_pipe has been paused for 20 days. ALTER PIPE orders_pipe SET PIPE_EXECUTION_PAUSED = FALSE doesn't resume it. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կանչել SYSTEM$PIPE_FORCE_RESUME-ը առանց արգումենտների",
+          "ru": "Вызвать SYSTEM$PIPE_FORCE_RESUME без аргументов",
+          "en": "Call SYSTEM$PIPE_FORCE_RESUME with no arguments"
+        },
+        "why": {
+          "hy": "Stale pipe-ի համար պետք է հստակ հաստատել STALENESS_CHECK_OVERRIDE-ով։",
+          "ru": "Для stale pipe нужно явное подтверждение через STALENESS_CHECK_OVERRIDE.",
+          "en": "A stale pipe needs the explicit STALENESS_CHECK_OVERRIDE confirmation."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանչել SYSTEM$PIPE_FORCE_RESUME-ը STALENESS_CHECK_OVERRIDE արգումենտով",
+          "ru": "Вызвать SYSTEM$PIPE_FORCE_RESUME с аргументом STALENESS_CHECK_OVERRIDE",
+          "en": "Call SYSTEM$PIPE_FORCE_RESUME with the STALENESS_CHECK_OVERRIDE argument"
+        },
+        "correct": true,
+        "why": {
+          "hy": "14 օրից ավելի դադարեցված pipe-ը stale է, և այս արգումենտը հաստատում է, որ գիտես դրա մասին։",
+          "ru": "Pipe, приостановленный больше 14 дней, stale, и этот аргумент подтверждает, что вы это знаете.",
+          "en": "A pipe paused for more than 14 days is stale, and this argument confirms you know that."
+        }
+      },
+      {
+        "text": "ALTER PIPE orders_pipe REFRESH;",
+        "why": {
+          "hy": "REFRESH-ը հերթ է դնում stage-ի ֆայլերը, բայց pipe-ը չի վերագործարկում։",
+          "ru": "REFRESH ставит в очередь файлы stage, но pipe не возобновляет.",
+          "en": "REFRESH queues files from the stage but doesn't resume the pipe."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սպասել, մինչև Snowflake-ն ինքը վերագործարկի այն",
+          "ru": "Подождать, пока Snowflake сам его возобновит",
+          "en": "Wait for Snowflake to resume it by itself"
+        },
+        "why": {
+          "hy": "Stale pipe-ը ինքնաբերաբար չի վերագործարկվում։",
+          "ru": "Stale pipe сам не возобновляется.",
+          "en": "A stale pipe doesn't resume by itself."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-34",
+    "ref": "3.2.1#manage",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/data-load-snowpipe-manage",
+    "text": {
+      "hy": "GRANT OWNERSHIP ON PIPE orders_pipe TO ROLE loader հրամանը սխալ է տալիս, թեև դու pipe-ի տերն ես։ Pipe-ն աշխատում է։ Ի՞նչ անել նախ։",
+      "ru": "Команда GRANT OWNERSHIP ON PIPE orders_pipe TO ROLE loader выдаёт ошибку, хотя вы владелец pipe. Pipe работает. Что сделать сначала?",
+      "en": "GRANT OWNERSHIP ON PIPE orders_pipe TO ROLE loader fails, although you own the pipe. The pipe is running. What do you do first?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "loader-ին տալ MONITOR pipe-ի վրա",
+          "ru": "Выдать loader MONITOR на pipe",
+          "en": "Grant MONITOR on the pipe to loader"
+        },
+        "why": {
+          "hy": "MONITOR-ը թույլ է տալիս տեսնել pipe-ի վիճակը և տիրոջ փոխանցման հետ կապ չունի։",
+          "ru": "MONITOR позволяет видеть состояние pipe и к передаче владения не относится.",
+          "en": "MONITOR lets a role see the pipe's status and doesn't affect the transfer of ownership."
+        }
+      },
+      {
+        "text": {
+          "hy": "Նախ կատարել ALTER PIPE … REFRESH",
+          "ru": "Сначала выполнить ALTER PIPE … REFRESH",
+          "en": "Run ALTER PIPE … REFRESH first"
+        },
+        "why": {
+          "hy": "REFRESH-ը ֆայլեր է հերթ դնում և pipe-ը չի դադարեցնում։",
+          "ru": "REFRESH ставит файлы в очередь и pipe не приостанавливает.",
+          "en": "REFRESH queues files and doesn't pause the pipe."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դադարեցնել pipe-ը PIPE_EXECUTION_PAUSED = TRUE-ով",
+          "ru": "Приостановить pipe через PIPE_EXECUTION_PAUSED = TRUE",
+          "en": "Pause the pipe with PIPE_EXECUTION_PAUSED = TRUE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Pipe-ի տիրոջը կարելի է փոխել միայն այն ժամանակ, երբ pipe-ը դադարեցված է։",
+          "ru": "Владельца pipe можно сменить, только когда pipe приостановлен.",
+          "en": "A pipe's owner can be changed only while the pipe is paused."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ջնջել pipe-ը և ստեղծել loader դերով",
+          "ru": "Удалить pipe и создать его ролью loader",
+          "en": "Drop the pipe and create it again as loader"
+        },
+        "why": {
+          "hy": "Այդպես կկորի pipe-ի բեռնման պատմությունը, իսկ բավական է այն դադարեցնել։",
+          "ru": "Так потеряется история загрузки pipe, а достаточно его приостановить.",
+          "en": "That loses the pipe's load history, while pausing it is enough."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-35",
+    "ref": "3.2.1#streaming",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-pipe-object",
+    "text": {
+      "hy": "High-performance Snowpipe Streaming-ի client-ն առաջին անգամ միանում է EVENTS աղյուսակին։ Ոչ ոք pipe չի ստեղծել։ Ի՞նչ կլինի։",
+      "ru": "Клиент высокопроизводительного Snowpipe Streaming впервые подключается к таблице EVENTS. Pipe никто не создавал. Что произойдёт?",
+      "en": "A high-performance Snowpipe Streaming client connects to the table EVENTS for the first time. Nobody has created a pipe. What happens?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Տողերը կգրվեն աղյուսակ առանց որևէ pipe-ի",
+          "ru": "Строки запишутся в таблицу вообще без pipe",
+          "en": "Rows are written to the table without any pipe"
+        },
+        "why": {
+          "hy": "Տողերն աղյուսակ են հասնում միշտ pipe-ի միջոցով, պարզապես այստեղ այն default pipe-ն է։",
+          "ru": "Строки всегда попадают в таблицу через pipe, просто здесь это default pipe.",
+          "en": "Rows always reach the table through a pipe; here it is the default one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Client-ը սխալ կստանա, քանի դեռ CREATE PIPE չես կատարել",
+          "ru": "Клиент получит ошибку, пока вы не выполните CREATE PIPE",
+          "en": "The client gets an error until you run CREATE PIPE"
+        },
+        "why": {
+          "hy": "Սեփական pipe ստեղծելը պարտադիր չէ։",
+          "ru": "Создавать свой pipe не обязательно.",
+          "en": "Creating your own pipe isn't required."
+        }
+      },
+      {
+        "text": {
+          "hy": "Client-ը կանցնի Classic ճարտարապետությանը",
+          "ru": "Клиент перейдёт на архитектуру Classic",
+          "en": "The client falls back to the Classic architecture"
+        },
+        "why": {
+          "hy": "Ճարտարապետությունը որոշվում է SDK-ով, ոչ թե pipe-ի բացակայությամբ։",
+          "ru": "Архитектура определяется SDK, а не отсутствием pipe.",
+          "en": "The architecture is set by the SDK, not by a missing pipe."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ն ինքը կստեղծի EVENTS-STREAMING default pipe-ը",
+          "ru": "Snowflake сам создаст default pipe EVENTS-STREAMING",
+          "en": "Snowflake creates the default pipe EVENTS-STREAMING by itself"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Default pipe-ը ստեղծվում է client-ի առաջին միացման ժամանակ։",
+          "ru": "Default pipe создаётся при первом подключении клиента.",
+          "en": "The default pipe is created the first time a client connects."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-36",
+    "ref": "3.2.1#streaming",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-pipe-object",
+    "text": {
+      "hy": "Snowpipe Streaming-ը տողերը գրում է SENSORS աղյուսակ default pipe-ով։ Այժմ պետք է, որ տողերը կլաստերավորվեն հենց ժամանելիս։ Ի՞նչ անել։",
+      "ru": "Snowpipe Streaming пишет строки в таблицу SENSORS через default pipe. Теперь нужно, чтобы строки кластеризовались сразу при поступлении. Что сделать?",
+      "en": "Snowpipe Streaming writes rows into SENSORS through the default pipe. Now rows must be clustered as they arrive. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "ALTER PIPE-ով default pipe-ին տալ CLUSTER_AT_INGEST_TIME = TRUE",
+          "ru": "Задать default pipe CLUSTER_AT_INGEST_TIME = TRUE через ALTER PIPE",
+          "en": "Set CLUSTER_AT_INGEST_TIME = TRUE on the default pipe with ALTER PIPE"
+        },
+        "why": {
+          "hy": "Default pipe-ը չի կարելի ստեղծել, փոխել կամ ջնջել։",
+          "ru": "Default pipe нельзя создать, изменить или удалить.",
+          "en": "The default pipe can't be created, altered or dropped."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ. default pipe-ը միշտ կլաստերավորում է",
+          "ru": "Ничего: default pipe всегда кластеризует",
+          "en": "Nothing: the default pipe always clusters"
+        },
+        "why": {
+          "hy": "Կլաստերավորումը ժամանելիս պետք է միացնել քո pipe-ում։",
+          "ru": "Кластеризацию при поступлении нужно включать в своём pipe.",
+          "en": "Clustering at ingest has to be turned on in your own pipe."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ստեղծել սեփական pipe CLUSTER_AT_INGEST_TIME = TRUE-ով",
+          "ru": "Создать свой pipe с CLUSTER_AT_INGEST_TIME = TRUE",
+          "en": "Create your own pipe with CLUSTER_AT_INGEST_TIME = TRUE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Default pipe-ը չի կարելի փոխել, ուստի այս կարգավորման համար պետք է քո pipe-ը։",
+          "ru": "Default pipe нельзя изменить, поэтому для этой настройки нужен свой pipe.",
+          "en": "The default pipe can't be altered, so this setting needs your own pipe."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ջնջել default pipe-ը, որ Snowflake-ը նորը ստեղծի",
+          "ru": "Удалить default pipe, чтобы Snowflake создал новый",
+          "en": "Drop the default pipe so that Snowflake creates a new one"
+        },
+        "why": {
+          "hy": "Default pipe-ը չի կարելի ջնջել, և նորն էլ չէր կլաստերավորի։",
+          "ru": "Default pipe нельзя удалить, и новый тоже не кластеризовал бы.",
+          "en": "The default pipe can't be dropped, and a new one wouldn't cluster either."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-37",
+    "ref": "3.2.1#streaming",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-channels",
+    "text": {
+      "hy": "Named Channel-ը 30 օր ոչ մի տող չի ստացել։ Ի՞նչ կլինի դրա հետ։",
+      "ru": "Named Channel 30 дней не получал ни одной строки. Что с ним будет?",
+      "en": "A Named Channel has received no data for 30 days. What happens to it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Կջնջվի միայն offset token-ը, իսկ channel-ը կմնա",
+          "ru": "Удалится только offset token, а channel останется",
+          "en": "Only the offset token is removed, and the channel stays"
+        },
+        "why": {
+          "hy": "Ջնջվում է channel-ը՝ offset token-ի հետ միասին։",
+          "ru": "Удаляется channel вместе с offset token.",
+          "en": "The channel is removed together with the offset token."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ավտոմատ կջնջվի իր offset token-ի հետ միասին",
+          "ru": "Он будет удалён автоматически вместе со своим offset token",
+          "en": "It is removed automatically together with its offset token"
+        },
+        "correct": true,
+        "why": {
+          "hy": "30 օր տվյալ չստացող Named Channel-ը ջնջվում է, և դրա offset token-ն էլ է կորչում։",
+          "ru": "Named Channel без данных 30 дней удаляется, и его offset token тоже пропадает.",
+          "en": "A Named Channel with no data for 30 days is removed, and its offset token goes with it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրա աղյուսակի default pipe-ը կդադարեցվի",
+          "ru": "Default pipe его таблицы будет приостановлен",
+          "en": "The default pipe of its table is paused"
+        },
+        "why": {
+          "hy": "Channel-ի ջնջումը pipe-ի վրա չի ազդում։",
+          "ru": "Удаление channel не влияет на pipe.",
+          "en": "Removing a channel doesn't affect the pipe."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն կմնա, իսկ offset token-ը կպահվի առանց ժամկետի",
+          "ru": "Он останется, а offset token сохранится бессрочно",
+          "en": "It stays, and its offset token is kept forever"
+        },
+        "why": {
+          "hy": "Ոչ ակտիվ Named Channel-ն ավտոմատ ջնջվում է 30 օր հետո։",
+          "ru": "Неактивный Named Channel удаляется автоматически через 30 дней.",
+          "en": "An idle Named Channel is removed automatically after 30 days."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-38",
+    "ref": "3.2.2#task",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/alter-task",
+    "text": {
+      "hy": "Task-ն ունի SCHEDULE = '10 MINUTES', և այն գործարկել ես 9:03-ին։ Ե՞րբ կլինի առաջին կատարումը։",
+      "ru": "У task SCHEDULE = '10 MINUTES', и вы возобновили его в 9:03. Когда будет первый запуск?",
+      "en": "A task has SCHEDULE = '10 MINUTES', and you resumed it at 9:03. When is the first run?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "9:10-ին՝ ժամի հաջորդ կլոր 10 րոպեին",
+          "ru": "В 9:10, в следующие ровные 10 минут часа",
+          "en": "At 9:10, the next round 10 minutes of the hour"
+        },
+        "why": {
+          "hy": "Ինտերվալը կապված չէ ժամացույցի կլոր րոպեներին, այլ գործարկման պահին։",
+          "ru": "Интервал привязан не к ровным минутам часов, а к моменту возобновления.",
+          "en": "The interval isn't tied to round clock minutes but to the moment of resuming."
+        }
+      },
+      {
+        "text": {
+          "hy": "9:13-ին կամ մի քիչ ավելի ուշ",
+          "ru": "В 9:13 или чуть позже",
+          "en": "At 9:13 or a little later"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Ինտերվալը հաշվվում է գործարկման պահից, և կատարումը երբեք ավելի շուտ չի լինում։",
+          "ru": "Интервал считается от момента возобновления, и запуск никогда не бывает раньше.",
+          "en": "The interval counts from the moment you resume the task, and the run is never earlier."
+        }
+      },
+      {
+        "text": {
+          "hy": "9:13-ից առաջ կամ հետո, կախված warehouse-ի զբաղվածությունից",
+          "ru": "До или после 9:13, в зависимости от загрузки warehouse",
+          "en": "Before or after 9:13, depending on how busy the warehouse is"
+        },
+        "why": {
+          "hy": "Կատարումը կարող է մի քիչ ուշանալ, բայց երբեք ավելի շուտ չի լինում։",
+          "ru": "Запуск может немного задержаться, но никогда не бывает раньше.",
+          "en": "A run can be a little late, but never early."
+        }
+      },
+      {
+        "text": {
+          "hy": "Անմիջապես՝ 9:03-ին",
+          "ru": "Сразу, в 9:03",
+          "en": "Right away, at 9:03"
+        },
+        "why": {
+          "hy": "Գործարկումը task-ը չի կատարում անմիջապես. առաջին կատարումը մեկ ինտերվալ հետո է։",
+          "ru": "Возобновление не запускает task сразу: первый запуск через один интервал.",
+          "en": "Resuming doesn't run the task at once; the first run comes one interval later."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-39",
+    "ref": "3.2.2#task",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/alter-task",
+    "text": {
+      "hy": "Հերթապահ ինժեները պետք է կարողանա գործարկել և դադարեցնել nightly_load task-ը, բայց չդառնա դրա տերը։ Ո՞ր իրավունքը տալ նրա դերին։",
+      "ru": "Дежурный инженер должен возобновлять и приостанавливать task nightly_load, но не становиться его владельцем. Какую привилегию выдать его роли?",
+      "en": "An on-call engineer must be able to resume and suspend the task nightly_load without becoming its owner. Which privilege should their role get?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "OPERATE task-ի վրա",
+          "ru": "OPERATE на task",
+          "en": "OPERATE on the task"
+        },
+        "correct": true,
+        "why": {
+          "hy": "OWNERSHIP-ի հետ մեկտեղ սա այն իրավունքն է, որը թույլ է տալիս task-ը գործարկել և դադարեցնել։",
+          "ru": "Наряду с OWNERSHIP это привилегия, которая позволяет возобновлять и приостанавливать task.",
+          "en": "Along with OWNERSHIP, this is the privilege that lets a role resume and suspend a task."
+        }
+      },
+      {
+        "text": {
+          "hy": "USAGE task-ի warehouse-ի վրա",
+          "ru": "USAGE на warehouse задачи",
+          "en": "USAGE on the task's warehouse"
+        },
+        "why": {
+          "hy": "Warehouse-ի USAGE-ը ստուգվում է տեր դերի համար և task-ը կառավարելու իրավունք չի տալիս։",
+          "ru": "USAGE на warehouse проверяется у роли-владельца и не даёт права управлять task.",
+          "en": "USAGE on the warehouse is checked for the owner role and doesn't let anyone manage the task."
+        }
+      },
+      {
+        "text": {
+          "hy": "MONITOR task-ի վրա",
+          "ru": "MONITOR на task",
+          "en": "MONITOR on the task"
+        },
+        "why": {
+          "hy": "MONITOR-ը թույլ է տալիս միայն տեսնել task-ի մասին տվյալները։",
+          "ru": "MONITOR позволяет только видеть сведения о task.",
+          "en": "MONITOR only lets a role see details of the task."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXECUTE TASK account-ի վրա",
+          "ru": "EXECUTE TASK на аккаунт",
+          "en": "EXECUTE TASK on the account"
+        },
+        "why": {
+          "hy": "Այս իրավունքը պետք է task-ի տեր դերին, որպեսզի task-ը կատարվի, բայց այլ դերի թույլ չի տալիս այն գործարկել։",
+          "ru": "Эта привилегия нужна роли-владельцу, чтобы task выполнялся, но другой роли не даёт его возобновлять.",
+          "en": "The owner role needs it for the task to run, but it doesn't let another role resume the task."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-40",
+    "ref": "3.2.2#task",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/alter-task",
+    "text": {
+      "hy": "ALTER TASK … RESUME-ը սխալ է տալիս, որովհետև task-ի տեր դերը չունի գլոբալ EXECUTE TASK իրավունքը։ Ո՞ր դերը կարող է այն տալ։",
+      "ru": "ALTER TASK … RESUME выдаёт ошибку, потому что у роли-владельца task нет глобальной привилегии EXECUTE TASK. Какая роль может её выдать?",
+      "en": "ALTER TASK … RESUME fails because the task's owner role lacks the global EXECUTE TASK privilege. Which role can grant it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Task-ի տեր դերը",
+          "ru": "Роль-владелец task",
+          "en": "The task's owner role"
+        },
+        "why": {
+          "hy": "Տեր դերը հենց այն է, որին պակասում է իրավունքը, և այն տալ չի կարող։",
+          "ru": "Роли-владельцу как раз не хватает этой привилегии, и выдать её она не может.",
+          "en": "The owner role is the one missing the privilege, and it can't grant it."
+        }
+      },
+      {
+        "text": "SYSADMIN",
+        "why": {
+          "hy": "SYSADMIN-ը ստեղծում է օբյեկտներ, բայց այս գլոբալ իրավունքը տալ չի կարող։",
+          "ru": "SYSADMIN создаёт объекты, но эту глобальную привилегию выдать не может.",
+          "en": "SYSADMIN creates objects but can't grant this global privilege."
+        }
+      },
+      {
+        "text": "ACCOUNTADMIN",
+        "correct": true,
+        "why": {
+          "hy": "EXECUTE TASK-ը կարող է տալ միայն ACCOUNTADMIN-ը։",
+          "ru": "EXECUTE TASK может выдать только ACCOUNTADMIN.",
+          "en": "Only ACCOUNTADMIN can grant EXECUTE TASK."
+        }
+      },
+      {
+        "text": "USERADMIN",
+        "why": {
+          "hy": "USERADMIN-ը կառավարում է օգտատերերն ու դերերը, ոչ թե account-ի գլոբալ իրավունքները։",
+          "ru": "USERADMIN управляет пользователями и ролями, а не глобальными привилегиями аккаунта.",
+          "en": "USERADMIN manages users and roles, not global account privileges."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-41",
+    "ref": "3.2.2#graph",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/tasks-graphs",
+    "text": {
+      "hy": "Առավելագույնը քանի՞ նախորդ task կարող է ունենալ մեկ task-ը։",
+      "ru": "Сколько предшествующих tasks может быть у одного task самое большее?",
+      "en": "At most how many predecessor tasks can one task have?"
+    },
+    "options": [
+      {
+        "text": "1000",
+        "why": {
+          "hy": "Սահմանն ավելի փոքր է՝ 100։",
+          "ru": "Предел меньше: 100.",
+          "en": "The limit is lower: 100."
+        }
+      },
+      {
+        "text": "1",
+        "why": {
+          "hy": "Մի քանի նախորդ ունենալը սովորական է, օրինակ, երբ task-ը սպասում է երկու բեռնման։",
+          "ru": "Несколько предшественников — обычное дело, например, когда task ждёт две загрузки.",
+          "en": "Several predecessors are common, for example when a task waits for two loads."
+        }
+      },
+      {
+        "text": "100",
+        "correct": true,
+        "why": {
+          "hy": "Մեկ task-ը կարող է ունենալ մինչև 100 նախորդ և 100 հաջորդող task։",
+          "ru": "У одного task может быть до 100 предшествующих и 100 дочерних tasks.",
+          "en": "One task can have up to 100 predecessors and 100 child tasks."
+        }
+      },
+      {
+        "text": "10",
+        "why": {
+          "hy": "Սահմանն ավելի մեծ է՝ 100։",
+          "ru": "Предел больше: 100.",
+          "en": "The limit is higher: 100."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-42",
+    "ref": "3.2.3#what",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-dynamic-table",
+    "text": {
+      "hy": "Dynamic table-ի հարցումը շատ երկար է աշխատում, և CREATE-ը չպետք է սպասի առաջին թարմացմանը։ Ի՞նչ ավելացնել։",
+      "ru": "Запрос dynamic table работает очень долго, и CREATE не должен ждать первого обновления. Что добавить?",
+      "en": "The query of a dynamic table runs for a very long time, and CREATE must not wait for the first refresh. What do you add?"
+    },
+    "options": [
+      {
+        "text": "INITIALIZE = ON_CREATE",
+        "why": {
+          "hy": "Սա լռելյայն արժեքն է. առաջին թարմացումը կատարվում է հենց CREATE-ի ներսում։",
+          "ru": "Это значение по умолчанию: первое обновление выполняется прямо внутри CREATE.",
+          "en": "This is the default: the first refresh runs right inside CREATE."
+        }
+      },
+      {
+        "text": "REFRESH_MODE = INCREMENTAL",
+        "why": {
+          "hy": "Թարմացման եղանակը չի որոշում, թե երբ է առաջին թարմացումը։",
+          "ru": "Режим обновления не определяет, когда будет первое обновление.",
+          "en": "The refresh mode doesn't decide when the first refresh happens."
+        }
+      },
+      {
+        "text": "TARGET_LAG = DOWNSTREAM",
+        "why": {
+          "hy": "Սա որոշում է հետագա թարմացումների ժամանակը, իսկ առաջինը միևնույն է կկատարվի CREATE-ում։",
+          "ru": "Это задаёт время следующих обновлений, а первое всё равно выполнится в CREATE.",
+          "en": "This sets when later refreshes happen; the first one still runs inside CREATE."
+        }
+      },
+      {
+        "text": "INITIALIZE = ON_SCHEDULE",
+        "correct": true,
+        "why": {
+          "hy": "Աղյուսակը ստեղծվում է դատարկ և լցվում է առաջին պլանային թարմացմամբ։",
+          "ru": "Таблица создаётся пустой и заполняется при первом обновлении по расписанию.",
+          "en": "The table is created empty and filled at the first scheduled refresh."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-43",
+    "ref": "3.2.3#what",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-dynamic-table",
+    "text": {
+      "hy": "Դերն ունի CREATE DYNAMIC TABLE schema-ի վրա և SELECT աղբյուր աղյուսակների վրա, բայց CREATE DYNAMIC TABLE-ը սխալ է տալիս։ Ի՞նչ է, ամենայն հավանականությամբ, պակասում։",
+      "ru": "У роли есть CREATE DYNAMIC TABLE на схему и SELECT на исходные таблицы, но CREATE DYNAMIC TABLE выдаёт ошибку. Чего, скорее всего, не хватает?",
+      "en": "A role has CREATE DYNAMIC TABLE on the schema and SELECT on the source tables, but CREATE DYNAMIC TABLE fails. What is most likely missing?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Աղբյուր աղյուսակների OWNERSHIP-ը",
+          "ru": "OWNERSHIP на исходные таблицы",
+          "en": "OWNERSHIP of the source tables"
+        },
+        "why": {
+          "hy": "Աղբյուրների համար բավական է SELECT-ը։",
+          "ru": "Для источников достаточно SELECT.",
+          "en": "SELECT on the sources is enough."
+        }
+      },
+      {
+        "text": {
+          "hy": "EXECUTE TASK account-ի վրա",
+          "ru": "EXECUTE TASK на аккаунт",
+          "en": "EXECUTE TASK on the account"
+        },
+        "why": {
+          "hy": "Սա task-երի համար է, dynamic table-ի համար այն պետք չէ։",
+          "ru": "Это для tasks, для dynamic table она не нужна.",
+          "en": "This is for tasks; a dynamic table doesn't need it."
+        }
+      },
+      {
+        "text": {
+          "hy": "CREATE TABLE schema-ի վրա",
+          "ru": "CREATE TABLE на схему",
+          "en": "CREATE TABLE on the schema"
+        },
+        "why": {
+          "hy": "Dynamic table-ի համար պետք է առանձին CREATE DYNAMIC TABLE իրավունքը, որը դերն արդեն ունի։",
+          "ru": "Для dynamic table нужна отдельная привилегия CREATE DYNAMIC TABLE, и она у роли уже есть.",
+          "en": "A dynamic table needs the separate CREATE DYNAMIC TABLE privilege, which the role already has."
+        }
+      },
+      {
+        "text": {
+          "hy": "USAGE այն warehouse-ի վրա, որը տրված է WAREHOUSE-ում",
+          "ru": "USAGE на warehouse, указанный в WAREHOUSE",
+          "en": "USAGE on the warehouse named in WAREHOUSE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Dynamic table ստեղծելու համար պետք է նաև warehouse-ի USAGE-ը։",
+          "ru": "Для создания dynamic table нужен ещё USAGE на warehouse.",
+          "en": "Creating a dynamic table also needs USAGE on the warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.2-44",
+    "ref": "3.2.3#modes",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/dynamic-tables/refresh-modes",
+    "text": {
+      "hy": "Dynamic table-ը ստեղծվել է REFRESH_MODE = AUTO-ով։ Թարմացման ո՞ր եղանակներից կարող է ընտրել Snowflake-ն այսօր։",
+      "ru": "Dynamic table создана с REFRESH_MODE = AUTO. Из каких режимов обновления сегодня может выбрать Snowflake?",
+      "en": "A dynamic table was created with REFRESH_MODE = AUTO. Which refresh modes can Snowflake choose from today?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "ADAPTIVE կամ FULL",
+          "ru": "ADAPTIVE или FULL",
+          "en": "ADAPTIVE or FULL"
+        },
+        "correct": true,
+        "why": {
+          "hy": "AUTO-ն մեկ անգամ, ստեղծելիս, ընտրում է ADAPTIVE-ը կամ FULL-ը։",
+          "ru": "AUTO один раз, при создании, выбирает ADAPTIVE или FULL.",
+          "en": "AUTO picks ADAPTIVE or FULL once, when the table is created."
+        }
+      },
+      {
+        "text": {
+          "hy": "INCREMENTAL, երբ հնարավոր է, այլապես FULL",
+          "ru": "INCREMENTAL, когда возможно, иначе FULL",
+          "en": "INCREMENTAL whenever possible, otherwise FULL"
+        },
+        "why": {
+          "hy": "Այդպես են գրում հին նյութերը. այսօր AUTO-ն ընտրում է ADAPTIVE կամ FULL։",
+          "ru": "Так пишут старые материалы: сегодня AUTO выбирает ADAPTIVE или FULL.",
+          "en": "That's what older materials say; today AUTO picks ADAPTIVE or FULL."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ամեն թարմացման ժամանակ նորից է ընտրում ցանկացած եղանակ",
+          "ru": "Заново выбирает любой режим при каждом обновлении",
+          "en": "It picks any mode again on every refresh"
+        },
+        "why": {
+          "hy": "Ընտրությունը կատարվում է մեկ անգամ՝ աղյուսակը ստեղծելիս։",
+          "ru": "Выбор делается один раз, при создании таблицы.",
+          "en": "The choice is made once, when the table is created."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն FULL",
+          "ru": "Только FULL",
+          "en": "Only FULL"
+        },
+        "why": {
+          "hy": "Երբ հարցումը թույլ է տալիս, AUTO-ն կարող է ընտրել ADAPTIVE-ը։",
+          "ru": "Когда запрос позволяет, AUTO может выбрать ADAPTIVE.",
+          "en": "When the query allows it, AUTO can choose ADAPTIVE."
+        }
+      }
+    ]
   }
 ]

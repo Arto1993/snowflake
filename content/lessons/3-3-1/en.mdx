@@ -90,6 +90,26 @@ To move less data, the connector uses **query pushdown**: filters, joins and agg
 
 </Section>
 
+<Section id="partners" title="Partner tools: a trial from Snowflake">
+
+Snowflake works with many certified technology partners: tools for data integration, business intelligence, machine learning, security and more. You find them in the Snowflake Partner Network on the Snowflake website.
+
+Some Snowflake Marketplace listings let you start a free trial of a partner's application right from Snowsight. Older material calls this **Partner Connect**, and the old docs page about it now leads to these trials. When you start one, Snowflake creates objects for the partner in your account, with the `PC_` prefix:
+
+| Object | Name | Notes |
+|---|---|---|
+| Database | `PC_<PROVIDER>_DB` | Empty, for the partner's data |
+| Warehouse | `PC_<PROVIDER>_WH` | X-Small by default |
+| User | `PC_<PROVIDER>_USER` | The partner's application signs in as this user |
+| Role | `PC_<PROVIDER>_ROLE` | Has `PUBLIC` and is granted to `SYSADMIN` |
+
+- You need `ACCOUNTADMIN` or a role that can create these objects, and a verified email address.
+- The partner reaches only what this role can reach. To give it other data, grant more roles to `PC_<PROVIDER>_ROLE`.
+- The listing is free during the trial, but queries on `PC_<PROVIDER>_WH` use your credits.
+- If a network policy limits IP addresses, add the partner's addresses. Otherwise its application can't connect.
+
+</Section>
+
 <Section id="choose" title="Which one to choose">
 
 There is also **Openflow**, a managed service based on Apache NiFi. It connects to many sources, for example SharePoint and Google Drive, and loads documents, images and audio as well as tables.
@@ -114,6 +134,7 @@ There is also **Openflow**, a managed service based on Apache NiFi. It connects 
 - The connector for Kafka only loads data into Snowflake. The connector for Spark works in both directions.
 - The connector for Kafka is not an object in Snowflake. It runs in Kafka Connect, on your side.
 - Snowpark processes data in Snowflake, and pandas does it where your program runs.
+- A partner trial runs on a warehouse in your account, and you pay for its credits.
 </Traps>
 
 <Checks>
@@ -139,4 +160,6 @@ The connector for Python works on its own, without JDBC or ODBC.
 - [SQL API](https://docs.snowflake.com/en/developer-guide/sql-api/index)
 - [Connector for Kafka](https://docs.snowflake.com/en/user-guide/kafka-connector/index)
 - [Connector for Spark](https://docs.snowflake.com/en/user-guide/spark-connector-overview)
+- [Snowflake ecosystem](https://docs.snowflake.com/en/user-guide/ecosystem)
+- [Trial SaaS applications from listings](https://docs.snowflake.com/en/collaboration/consumer-saas-trials)
 </Docs>

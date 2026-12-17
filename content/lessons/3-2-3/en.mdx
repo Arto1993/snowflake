@@ -22,6 +22,10 @@ AS
 
 You need only three things: the query, the lag you can accept, and a warehouse for refreshes. Snowflake works out the source tables from the query and notices changes in them.
 
+To create a dynamic table, a role needs `CREATE DYNAMIC TABLE` on the schema, `SELECT` on the sources and `USAGE` on the warehouse. This role becomes the owner of the table.
+
+By default the first refresh runs right inside `CREATE` (`INITIALIZE = ON_CREATE`). If it fails, the table is not created. With `INITIALIZE = ON_SCHEDULE` the table stays empty until the first scheduled refresh. This setting can't be changed later.
+
 The result is stored like an ordinary table, so reading it is fast. But you can't change its rows yourself: `INSERT`, `UPDATE` and `DELETE` normally give an error.
 
 </Section>
@@ -59,7 +63,7 @@ ALTER DYNAMIC TABLE daily_sales REFRESH;
 
 Incremental refresh pays off when a small part of the data changes, up to about 5%. Not every query supports it: `EXCEPT`, `INTERSECT` or an exact median (`PERCENTILE_CONT`) needs all the rows, so only `FULL` is possible.
 
-If you choose `INCREMENTAL` for such a query, the table will not be created. The mode that `AUTO` chose is shown by `SHOW DYNAMIC TABLES`.
+If you choose `INCREMENTAL` for such a query, the table will not be created. The mode that `AUTO` chose is shown by `SHOW DYNAMIC TABLES`. Older materials say that `AUTO` picks `INCREMENTAL` whenever it can. Today it picks `ADAPTIVE` or `FULL`.
 
 </Section>
 
@@ -130,4 +134,5 @@ Its content comes from the query. Fix the row in the source table or change the 
 - [Refresh modes](https://docs.snowflake.com/en/user-guide/dynamic-tables/refresh-modes)
 - [Decision guide](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
 - [Understanding costs](https://docs.snowflake.com/en/user-guide/dynamic-tables/cost)
+- [CREATE DYNAMIC TABLE](https://docs.snowflake.com/en/sql-reference/sql/create-dynamic-table)
 </Docs>

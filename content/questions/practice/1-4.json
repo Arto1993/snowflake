@@ -1332,5 +1332,549 @@
     }
    }
   ]
+ },
+ {
+  "id": "1.4-24",
+  "ref": "1.4.1#auto",
+  "difficulty": 3,
+  "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-warehouse",
+  "text": {
+   "hy": "Warehouse-ի համար դրված է AUTO_SUSPEND = 10։ Այն պարապ է մնում։ Ե՞րբ այն կկանգնի։",
+   "ru": "У warehouse задано AUTO_SUSPEND = 10. Он простаивает. Когда он остановится?",
+   "en": "A warehouse has AUTO_SUSPEND = 10. It becomes idle. When does it suspend?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Հրամանը սխալ կտար. AUTO_SUSPEND-ը պետք է 30-ի պատիկ լինի",
+     "ru": "Команда выдала бы ошибку: AUTO_SUSPEND должен быть кратен 30",
+     "en": "The setting would fail: AUTO_SUSPEND must be a multiple of 30"
+    },
+    "why": {
+     "hy": "30-ի ոչ պատիկ արժեքը թույլատրված է, պարզապես կանգնելու պահը ճշգրիտ չէ։",
+     "ru": "Значение, не кратное 30, разрешено, просто момент остановки неточен.",
+     "en": "A value that isn't a multiple of 30 is allowed; only the moment of suspending is not exact."
+    }
+   },
+   {
+    "text": {
+     "hy": "Ճիշտ 10 վայրկյանից",
+     "ru": "Ровно через 10 секунд",
+     "en": "Exactly after 10 seconds"
+    },
+    "why": {
+     "hy": "Պարապ warehouse-ները կանգնեցնում է ֆոնային պրոցեսը մոտավորապես 30 վայրկյանը մեկ, ոչ թե ճշգրիտ պահին։",
+     "ru": "Простаивающие warehouse останавливает фоновый процесс примерно раз в 30 секунд, а не точно в срок.",
+     "en": "Idle warehouses are suspended by a background process about every 30 seconds, not at the exact moment."
+    }
+   },
+   {
+    "text": {
+     "hy": "Պարտադիր չէ, որ 10 վայրկյանից. ֆոնային պրոցեսը ստուգում է մոտավորապես 30 վայրկյանը մեկ",
+     "ru": "Не обязательно через 10 секунд: фоновый процесс проверяет примерно раз в 30 секунд",
+     "en": "Not necessarily after 10 seconds: a background process checks about every 30 seconds"
+    },
+    "correct": true,
+    "why": {
+     "hy": "30-ից փոքր արժեքը թույլատրված է, բայց warehouse-ը կարող է կանգնել ոչ այն պահին, երբ սպասում ես։",
+     "ru": "Значение меньше 30 разрешено, но warehouse может остановиться не тогда, когда вы ждёте.",
+     "en": "A value below 30 is allowed, but the warehouse may not stop when you expect."
+    }
+   },
+   {
+    "text": {
+     "hy": "60 վայրկյանից, որովհետև դա նվազագույնն է",
+     "ru": "Через 60 секунд, потому что это минимум",
+     "en": "After 60 seconds, because that is the minimum"
+    },
+    "why": {
+     "hy": "60 վայրկյանը վերսկսելուց հետո վճարվող նվազագույն ժամանակն է, ոչ թե AUTO_SUSPEND-ի նվազագույնը։",
+     "ru": "60 секунд — минимальное оплачиваемое время после запуска, а не минимум AUTO_SUSPEND.",
+     "en": "60 seconds is the minimum billed time after a resume, not a minimum for AUTO_SUSPEND."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-25",
+  "ref": "1.4.1#auto",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/sql-reference/sql/alter-warehouse",
+  "text": {
+   "hy": "Սրանցից ո՞ր հրամանը սխալ կտա գոյություն ունեցող wh warehouse-ի համար։",
+   "ru": "Какая из этих команд выдаст ошибку для существующего warehouse wh?",
+   "en": "Which of these commands fails for the existing warehouse wh?"
+  },
+  "options": [
+   {
+    "text": "ALTER WAREHOUSE wh SET AUTO_SUSPEND = 300;",
+    "why": {
+     "hy": "AUTO_SUSPEND-ը կարելի է փոխել ցանկացած պահի։",
+     "ru": "AUTO_SUSPEND можно изменить в любой момент.",
+     "en": "AUTO_SUSPEND can be changed at any time."
+    }
+   },
+   {
+    "text": "ALTER WAREHOUSE wh SET AUTO_RESUME = FALSE;",
+    "why": {
+     "hy": "AUTO_RESUME-ը կարելի է փոխել ALTER WAREHOUSE-ով։",
+     "ru": "AUTO_RESUME можно изменить через ALTER WAREHOUSE.",
+     "en": "AUTO_RESUME can be changed with ALTER WAREHOUSE."
+    }
+   },
+   {
+    "text": "ALTER WAREHOUSE wh SET INITIALLY_SUSPENDED = TRUE;",
+    "correct": true,
+    "why": {
+     "hy": "INITIALLY_SUSPENDED-ը կա միայն CREATE WAREHOUSE-ում և ALTER WAREHOUSE-ով չի փոխվում։",
+     "ru": "INITIALLY_SUSPENDED есть только в CREATE WAREHOUSE и не меняется через ALTER WAREHOUSE.",
+     "en": "INITIALLY_SUSPENDED exists only in CREATE WAREHOUSE and can't be changed with ALTER WAREHOUSE."
+    }
+   },
+   {
+    "text": "ALTER WAREHOUSE wh RESUME IF SUSPENDED;",
+    "why": {
+     "hy": "IF SUSPENDED-ի շնորհիվ հրամանը սխալ չի տալիս, նույնիսկ եթե warehouse-ն արդեն աշխատում է։",
+     "ru": "Благодаря IF SUSPENDED команда не выдаёт ошибку, даже если warehouse уже работает.",
+     "en": "Thanks to IF SUSPENDED, the command doesn't fail even if the warehouse is already running."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-26",
+  "ref": "1.4.1#auto",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/sql-reference/sql/alter-warehouse",
+  "text": {
+   "hy": "etl_wh warehouse-ի համար AUTO_RESUME = FALSE է։ Script-ը բեռնումից առաջ պետք է համոզվի, որ այն աշխատում է, և սխալ չտա, եթե այն արդեն աշխատում է։ Ո՞ր հրամանն է դա անում։",
+   "ru": "У warehouse etl_wh задано AUTO_RESUME = FALSE. Скрипт перед загрузкой должен убедиться, что он работает, и не упасть, если он уже работает. Какая команда это делает?",
+   "en": "The warehouse etl_wh has AUTO_RESUME = FALSE. Before loading, a script must make sure it is running, without failing if it already runs. Which command does this?"
+  },
+  "options": [
+   {
+    "text": "ALTER WAREHOUSE etl_wh RESUME IF SUSPENDED;",
+    "correct": true,
+    "why": {
+     "hy": "Այն վերսկսում է կանգնած warehouse-ը, իսկ աշխատողի դեպքում սխալ չի տալիս։",
+     "ru": "Она запускает остановленный warehouse и не выдаёт ошибку, если он уже работает.",
+     "en": "It resumes a suspended warehouse and doesn't fail if it is already running."
+    }
+   },
+   {
+    "text": {
+     "hy": "Ոչինչ. առաջին հարցումն ինքը կմիացնի warehouse-ը",
+     "ru": "Ничего: первый запрос сам запустит warehouse",
+     "en": "Nothing: the first query wakes the warehouse"
+    },
+    "why": {
+     "hy": "AUTO_RESUME = FALSE-ի դեպքում հարցումը warehouse-ը չի միացնում։",
+     "ru": "При AUTO_RESUME = FALSE запрос не запускает warehouse.",
+     "en": "With AUTO_RESUME = FALSE, a query doesn't wake the warehouse."
+    }
+   },
+   {
+    "text": "ALTER WAREHOUSE etl_wh RESUME;",
+    "why": {
+     "hy": "Առանց IF SUSPENDED-ի հրամանը սխալ է տալիս, եթե warehouse-ն արդեն աշխատում է։",
+     "ru": "Без IF SUSPENDED команда выдаёт ошибку, если warehouse уже работает.",
+     "en": "Without IF SUSPENDED, the command fails if the warehouse is already running."
+    }
+   },
+   {
+    "text": "ALTER WAREHOUSE etl_wh SET INITIALLY_SUSPENDED = FALSE;",
+    "why": {
+     "hy": "INITIALLY_SUSPENDED-ը կա միայն CREATE WAREHOUSE-ում և warehouse-ը չի վերսկսում։",
+     "ru": "INITIALLY_SUSPENDED есть только в CREATE WAREHOUSE и не запускает warehouse.",
+     "en": "INITIALLY_SUSPENDED exists only in CREATE WAREHOUSE and doesn't resume a warehouse."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-27",
+  "ref": "1.4.1#auto",
+  "difficulty": 1,
+  "docs": "https://docs.snowflake.com/en/sql-reference/sql/show-warehouses",
+  "text": {
+   "hy": "Ո՞ր հրամանը ցույց կտա՝ warehouse-ը STARTED է, SUSPENDED, թե RESIZING։",
+   "ru": "Какая команда покажет, находится ли warehouse в состоянии STARTED, SUSPENDED или RESIZING?",
+   "en": "Which command shows whether a warehouse is STARTED, SUSPENDED or RESIZING?"
+  },
+  "options": [
+   {
+    "text": "SELECT CURRENT_WAREHOUSE();",
+    "why": {
+     "hy": "Այն վերադարձնում է միայն սեսիայի warehouse-ի անունը։",
+     "ru": "Она возвращает только имя warehouse сессии.",
+     "en": "It returns only the name of the session's warehouse."
+    }
+   },
+   {
+    "text": "SHOW PARAMETERS IN WAREHOUSE wh;",
+    "why": {
+     "hy": "Այն ցույց է տալիս warehouse-ի պարամետրերը, ոչ թե վիճակը։",
+     "ru": "Она показывает параметры warehouse, а не его состояние.",
+     "en": "It shows the warehouse's parameters, not its state."
+    }
+   },
+   {
+    "text": "SHOW WAREHOUSES;",
+    "correct": true,
+    "why": {
+     "hy": "Այն ցույց է տալիս ամեն warehouse-ի վիճակը։",
+     "ru": "Она показывает состояние каждого warehouse.",
+     "en": "It shows the state of each warehouse."
+    }
+   },
+   {
+    "text": "SHOW GRANTS ON WAREHOUSE wh;",
+    "why": {
+     "hy": "Այն ցույց է տալիս արտոնությունները, ոչ թե վիճակը։",
+     "ru": "Она показывает привилегии, а не состояние.",
+     "en": "It shows privileges, not the state."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-28",
+  "ref": "1.4.2#modes",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-multicluster",
+  "text": {
+   "hy": "Warehouse-ի համար MIN_CLUSTER_COUNT = 1 և MAX_CLUSTER_COUNT = 1։ Ի՞նչ warehouse է սա։",
+   "ru": "У warehouse MIN_CLUSTER_COUNT = 1 и MAX_CLUSTER_COUNT = 1. Что это за warehouse?",
+   "en": "A warehouse has MIN_CLUSTER_COUNT = 1 and MAX_CLUSTER_COUNT = 1. What is it?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Multi-cluster warehouse Maximized ռեժիմում",
+     "ru": "Multi-cluster warehouse в режиме Maximized",
+     "en": "A multi-cluster warehouse in Maximized mode"
+    },
+    "why": {
+     "hy": "Maximized-ը MIN = MAX է, բայց 1-ից մեծ արժեքով։ MIN = MAX = 1-ը սովորական warehouse է։",
+     "ru": "Maximized — это MIN = MAX, но со значением больше 1. MIN = MAX = 1 — обычный warehouse.",
+     "en": "Maximized is MIN = MAX with a value above 1. MIN = MAX = 1 is an ordinary warehouse."
+    }
+   },
+   {
+    "text": {
+     "hy": "Սովորական մեկ կլաստերով warehouse",
+     "ru": "Обычный warehouse с одним кластером",
+     "en": "An ordinary single-cluster warehouse"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Multi-cluster-ի համար MAX_CLUSTER_COUNT-ը պետք է 1-ից մեծ լինի։",
+     "ru": "Для multi-cluster MAX_CLUSTER_COUNT должен быть больше 1.",
+     "en": "Multi-cluster needs MAX_CLUSTER_COUNT above 1."
+    }
+   },
+   {
+    "text": {
+     "hy": "Սխալ կարգավորում",
+     "ru": "Ошибочная настройка",
+     "en": "An invalid setting"
+    },
+    "why": {
+     "hy": "Կարգավորումը թույլատրված է. դա պարզապես մեկ կլաստերով warehouse է։",
+     "ru": "Настройка допустима: это просто warehouse с одним кластером.",
+     "en": "The setting is valid: it is just a single-cluster warehouse."
+    }
+   },
+   {
+    "text": {
+     "hy": "Multi-cluster warehouse Auto-scale ռեժիմում",
+     "ru": "Multi-cluster warehouse в режиме Auto-scale",
+     "en": "A multi-cluster warehouse in Auto-scale mode"
+    },
+    "why": {
+     "hy": "Auto-scale-ի համար MIN-ը պետք է MAX-ից փոքր լինի։",
+     "ru": "Для Auto-scale MIN должен быть меньше MAX.",
+     "en": "Auto-scale needs MIN below MAX."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-29",
+  "ref": "1.4.3#gen2",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-gen2",
+  "text": {
+   "hy": "Թիմը Medium warehouse-ը Gen1-ից տեղափոխում է Gen2։ Ի՞նչն է ճիշտ ծախսի մասին։",
+   "ru": "Команда переводит warehouse Medium с Gen1 на Gen2. Что верно о стоимости?",
+   "en": "A team moves a Medium warehouse from Gen1 to Gen2. What is true about the cost?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Gen2-ը ժամում նույնքան credit է ծախսում, որքան նույն չափի Gen1-ը",
+     "ru": "Gen2 тратит в час столько же кредитов, сколько Gen1 того же размера",
+     "en": "Gen2 uses the same credits per hour as Gen1 of the same size"
+    },
+    "why": {
+     "hy": "Gen2-ը ժամում ավելի շատ credit է ծախսում, քան նույն չափի Gen1-ը։",
+     "ru": "Gen2 тратит в час больше кредитов, чем Gen1 того же размера.",
+     "en": "Gen2 uses more credits per hour than Gen1 of the same size."
+    }
+   },
+   {
+    "text": {
+     "hy": "Gen2-ը ժամում ավելի շատ credit է ծախսում, բայց ընդհանուր գումարը կարող է փոքր լինել, որովհետև հարցումներն ավելի շուտ են ավարտվում",
+     "ru": "Gen2 тратит больше кредитов в час, но итог может быть меньше, потому что запросы завершаются быстрее",
+     "en": "Gen2 uses more credits per hour, but the total can be lower because queries finish sooner"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Դրա համար Snowflake-ը խորհուրդ է տալիս համեմատել սեփական աշխատանքի վրա։",
+     "ru": "Поэтому Snowflake советует сравнить на своей нагрузке.",
+     "en": "That is why Snowflake advises comparing on your own workload."
+    }
+   },
+   {
+    "text": {
+     "hy": "Gen2-ի դրույքը չափերի նույն աղյուսակում է. Medium-ի համար՝ ժամում 4 credit",
+     "ru": "Ставка Gen2 — в той же таблице размеров: 4 кредита в час для Medium",
+     "en": "The Gen2 rate is in the same table of sizes: 4 credits per hour for Medium"
+    },
+    "why": {
+     "hy": "Gen2-ի դրույքները Snowflake Service Consumption Table-ում են և կախված են նաև cloud-ից։",
+     "ru": "Ставки Gen2 — в Snowflake Service Consumption Table и зависят ещё и от облака.",
+     "en": "Gen2 rates are in the Snowflake Service Consumption Table and also depend on the cloud."
+    }
+   },
+   {
+    "text": {
+     "hy": "Gen2-ը միշտ ավելի էժան է",
+     "ru": "Gen2 всегда дешевле",
+     "en": "Gen2 always costs less"
+    },
+    "why": {
+     "hy": "Ժամային դրույքն ավելի բարձր է, ուստի արդյունքը կախված է աշխատանքից։",
+     "ru": "Часовая ставка выше, поэтому итог зависит от нагрузки.",
+     "en": "Its hourly rate is higher, so the result depends on the workload."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-30",
+  "ref": "1.4.3#gen2",
+  "difficulty": 3,
+  "docs": "https://docs.snowflake.com/en/user-guide/query-acceleration-service",
+  "text": {
+   "hy": "Enterprise account-ում ո՞ր նոր warehouse-ը կստեղծվի առանց միացված Query Acceleration Service-ի։",
+   "ru": "Какой новый warehouse в аккаунте Enterprise будет создан без включённого Query Acceleration Service?",
+   "en": "In an Enterprise account, which new warehouse is created without the Query Acceleration Service turned on?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Snowpark-optimized warehouse",
+     "ru": "Snowpark-optimized warehouse",
+     "en": "A Snowpark-optimized warehouse"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Query Acceleration Service-ը միացված է միայն նոր ստանդարտ warehouse-ներում։",
+     "ru": "Query Acceleration Service включён только в новых стандартных warehouse.",
+     "en": "The Query Acceleration Service is on only in new standard warehouses."
+    }
+   },
+   {
+    "text": {
+     "hy": "Ստանդարտ multi-cluster Gen2 warehouse",
+     "ru": "Стандартный multi-cluster warehouse Gen2",
+     "en": "A standard multi-cluster Gen2 warehouse"
+    },
+    "why": {
+     "hy": "Ամեն նոր ստանդարտ warehouse, մեկ կլաստերով թե multi-cluster, ստանում է այն։",
+     "ru": "Его получает каждый новый стандартный warehouse, с одним кластером или multi-cluster.",
+     "en": "Every new standard warehouse gets it, single- or multi-cluster."
+    }
+   },
+   {
+    "text": {
+     "hy": "Ստանդարտ Gen1 warehouse մեկ կլաստերով",
+     "ru": "Стандартный warehouse Gen1 с одним кластером",
+     "en": "A standard single-cluster Gen1 warehouse"
+    },
+    "why": {
+     "hy": "Այն ստանում է ամեն նոր ստանդարտ warehouse՝ Gen1 թե Gen2։ Հին նյութերում գրված է, որ միայն Gen2-ն ու multi-cluster-ը։",
+     "ru": "Его получает каждый новый стандартный warehouse, Gen1 или Gen2. В старых материалах сказано, что только Gen2 и multi-cluster.",
+     "en": "Every new standard warehouse gets it, Gen1 or Gen2. Older material says only Gen2 and multi-cluster."
+    }
+   },
+   {
+    "text": {
+     "hy": "Ստանդարտ Gen2 warehouse մեկ կլաստերով",
+     "ru": "Стандартный warehouse Gen2 с одним кластером",
+     "en": "A standard single-cluster Gen2 warehouse"
+    },
+    "why": {
+     "hy": "Ամեն նոր ստանդարտ warehouse ստեղծվում է միացված Query Acceleration Service-ով։",
+     "ru": "Каждый новый стандартный warehouse создаётся с включённым Query Acceleration Service.",
+     "en": "Every new standard warehouse is created with the Query Acceleration Service on."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-31",
+  "ref": "1.4.3#gen2",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-warehouse",
+  "text": {
+   "hy": "CREATE WAREHOUSE wh-ը կատարվում է առանց GENERATION-ի մի տարածաշրջանում, որտեղ Gen2 կա։ Ի՞նչ կստանաս։",
+   "ru": "CREATE WAREHOUSE wh выполняется без GENERATION в регионе, где есть Gen2. Что вы получите?",
+   "en": "CREATE WAREHOUSE wh is run without GENERATION in a region where Gen2 is available. What do you get?"
+  },
+  "options": [
+   {
+    "text": {
+     "hy": "Gen1 ստանդարտ warehouse",
+     "ru": "Стандартный warehouse Gen1",
+     "en": "A standard Gen1 warehouse"
+    },
+    "why": {
+     "hy": "Հին նյութերում Gen1 է գրված, բայց այսօր Gen2 է, որտեղ այն կա։ Script-երում GENERATION-ը բացահայտ նշիր։",
+     "ru": "В старых материалах указан Gen1, но сегодня это Gen2, где он доступен. В скриптах задавайте GENERATION явно.",
+     "en": "Older material says Gen1, but today it is Gen2 where available. Set GENERATION explicitly in scripts."
+    }
+   },
+   {
+    "text": {
+     "hy": "Gen2 ստանդարտ warehouse",
+     "ru": "Стандартный warehouse Gen2",
+     "en": "A standard Gen2 warehouse"
+    },
+    "correct": true,
+    "why": {
+     "hy": "Առանց GENERATION-ի նոր ստանդարտ warehouse-ը Gen2 է, եթե տարածաշրջանում Gen2 կա։ Ստուգում ես SHOW WAREHOUSES-ի generation սյունակում։",
+     "ru": "Без GENERATION новый стандартный warehouse — Gen2, если он доступен в регионе. Проверяют в столбце generation команды SHOW WAREHOUSES.",
+     "en": "Without GENERATION, a new standard warehouse is Gen2 where it is available. You check it in the generation column of SHOW WAREHOUSES."
+    }
+   },
+   {
+    "text": {
+     "hy": "Սխալ. GENERATION-ը պարտադիր է",
+     "ru": "Ошибку: GENERATION обязателен",
+     "en": "An error: GENERATION is required"
+    },
+    "why": {
+     "hy": "GENERATION-ը պարտադիր չէ. առանց դրա Snowflake-ն ինքն է ընտրում։",
+     "ru": "GENERATION не обязателен: без него Snowflake выбирает сам.",
+     "en": "GENERATION is optional: without it Snowflake chooses for you."
+    }
+   },
+   {
+    "text": {
+     "hy": "Snowpark-optimized warehouse",
+     "ru": "Snowpark-optimized warehouse",
+     "en": "A Snowpark-optimized warehouse"
+    },
+    "why": {
+     "hy": "Առանց WAREHOUSE_TYPE-ի warehouse-ը ստանդարտ է։",
+     "ru": "Без WAREHOUSE_TYPE warehouse стандартный.",
+     "en": "Without WAREHOUSE_TYPE, the warehouse is standard."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-32",
+  "ref": "1.4.3#snowpark",
+  "difficulty": 3,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-snowpark-optimized",
+  "text": {
+   "hy": "Snowpark-optimized warehouse-ը պետք է 6X-Large լինի։ RESOURCE_CONSTRAINT-ի ո՞ր արժեքը կարող է այն ունենալ։",
+   "ru": "Snowpark-optimized warehouse должен быть 6X-Large. Какое значение RESOURCE_CONSTRAINT у него может быть?",
+   "en": "A Snowpark-optimized warehouse has to be 6X-Large. Which RESOURCE_CONSTRAINT can it use?"
+  },
+  "options": [
+   {
+    "text": "MEMORY_1X",
+    "why": {
+     "hy": "Մինչև 6X-Large հասնում է միայն MEMORY_16X-ը։",
+     "ru": "До 6X-Large доходит только MEMORY_16X.",
+     "en": "Only MEMORY_16X goes up to 6X-Large."
+    }
+   },
+   {
+    "text": "MEMORY_16X",
+    "correct": true,
+    "why": {
+     "hy": "Մինչև 5X-Large և 6X-Large հասնում է միայն MEMORY_16X-ը։",
+     "ru": "До 5X-Large и 6X-Large доходит только MEMORY_16X.",
+     "en": "Only MEMORY_16X goes up to 5X-Large and 6X-Large."
+    }
+   },
+   {
+    "text": "MEMORY_16X_x86",
+    "why": {
+     "hy": "Այն նույն հիշողությունն է տալիս x86-ի վրա, բայց մինչև 6X-Large հասնում է միայն MEMORY_16X-ը։",
+     "ru": "Он даёт ту же память на x86, но до 6X-Large доходит только MEMORY_16X.",
+     "en": "It gives the same memory on x86, but only MEMORY_16X goes up to 6X-Large."
+    }
+   },
+   {
+    "text": "MEMORY_64X",
+    "why": {
+     "hy": "Մինչև 6X-Large հասնում է միայն MEMORY_16X-ը. MEMORY_64X-ը նաև preview փուլում է և միայն AWS-ում։",
+     "ru": "До 6X-Large доходит только MEMORY_16X; MEMORY_64X к тому же в preview и только на AWS.",
+     "en": "Only MEMORY_16X goes up to 6X-Large; MEMORY_64X is also in preview and AWS only."
+    }
+   }
+  ]
+ },
+ {
+  "id": "1.4-33",
+  "ref": "1.4.3#snowpark",
+  "difficulty": 2,
+  "docs": "https://docs.snowflake.com/en/user-guide/warehouses-snowpark-optimized",
+  "text": {
+   "hy": "Python կոդը կախված է x86 CPU ճարտարապետությունից, և ամեն հանգույցում 256 ԳԲ հիշողություն է պետք։ Ո՞ր RESOURCE_CONSTRAINT-ը կընտրես։",
+   "ru": "Код на Python зависит от архитектуры x86 CPU, и на каждом узле нужно 256 ГБ памяти. Какой RESOURCE_CONSTRAINT вы выберете?",
+   "en": "Python code depends on the x86 CPU architecture and needs 256 GB of memory per node. Which RESOURCE_CONSTRAINT do you choose?"
+  },
+  "options": [
+   {
+    "text": "MEMORY_64X_x86",
+    "why": {
+     "hy": "Այն տալիս է 1 ՏԲ, ոչ թե 256 ԳԲ, և preview փուլում է միայն AWS-ում։",
+     "ru": "Он даёт 1 ТБ, а не 256 ГБ, и находится в preview только на AWS.",
+     "en": "It gives 1 TB, not 256 GB, and is in preview on AWS only."
+    }
+   },
+   {
+    "text": "MEMORY_16X_x86",
+    "correct": true,
+    "why": {
+     "hy": "Այն տալիս է 256 ԳԲ x86 CPU-ի վրա։",
+     "ru": "Он даёт 256 ГБ на x86 CPU.",
+     "en": "It gives 256 GB on an x86 CPU."
+    }
+   },
+   {
+    "text": "MEMORY_1X_x86",
+    "why": {
+     "hy": "Այն տալիս է ընդամենը 16 ԳԲ։",
+     "ru": "Он даёт только 16 ГБ.",
+     "en": "It gives only 16 GB."
+    }
+   },
+   {
+    "text": "MEMORY_16X",
+    "why": {
+     "hy": "Հիշողությունը նույնն է, բայց x86-ը երաշխավորում են միայն _x86 տարբերակները։",
+     "ru": "Память та же, но x86 гарантируют только варианты _x86.",
+     "en": "The memory is the same, but only the _x86 options give the x86 architecture."
+    }
+   }
+  ]
  }
 ]

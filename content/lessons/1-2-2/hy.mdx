@@ -120,6 +120,17 @@ alias snowsql='snow sql'
 - `-o`-ն Snowflake CLI-ն չի ընդունում։ Այն script-երը, որտեղ կա `-o`, պետք է փոխել։
 - Երկու ծրագիրն էլ կարող են լինել նույն համակարգչում։
 
+<Beyond id="beyond-snowsql-scripts" title="Ինչպես կարդալ SnowSQL-ի հին script-երը">
+
+SnowSQL-ը դեռ կհանդիպես հին script-երում ու դասընթացներում։ Մի քանի բան կօգնի դրանք կարդալ.
+
+- Գաղտնաբառի համար flag չկա։ SnowSQL-ը կամ հարցնում է այն, կամ կարդում է կարգավորման ֆայլի `password`-ից (բաց տեքստով), կամ վերցնում է `SNOWSQL_PWD` միջավայրի փոփոխականից։
+- `!`-ով սկսվող հրամանները SnowSQL-ինն են, ոչ թե SQL-ի։ Օրինակ՝ `!define db=dev_db`-ն փոփոխական է սահմանում։
+- Փոփոխականը կարող է գալ նաև `-D`-ից կամ կարգավորման ֆայլի `[variables]` բաժնից։
+- `&db`-ն փոխարինվում է միայն այն դեպքում, երբ `variable_substitution`-ը միացված է, օրինակ՝ `-o variable_substitution=true`-ով։ Այլապես տեքստը մնում է ինչպես կա։
+
+</Beyond>
+
 </Section>
 
 <Section id="vscode" title="Snowflake-ը VS Code-ում">
@@ -183,6 +194,7 @@ Extension-ը միայն ուղարկում է հարցումը։ Այն կատա
 - [SQL-ը Snowflake CLI-ում](https://docs.snowflake.com/en/developer-guide/snowflake-cli/sql/execute-sql)
 - [CI/CD](https://docs.snowflake.com/en/developer-guide/cicd)
 - [SnowSQL-ից Snowflake CLI](https://docs.snowflake.com/en/user-guide/snowsql-migrate)
+- [Աշխատանք SnowSQL-ով](https://docs.snowflake.com/en/user-guide/snowsql-use)
 - [VS Code-ի extension-ը](https://docs.snowflake.com/en/user-guide/vscode-ext)
 - [Terraform provider](https://docs.snowflake.com/en/user-guide/terraform)
 - [CoCo (Cortex Code)](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)

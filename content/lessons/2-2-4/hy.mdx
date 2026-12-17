@@ -112,6 +112,12 @@ FROM TABLE(SNOWFLAKE.CORE.GET_LINEAGE(
 
 Պետք են account-ի վրա `VIEW LINEAGE` իրավունքը (լռելյայն այն ունի `PUBLIC`-ը) և որևէ իրավունք հենց օբյեկտի վրա։ `REFERENCES`-ը բավական է. մարդը տեսնում է lineage-ը, բայց ոչ տվյալները։ Այն օբյեկտները, որոնց վրա նա իրավունք չունի, երևում են մոխրագույն։
 
+Ամբողջ lineage-ը տեսնելու համար, այդ թվում այն օբյեկտները, որոնց վրա դերը իրավունք չունի, դերին պետք է account-ի `RESOLVE ALL` իրավունքը՝ `VIEW LINEAGE`-ի հետ միասին.
+
+```sql
+GRANT RESOLVE ALL ON ACCOUNT TO ROLE data_steward;
+```
+
 </Section>
 
 <Section id="sources" title="Lineage, կախվածություններ, թե՞ access history">

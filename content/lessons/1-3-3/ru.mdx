@@ -18,6 +18,8 @@
 
 Больше всего параметров сессии. Параметр аккаунта нельзя переопределить для одного пользователя или таблицы.
 
+Не каждая настройка объекта — параметр. `WAREHOUSE_SIZE`, `AUTO_SUSPEND` и `AUTO_RESUME` — это **свойства** (properties) warehouse: они относятся только к нему и не наследуются от аккаунта. Параметров у warehouse всего три: `MAX_CONCURRENCY_LEVEL`, `STATEMENT_QUEUED_TIMEOUT_IN_SECONDS` и `STATEMENT_TIMEOUT_IN_SECONDS`.
+
 </Section>
 
 <Section id="precedence" title="Побеждает ближайший уровень">
@@ -145,6 +147,7 @@ UNSET min_price;
 - `SHOW PARAMETERS` без `IN` не показывает параметры объектов.
 - `DEFAULT_ROLE` не выдаёт роль.
 - Параметр задают через `ALTER … SET`, а переменную — просто `SET`.
+- `WAREHOUSE_SIZE` и `AUTO_SUSPEND` — свойства, а не параметры. `MAX_CONCURRENCY_LEVEL` и `STATEMENT_TIMEOUT_IN_SECONDS` — параметры.
 </Traps>
 
 <Checks>
@@ -166,6 +169,7 @@ UNSET min_price;
 <Docs>
 - [Параметры](https://docs.snowflake.com/en/sql-reference/parameters)
 - [SHOW PARAMETERS](https://docs.snowflake.com/en/sql-reference/sql/show-parameters)
+- [CREATE WAREHOUSE](https://docs.snowflake.com/en/sql-reference/sql/create-warehouse)
 - [Управление параметрами](https://docs.snowflake.com/en/user-guide/admin-account-management)
 - [ALTER SESSION](https://docs.snowflake.com/en/sql-reference/sql/alter-session)
 - [CREATE USER](https://docs.snowflake.com/en/sql-reference/sql/create-user)

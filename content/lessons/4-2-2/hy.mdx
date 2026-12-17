@@ -71,7 +71,7 @@ ALTER WAREHOUSE bi_wh SET
   QUERY_ACCELERATION_MAX_SCALE_FACTOR = 5;
 ```
 
-Նոր Gen2 և multi-cluster warehouse-ներում այն արդեն միացված է։ Դրա մասին է 1.4.3 դասը։
+Enterprise Edition-ում ամեն նոր ստանդարտ warehouse-ում այն արդեն միացված է։ Snowpark-optimized warehouse-ներում՝ ոչ։ Դրա մասին է 1.4.3 դասը։
 
 Թե որ հարցումներն արագացնել, Snowflake-ն ինքն է որոշում։ Մերժման հաճախակի պատճառներ՝
 
@@ -94,6 +94,18 @@ ORDER BY eligible_query_acceleration_time DESC
 LIMIT 10;
 ```
 
+Գնահատումը վերադարձնում է JSON։ `status`-ը `eligible` է կամ `ineligible`։ `originalQueryTime`-ը ցույց է տալիս, թե որքան է տևել հարցումը, `estimatedQueryTimes`-ը՝ սպասվող ժամանակը մի քանի scale factor-ի դեպքում, իսկ `upperLimitScaleFactor`-ը այս հարցման scale factor-ի վերին սահմանն է։ Ոչ պիտանի հարցման դեպքում `ineligibleReason`-ը բացատրում է պատճառը, օրինակ՝ `NO_LARGE_ENOUGH_SCAN`։
+
+Ստուգելու համար, թե հարցումն իսկապես արագացվել է, բաց դրա Query Profile-ը։ Ընդհանուր տեսքի **Query Acceleration** մասում երևում են *Partitions scanned by service* և *Scans selected for acceleration* ցուցանիշները։
+
+<Beyond id="beyond-offload" title="Որտեղից են գալիս լրացուցիչ սերվերները">
+
+Query Acceleration-ը քո warehouse-ը չի մեծացնում։ Այն վերցնում է հարցման մասեր, հիմնականում micro-partition-ների ընթերցումն ու զտումը, և տալիս է Snowflake-ի ընդհանուր հաշվողական ռեսուրսներին։ Հետո warehouse-ն աշխատում է շատ ավելի փոքր արդյունքի հետ։
+
+Դրա համար էլ այն ամենաշատն օգնում է, երբ հարցումը շատ է կարդում և քիչ է թողնում. շատ partition-ների ընթերցումը հեշտ է բաժանել զուգահեռ աշխատող մասերի։ Եթե ժամանակի մեծ մասը այլ բանի վրա է գնում, տալու բան գրեթե չկա։ Եվ քանի որ ռեսուրսներն ընդհանուր են, շահը կարող է մի գործարկումից մյուսը տարբեր լինել։
+
+</Beyond>
+
 </Section>
 
 <Section id="scale" title="Scale factor. վերին սահմանը">
@@ -106,6 +118,9 @@ LIMIT 10;
 - `0`-ն նշանակում է ոչ թե «անջատված», այլ **անսահման**։
 - Սահմանը ամբողջ warehouse-ի համար է, քանի հարցում էլ միաժամանակ արագանա։
 - Այս credit-ները հաշվվում են warehouse-ից առանձին։
+- Թույլատրելի արժեքները 0-ից 100 են։
+- Factor-ը բազմապատկում է warehouse-ի չափի credit-ները։ Medium warehouse-ը (ժամում 4 credit) 5 factor-ով կարող է ավելացնել ժամում մինչև 20 credit։
+- Ծառայության ռեսուրսներն ընդհանուր են, ուստի հարցումը կարող է ստանալ ավելի քիչ, քան թույլ է տալիս factor-ը։
 
 </Section>
 

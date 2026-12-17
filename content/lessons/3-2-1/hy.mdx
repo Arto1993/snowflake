@@ -70,6 +70,10 @@ Pipe-ը չի աջակցում `PURGE`, `FORCE`, `FILES`, `SIZE_LIMIT`, `VALIDATI
 
 Pipe-ի ներսի հրամանը խմբագրել չի կարելի, կարելի է միայն նորից ստեղծել pipe-ը։ Բեռնման պատմությունն այդ դեպքում կորչում է, ուստի դրանից հետո անզգույշ `REFRESH`-ը կարող է նույն ֆայլերը երկրորդ անգամ բեռնել։
 
+14 օրից ավելի դադարեցված pipe-ը դառնում է **stale**. այն ֆայլերը, որոնք այդքան երկար սպասել են նրա հերթում, կարող են ջնջված լինել։ `PIPE_EXECUTION_PAUSED = FALSE`-ն այլևս չի վերագործարկում այն։ Պետք է `SYSTEM$PIPE_FORCE_RESUME` ֆունկցիան `STALENESS_CHECK_OVERRIDE` արգումենտով, որը հաստատում է, որ գիտես pipe-ի վիճակի մասին։
+
+Pipe-ի տիրոջը կարելի է փոխել միայն այն ժամանակ, երբ pipe-ը դադարեցված է. հակառակ դեպքում `GRANT OWNERSHIP`-ը սխալ կտա։
+
 </Section>
 
 <Section id="streaming" title="Տողեր՝ առանց ֆայլերի">
@@ -85,7 +89,11 @@ Pipe-ի ներսի հրամանը խմբագրել չի կարելի, կարել
 | Առաքում | Առնվազն մեկ անգամ, տողը կարող է կրկնվել | Ճիշտ մեկ անգամ՝ offset token-ներով |
 | Օրինակ | Սենսորներ և log-եր | Kafka, ուրիշ database-ից եկող փոփոխված տողեր |
 
-Հին նյութերում կհանդիպես մի ճարտարապետության, որը հիմա կոչվում է **Classic**։ Նոր նախագծերի համար Snowflake-ը խորհուրդ է տալիս high-performance ճարտարապետությունը, որը նկարագրված է այստեղ։
+Տողերն աղյուսակ են հասնում pipe-ի միջոցով։ Այն ստեղծելը պարտադիր չէ. client-ի առաջին միացման ժամանակ Snowflake-ն ինքն է ստեղծում **default pipe**՝ `<TABLE>-STREAMING` անունով։ Այն չի կարելի ստեղծել, փոխել կամ ջնջել, և այն տվյալները չի փոխակերպում։ Եթե փոխակերպումներ են պետք կամ ուզում ես, որ տողերը կլաստերավորվեն հենց ժամանելիս (`CLUSTER_AT_INGEST_TIME = TRUE`), ստեղծիր քո pipe-ը։
+
+Named Channel-ը, որը 30 օր տվյալներ չի ստանում, ավտոմատ ջնջվում է իր offset token-ի հետ միասին։
+
+Հին նյութերում կհանդիպես մի ճարտարապետության, որը հիմա կոչվում է **Classic**։ Նոր նախագծերի համար Snowflake-ը խորհուրդ է տալիս high-performance ճարտարապետությունը, որը նկարագրված է այստեղ։ Այնտեղ նաև ասվում է, որ ամեն channel պահում է տողերի հերթականությունը և դրանք հասցնում է ճիշտ մեկ անգամ։ Այսօր դա ճիշտ է միայն Named Channels-ի համար։
 
 </Section>
 
@@ -150,4 +158,6 @@ Snowpipe-ը հիշում է նաև չբեռնված ֆայլերը, իսկ հա�
 - [Snowpipe costs](https://docs.snowflake.com/en/user-guide/data-load-snowpipe-billing)
 - [Snowpipe Streaming](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/data-load-snowpipe-streaming-overview)
 - [Choosing a channel type](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-choosing-channel-type)
+- [The PIPE object for Snowpipe Streaming](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-pipe-object)
+- [Named Channels and exactly-once delivery](https://docs.snowflake.com/en/user-guide/snowpipe-streaming/snowpipe-streaming-channels)
 </Docs>

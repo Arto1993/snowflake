@@ -6,7 +6,7 @@ import { blueprint, modules } from '@/lib/blueprint';
 import { EXAMS } from '@/lib/exam';
 import { toSlug } from '@/lib/ids';
 import { lessonOf, questionSchema, type RawQuestion } from '@/lib/questions';
-import { readSections } from '@/lib/sections';
+import { readExtras, readSections } from '@/lib/sections';
 
 // `npm run build` runs these first, so broken or half-translated content never reaches the site.
 
@@ -22,6 +22,7 @@ const all = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((
 /** Everything that must be identical in every translation of a lesson. */
 const skeleton = (mdx: string) => ({
   sections: readSections(mdx).map((section) => section.id),
+  extras: readExtras(mdx).map((extra) => extra.id),
   code: all(mdx, /```\w+\n([\s\S]*?)```/g),
   components: all(mdx, /<([A-Z]\w+)/g),
   checks: all(mdx, /<Check answer=\{(\w+)\}/g),
@@ -45,6 +46,19 @@ describe.each(lessonSlugs)('lesson %s', (slug) => {
     expect(english.checks).toHaveLength(3);
     for (const locale of routing.locales) {
       expect(skeleton(read(slug, locale)), locale).toEqual(english);
+    }
+  });
+
+  it('keeps notes beyond the exam apart from the sections questions point at', () => {
+    const mdx = read(slug, 'en');
+    const sections = readSections(mdx).map((section) => section.id);
+    for (const { id } of readExtras(mdx)) {
+      expect(id, slug).toMatch(/^beyond-[a-z0-9-]+$/);
+      expect(sections).not.toContain(id);
+    }
+    // Each note closes before the next section starts, so it is read where it belongs.
+    for (const note of mdx.split('<Beyond ').slice(1)) {
+      expect(note.split('</Beyond>')[0], slug).not.toContain('<Section ');
     }
   });
 

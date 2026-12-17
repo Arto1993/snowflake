@@ -47,6 +47,8 @@ ALTER STAGE docs_stage REFRESH;
 
 External stage-ի ցանկը նաև մեկ անգամ լրացվում է ստեղծելիս, եթե դա չանջատես։
 
+S3-ի դեպքում գործարկիր `DESCRIBE STAGE`. `directory_notification_channel` սյունակում SQS հերթի ARN-ն է։ Bucket-ի event notification-ներն ուղղիր այդ հերթին։
+
 Երկու ձևն էլ քիչ արժեն, բայց հաշվում տարբեր տեղերում են երևում. ավտոմատ թարմացումները՝ Snowpipe-ի ծախսերում, իսկ ձեռքով արվածները՝ cloud services-ում։
 
 </Section>
@@ -91,6 +93,7 @@ JOIN contract_info i ON i.file_url = d.file_url;
 - Directory table-ի վրա իրավունքներ տալ չի կարելի։ Դրանք տալիս են stage-ի վրա։
 - `SNOWFLAKE_SSE` չի նշանակում «առանց գաղտնագրման»։ Ֆայլերը գաղտնագրվում են, միայն թե ոչ քո համակարգչում։
 - Եթե հարցի մեջ նշված է Tri-Secret Secure, internal stage-ին պետք է `SNOWFLAKE_FULL`։
+- Հին նյութերում գրված է, որ ավտոմատ թարմացվում են միայն external stage-երը։ Այսօր դա կարող են նաև AWS-ի internal stage-երը՝ առայժմ preview վիճակում։
 </Traps>
 
 <Checks>
@@ -115,4 +118,5 @@ JOIN contract_info i ON i.file_url = d.file_url;
 - [Automated refreshes](https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto)
 - [Introduction to unstructured data](https://docs.snowflake.com/en/user-guide/unstructured-intro)
 - [CREATE STAGE](https://docs.snowflake.com/en/sql-reference/sql/create-stage)
+- [Ավտոմատ թարմացում Amazon S3-ի համար](https://docs.snowflake.com/en/user-guide/data-load-dirtables-auto-s3)
 </Docs>

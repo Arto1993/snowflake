@@ -1428,5 +1428,253 @@
         }
       }
     ]
+  },
+  {
+    "id": "3.3-24",
+    "ref": "3.3.1#partners",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/collaboration/consumer-saas-trials",
+    "text": {
+      "hy": "Snowsight-ից սկսել ես BI գործընկերոջ հավելվածի անվճար փորձնական տարբերակը։ Ո՞վ է վճարում այն հարցումների համար, որոնք հավելվածը կատարում է PC_<PROVIDER>_WH-ի վրա։",
+      "ru": "Вы запустили из Snowsight бесплатный пробный период BI-приложения партнёра. Кто платит за запросы, которые приложение выполняет на PC_<PROVIDER>_WH?",
+      "en": "You started a free trial of a partner's BI application from Snowsight. Who pays for the queries the application runs on PC_<PROVIDER>_WH?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դու՝ քո account-ի credit-ներով",
+          "ru": "Вы, кредитами своего аккаунта",
+          "en": "You, with your account's credits"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Warehouse-ը քո account-ում է, ուստի դրա credit-ները քո բիլում են։",
+          "ru": "Warehouse находится в вашем аккаунте, поэтому его кредиты в вашем счёте.",
+          "en": "The warehouse is in your account, so its credits are on your bill."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ը՝ որպես Marketplace-ի զեղչ",
+          "ru": "Snowflake, как скидка Marketplace",
+          "en": "Snowflake, as a Marketplace discount"
+        },
+        "why": {
+          "hy": "Snowflake-ը այս credit-ները չի ծածկում։",
+          "ru": "Snowflake эти кредиты не покрывает.",
+          "en": "Snowflake doesn't cover these credits."
+        }
+      },
+      {
+        "text": {
+          "hy": "Գործընկերը՝ փորձնական շրջանի ընթացքում",
+          "ru": "Партнёр, пока идёт пробный период",
+          "en": "The partner, during the trial"
+        },
+        "why": {
+          "hy": "Փորձնական շրջանում անվճար է listing-ը, ոչ թե warehouse-ի credit-ները։",
+          "ru": "В пробный период бесплатен listing, а не кредиты warehouse.",
+          "en": "During the trial the listing is free, not the warehouse credits."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ ոք, որովհետև X-Small warehouse-ն անվճար է",
+          "ru": "Никто, потому что X-Small warehouse бесплатен",
+          "en": "Nobody, because an X-Small warehouse is free"
+        },
+        "why": {
+          "hy": "X-Small-ը նույնպես credit-ներ է ծախսում, պարզապես ամենաքիչը։",
+          "ru": "X-Small тоже расходует кредиты, просто меньше всех.",
+          "en": "An X-Small also uses credits, just the fewest."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-25",
+    "ref": "3.3.1#partners",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/consumer-saas-trials",
+    "text": {
+      "hy": "Գործընկերոջ փորձնական հավելվածը պետք է կարդա SALES բազայի տվյալները, բայց չի տեսնում դրանք։ Ի՞նչ անել։",
+      "ru": "Пробное приложение партнёра должно читать данные базы SALES, но не видит их. Что сделать?",
+      "en": "A partner's trial application must read data in the database SALES but can't see it. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Ոչինչ. գործընկերը միշտ տեսնում է account-ի բոլոր բազաները",
+          "ru": "Ничего: партнёр всегда видит все базы аккаунта",
+          "en": "Nothing: the partner always sees all databases of the account"
+        },
+        "why": {
+          "hy": "Գործընկերը տեսնում է միայն այն, ինչ թույլ է տալիս PC_<PROVIDER>_ROLE-ը։",
+          "ru": "Партнёр видит только то, что разрешает PC_<PROVIDER>_ROLE.",
+          "en": "The partner sees only what PC_<PROVIDER>_ROLE allows."
+        }
+      },
+      {
+        "text": {
+          "hy": "SALES-ի տվյալները պատճենել PC_<PROVIDER>_DB",
+          "ru": "Скопировать данные SALES в PC_<PROVIDER>_DB",
+          "en": "Copy the data of SALES into PC_<PROVIDER>_DB"
+        },
+        "why": {
+          "hy": "Պատճենը ավելորդ storage է և արագ հնանում է, իսկ դերը տալը բավական է։",
+          "ru": "Копия — лишнее хранение и быстро устаревает, а выдать роль достаточно.",
+          "en": "A copy costs extra storage and goes stale, while granting a role is enough."
+        }
+      },
+      {
+        "text": {
+          "hy": "PC_<PROVIDER>_ROLE-ին տալ դեր, որն ունի SALES-ի իրավունքները",
+          "ru": "Выдать PC_<PROVIDER>_ROLE роль, у которой есть права на SALES",
+          "en": "Grant PC_<PROVIDER>_ROLE a role that has privileges on SALES"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Գործընկերոջը հասանելի է միայն այն, ինչ հասանելի է այս դերին, և այլ տվյալներ տալու համար նրան լրացուցիչ դերեր են տալիս։",
+          "ru": "Партнёру доступно только то, что доступно этой роли, и для других данных ей выдают дополнительные роли.",
+          "en": "The partner reaches only what this role can reach; to give it other data, grant more roles to it."
+        }
+      },
+      {
+        "text": {
+          "hy": "PC_<PROVIDER>_USER-ին տալ ACCOUNTADMIN",
+          "ru": "Выдать PC_<PROVIDER>_USER роль ACCOUNTADMIN",
+          "en": "Grant ACCOUNTADMIN to PC_<PROVIDER>_USER"
+        },
+        "why": {
+          "hy": "Սա գործընկերոջը կտա ամբողջ account-ի վրա իշխանություն, ինչը շատ ավելին է, քան պետք է։",
+          "ru": "Это даст партнёру власть над всем аккаунтом, что намного больше нужного.",
+          "en": "This gives the partner control of the whole account, far more than needed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-26",
+    "ref": "3.3.1#partners",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/consumer-saas-trials",
+    "text": {
+      "hy": "Account-ում կա network policy, որը թույլ է տալիս միայն ընկերության IP հասցեները։ Գործընկերոջ փորձնական հավելվածը չի կարողանում միանալ։ Ի՞նչ անել։",
+      "ru": "В аккаунте есть network policy, которая разрешает только IP-адреса компании. Пробное приложение партнёра не может подключиться. Что сделать?",
+      "en": "The account has a network policy that allows only the company's IP addresses. A partner's trial application can't connect. What do you do?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Փորձնական տարբերակը սկսել նորից ACCOUNTADMIN-ով",
+          "ru": "Начать пробный период заново под ACCOUNTADMIN",
+          "en": "Start the trial again as ACCOUNTADMIN"
+        },
+        "why": {
+          "hy": "Ով էլ սկսի փորձնական տարբերակը, network policy-ն շարունակում է արգելափակել գործընկերոջ հասցեները։",
+          "ru": "Кто бы ни запустил пробный период, network policy всё равно блокирует адреса партнёра.",
+          "en": "Whoever starts the trial, the network policy still blocks the partner's addresses."
+        }
+      },
+      {
+        "text": {
+          "hy": "Network policy-ին ավելացնել գործընկերոջ IP հասցեները",
+          "ru": "Добавить IP-адреса партнёра в network policy",
+          "en": "Add the partner's IP addresses to the network policy"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Առանց դրա գործընկերոջ հավելվածը չի կարող միանալ։",
+          "ru": "Без этого приложение партнёра не может подключиться.",
+          "en": "Without them the partner's application can't connect."
+        }
+      },
+      {
+        "text": {
+          "hy": "PC_<PROVIDER>_WH-ը մեծացնել",
+          "ru": "Увеличить PC_<PROVIDER>_WH",
+          "en": "Resize PC_<PROVIDER>_WH"
+        },
+        "why": {
+          "hy": "Warehouse-ի չափը միացման հետ կապ չունի։",
+          "ru": "Размер warehouse не связан с подключением.",
+          "en": "The size of the warehouse has nothing to do with connecting."
+        }
+      },
+      {
+        "text": {
+          "hy": "PC_<PROVIDER>_ROLE-ին տալ ավելի շատ դերեր",
+          "ru": "Выдать PC_<PROVIDER>_ROLE больше ролей",
+          "en": "Grant more roles to PC_<PROVIDER>_ROLE"
+        },
+        "why": {
+          "hy": "Դերերը որոշում են, թե ինչ տվյալներ է տեսնում հավելվածը, բայց IP-ի արգելքը չեն շրջանցում։",
+          "ru": "Роли определяют, какие данные видит приложение, но запрет по IP не обходят.",
+          "en": "Roles decide which data the application sees but don't get past an IP block."
+        }
+      }
+    ]
+  },
+  {
+    "id": "3.3-27",
+    "ref": "3.3.1#partners",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/collaboration/consumer-saas-trials",
+    "text": {
+      "hy": "Գործընկերոջ փորձնական տարբերակը սկսելիս Snowflake-ը ստեղծել է PC_<PROVIDER>_ROLE-ը։ Ո՞ր պնդումն է ճիշտ այդ դերի մասին։",
+      "ru": "При запуске пробного периода партнёра Snowflake создал PC_<PROVIDER>_ROLE. Какое утверждение об этой роли верно?",
+      "en": "When a partner trial started, Snowflake created PC_<PROVIDER>_ROLE. Which statement about this role is true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այն ունի PUBLIC և տրված է SYSADMIN-ին",
+          "ru": "У неё есть PUBLIC, и она выдана SYSADMIN",
+          "en": "It has PUBLIC and is granted to SYSADMIN"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այդպես է ստեղծվում գործընկերոջ դերը փորձնական տարբերակի համար։",
+          "ru": "Так создаётся роль партнёра для пробного периода.",
+          "en": "This is how the partner's role is set up for the trial."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ոչ մեկին տրված չէ, և այն չի կարելի տալ այլ դերերի",
+          "ru": "Она никому не выдана, и её нельзя выдать другим ролям",
+          "en": "It isn't granted to anyone and can't be granted to other roles"
+        },
+        "why": {
+          "hy": "Դերը տրված է SYSADMIN-ին։",
+          "ru": "Роль выдана SYSADMIN.",
+          "en": "The role is granted to SYSADMIN."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն գործընկերոջ account-ում է, ոչ թե քոնում",
+          "ru": "Она находится в аккаунте партнёра, а не в вашем",
+          "en": "It lives in the partner's account, not in yours"
+        },
+        "why": {
+          "hy": "PC_ օբյեկտները ստեղծվում են քո account-ում։",
+          "ru": "Объекты PC_ создаются в вашем аккаунте.",
+          "en": "The PC_ objects are created in your account."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն ունի ACCOUNTADMIN, որպեսզի հավելվածը տեսնի ամեն ինչ",
+          "ru": "У неё есть ACCOUNTADMIN, чтобы приложение видело всё",
+          "en": "It has ACCOUNTADMIN so that the application sees everything"
+        },
+        "why": {
+          "hy": "Գործընկերը տեսնում է միայն այն, ինչ հասանելի է իր դերին, և լրացուցիչ դերեր տալիս ես դու։",
+          "ru": "Партнёр видит только то, что доступно его роли, а дополнительные роли выдаёте вы.",
+          "en": "The partner sees only what its role can reach, and you grant extra roles yourself."
+        }
+      }
+    ]
   }
 ]

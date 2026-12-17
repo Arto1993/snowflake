@@ -15,7 +15,7 @@ In semi-structured data the fields can be nested, and their set can change from 
 | `OBJECT` | Key and value pairs, like an object in JSON | `{"name": "Anna"}` |
 | `ARRAY` | Elements numbered from 0 | `["white", "black"]` |
 
-Usually the whole document is stored in one `VARIANT` column. One value can take up to 128 MB uncompressed, in practice a little less.
+Usually the whole document is stored in one `VARIANT` column. One value can take up to 128 MB uncompressed, in practice a little less. If a file is one huge JSON array, load it with `STRIP_OUTER_ARRAY = TRUE`: each element becomes its own row, and no single value comes near the limit.
 
 ```sql
 CREATE TABLE raw_orders (src VARIANT);
@@ -25,6 +25,8 @@ INSERT INTO raw_orders
 ```
 
 `PARSE_JSON` turns text into a `VARIANT` and stops with an error if the text is not valid JSON. `TRY_PARSE_JSON` returns `NULL` instead.
+
+Note the `SELECT` in place of `VALUES`. The `VALUES` clause doesn't accept semi-structured values, such as the result of `PARSE_JSON` or `ARRAY_CONSTRUCT`, so they are inserted with `INSERT … SELECT`.
 
 </Section>
 
@@ -46,6 +48,10 @@ Try it yourself. Enter a path to this document or take one of the examples.
 <PathFinder />
 
 A path always returns a `VARIANT`. So text comes in double quotes until you convert it: `::STRING`. If there is nothing at the path, you get `NULL`, not an error. That is why a typo in a key is easy to miss.
+
+A path is a short form of two functions. `GET_PATH(src, 'customer.name')` is the same as `src:customer.name`, and `GET(src, 'id')` takes one level. The `::NUMBER` cast calls the same conversion as `TO_NUMBER(…)`.
+
+The `AS_<type>` functions, such as `AS_INTEGER` or `AS_DATE`, are stricter. They take a `VARIANT` and don't convert anything: if the value inside has a different type, they return `NULL`.
 
 </Section>
 
@@ -76,6 +82,8 @@ Two parameters change the result the most:
 
 - `OUTER => TRUE` keeps the row even if the array is empty or missing. By default such an order disappears.
 - `RECURSIVE => TRUE` goes into all nested levels. It helps to see every key of an unfamiliar document.
+
+`PATH` points to the array inside the input: `FLATTEN(INPUT => r.src, PATH => 'items')` is the same as `INPUT => r.src:items`. For a single array, `TABLE(FLATTEN(…))` without `LATERAL` gives the same result. When one `FLATTEN` reads another, use `LATERAL`.
 
 For an array inside an array, add a second `FLATTEN` that reads `VALUE` of the first:
 
@@ -125,7 +133,7 @@ If you don't know yet how the data will be used, Snowflake recommends starting w
 
 <Section id="build" title="From rows back to JSON">
 
-Sometimes you need the reverse: build a document from a table. `OBJECT_CONSTRUCT` makes an object, and `ARRAY_AGG` collects the values of a group into an array.
+Sometimes you need the reverse: build a document from a table. `OBJECT_CONSTRUCT` makes an object, and `ARRAY_AGG` collects the values of a group into an array. `ARRAY_CONSTRUCT` builds an array from a list of values: `ARRAY_CONSTRUCT(1, 2, 3)`.
 
 ```sql
 SELECT OBJECT_CONSTRUCT(
@@ -169,4 +177,7 @@ Two `FLATTEN` calls are usually clearer: the second reads `VALUE` of the first.
 - [FLATTEN](https://docs.snowflake.com/en/sql-reference/functions/flatten)
 - [Considerations for data stored in VARIANT](https://docs.snowflake.com/en/user-guide/semistructured-considerations)
 - [JSON basics tutorial](https://docs.snowflake.com/en/user-guide/tutorials/json-basics-tutorial)
+- [AS_ functions](https://docs.snowflake.com/en/sql-reference/functions/as)
+- [GET_PATH](https://docs.snowflake.com/en/sql-reference/functions/get_path)
+- [INSERT](https://docs.snowflake.com/en/sql-reference/sql/insert)
 </Docs>

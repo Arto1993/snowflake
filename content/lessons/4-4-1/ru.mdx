@@ -113,6 +113,8 @@ QUALIFY ROW_NUMBER() OVER (PARTITION BY client_id ORDER BY order_date DESC) = 1;
 
 Средняя погрешность `APPROX_COUNT_DISTINCT` — около 1,6%. На одних и тех же данных функция всегда возвращает один и тот же результат.
 
+`APPROX_PERCENTILE` принимает долю, а не проценты: `0.95` для 95-го перцентиля. `APPROXIMATE_SIMILARITY` возвращает число от 0 (наборы не пересекаются) до 1 (наборы одинаковы). Первый аргумент `MINHASH` — число хеш-функций, не больше 1024.
+
 Можно сохранить промежуточное состояние за каждый день через `HLL_ACCUMULATE`, потом объединить дни через `HLL_COMBINE` и получить число через `HLL_ESTIMATE`. Складывать дневные количества нельзя: один клиент посчитается несколько раз.
 
 </Section>
@@ -134,9 +136,16 @@ SELECT * FROM orders SAMPLE SYSTEM (3) SEED (82);
 SELECT * FROM orders SAMPLE (500 ROWS);
 ```
 
-Число в скобках — это проценты, если после него нет слова `ROWS`. По умолчанию используется `BERNOULLI`. С `SEED` выборка повторяется, пока таблица не изменилась.
+Число в скобках — это проценты, если после него нет слова `ROWS`. По умолчанию используется `BERNOULLI`. С `SEED` выборка повторяется, пока таблица не изменилась. `REPEATABLE` — другое название `SEED`. С точным числом строк ни то, ни другое не работает.
 
 `LIMIT` тоже возвращает часть строк, но не случайных: Snowflake берёт те, которые получит быстрее.
+
+Если нужны не настоящие, а тестовые строки, создайте их табличной функцией `GENERATOR`. `ROWCOUNT` задаёт число строк, а `TIMELIMIT` — число секунд. Если указаны оба, срабатывает тот предел, что наступит первым. Своих столбцов у функции нет, поэтому добавьте их функциями вроде `SEQ4` или `UNIFORM`:
+
+```sql
+SELECT SEQ4() AS id, UNIFORM(1, 100, RANDOM()) AS amount
+FROM TABLE(GENERATOR(ROWCOUNT => 1000));
+```
 
 </Section>
 
@@ -144,6 +153,7 @@ SELECT * FROM orders SAMPLE (500 ROWS);
 - `ROLLUP (a, b)` не даёт итогов только по `b`. Для них нужен `CUBE` или `GROUPING SETS`.
 - С `ORDER BY` внутри `OVER` функция `SUM` считает нарастающий итог, а не сумму группы.
 - `SAMPLE (10)` — это 10 процентов, а `SAMPLE (10 ROWS)` — десять строк.
+- `SEED` не работает с `ROWS`: `SAMPLE (500 ROWS) SEED (1)` — ошибка.
 - `RANK` оставляет пропуски после равных значений, `DENSE_RANK` — нет.
 </Traps>
 
@@ -170,4 +180,8 @@ SELECT * FROM orders SAMPLE (500 ROWS);
 - [QUALIFY](https://docs.snowflake.com/en/sql-reference/constructs/qualify)
 - [Оценка количества разных значений](https://docs.snowflake.com/en/user-guide/querying-approximate-cardinality)
 - [SAMPLE](https://docs.snowflake.com/en/sql-reference/constructs/sample)
+- [APPROX_PERCENTILE](https://docs.snowflake.com/en/sql-reference/functions/approx_percentile)
+- [APPROXIMATE_SIMILARITY](https://docs.snowflake.com/en/sql-reference/functions/approximate_similarity)
+- [MINHASH](https://docs.snowflake.com/en/sql-reference/functions/minhash)
+- [GENERATOR](https://docs.snowflake.com/en/sql-reference/functions/generator)
 </Docs>

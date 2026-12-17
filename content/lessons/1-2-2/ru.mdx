@@ -120,6 +120,17 @@ alias snowsql='snow sql'
 - Параметр `-o` Snowflake CLI не принимает. Скрипты, где он есть, придётся изменить.
 - Обе программы могут стоять на одном компьютере.
 
+<Beyond id="beyond-snowsql-scripts" title="Как читать старые скрипты SnowSQL">
+
+SnowSQL всё ещё встречается в старых скриптах и курсах. Несколько вещей помогут их читать:
+
+- Флага для пароля нет. SnowSQL спрашивает его, читает `password` из файла настроек (открытым текстом) или берёт из переменной окружения `SNOWSQL_PWD`.
+- Команды, которые начинаются с `!`, относятся к SnowSQL, а не к SQL. Например, `!define db=dev_db` задаёт переменную.
+- Переменную можно задать и через `-D` или в разделе `[variables]` файла настроек.
+- `&db` подставляется, только если включён `variable_substitution`, например через `-o variable_substitution=true`. Иначе текст остаётся как есть.
+
+</Beyond>
+
 </Section>
 
 <Section id="vscode" title="Snowflake в VS Code">
@@ -183,6 +194,7 @@ Snowflake CLI развёртывает и приложения: для Streamlit
 - [SQL в Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/sql/execute-sql)
 - [CI/CD](https://docs.snowflake.com/en/developer-guide/cicd)
 - [От SnowSQL к Snowflake CLI](https://docs.snowflake.com/en/user-guide/snowsql-migrate)
+- [Работа с SnowSQL](https://docs.snowflake.com/en/user-guide/snowsql-use)
 - [Расширение для VS Code](https://docs.snowflake.com/en/user-guide/vscode-ext)
 - [Terraform provider](https://docs.snowflake.com/en/user-guide/terraform)
 - [CoCo (Cortex Code)](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)

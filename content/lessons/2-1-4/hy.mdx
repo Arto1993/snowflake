@@ -82,6 +82,10 @@ Policy-ն կարող ես ակտիվացնել երեք մակարդակում։
 
 ```sql
 ALTER USER etl_svc SET NETWORK_POLICY = etl_only;
+
+-- which policy is active
+SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN ACCOUNT;
+SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN USER etl_svc;
 ```
 
 Account-ում գործում է նախորդ բաժնի `office_only` policy-ն։ `etl_svc` ծրագիրն աշխատում է `198.51.100.7` հասցեից։ Փորձիր, թե ով որտեղից կարող է միանալ.
@@ -90,6 +94,9 @@ Account-ում գործում է նախորդ բաժնի `office_only` policy-ն
 
 - Snowflake-ը թույլ չի տա account-ի վրա ակտիվացնել policy, եթե դրա մեջ քո հիմիկվա հասցեն թույլատրված չէ։
 - Եթե մեկն արդեն մուտք է գործել արգելված հասցեից, նրա հաջորդ հարցումները չեն կատարվի։
+- Account-ը միաժամանակ կարող է ունենալ միայն մեկ ակտիվ network policy, և ամեն օգտատեր նույնպես։
+- Account-ի համար policy-ն ակտիվացնում է `SECURITYADMIN`-ը կամ ավելի բարձր դերը, կամ գլոբալ `ATTACH POLICY` իրավունք ունեցող դերը։ Մեկ օգտատիրոջ համար բավական է օգտատիրոջ `OWNERSHIP`-ը և policy-ի `USAGE`-ը։
+- Ադմինիստրատորը չի կարող օգտատիրոջը ժամանակավորապես network policy-ից ազատել. `MINS_TO_BYPASS_NETWORK_POLICY`-ն դնում է միայն Snowflake-ը՝ Support-ի միջոցով։ Համեմատիր `MINS_TO_BYPASS_MFA`-ի հետ, որը դնում է հենց ադմինիստրատորը։
 
 </Section>
 
@@ -180,6 +187,7 @@ WHERE record_type = 'LOG';
 - Network rule-ն ինքնին ոչինչ չի անում։ Այն պետք է լինի ակտիվ policy-ի մեջ։
 - SQL-ում կազմակերպության և account-ի միջև կետ է, URL-ում՝ գծիկ։
 - Քանի դեռ `LOG_LEVEL` չես դրել, պրոցեդուրաների հաղորդագրությունները չեն պահվում։
+- Ադմինիստրատորը կարող է ժամանակավորապես անջատել օգտատիրոջ MFA-ն `MINS_TO_BYPASS_MFA`-ով։ `MINS_TO_BYPASS_NETWORK_POLICY` հատկությունը կարող է դնել միայն Snowflake-ը՝ Support-ի միջոցով։
 </Traps>
 
 <Checks>

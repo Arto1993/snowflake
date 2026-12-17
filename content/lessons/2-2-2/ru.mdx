@@ -28,7 +28,9 @@ ALTER TABLE shop.sales.customers
 - **Поиск.** Вы находите все столбцы с персональными данными, как бы они ни назывались.
 - **Защита.** Вы назначаете masking policy тегу, и она защищает каждый столбец с этим тегом.
 
-Ограничения: на одном объекте может быть до 50 тегов, а на всех столбцах одной таблицы вместе — ещё 50 разных. `ALLOWED_VALUES` необязателен: без него подходит любая строка.
+Ограничения: на одном объекте может быть до 50 тегов, а на всех столбцах одной таблицы вместе — ещё 50 разных. `ALLOWED_VALUES` необязателен: без него подходит любая строка. Список показывает `SYSTEM$GET_TAG_ALLOWED_VALUES`.
+
+Чтобы создать тег, роли нужна `CREATE TAG` на схему. Чтобы назначить тег объекту, нужна либо `APPLY TAG` на аккаунт, либо `APPLY` на этот тег плюс владение объектом.
 
 Теги есть во всех редакциях. Для распространения и tag-based masking нужна Enterprise.
 
@@ -60,6 +62,8 @@ FROM TABLE(shop.INFORMATION_SCHEMA.TAG_REFERENCES(
   'shop.sales.customers', 'TABLE'
 ));
 ```
+
+Представление `SNOWFLAKE.ACCOUNT_USAGE.TAG_REFERENCES` охватывает весь аккаунт, но показывает только теги, назначенные объекту напрямую, без унаследованных. Его задержка — до 2 часов.
 
 </Section>
 
@@ -169,6 +173,7 @@ ALTER TABLE shop.sales.customers
 <Traps>
 - Наследование идёт вниз по иерархии и работает всегда. View не находится под таблицей, поэтому для неё нужно распространение.
 - У тега по одной masking policy на тип данных.
+- `ACCOUNT_USAGE.TAG_REFERENCES` не показывает унаследованные теги. Функция `TAG_REFERENCES` показывает.
 - Политика прямо на столбце побеждает политику от тега.
 - `SEMANTIC_CATEGORY` говорит, что это, а `PRIVACY_CATEGORY` — насколько это чувствительно.
 - Projection policy прячет столбец из результата, но не из `WHERE`.
@@ -199,4 +204,7 @@ ALTER TABLE shop.sales.customers
 - [Projection policies](https://docs.snowflake.com/en/user-guide/projection-policies)
 - [Join policies](https://docs.snowflake.com/en/user-guide/join-policies)
 - [Differential privacy](https://docs.snowflake.com/en/user-guide/diff-privacy/differential-privacy-overview)
+- [Мониторинг тегов](https://docs.snowflake.com/en/user-guide/object-tagging/monitor)
+- [Представление TAG_REFERENCES](https://docs.snowflake.com/en/sql-reference/account-usage/tag_references)
+- [Работа с тегами](https://docs.snowflake.com/en/user-guide/object-tagging/work)
 </Docs>

@@ -52,6 +52,10 @@ GRANT IMPORTED PRIVILEGES ON DATABASE shop_data TO ROLE analyst;
 - `MANAGE SHARE TARGET`՝ account-ներ ավելացնելու և հանելու համար
 - `IMPORT SHARE` և `CREATE DATABASE`՝ share-ից բազա ստեղծելու համար
 
+Սովորական աղյուսակներից բացի, share-ում կարող են լինել dynamic, external և Iceberg table-եր, secure view-եր և secure materialized view-եր, semantic view-եր և UDF-ներ։
+
+`SHOW SHARES`-ը ցույց է տալիս երկու ուղղության share-երը, իսկ `kind` սյունը տարբերում է դրանք. `OUTBOUND`՝ քո account-ում ստեղծված share-եր, `INBOUND`՝ քեզ հասանելի share-եր։ `DESC SHARE`-ը ցույց է տալիս share-ի ներսի օբյեկտները։
+
 </Section>
 
 <Section id="consume" title="Ինչ է ստանում consumer-ը">
@@ -71,6 +75,8 @@ GRANT DATABASE ROLE shop_data.finance TO ROLE accountant;
 ```
 
 Share-ի աղյուսակի վրա կարող ես նաև stream ստեղծել, որ տեսնես միայն փոփոխությունները։ Այն ստեղծում ես քո բազայում, իսկ provider-ը նախ պետք է աղյուսակի համար միացնի change tracking-ը։
+
+Հավանաբար արդեն օգտվել ես share-ից։ Նոր account-ներում `SNOWFLAKE_SAMPLE_DATA` բազան լռելյայն ստեղծված է `SFC_SAMPLES.SAMPLE_DATA` share-ից։
 
 </Section>
 
@@ -177,4 +183,6 @@ Reader account-ում տվյալներ բեռնել կամ փոխել չի կա�
 - [Secure օբյեկտները share-ում](https://docs.snowflake.com/en/user-guide/data-sharing-secure-views)
 - [Տվյալներ մի քանի բազայից](https://docs.snowflake.com/en/user-guide/data-sharing-multiple-db)
 - [Reader account-ներ](https://docs.snowflake.com/en/user-guide/data-sharing-reader-create)
+- [SHOW SHARES](https://docs.snowflake.com/en/sql-reference/sql/show-shares)
+- [Sample data sets](https://docs.snowflake.com/en/user-guide/sample-data-using)
 </Docs>

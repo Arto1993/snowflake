@@ -1575,5 +1575,221 @@
         }
       }
     ]
+  },
+  {
+    "id": "2.3-28",
+    "ref": "2.3.1#bill",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history",
+    "text": {
+      "hy": "SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY-ի ո՞ր սյունակն է ցույց տալիս cloud services-ի զեղչը։",
+      "ru": "Какой столбец SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY показывает скидку на cloud services?",
+      "en": "Which column of SNOWFLAKE.ACCOUNT_USAGE.METERING_DAILY_HISTORY shows the discount for cloud services?"
+    },
+    "options": [
+      {
+        "text": "CREDITS_BILLED",
+        "why": {
+          "hy": "Սա այն է, ինչ մնում է զեղչից հետո, ոչ թե զեղչը։",
+          "ru": "Это то, что остаётся после скидки, а не сама скидка.",
+          "en": "This is what remains after the discount, not the discount itself."
+        }
+      },
+      {
+        "text": "CREDITS_USED_CLOUD_SERVICES",
+        "why": {
+          "hy": "Սա cloud services-ի ամբողջ ծախսն է՝ մինչև զեղչը։",
+          "ru": "Это весь расход cloud services, до скидки.",
+          "en": "This is all the cloud services usage, before the discount."
+        }
+      },
+      {
+        "text": "CREDITS_ADJUSTMENT_CLOUD_SERVICES",
+        "correct": true,
+        "why": {
+          "hy": "Սա adjustment for cloud services-ն է՝ բացասական թիվ։",
+          "ru": "Это adjustment for cloud services, отрицательное число.",
+          "en": "This is the adjustment for cloud services, a negative number."
+        }
+      },
+      {
+        "text": "CREDITS_USED_COMPUTE",
+        "why": {
+          "hy": "Սա warehouse-ների և serverless ֆունկցիաների հաշվարկն է։",
+          "ru": "Это вычисления warehouses и serverless-функций.",
+          "en": "This is the compute of warehouses and serverless features."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-29",
+    "ref": "2.3.1#bill",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-compute",
+    "text": {
+      "hy": "Ո՞ր պնդումն է ճիշտ adjustment for cloud services-ի մասին։",
+      "ru": "Какое утверждение об adjustment for cloud services верно?",
+      "en": "Which statement about the adjustment for cloud services is true?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Այն դրական թիվ է, որը գումարվում է CREDITS_BILLED-ին",
+          "ru": "Это положительное число, которое прибавляется к CREDITS_BILLED",
+          "en": "It is a positive number added to CREDITS_BILLED"
+        },
+        "why": {
+          "hy": "Այն բացասական թիվ է, և CREDITS_BILLED-ն արդեն հաշվի է առնում այն։",
+          "ru": "Это отрицательное число, и CREDITS_BILLED уже его учитывает.",
+          "en": "It is a negative number, and CREDITS_BILLED is already what remains after it."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն հաշվվում է ամիսը մեկ անգամ՝ ամբողջ ամսվա համար",
+          "ru": "Она рассчитывается раз в месяц за весь месяц",
+          "en": "It is calculated once a month for the whole month"
+        },
+        "why": {
+          "hy": "10%-ի կանոնը կիրառվում է ամեն օրվա համար առանձին։",
+          "ru": "Правило 10% применяется к каждому дню отдельно.",
+          "en": "The 10% rule is applied to each day separately."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն հաշվվում է ամեն օր",
+          "ru": "Она рассчитывается каждый день",
+          "en": "It is calculated every day"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Զեղչը ամեն օր հաշվում են այդ օրվա warehouse-ների ծախսից։",
+          "ru": "Скидку считают каждый день от расхода warehouses за этот день.",
+          "en": "The discount is worked out each day from that day's warehouse usage."
+        }
+      },
+      {
+        "text": {
+          "hy": "Այն նվազեցնում է նաև serverless ֆունկցիաների ծախսը",
+          "ru": "Она уменьшает и расход serverless-функций",
+          "en": "It also reduces the cost of serverless features"
+        },
+        "why": {
+          "hy": "Serverless ֆունկցիաները բիլի առանձին տողեր են, և 10%-ի կանոնը դրանց վրա չի տարածվում։",
+          "ru": "Serverless-функции идут отдельными строками счёта, и правило 10% на них не распространяется.",
+          "en": "Serverless features are separate lines on the bill, and the 10% rule doesn't apply to them."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-30",
+    "ref": "2.3.1#storage",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/cost-understanding-data-storage",
+    "text": {
+      "hy": "Ինչի՞ց է կախված storage-ի մեկ TB-ի գինը։",
+      "ru": "От чего зависит цена одного TB хранения?",
+      "en": "What does the price of one TB of storage depend on?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Նրանից, թե տվյալները որքան հաճախ են կարդում",
+          "ru": "От того, как часто читают данные",
+          "en": "How often the data is read"
+        },
+        "why": {
+          "hy": "Storage-ի համար վճարում են պահվող ծավալով, ոչ թե կարդալու քանակով։",
+          "ru": "За хранение платят по хранимому объёму, а не по числу чтений.",
+          "en": "Storage is paid for by the amount stored, not by how often it is read."
+        }
+      },
+      {
+        "text": {
+          "hy": "Account-ի տեսակից (Capacity կամ On Demand) և region-ից",
+          "ru": "От типа аккаунта (Capacity или On Demand) и региона",
+          "en": "The type of account (Capacity or On Demand) and the region"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հենց այս երկուսն են որոշում TB-ի գինը։",
+          "ru": "Именно эти два фактора определяют цену за TB.",
+          "en": "These two set the price per TB."
+        }
+      },
+      {
+        "text": {
+          "hy": "Account-ի edition-ից և աղյուսակների քանակից",
+          "ru": "От edition аккаунта и числа таблиц",
+          "en": "The edition of the account and the number of tables"
+        },
+        "why": {
+          "hy": "Աղյուսակների քանակը նշանակություն չունի. վճարում են սեղմված տվյալների ծավալի համար։",
+          "ru": "Число таблиц не важно: платят за объём сжатых данных.",
+          "en": "The number of tables doesn't matter: you pay for the amount of compressed data."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ների չափից",
+          "ru": "От размера warehouses",
+          "en": "The size of the warehouses"
+        },
+        "why": {
+          "hy": "Warehouse-ի չափը ազդում է հաշվարկի credit-ների վրա, ոչ թե storage-ի գնի։",
+          "ru": "Размер warehouse влияет на кредиты вычислений, а не на цену хранения.",
+          "en": "Warehouse size affects compute credits, not the price of storage."
+        }
+      }
+    ]
+  },
+  {
+    "id": "2.3-31",
+    "ref": "2.3.2#two",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/info-schema",
+    "text": {
+      "hy": "Բազայի INFORMATION_SCHEMA-ի ո՞ր view-ն է account-ի մակարդակի օբյեկտների մասին, ոչ թե հենց այդ բազայի օբյեկտների։",
+      "ru": "Какой view в INFORMATION_SCHEMA базы описывает объекты уровня аккаунта, а не объекты самой этой базы?",
+      "en": "Which view in a database's INFORMATION_SCHEMA describes account-level objects rather than objects of that database?"
+    },
+    "options": [
+      {
+        "text": "TABLES",
+        "why": {
+          "hy": "Ցույց է տալիս միայն այս բազայի աղյուսակները։",
+          "ru": "Показывает только таблицы этой базы.",
+          "en": "It shows only the tables of this database."
+        }
+      },
+      {
+        "text": "DATABASES",
+        "correct": true,
+        "why": {
+          "hy": "Սա այն մի քանի view-երից է, որոնք account-ի մակարդակի օբյեկտների մասին են, ինչպես ENABLED_ROLES-ը և APPLICABLE_ROLES-ը։",
+          "ru": "Это один из немногих views об объектах уровня аккаунта, как ENABLED_ROLES и APPLICABLE_ROLES.",
+          "en": "It is one of the few views about account-level objects, like ENABLED_ROLES and APPLICABLE_ROLES."
+        }
+      },
+      {
+        "text": "VIEWS",
+        "why": {
+          "hy": "Ցույց է տալիս միայն այս բազայի view-երը։",
+          "ru": "Показывает только views этой базы.",
+          "en": "It shows only the views of this database."
+        }
+      },
+      {
+        "text": "COLUMNS",
+        "why": {
+          "hy": "Ցույց է տալիս միայն այս բազայի աղյուսակների սյունակները։",
+          "ru": "Показывает только столбцы таблиц этой базы.",
+          "en": "It shows only the columns of tables in this database."
+        }
+      }
+    ]
   }
 ]

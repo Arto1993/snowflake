@@ -22,6 +22,8 @@ Instead of a query you can simply give the name of a table. And a query here can
 
 `GET` works only with internal stages. From an external stage, download files with the tools of your cloud.
 
+`GET` decrypts the files as it downloads them. `PATTERN` picks files by a regular expression, and `PARALLEL` sets the number of download threads, 10 by default.
+
 </Section>
 
 <Section id="formats" title="Three formats">
@@ -50,6 +52,8 @@ Fractional numbers of type `FLOAT` can lose precision in CSV and JSON. Parquet k
 
 By default, the warehouse writes several files in parallel and names them like `data_0_0_0.csv.gz`.
 
+The number of files depends on the amount of data and on how many nodes of the warehouse work in parallel. `data_` is the default prefix of the names. To choose your own, end the path with it: with `@orders_stage/export/orders_` the names start with `orders_`.
+
 | Option | What it does | Default |
 |---|---|---|
 | `SINGLE` | Writes one file instead of several | `FALSE` |
@@ -58,7 +62,7 @@ By default, the warehouse writes several files in parallel and names them like `
 | `OVERWRITE` | Replaces files that have the same name | `FALSE` |
 | `INCLUDE_QUERY_ID` | Adds a unique query ID to the names | `FALSE` |
 
-`PARTITION BY` can't be combined with `SINGLE = TRUE` or `OVERWRITE = TRUE`. With it, the query ID is always added to the names.
+`PARTITION BY` can't be combined with `SINGLE = TRUE` or `OVERWRITE = TRUE`. With it, the query ID is always added to the names. `INCLUDE_QUERY_ID = TRUE` can't be combined with `SINGLE = TRUE` or `OVERWRITE = TRUE` either.
 
 Put an unload together and see the command and the names of the files.
 

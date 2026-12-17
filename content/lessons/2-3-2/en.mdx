@@ -10,7 +10,7 @@
 
 **INFORMATION_SCHEMA** is in **every database**. Snowflake creates it, and you can only read it. It has:
 
-- **views** about the objects of this database: `TABLES`, `COLUMNS`, `VIEWS`
+- **views** about the objects of this database (`TABLES`, `COLUMNS`, `VIEWS`) and a few about account-level objects (`DATABASES`, `ENABLED_ROLES`, `APPLICABLE_ROLES`)
 - **table functions** with history for the whole account: `QUERY_HISTORY()`, `LOGIN_HISTORY()`
 
 **ACCOUNT_USAGE** is a schema in the database **SNOWFLAKE**, which Snowflake shares with every account. It has only views (and one function), and they are about the whole account at once.
@@ -35,6 +35,14 @@ WHERE start_time > DATEADD('month', -3,
 ```
 
 Note two things. A function is called inside `TABLE(...)`. And names without quotes are stored in uppercase, so write `'SALES'`, not `'sales'`.
+
+<Beyond id="beyond-ansi" title="An old standard in a new database">
+
+`INFORMATION_SCHEMA` wasn't invented by Snowflake. It is based on the *Information Schema* from the SQL-92 ANSI standard. That's why PostgreSQL, MySQL and SQL Server have a schema with the same name and similar views such as `TABLES` and `COLUMNS`.
+
+So a query like `SELECT table_name FROM information_schema.tables` often works in several databases almost unchanged. Snowflake added its own parts on top: table functions with history, views for stages, pipes and other Snowflake objects.
+
+</Beyond>
 
 </Section>
 

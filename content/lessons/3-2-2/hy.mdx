@@ -99,6 +99,10 @@ ALTER TASK load_orders RESUME;
 
 Ժամանակացույցը կա՛մ ինտերվալ է, օրինակ՝ `'10 MINUTES'`, կա՛մ ժամային գոտիով `CRON` արտահայտություն։ Եթե նախորդ գործարկումը դեռ չի ավարտվել, հաջորդը բաց է թողնվում։
 
+Ինտերվալը հաշվվում է այն պահից, երբ task-ը գործարկել ես։ Եթե `'10 MINUTES'`-ով task-ը գործարկել ես 9:03-ին, առաջին կատարումը կլինի 9:13-ին կամ մի քիչ ուշ, բայց ոչ ավելի շուտ։
+
+Task-ը գործարկելու կամ դադարեցնելու համար դերին պետք է դրա վրա `OWNERSHIP` կամ `OPERATE`։ Գործարկելիս Snowflake-ը նաև ստուգում է, որ տեր դերն ունի `USAGE` warehouse-ի վրա և գլոբալ `EXECUTE TASK` իրավունքը։ `EXECUTE TASK` կարող է տալ միայն `ACCOUNTADMIN`-ը։
+
 </Section>
 
 <Section id="together" title="Stream և task միասին">
@@ -140,6 +144,7 @@ AS
 - Նույն նախորդն ունեցող task-երը կատարվում են զուգահեռ։ Ցիկլեր լինել չեն կարող։
 - **Finalizer**-ը (`FINALIZE = root_task`) կատարվում է ամենավերջում, նույնիսկ եթե մի բան սխալով է ավարտվել։
 - Մեկ գրաֆում կարող է լինել մինչև 1000 task. բոլորն ունեն նույն տերը և նույն schema-ում են։
+- Մեկ task-ը կարող է ունենալ առավելագույնը 100 նախորդ և 100 հաջորդող task։
 
 Գրաֆի որևէ task փոխելու համար նախ կանգնեցրու root task-ը։ `SYSTEM$TASK_DEPENDENTS_ENABLE`-ը միանգամից վերագործարկում է ամբողջ գրաֆը։ Նախորդ գործարկումները ցույց է տալիս `TASK_HISTORY`-ն։
 
@@ -174,4 +179,5 @@ Standard stream-ը ցույց է տալիս վերջնական տարբերու�
 - [Introduction to tasks](https://docs.snowflake.com/en/user-guide/tasks-intro)
 - [Triggered tasks](https://docs.snowflake.com/en/user-guide/tasks-triggered)
 - [Task graphs](https://docs.snowflake.com/en/user-guide/tasks-graphs)
+- [ALTER TASK](https://docs.snowflake.com/en/sql-reference/sql/alter-task)
 </Docs>

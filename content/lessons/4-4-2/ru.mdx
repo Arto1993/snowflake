@@ -15,7 +15,7 @@
 | `OBJECT` | Пары «ключ — значение», как объект в JSON | `{"name": "Anna"}` |
 | `ARRAY` | Элементы с номерами от 0 | `["white", "black"]` |
 
-Обычно весь документ хранят в одном столбце `VARIANT`. Одно значение может занимать до 128 МБ без сжатия, на практике чуть меньше.
+Обычно весь документ хранят в одном столбце `VARIANT`. Одно значение может занимать до 128 МБ без сжатия, на практике чуть меньше. Если файл — один огромный JSON-массив, загружайте его с `STRIP_OUTER_ARRAY = TRUE`: каждый элемент станет отдельной строкой, и ни одно значение не приблизится к пределу.
 
 ```sql
 CREATE TABLE raw_orders (src VARIANT);
@@ -25,6 +25,8 @@ INSERT INTO raw_orders
 ```
 
 `PARSE_JSON` превращает текст в `VARIANT` и завершается ошибкой, если это некорректный JSON. `TRY_PARSE_JSON` в таком случае вернёт `NULL`.
+
+Обратите внимание на `SELECT` вместо `VALUES`. Предложение `VALUES` не принимает полуструктурированные значения, например результат `PARSE_JSON` или `ARRAY_CONSTRUCT`, поэтому их вставляют через `INSERT … SELECT`.
 
 </Section>
 
@@ -46,6 +48,10 @@ FROM raw_orders;
 <PathFinder />
 
 Путь всегда возвращает `VARIANT`. Поэтому текст выводится в двойных кавычках, пока вы его не преобразуете: `::STRING`. Если по пути ничего нет, вы получите `NULL`, а не ошибку. Из-за этого опечатку в ключе легко не заметить.
+
+Путь — краткая запись двух функций. `GET_PATH(src, 'customer.name')` — то же самое, что `src:customer.name`, а `GET(src, 'id')` берёт один уровень. Приведение `::NUMBER` вызывает то же преобразование, что и `TO_NUMBER(…)`.
+
+Функции `AS_<type>`, например `AS_INTEGER` или `AS_DATE`, строже. Они принимают `VARIANT` и ничего не преобразуют: если значение внутри другого типа, они возвращают `NULL`.
 
 </Section>
 
@@ -76,6 +82,8 @@ FROM raw_orders r,
 
 - `OUTER => TRUE` сохраняет строку, даже если массив пуст или его нет. По умолчанию такой заказ пропадёт.
 - `RECURSIVE => TRUE` проходит по всем уровням вложенности. Так удобно увидеть все ключи незнакомого документа.
+
+`PATH` указывает на массив внутри входного значения: `FLATTEN(INPUT => r.src, PATH => 'items')` — то же самое, что `INPUT => r.src:items`. Для одного массива `TABLE(FLATTEN(…))` без `LATERAL` даёт тот же результат. Когда один `FLATTEN` читает другой, используйте `LATERAL`.
 
 Для массива внутри массива добавьте второй `FLATTEN`, который читает `VALUE` первого:
 
@@ -125,7 +133,7 @@ FROM raw_orders r,
 
 <Section id="build" title="Из строк обратно в JSON">
 
-Иногда нужно обратное: собрать документ из таблицы. `OBJECT_CONSTRUCT` создаёт объект, а `ARRAY_AGG` собирает значения группы в массив.
+Иногда нужно обратное: собрать документ из таблицы. `OBJECT_CONSTRUCT` создаёт объект, а `ARRAY_AGG` собирает значения группы в массив. `ARRAY_CONSTRUCT` строит массив из списка значений: `ARRAY_CONSTRUCT(1, 2, 3)`.
 
 ```sql
 SELECT OBJECT_CONSTRUCT(
@@ -169,4 +177,7 @@ GROUP BY client_id;
 - [FLATTEN](https://docs.snowflake.com/en/sql-reference/functions/flatten)
 - [Особенности хранения в VARIANT](https://docs.snowflake.com/en/user-guide/semistructured-considerations)
 - [Учебный пример: основы JSON](https://docs.snowflake.com/en/user-guide/tutorials/json-basics-tutorial)
+- [Функции AS_](https://docs.snowflake.com/en/sql-reference/functions/as)
+- [GET_PATH](https://docs.snowflake.com/en/sql-reference/functions/get_path)
+- [INSERT](https://docs.snowflake.com/en/sql-reference/sql/insert)
 </Docs>

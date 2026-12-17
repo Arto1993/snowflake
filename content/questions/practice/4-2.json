@@ -1637,5 +1637,299 @@
         }
       }
     ]
+  },
+  {
+    "id": "4.2-29",
+    "ref": "4.2.1#measure",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/system_clustering_information",
+    "text": {
+      "hy": "SYSTEM$CLUSTERING_INFORMATION-ը ցույց է տալիս total_constant_partition_count-ի մեծ արժեք։ Ի՞նչ է դա նշանակում այդ մասերի համար։",
+      "ru": "SYSTEM$CLUSTERING_INFORMATION показывает большое значение total_constant_partition_count. Что это значит для этих частей?",
+      "en": "SYSTEM$CLUSTERING_INFORMATION shows a large total_constant_partition_count. What does it mean for these pieces?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դրանց արժեքներն արդեն կայունացել են, և reclustering-ը դրանց համարյա չի օգնի",
+          "ru": "Их значения уже устоялись, и reclustering им почти не поможет",
+          "en": "Their values have settled, and reclustering hardly helps them"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Constant partition-ներն արդեն լավ դասավորված են ստեղնի սյունակներով։",
+          "ru": "Constant partitions уже хорошо упорядочены по столбцам ключа.",
+          "en": "Constant partitions are already well ordered by the key columns."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրանք երբեք չեն փոխվում, որովհետև աղյուսակը read-only է",
+          "ru": "Они никогда не меняются, потому что таблица только для чтения",
+          "en": "They never change because the table is read-only"
+        },
+        "why": {
+          "hy": "Խոսքը արժեքների դասավորության մասին է, ոչ թե աղյուսակի գրելու իրավունքի։",
+          "ru": "Речь об упорядоченности значений, а не о правах на запись в таблицу.",
+          "en": "This is about how the values are ordered, not about writing to the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրանք պետք է առաջինը վերադասավորվեն",
+          "ru": "Их нужно перекластеризовать в первую очередь",
+          "en": "They must be reclustered first"
+        },
+        "why": {
+          "hy": "Հակառակը. դրանց վերադասավորումը համարյա օգուտ չունի։",
+          "ru": "Наоборот: их перекластеризация почти ничего не даёт.",
+          "en": "The opposite: reclustering them gives almost nothing."
+        }
+      },
+      {
+        "text": {
+          "hy": "Դրանք համընկնում են մնացած բոլոր մասերի հետ",
+          "ru": "Они перекрываются со всеми остальными частями",
+          "en": "They overlap with all the other pieces"
+        },
+        "why": {
+          "hy": "Համընկնումները ցույց է տալիս average_overlaps-ը։",
+          "ru": "Перекрытия показывает average_overlaps.",
+          "en": "Overlaps are shown by average_overlaps."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-30",
+    "ref": "4.2.2#accelerate",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/sql/create-warehouse",
+    "text": {
+      "hy": "Enterprise Edition-ում ստեղծում ես նոր standard warehouse և նոր Snowpark-optimized warehouse՝ առանց արագացման կարգավորումների։ Դրանցից ո՞րում է Query Acceleration-ը միացված։",
+      "ru": "В Enterprise Edition вы создаёте новый standard warehouse и новый Snowpark-optimized warehouse без настроек ускорения. В каком из них Query Acceleration включён?",
+      "en": "In Enterprise Edition you create a new standard warehouse and a new Snowpark-optimized warehouse without any acceleration settings. In which of them is Query Acceleration turned on?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Միայն Snowpark-optimized warehouse-ում",
+          "ru": "Только в Snowpark-optimized warehouse",
+          "en": "Only in the Snowpark-optimized warehouse"
+        },
+        "why": {
+          "hy": "Հենց Snowpark-optimized-ն է, որ այն լռելյայն չունի։",
+          "ru": "Как раз у Snowpark-optimized его по умолчанию нет.",
+          "en": "It’s exactly the Snowpark-optimized one that doesn’t have it by default."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչ մեկում, այն միշտ պետք է ձեռքով միացնել",
+          "ru": "Ни в одном, его всегда нужно включать вручную",
+          "en": "In neither, it always has to be turned on by hand"
+        },
+        "why": {
+          "hy": "Enterprise-ում նոր standard warehouse-ներում այն արդեն միացված է։",
+          "ru": "В Enterprise в новых standard warehouses оно уже включено.",
+          "en": "In Enterprise it’s already on in new standard warehouses."
+        }
+      },
+      {
+        "text": {
+          "hy": "Միայն standard warehouse-ում",
+          "ru": "Только в standard warehouse",
+          "en": "Only in the standard warehouse"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Enterprise-ում նոր standard warehouse-ները արագացումը միացված են ստանում, Snowpark-optimized-ները՝ ոչ։",
+          "ru": "В Enterprise новые standard warehouses получают ускорение включённым, Snowpark-optimized — нет.",
+          "en": "In Enterprise, new standard warehouses get it turned on, Snowpark-optimized ones don’t."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկուսում էլ",
+          "ru": "В обоих",
+          "en": "In both"
+        },
+        "why": {
+          "hy": "Snowpark-optimized warehouse-ներում այն լռելյայն միացված չէ։",
+          "ru": "В Snowpark-optimized warehouses оно по умолчанию не включено.",
+          "en": "It isn’t on by default in Snowpark-optimized warehouses."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-31",
+    "ref": "4.2.2#accelerate",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-acceleration-service",
+    "text": {
+      "hy": "Warehouse-ի համար Query Acceleration-ը միացված է։ Որտե՞ղ ես ստուգում, որ կոնկրետ հարցումն իսկապես արագացվել է։",
+      "ru": "Для warehouse включён Query Acceleration. Где вы проверяете, что конкретный запрос действительно был ускорен?",
+      "en": "Query Acceleration is turned on for a warehouse. Where do you check that a particular query really was accelerated?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցման Query Profile-ում՝ Query Acceleration բաժնում",
+          "ru": "В Query Profile запроса, в разделе Query Acceleration",
+          "en": "In the query’s Query Profile, in the Query Acceleration part"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Այնտեղ երևում են Partitions scanned by service և Scans selected for acceleration արժեքները։",
+          "ru": "Там видны Partitions scanned by service и Scans selected for acceleration.",
+          "en": "It shows Partitions scanned by service and Scans selected for acceleration."
+        }
+      },
+      {
+        "text": {
+          "hy": "SYSTEM$ESTIMATE_QUERY_ACCELERATION-ի արդյունքում",
+          "ru": "В результате SYSTEM$ESTIMATE_QUERY_ACCELERATION",
+          "en": "In the result of SYSTEM$ESTIMATE_QUERY_ACCELERATION"
+        },
+        "why": {
+          "hy": "Այս ֆունկցիան միայն գնահատում է, թե որքան կարող էր օգնել արագացումը։",
+          "ru": "Эта функция только оценивает, насколько могло бы помочь ускорение.",
+          "en": "This function only estimates how much acceleration could help."
+        }
+      },
+      {
+        "text": {
+          "hy": "QUERY_ACCELERATION_ELIGIBLE view-ում",
+          "ru": "В представлении QUERY_ACCELERATION_ELIGIBLE",
+          "en": "In the view QUERY_ACCELERATION_ELIGIBLE"
+        },
+        "why": {
+          "hy": "Այն ցույց է տալիս թեկնածուներին, ոչ թե իրականում արագացված հարցումները։",
+          "ru": "Оно показывает кандидатов, а не реально ускоренные запросы.",
+          "en": "It lists candidates, not queries that were really accelerated."
+        }
+      },
+      {
+        "text": {
+          "hy": "SHOW WAREHOUSES-ում՝ warehouse-ի չափի փոփոխությամբ",
+          "ru": "В SHOW WAREHOUSES, по изменению размера warehouse",
+          "en": "In SHOW WAREHOUSES, by a change in the warehouse size"
+        },
+        "why": {
+          "hy": "Արագացումը warehouse-ը չի մեծացնում, նրա չափը չի փոխվում։",
+          "ru": "Ускорение не увеличивает warehouse, его размер не меняется.",
+          "en": "Acceleration doesn’t make the warehouse bigger, its size doesn’t change."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-32",
+    "ref": "4.2.2#accelerate",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/system_estimate_query_acceleration",
+    "text": {
+      "hy": "SYSTEM$ESTIMATE_QUERY_ACCELERATION-ի JSON-ի ո՞ր դաշտն է ցույց տալիս scale factor-ի վերին սահմանը այս հարցման համար։",
+      "ru": "Какое поле в JSON от SYSTEM$ESTIMATE_QUERY_ACCELERATION показывает верхний предел scale factor для этого запроса?",
+      "en": "Which field in the JSON of SYSTEM$ESTIMATE_QUERY_ACCELERATION gives the upper limit of the scale factor for this query?"
+    },
+    "options": [
+      {
+        "text": "originalQueryTime",
+        "why": {
+          "hy": "Սա այն է, թե որքան է տևել հարցումն առանց արագացման։",
+          "ru": "Это то, сколько длился запрос.",
+          "en": "This is how long the query took."
+        }
+      },
+      {
+        "text": "upperLimitScaleFactor",
+        "correct": true,
+        "why": {
+          "hy": "Սա հենց այս հարցման համար scale factor-ի վերին սահմանն է։",
+          "ru": "Это и есть верхний предел scale factor для этого запроса.",
+          "en": "This is the upper limit of the scale factor for this query."
+        }
+      },
+      {
+        "text": "estimatedQueryTimes",
+        "why": {
+          "hy": "Այստեղ սպասվող ժամանակներն են մի քանի scale factor-ի համար։",
+          "ru": "Здесь ожидаемое время для нескольких scale factors.",
+          "en": "It gives the expected time for several scale factors."
+        }
+      },
+      {
+        "text": "status",
+        "why": {
+          "hy": "Այստեղ միայն eligible կամ ineligible է։",
+          "ru": "Здесь только eligible или ineligible.",
+          "en": "It holds only eligible or ineligible."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.2-33",
+    "ref": "4.2.2#scale",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/query-acceleration-service",
+    "text": {
+      "hy": "Ո՞ր արժեքներն են թույլատրված QUERY_ACCELERATION_MAX_SCALE_FACTOR-ի համար։",
+      "ru": "Какие значения допустимы для QUERY_ACCELERATION_MAX_SCALE_FACTOR?",
+      "en": "Which values are valid for QUERY_ACCELERATION_MAX_SCALE_FACTOR?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "0-ից 100",
+          "ru": "От 0 до 100",
+          "en": "0 to 100"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Թույլատրված միջակայքը 0-ից 100 է, իսկ 0-ն նշանակում է առանց սահմանի։",
+          "ru": "Допустимый диапазон от 0 до 100, а 0 значит без предела.",
+          "en": "The valid range is 0 to 100, and 0 means no limit."
+        }
+      },
+      {
+        "text": {
+          "hy": "1-ից 100",
+          "ru": "От 1 до 100",
+          "en": "1 to 100"
+        },
+        "why": {
+          "hy": "0-ն էլ է թույլատրված. այն նշանակում է առանց սահմանի։",
+          "ru": "0 тоже допустим: он означает отсутствие предела.",
+          "en": "0 is also valid: it means no limit."
+        }
+      },
+      {
+        "text": {
+          "hy": "1-ից 8",
+          "ru": "От 1 до 8",
+          "en": "1 to 8"
+        },
+        "why": {
+          "hy": "8-ը լռելյայն արժեքն է, ոչ թե առավելագույնը։",
+          "ru": "8 — значение по умолчанию, а не максимум.",
+          "en": "8 is the default, not the maximum."
+        }
+      },
+      {
+        "text": {
+          "hy": "0-ից 10",
+          "ru": "От 0 до 10",
+          "en": "0 to 10"
+        },
+        "why": {
+          "hy": "Վերին սահմանը 100 է։",
+          "ru": "Верхняя граница — 100.",
+          "en": "The upper bound is 100."
+        }
+      }
+    ]
   }
 ]

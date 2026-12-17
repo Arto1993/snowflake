@@ -71,7 +71,7 @@ ALTER WAREHOUSE bi_wh SET
   QUERY_ACCELERATION_MAX_SCALE_FACTOR = 5;
 ```
 
-New Gen2 and multi-cluster warehouses already have it turned on. Lesson 1.4.3 covers that.
+In Enterprise Edition every new standard warehouse already has it turned on. Snowpark-optimized warehouses don't. Lesson 1.4.3 covers that.
 
 Snowflake itself decides which queries to accelerate. Frequent reasons for refusing:
 
@@ -94,6 +94,18 @@ ORDER BY eligible_query_acceleration_time DESC
 LIMIT 10;
 ```
 
+The estimate returns JSON. `status` is `eligible` or `ineligible`. `originalQueryTime` is how long the query took, `estimatedQueryTimes` gives the expected time for several scale factors, and `upperLimitScaleFactor` is the upper limit of the scale factor for this query. For an ineligible query, `ineligibleReason` says why, for example `NO_LARGE_ENOUGH_SCAN`.
+
+To see whether a query really was accelerated, open its Query Profile. The **Query Acceleration** part of the overview shows *Partitions scanned by service* and *Scans selected for acceleration*.
+
+<Beyond id="beyond-offload" title="Where the extra servers come in">
+
+Query Acceleration doesn't make your warehouse bigger. It takes parts of the query, mostly the scanning and filtering of micro-partitions, and gives them to shared compute resources of Snowflake. The warehouse then works with a much smaller result.
+
+That is why it helps most when a query reads a lot and keeps little: reading many partitions is easy to split into pieces that run in parallel. If most of the time goes elsewhere, there is little to give away. And because the resources are shared, the gain can differ from one run to the next.
+
+</Beyond>
+
 </Section>
 
 <Section id="scale" title="Scale factor: the upper limit">
@@ -106,6 +118,9 @@ The **scale factor** says how many times the size of the warehouse may be borrow
 - `0` doesn't mean "off". It means **no limit**.
 - The limit applies to the whole warehouse, however many queries are accelerated at once.
 - These credits are billed separately from the warehouse.
+- Valid values are 0 to 100.
+- The factor multiplies the credits of the warehouse size. A Medium warehouse (4 credits per hour) with a factor of 5 can add up to 20 credits per hour.
+- The service shares its resources, so a query may get less than the factor allows.
 
 </Section>
 

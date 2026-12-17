@@ -29,6 +29,7 @@ What to keep in mind:
 - You can't insert or change rows through a view.
 - `ALTER VIEW` doesn't change the query. Create the view again with `CREATE OR REPLACE VIEW … COPY GRANTS`, so that the privileges stay.
 - A view doesn't follow the table. If it was created with `SELECT *` and a column was added to or dropped from the table, the view returns an error.
+- If the table is dropped, queries on the view fail. When a table with the same name and columns appears again, the view works again without changes.
 - Views can be built on other views, up to 20 levels. An ordinary view can also refer to itself, which helps with hierarchies.
 
 </Section>
@@ -66,7 +67,7 @@ ALTER VIEW shop.sales.big_orders UNSET SECURE;
 
 - Some optimizations are turned off, so a secure view can be slower. If a view is there only for convenience, leave it ordinary.
 - Which views are secure is shown by the `is_secure` column in `SHOW VIEWS`.
-- Administrators can still find the text in `SNOWFLAKE.ACCOUNT_USAGE.VIEWS`.
+- `SHOW VIEWS`, `GET_DDL` and `INFORMATION_SCHEMA.VIEWS` hide the text from other roles. But `SNOWFLAKE.ACCOUNT_USAGE.VIEWS` shows it to roles with access to that schema, such as `ACCOUNTADMIN` or the database role `SNOWFLAKE.OBJECT_VIEWER`.
 - Different roles can see different rows if the condition contains `CURRENT_ROLE()`. In a share you need `CURRENT_ACCOUNT()` instead, lesson 5.2.1.
 
 </Section>
@@ -92,14 +93,26 @@ Not every query is suitable:
 
 | Allowed | Not allowed |
 |---|---|
-| One table | Joins, other views, dynamic and hybrid tables |
+| One table | Joins, other views, UDTFs, dynamic and hybrid tables |
 | `WHERE`, `GROUP BY` | `HAVING`, `ORDER BY`, `LIMIT` |
 | `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | Window functions, UDFs |
 
 - You can't insert rows into it, clone it alone or read its past with Time Travel.
 - A new column of the table doesn't appear in it.
-- If a column of the table is changed or dropped, the view is suspended. It has to be created again.
+- If the table is dropped, or a column of it is changed or dropped, the view is suspended. It has to be created again.
 - It can have a clustering key and can also be secure: `CREATE SECURE MATERIALIZED VIEW`.
+- `SHOW MATERIALIZED VIEWS` shows when it was last refreshed (`refreshed_on`) and how far behind the table it is (`behind_by`).
+- `ALTER MATERIALIZED VIEW … SUSPEND` stops the updates, and its reclustering too. Until `RESUME`, queries on the view return an error.
+
+<Beyond id="beyond-mv-maintenance" title="Why busy tables make materialized views expensive">
+
+A background service keeps each materialized view current. When rows are added to the table, it **refreshes** the view with them. When rows are deleted, it **compacts** the view and removes them.
+
+Any change to the micro-partitions of the table means work for this service. A table that gets small changes every few seconds keeps it running nearly all the time, and every run uses credits. Grouping changes into fewer, larger batches makes it cheaper.
+
+Suspending a view doesn't save that work, it only puts it off. The changes pile up, and after `RESUME` there is more to catch up on.
+
+</Beyond>
 
 </Section>
 
@@ -159,6 +172,7 @@ They can be slower. Make a view secure when it protects data, not when it only m
 - [CREATE VIEW](https://docs.snowflake.com/en/sql-reference/sql/create-view)
 - [Secure views](https://docs.snowflake.com/en/user-guide/views-secure)
 - [Materialized views](https://docs.snowflake.com/en/user-guide/views-materialized)
+- [ALTER MATERIALIZED VIEW](https://docs.snowflake.com/en/sql-reference/sql/alter-materialized-view)
 - [ALTER VIEW](https://docs.snowflake.com/en/sql-reference/sql/alter-view)
 - [Decision guide for dynamic tables](https://docs.snowflake.com/en/user-guide/dynamic-tables/decision-guide)
 </Docs>

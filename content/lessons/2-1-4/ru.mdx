@@ -82,6 +82,10 @@ ALTER ACCOUNT SET NETWORK_POLICY = office_only;
 
 ```sql
 ALTER USER etl_svc SET NETWORK_POLICY = etl_only;
+
+-- which policy is active
+SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN ACCOUNT;
+SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN USER etl_svc;
 ```
 
 В аккаунте действует политика `office_only` из прошлого раздела. Программа `etl_svc` работает с адреса `198.51.100.7`. Проверьте, кто и откуда может подключиться:
@@ -90,6 +94,9 @@ ALTER USER etl_svc SET NETWORK_POLICY = etl_only;
 
 - Snowflake не даст активировать политику для аккаунта, если в ней не разрешён ваш собственный текущий адрес.
 - Если кто-то уже вошёл с запрещённого адреса, его следующие запросы не выполнятся.
+- У аккаунта одновременно может быть только одна активная network policy, и у каждого пользователя тоже.
+- Для аккаунта политику активирует `SECURITYADMIN` или роль выше либо роль с глобальной привилегией `ATTACH POLICY`. Для одного пользователя достаточно `OWNERSHIP` на пользователя и `USAGE` на политику.
+- Администратор не может временно пропустить пользователя мимо network policy: `MINS_TO_BYPASS_NETWORK_POLICY` задаёт только Snowflake, через Support. Для сравнения, `MINS_TO_BYPASS_MFA` задаёт сам администратор.
 
 </Section>
 
@@ -180,6 +187,7 @@ WHERE record_type = 'LOG';
 - Сама по себе network rule ничего не делает. Она должна быть в активной политике.
 - В SQL между организацией и аккаунтом стоит точка, в URL — дефис.
 - Пока не задан `LOG_LEVEL`, сообщения из процедур не сохраняются.
+- Администратор может временно отключить MFA для пользователя через `MINS_TO_BYPASS_MFA`. Свойство `MINS_TO_BYPASS_NETWORK_POLICY` может задать только Snowflake, через Support.
 </Traps>
 
 <Checks>

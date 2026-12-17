@@ -90,6 +90,26 @@ Apache Kafka передаёт сообщения между системами: 
 
 </Section>
 
+<Section id="partners" title="Инструменты партнёров: пробная версия из Snowflake">
+
+Snowflake работает со многими сертифицированными технологическими партнёрами: это инструменты для интеграции данных, бизнес-аналитики, машинного обучения, безопасности и не только. Их можно найти в Snowflake Partner Network на сайте Snowflake.
+
+Некоторые листинги Snowflake Marketplace позволяют начать бесплатную пробную версию приложения партнёра прямо из Snowsight. В старых материалах это называется **Partner Connect**, и старая страница документации о нём теперь ведёт к этим пробным версиям. Когда вы её запускаете, Snowflake создаёт в вашем аккаунте объекты для партнёра с префиксом `PC_`:
+
+| Объект | Имя | Примечание |
+|---|---|---|
+| База данных | `PC_<PROVIDER>_DB` | Пустая, для данных партнёра |
+| Warehouse | `PC_<PROVIDER>_WH` | По умолчанию X-Small |
+| Пользователь | `PC_<PROVIDER>_USER` | Под ним входит приложение партнёра |
+| Роль | `PC_<PROVIDER>_ROLE` | Имеет `PUBLIC` и выдана `SYSADMIN` |
+
+- Нужна роль `ACCOUNTADMIN` или роль, которая может создать эти объекты, и подтверждённый адрес email.
+- Партнёру доступно только то, что доступно этой роли. Чтобы дать ему другие данные, выдайте `PC_<PROVIDER>_ROLE` дополнительные роли.
+- Во время пробного периода листинг бесплатен, но запросы на `PC_<PROVIDER>_WH` расходуют ваши credits.
+- Если network policy ограничивает IP-адреса, добавьте адреса партнёра. Иначе его приложение не сможет подключиться.
+
+</Section>
+
 <Section id="choose" title="Что выбрать">
 
 Есть ещё **Openflow** — управляемый сервис на основе Apache NiFi. Он подключается ко многим источникам, например к SharePoint и Google Drive, и загружает не только таблицы, но и документы, изображения и аудио.
@@ -114,6 +134,7 @@ Apache Kafka передаёт сообщения между системами: 
 - Connector for Kafka только загружает данные в Snowflake. Connector for Spark работает в обе стороны.
 - Connector for Kafka — не объект в Snowflake. Он работает в Kafka Connect, на вашей стороне.
 - Snowpark обрабатывает данные в Snowflake, а pandas — там, где запущена ваша программа.
+- Пробная версия партнёра работает на warehouse в вашем аккаунте, и за её credits платите вы.
 </Traps>
 
 <Checks>
@@ -139,4 +160,6 @@ Connector for Python работает самостоятельно, без JDBC 
 - [SQL API](https://docs.snowflake.com/en/developer-guide/sql-api/index)
 - [Connector for Kafka](https://docs.snowflake.com/en/user-guide/kafka-connector/index)
 - [Connector for Spark](https://docs.snowflake.com/en/user-guide/spark-connector-overview)
+- [Экосистема Snowflake](https://docs.snowflake.com/en/user-guide/ecosystem)
+- [Пробные SaaS-приложения из листингов](https://docs.snowflake.com/en/collaboration/consumer-saas-trials)
 </Docs>
