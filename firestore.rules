@@ -23,10 +23,21 @@ service cloud.firestore {
         && data.lastActiveAt is timestamp;
     }
 
-    function validAttempt(data) {
+    function validModuleQuiz(data) {
       return data.keys().hasOnly(['kind', 'module', 'startedAt', 'seconds', 'answers', 'right', 'total', 'finishedAt'])
         && data.kind == 'module'
-        && data.module is string && data.module.matches('^[1-5][.][1-9]$')
+        && data.module is string && data.module.matches('^[1-5][.][1-9]$');
+    }
+
+    function validExam(data) {
+      return data.keys().hasOnly(['kind', 'exam', 'domains', 'startedAt', 'seconds', 'answers', 'right', 'total', 'finishedAt'])
+        && data.kind == 'exam'
+        && data.exam in ['a', 'b', 'c']
+        && data.domains is map && data.domains.keys().hasOnly(['1', '2', '3', '4', '5']);
+    }
+
+    function validAttempt(data) {
+      return (validModuleQuiz(data) || validExam(data))
         && data.startedAt is int
         && data.seconds is int && data.seconds >= 0
         && data.answers is list && data.answers.size() == data.total && data.total <= 100

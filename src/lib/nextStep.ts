@@ -1,4 +1,4 @@
-import { mastery } from './mastery';
+import { mastery, MIN_ANSWERS } from './mastery';
 
 export type StepModule = { id: string; lessons: { id: string }[] };
 
@@ -17,7 +17,8 @@ export function nextStep(
   for (const module of ready) {
     const lesson = module.lessons.find((item) => !(item.id in stats.lessons));
     if (lesson) return { kind: 'lesson', module: module.id, lesson: lesson.id };
-    if (!stats.modules[module.id]) return { kind: 'quiz', module: module.id };
+    // A mock exam adds a few answers to every module, which doesn't replace its quiz.
+    if ((stats.modules[module.id]?.recent.length ?? 0) < MIN_ANSWERS) return { kind: 'quiz', module: module.id };
   }
   const [weakest] = ready
     .map((module) => ({ id: module.id, ...mastery(stats.modules[module.id]?.recent) }))

@@ -2,15 +2,17 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { routing } from '@/i18n/routing';
-import { modules } from '@/lib/blueprint';
+import { blueprint, modules } from '@/lib/blueprint';
+import { EXAMS } from '@/lib/exam';
 import { toSlug } from '@/lib/ids';
-import { lessonOf, questionSchema } from '@/lib/questions';
+import { lessonOf, questionSchema, type RawQuestion } from '@/lib/questions';
 import { readSections } from '@/lib/sections';
 
 // `npm run build` runs these first, so broken or half-translated content never reaches the site.
 
 const LESSONS = 'content/lessons';
 const PRACTICE = 'content/questions/practice';
+const MOCK = 'content/questions/mock';
 
 const read = (lessonSlug: string, locale: string) =>
   readFileSync(`${LESSONS}/${lessonSlug}/${locale}.mdx`, 'utf8');
@@ -53,17 +55,11 @@ describe.each(lessonSlugs)('lesson %s', (slug) => {
   });
 });
 
-describe.each(readdirSync(PRACTICE).map((file) => file.replace('.json', '')))('questions %s', (slug) => {
-  const questions = z
-    .array(questionSchema)
-    .parse(JSON.parse(readFileSync(`${PRACTICE}/${slug}.json`, 'utf8')));
+const readQuestions = (file: string) =>
+  z.array(questionSchema).parse(JSON.parse(readFileSync(file, 'utf8')));
 
-  it('has at least 20 questions with ids in order', () => {
-    const ids = questions.map((question) => question.id);
-    const prefix = slug.replace('-', '.');
-    expect(ids.length).toBeGreaterThanOrEqual(20);
-    expect(ids).toEqual(Array.from({ length: ids.length }, (_, i) => `${prefix}-${String(i + 1).padStart(2, '0')}`));
-  });
+/** Rules for every question, in practice and in the mock exams. */
+function checkQuestions(questions: RawQuestion[]) {
 
   it('points every question at a section that exists', () => {
     for (const question of questions) {
@@ -92,4 +88,48 @@ describe.each(readdirSync(PRACTICE).map((file) => file.replace('.json', '')))('q
       }
     }
   });
+}
+
+const practice = readdirSync(PRACTICE).map((file) => file.replace('.json', ''));
+
+describe.each(practice)('questions %s', (slug) => {
+  const questions = readQuestions(`${PRACTICE}/${slug}.json`);
+
+  it('has at least 20 questions with ids in order', () => {
+    const ids = questions.map((question) => question.id);
+    const prefix = slug.replace('-', '.');
+    expect(ids.length).toBeGreaterThanOrEqual(20);
+    expect(ids).toEqual(Array.from({ length: ids.length }, (_, i) => `${prefix}-${String(i + 1).padStart(2, '0')}`));
+  });
+
+  checkQuestions(questions);
+});
+
+describe.each(EXAMS)('mock exam %s', (exam) => {
+  const questions = readQuestions(`${MOCK}/${exam}.json`);
+
+  it('has ids in order', () => {
+    expect(questions.map((question) => question.id)).toEqual(
+      Array.from({ length: blueprint.exam.questions }, (_, i) => `${exam}-${String(i + 1).padStart(3, '0')}`),
+    );
+  });
+
+  it('is split between the domains like the real exam', () => {
+    for (const domain of blueprint.domains) {
+      expect(questions.filter((question) => question.ref[0] === domain.id)).toHaveLength(domain.weight);
+    }
+  });
+
+  it('covers every module', () => {
+    const covered = new Set(questions.map((question) => question.ref.slice(0, 3)));
+    expect([...covered].sort()).toEqual(modules.map((module) => module.id).sort());
+  });
+
+  checkQuestions(questions);
+});
+
+it('never asks the same question twice', () => {
+  const files = [...practice.map((slug) => `${PRACTICE}/${slug}.json`), ...EXAMS.map((exam) => `${MOCK}/${exam}.json`)];
+  const texts = files.flatMap(readQuestions).map((question) => question.text.en.toLowerCase());
+  expect(texts.filter((item, i) => texts.indexOf(item) !== i)).toEqual([]);
 });

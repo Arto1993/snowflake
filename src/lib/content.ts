@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import type { Locale } from '@/i18n/routing';
 import { modules } from './blueprint';
+import type { ExamId } from './exam';
 import { toSlug } from './ids';
 import { localize, questionSchema, type Question } from './questions';
 import { readSections } from './sections';
@@ -24,13 +25,19 @@ export const readyModules = modules.filter(
 
 export const readyModuleIds = readyModules.map((module) => module.id);
 
-export function getQuestions(moduleId: string, locale: Locale): Question[] {
-  const raw = JSON.parse(readFileSync(questionFile(moduleId), 'utf8'));
+function readQuestions(file: string, locale: Locale): Question[] {
+  const raw = JSON.parse(readFileSync(file, 'utf8'));
   return z
     .array(questionSchema)
     .parse(raw)
     .map((question) => localize(question, locale));
 }
+
+export const getQuestions = (moduleId: string, locale: Locale) =>
+  readQuestions(questionFile(moduleId), locale);
+
+export const getExamQuestions = (exam: ExamId, locale: Locale) =>
+  readQuestions(join(root, 'questions', 'mock', `${exam}.json`), locale);
 
 export function getSections(lessonId: string, locale: Locale) {
   return readSections(readFileSync(lessonFile(lessonId, locale), 'utf8'));

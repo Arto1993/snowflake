@@ -9,7 +9,8 @@ const option = z.object({ text, correct: z.boolean().default(false), why: transl
 
 export const questionSchema = z
   .object({
-    id: z.string().regex(/^\d\.\d-\d{2}$/),
+    /** "1.4-07" in a module's practice bank, "b-042" in a mock exam. */
+    id: z.string().regex(/^(\d\.\d-\d{2}|[a-c]-\d{3})$/),
     /** The lesson section that answers it, such as "1.4.1#billing". */
     ref: z.string().regex(/^\d\.\d\.\d#[a-z0-9-]+$/),
     difficulty: z.number().int().min(1).max(3),

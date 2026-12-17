@@ -35,6 +35,7 @@ export function SiteHeader() {
         </Link>
         <div className="order-last flex w-full flex-wrap gap-x-5 text-sm sm:order-none sm:w-auto sm:grow sm:text-base">
           {item('/course', t('course'))}
+          {item('/exam', t('exam'))}
           {status === 'signedIn' && (
             <>
               {item('/dashboard', t('dashboard'))}

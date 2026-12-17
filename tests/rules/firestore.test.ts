@@ -45,6 +45,11 @@ const newAttempt = (changes: object = {}) => ({
   ...changes,
 });
 
+const newExam = (changes: object = {}) => {
+  const { module: _, ...common } = newAttempt();
+  return { ...common, kind: 'exam', exam: 'a', domains: { 1: { right: 1, total: 1 } }, ...changes };
+};
+
 beforeAll(async () => {
   setLogLevel('silent');
   env = await initializeTestEnvironment({
@@ -123,6 +128,19 @@ describe('attempts', () => {
     ['an unknown field', { note: 'x' }],
   ])('are rejected with %s', async (_, change) => {
     await assertFails(setDoc(doc(as('ani'), 'users/ani/attempts/bad'), newAttempt(change)));
+  });
+
+  it('can be a mock exam', async () => {
+    await assertSucceeds(setDoc(doc(as('ani'), 'users/ani/attempts/exam'), newExam()));
+  });
+
+  it.each([
+    ['an unknown exam', { exam: 'z' }],
+    ['an unknown domain', { domains: { 9: { right: 1, total: 1 } } }],
+    ['the fields of a module quiz', { module: '1.4' }],
+    ['more right answers than questions', { right: 2 }],
+  ])('of a mock exam are rejected with %s', async (_, change) => {
+    await assertFails(setDoc(doc(as('ani'), 'users/ani/attempts/bad'), newExam(change)));
   });
 
   it('are closed to other users', async () => {

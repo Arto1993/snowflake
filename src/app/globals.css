@@ -74,6 +74,9 @@
 }
 
 @layer components {
+  /* Nothing but the question and the clock during a mock exam. */
+  body:has([data-exam-running]) > :is(header, footer) { display: none; }
+
   .btn-primary { @apply btn bg-primary text-on-primary hover:bg-primary/90; }
   .btn-quiet { @apply btn border border-line bg-surface text-ink hover:bg-tint; }
   .btn-danger { @apply btn border border-danger text-danger hover:bg-danger/10; }

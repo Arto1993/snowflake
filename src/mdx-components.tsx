@@ -6,6 +6,7 @@ import { AppPermissions } from '@/components/interactive/AppPermissions';
 import { AuthChooser } from '@/components/interactive/AuthChooser';
 import { Check } from '@/components/interactive/Check';
 import { CloneStorage } from '@/components/interactive/CloneStorage';
+import { CacheSimulator } from '@/components/interactive/CacheSimulator';
 import { ClusterLab } from '@/components/interactive/ClusterLab';
 import { ClusterTimeline } from '@/components/interactive/ClusterTimeline';
 import { CortexChooser } from '@/components/interactive/CortexChooser';
@@ -156,6 +157,7 @@ const components: MDXComponents = {
   ClusterLab,
   OptimizationTree,
   ScaleFactor,
+  CacheSimulator,
   // Wide tables scroll on their own instead of stretching the page.
   table: (props) => (
     <div className="my-5 overflow-x-auto">

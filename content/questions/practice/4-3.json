@@ -1,0 +1,1254 @@
+[
+  {
+    "id": "4.3-01",
+    "ref": "4.3.1#three",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/warehouses-considerations",
+    "text": {
+      "hy": "Ո՞ր cache-ն է կորում, երբ warehouse-ը կանգնում է։",
+      "ru": "Какой кэш пропадает при остановке warehouse?",
+      "en": "Which cache is lost when a warehouse is suspended?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Արդյունքների cache-ը",
+          "ru": "Кэш результатов",
+          "en": "The result cache"
+        },
+        "why": {
+          "hy": "Այն cloud services-ում է և warehouse-ից կախված չէ։",
+          "ru": "Он в cloud services и от warehouse не зависит.",
+          "en": "It’s in cloud services and doesn’t depend on a warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակների metadata-ն",
+          "ru": "Метаданные таблиц",
+          "en": "The metadata of tables"
+        },
+        "why": {
+          "hy": "Metadata-ն պահվում է cloud services-ում։",
+          "ru": "Метаданные хранятся в cloud services.",
+          "en": "Metadata is stored in cloud services."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակների տվյալներն իր սկավառակներին",
+          "ru": "Данные таблиц на его дисках",
+          "en": "The table data on its disks"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Միանալուց հետո առաջին հարցումները նորից կարդում են պահոցից։",
+          "ru": "После запуска первые запросы снова читают из хранилища.",
+          "en": "After resuming, the first queries read from storage again."
+        }
+      },
+      {
+        "text": {
+          "hy": "Բոլորը միասին",
+          "ru": "Все сразу",
+          "en": "All of them at once"
+        },
+        "why": {
+          "hy": "Ջնջվում է միայն warehouse-ի սեփական cache-ը։",
+          "ru": "Сбрасывается только собственный кэш warehouse.",
+          "en": "Only the warehouse’s own cache is dropped."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-02",
+    "ref": "4.3.1#three",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-persisted-results",
+    "text": {
+      "hy": "Ո՞ր երկուսը կարող են պատասխանել հարցմանը, երբ բոլոր warehouse-ները կանգնած են։",
+      "ru": "Какие два механизма могут ответить на запрос, когда все warehouses остановлены?",
+      "en": "Which two can answer a query while all the warehouses are suspended?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Metadata-ն",
+          "ru": "Метаданные",
+          "en": "Metadata"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Օրինակ՝ ամբողջ աղյուսակի COUNT(*)-ը։",
+          "ru": "Например, COUNT(*) по всей таблице.",
+          "en": "For example, COUNT(*) of a whole table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդյունքների cache-ը",
+          "ru": "Кэш результатов",
+          "en": "The result cache"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պատրաստի պատասխանը վերադարձվում է առանց հաշվարկի։",
+          "ru": "Готовый ответ возвращается без вычислений.",
+          "en": "The finished answer is returned without any calculation."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ի cache-ը",
+          "ru": "Кэш warehouse",
+          "en": "The warehouse cache"
+        },
+        "why": {
+          "hy": "Այն կա միայն, քանի դեռ warehouse-ն աշխատում է։",
+          "ru": "Он существует, только пока warehouse работает.",
+          "en": "It exists only while the warehouse is running."
+        }
+      },
+      {
+        "text": {
+          "hy": "Query Acceleration-ը",
+          "ru": "Query Acceleration",
+          "en": "Query Acceleration"
+        },
+        "why": {
+          "hy": "Այն օգնում է աշխատող warehouse-ին։",
+          "ru": "Она помогает работающему warehouse.",
+          "en": "It helps a running warehouse."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-03",
+    "ref": "4.3.1#result",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-persisted-results",
+    "text": {
+      "hy": "Որքա՞ն է պահվում հարցման արդյունքը, եթե այն ոչ ոք չի կրկնում։",
+      "ru": "Сколько хранится результат запроса, если его никто не повторяет?",
+      "en": "How long is the result of a query kept if nobody repeats it?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մինչև warehouse-ը կանգնի",
+          "ru": "До остановки warehouse",
+          "en": "Until the warehouse is suspended"
+        },
+        "why": {
+          "hy": "Դա warehouse-ի cache-ի մասին է։",
+          "ru": "Это про кэш warehouse.",
+          "en": "That is the warehouse cache."
+        }
+      },
+      {
+        "text": {
+          "hy": "31 օր",
+          "ru": "31 день",
+          "en": "31 days"
+        },
+        "why": {
+          "hy": "Դա առավելագույնն է, եթե արդյունքն անընդհատ օգտագործում են։",
+          "ru": "Это максимум, если результат постоянно используют.",
+          "en": "This is the maximum if the result is used again and again."
+        }
+      },
+      {
+        "text": {
+          "hy": "1 ժամ",
+          "ru": "1 час",
+          "en": "1 hour"
+        },
+        "why": {
+          "hy": "Ավելի երկար է պահվում։",
+          "ru": "Он хранится дольше.",
+          "en": "It’s kept longer."
+        }
+      },
+      {
+        "text": {
+          "hy": "24 ժամ",
+          "ru": "24 часа",
+          "en": "24 hours"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Դրանից հետո արդյունքը ջնջվում է։",
+          "ru": "После этого результат удаляется.",
+          "en": "After that the result is deleted."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-04",
+    "ref": "4.3.1#result",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-persisted-results",
+    "text": {
+      "hy": "Հաշվետվությունն ամեն առավոտ կատարում են նույն տեքստով, դրա աղյուսակները չեն փոխվում։ Ե՞րբ Snowflake-ն այն հաստատ նորից կհաշվի։",
+      "ru": "Отчёт запускают каждое утро с одним и тем же текстом, его таблицы не меняются. Когда Snowflake точно посчитает его заново?",
+      "en": "A report is run every morning with the same text, and its tables don’t change. On which day will Snowflake certainly calculate it again?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երկրորդ օրը",
+          "ru": "На второй день",
+          "en": "On the second day"
+        },
+        "why": {
+          "hy": "Ամեն օգտագործում 24 ժամը նորից է սկսում։",
+          "ru": "Каждое использование начинает 24 часа заново.",
+          "en": "Each use starts the 24 hours again."
+        }
+      },
+      {
+        "text": {
+          "hy": "31 օր հետո",
+          "ru": "Через 31 день",
+          "en": "After 31 days"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սա սահմանն է՝ հաշված առաջին կատարումից։",
+          "ru": "Это предел, который считается от первого запуска.",
+          "en": "This is the limit counted from the first run."
+        }
+      },
+      {
+        "text": {
+          "hy": "90 օր հետո",
+          "ru": "Через 90 дней",
+          "en": "After 90 days"
+        },
+        "why": {
+          "hy": "90-ն ամենաերկար Time Travel-ն է, ոչ թե cache-ը։",
+          "ru": "90 — это максимальный Time Travel, а не кэш.",
+          "en": "90 is the longest Time Travel, not the cache."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երբեք, քանի դեռ աղյուսակները չեն փոխվում",
+          "ru": "Никогда, пока таблицы не меняются",
+          "en": "Never, while the tables don’t change"
+        },
+        "why": {
+          "hy": "Վերին սահման կա նույնիսկ անփոփոխ տվյալների համար։",
+          "ru": "Верхний предел есть даже для неизменных данных.",
+          "en": "There is an upper limit even for unchanged data."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-05",
+    "ref": "4.3.1#result",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-persisted-results",
+    "text": {
+      "hy": "Հենց նոր կատարվել է SELECT SUM(amount) FROM orders; հարցումը։ Ո՞րը կարող է օգտագործել դրա արդյունքը։",
+      "ru": "Только что выполнили SELECT SUM(amount) FROM orders; Какой запрос может использовать его результат?",
+      "en": "SELECT SUM(amount) FROM orders; has just run. Which query can reuse its result?"
+    },
+    "options": [
+      {
+        "text": "SELECT SUM(amount) FROM orders;",
+        "correct": true,
+        "why": {
+          "hy": "Տեքստը ճիշտ նույնն է։",
+          "ru": "Текст точно такой же.",
+          "en": "The text is exactly the same."
+        }
+      },
+      {
+        "text": "select sum(amount) from orders;",
+        "why": {
+          "hy": "Տառերի ռեգիստրն ուրիշ է։",
+          "ru": "Другой регистр букв.",
+          "en": "The letter case is different."
+        }
+      },
+      {
+        "text": "SELECT SUM(amount) FROM orders o;",
+        "why": {
+          "hy": "Աղյուսակի alias է ավելացել։",
+          "ru": "Добавлен алиас таблицы.",
+          "en": "A table alias was added."
+        }
+      },
+      {
+        "text": "SELECT SUM(amount) + 0 FROM orders;",
+        "why": {
+          "hy": "Արտահայտությունն ուրիշ է, թեև թիվը նույնն է։",
+          "ru": "Выражение другое, хотя число то же.",
+          "en": "The expression is different, though the number is the same."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-06",
+    "ref": "4.3.1#result",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-persisted-results",
+    "text": {
+      "hy": "Աննան SELECT է կատարել։ Տասը րոպե անց Դավիթը ճիշտ նույն հարցումը կատարում է ուրիշ warehouse-ում։ Տվյալները չեն փոխվել։ Ի՞նչ պայմանով Դավիթը կստանա պահված արդյունքը։",
+      "ru": "Анна выполнила SELECT. Через десять минут Давид запускает точно такой же запрос на другом warehouse. Данные не изменились. При каком условии Давид получит сохранённый результат?",
+      "en": "Anna ran a SELECT. Ten minutes later David runs exactly the same query on another warehouse. The data hasn’t changed. When can David get the saved result?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Երբեք, արդյունքն Աննայինն է",
+          "ru": "Никогда, результат принадлежит Анне",
+          "en": "Never, the result belongs to Anna"
+        },
+        "why": {
+          "hy": "Արդյունքները կարող են օգտագործել նաև ուրիշ օգտատերեր։",
+          "ru": "Результаты могут использовать и другие пользователи.",
+          "en": "Results can be reused by other users too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Եթե երկուսն էլ նույն warehouse-ում են",
+          "ru": "Если оба работают на одном warehouse",
+          "en": "If both use the same warehouse"
+        },
+        "why": {
+          "hy": "Արդյունքների cache-ը warehouse-ից կախված չէ։",
+          "ru": "Кэш результатов от warehouse не зависит.",
+          "en": "The result cache doesn’t depend on the warehouse."
+        }
+      },
+      {
+        "text": {
+          "hy": "Եթե Դավթի դերն ունի աղյուսակների SELECT",
+          "ru": "Если у роли Давида есть SELECT на таблицы",
+          "en": "If David’s role has SELECT on the tables"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Առանց իրավունքի հարցումն ընդհանրապես թույլատրված չէ։",
+          "ru": "Без прав запрос вообще запрещён.",
+          "en": "Without the privileges the query isn’t allowed at all."
+        }
+      },
+      {
+        "text": {
+          "hy": "Եթե Աննան արդյունքով կիսվի Դավթի հետ",
+          "ru": "Если Анна поделится результатом с Давидом",
+          "en": "If Anna shares the result with David"
+        },
+        "why": {
+          "hy": "Կիսվել պետք չէ. Snowflake-ն ինքն է անում։",
+          "ru": "Делиться не нужно: Snowflake делает это сам.",
+          "en": "Nothing has to be shared: Snowflake does it by itself."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-07",
+    "ref": "4.3.1#result",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-persisted-results",
+    "text": {
+      "hy": "Ոչ ոք տող չի ավելացրել կամ փոխել, բայց կրկնված հարցումը նորից է հաշվվել։ Տեքստն ու կարգավորումները նույնն են, անցել է ընդամենը մեկ ժամ։ Ո՞րը կարող է լինել պատճառը։",
+      "ru": "Строк никто не добавлял и не менял, но повторный запрос посчитался заново. Текст и настройки те же, прошёл всего час. В чём может быть причина?",
+      "en": "Nobody inserted or changed rows, but the repeated query was calculated again. The text and the settings are the same, and only an hour has passed. What could be the reason?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Warehouse-ն այդ ընթացքում կանգնել է",
+          "ru": "Warehouse за это время останавливался",
+          "en": "The warehouse was suspended in between"
+        },
+        "why": {
+          "hy": "Դա պահված արդյունքների վրա չի ազդում։",
+          "ru": "На сохранённые результаты это не влияет.",
+          "en": "This doesn’t affect saved results."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ուրիշ օգտատեր հարցում է կատարել նույն աղյուսակով",
+          "ru": "Другой пользователь выполнил запрос к этой таблице",
+          "en": "Another user ran a query on the same table"
+        },
+        "why": {
+          "hy": "Կարդալն աղյուսակը չի փոխում։",
+          "ru": "Чтение не меняет таблицу.",
+          "en": "Reading doesn’t change the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Արդյունքը միայն մեկ անգամ կարող է օգտագործվել",
+          "ru": "Результат можно использовать только один раз",
+          "en": "A result can be reused only once"
+        },
+        "why": {
+          "hy": "Այն կարող է շատ անգամ օգտագործվել։",
+          "ru": "Его можно использовать много раз.",
+          "en": "It can be reused many times."
+        }
+      },
+      {
+        "text": {
+          "hy": "Աղյուսակը վերադասավորվել է",
+          "ru": "Таблицу перекластеризовали",
+          "en": "The table was reclustered"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Micro-partition-ները փոխվել են, թեև տողերը նույնն են։",
+          "ru": "Micro-partitions изменились, хотя строки те же.",
+          "en": "The micro-partitions changed, although the rows are the same."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-08",
+    "ref": "4.3.1#result",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/querying-persisted-results",
+    "text": {
+      "hy": "Ո՞ր երկու հարցումը չեն կարող օգտագործել պահված արդյունքը, նույնիսկ եթե բառացի կրկնես։",
+      "ru": "Какие два запроса не могут использовать сохранённый результат, даже если повторить их слово в слово?",
+      "en": "Which two queries can’t reuse a saved result, even if you repeat them word for word?"
+    },
+    "options": [
+      {
+        "text": "SELECT id, UUID_STRING() FROM t;",
+        "correct": true,
+        "why": {
+          "hy": "Ֆունկցիան ամեն անգամ նոր արժեք է տալիս։",
+          "ru": "Функция каждый раз даёт новое значение.",
+          "en": "The function gives a new value each time."
+        }
+      },
+      {
+        "text": "SELECT id, UPPER(name) FROM t;",
+        "why": {
+          "hy": "Պատասխանը կախված է միայն տվյալներից։",
+          "ru": "Ответ зависит только от данных.",
+          "en": "The answer depends only on the data."
+        }
+      },
+      {
+        "text": "SELECT MAX(id) FROM t GROUP BY city;",
+        "why": {
+          "hy": "GROUP BY-ը վերաօգտագործմանը չի խանգարում։",
+          "ru": "GROUP BY повторному использованию не мешает.",
+          "en": "GROUP BY doesn’t prevent reuse."
+        }
+      },
+      {
+        "text": {
+          "hy": "SELECT hybrid table-ից",
+          "ru": "SELECT из hybrid table",
+          "en": "A SELECT from a hybrid table"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Hybrid table-ների հարցումների արդյունքները չեն վերաօգտագործվում։",
+          "ru": "Результаты запросов к hybrid tables повторно не используются.",
+          "en": "Results of queries on hybrid tables aren’t reused."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-09",
+    "ref": "4.3.1#result",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Հարցման պրոֆիլում մեկ քայլ կա՝ Query Result Reuse։ Ի՞նչ է դա նշանակում։",
+      "ru": "В профиле запроса один шаг — Query Result Reuse. Что это значит?",
+      "en": "The profile of a query has a single step, Query Result Reuse. What does it mean?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցումն ամեն ինչ կարդացել է warehouse-ի սկավառակներից",
+          "ru": "Запрос прочитал всё с дисков warehouse",
+          "en": "The query read everything from the warehouse’s disks"
+        },
+        "why": {
+          "hy": "Այդ դեպքում TableScan կլիներ՝ cache-ից կարդացածի տոկոսով։",
+          "ru": "Тогда был бы TableScan с процентом из кэша.",
+          "en": "Then there would be a TableScan with a percentage from cache."
+        }
+      },
+      {
+        "text": {
+          "hy": "Snowflake-ը վերադարձրել է պահված պատասխանը",
+          "ru": "Snowflake вернул сохранённый ответ",
+          "en": "Snowflake returned a saved answer"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումը չի կատարվել, դրա համար ուրիշ քայլեր չկան։",
+          "ru": "Запрос не выполнялся, поэтому других шагов нет.",
+          "en": "The query wasn’t executed, so there are no other steps."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումը սխալ է տվել և կրկնվել է",
+          "ru": "Запрос завершился ошибкой и был повторён",
+          "en": "The query failed and was repeated"
+        },
+        "why": {
+          "hy": "Սխալից հետո կրկնությունն ուրիշ տեսք ունի։",
+          "ru": "Повтор после ошибки выглядит иначе.",
+          "en": "A repeat after an error looks different."
+        }
+      },
+      {
+        "text": {
+          "hy": "Հարցումն օգտագործել է materialized view",
+          "ru": "Запрос использовал materialized view",
+          "en": "The query used a materialized view"
+        },
+        "why": {
+          "hy": "Այդ դեպքում պրոֆիլում view-ի ընթերցում կլիներ։",
+          "ru": "Тогда в профиле было бы чтение view.",
+          "en": "Then the profile would show a scan of the view."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-10",
+    "ref": "4.3.1#scan",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/result_scan",
+    "text": {
+      "hy": "Ինչպե՞ս SHOW TABLES-ի արդյունքը զտել SELECT-ով։",
+      "ru": "Как отфильтровать вывод SHOW TABLES с помощью SELECT?",
+      "en": "How can you filter the output of SHOW TABLES with a SELECT?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "SELECT * FROM (SHOW TABLES)",
+          "ru": "SELECT * FROM (SHOW TABLES)",
+          "en": "SELECT * FROM (SHOW TABLES)"
+        },
+        "why": {
+          "hy": "SHOW-ն որպես ենթահարցում չի կարող օգտագործվել։",
+          "ru": "SHOW нельзя использовать как подзапрос.",
+          "en": "SHOW can’t be used as a subquery."
+        }
+      },
+      {
+        "text": "EXPLAIN SHOW TABLES",
+        "why": {
+          "hy": "EXPLAIN-ը պլանն է ցույց տալիս, տողեր չի զտում։",
+          "ru": "EXPLAIN показывает план и строк не фильтрует.",
+          "en": "EXPLAIN shows a plan and doesn’t filter rows."
+        }
+      },
+      {
+        "text": "TABLE(RESULT_SCAN(LAST_QUERY_ID()))",
+        "correct": true,
+        "why": {
+          "hy": "Վերջին հրամանի արդյունքը կարդում է որպես աղյուսակ։ Հարմար է նաև ->> օպերատորը։",
+          "ru": "Читает результат последней команды как таблицу. Подойдёт и оператор ->>.",
+          "en": "It reads the result of the last command as a table. The operator ->> also works."
+        }
+      },
+      {
+        "text": {
+          "hy": "USE_CACHED_RESULT = TRUE՝ SHOW TABLES-ից առաջ",
+          "ru": "USE_CACHED_RESULT = TRUE перед SHOW TABLES",
+          "en": "USE_CACHED_RESULT = TRUE before SHOW TABLES"
+        },
+        "why": {
+          "hy": "Պարամետրը միայն թույլ է տալիս վերաօգտագործել և ոչինչ չի զտում։",
+          "ru": "Параметр лишь разрешает повторное использование и ничего не фильтрует.",
+          "en": "It only allows reusing results and filters nothing."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-11",
+    "ref": "4.3.1#scan",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/functions/result_scan",
+    "text": {
+      "hy": "ACCOUNTADMIN դերով ադմինիստրատորն ուզում է RESULT_SCAN-ով կարդալ վերլուծաբանի ձեռքով կատարած հարցման արդյունքը։ Ի՞նչ կլինի։",
+      "ru": "Администратор с ролью ACCOUNTADMIN хочет прочитать через RESULT_SCAN результат запроса, который аналитик выполнил вручную. Что будет?",
+      "en": "An administrator with the ACCOUNTADMIN role wants to read the result of an analyst’s manual query with RESULT_SCAN. What will happen?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Չի ստանա",
+          "ru": "Он его не получит",
+          "en": "They won’t get it"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Արդյունքը կարող է կարդալ միայն այն օգտատերը, որը կատարել է հարցումը։ Դերը կարևոր չէ։",
+          "ru": "Результат может прочитать только тот, кто выполнил запрос. Роль не важна.",
+          "en": "Only the user who ran the query can read its result. The role doesn’t matter."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կստանա 24 ժամվա ընթացքում",
+          "ru": "Получит в течение 24 часов",
+          "en": "They’ll get it within 24 hours"
+        },
+        "why": {
+          "hy": "24 ժամը հարցումը կատարողի ժամկետն է։",
+          "ru": "24 часа — это срок для того, кто выполнил запрос.",
+          "en": "24 hours is the limit for the user who ran the query."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կստանա, եթե warehouse-ն աշխատում է",
+          "ru": "Получит, если warehouse работает",
+          "en": "They’ll get it if the warehouse is running"
+        },
+        "why": {
+          "hy": "Warehouse-ն ուրիշի արդյունքների հասանելիություն չի տալիս։",
+          "ru": "Warehouse не открывает доступ к чужим результатам.",
+          "en": "A warehouse gives no access to other people’s results."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կստանա միայն առաջին 10 000 տողը",
+          "ru": "Получит только первые 10 000 строк",
+          "en": "They’ll get only the first 10,000 rows"
+        },
+        "why": {
+          "hy": "Այդքան տող է ցույց տալիս Query Details-ը, դա էլ միայն հեղինակին։",
+          "ru": "Столько строк показывает Query Details, и тоже только автору.",
+          "en": "That is the number of rows shown in Query Details, also only to the author."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-12",
+    "ref": "4.3.1#metadata",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/user-guide/ui-snowsight-activity",
+    "text": {
+      "hy": "Ո՞ր հարցումը կարող է առանց warehouse-ի կատարվել հենց առաջին անգամից։",
+      "ru": "Какой запрос можно выполнить без warehouse уже при первом запуске?",
+      "en": "Which query can be answered without a warehouse on its first run?"
+    },
+    "options": [
+      {
+        "text": "SELECT SUM(amount) FROM orders;",
+        "why": {
+          "hy": "Գումարը metadata-ում չկա, տողերը պետք է կարդալ։",
+          "ru": "Суммы в метаданных нет, строки придётся читать.",
+          "en": "The sum isn’t in the metadata, so the rows have to be read."
+        }
+      },
+      {
+        "text": "SELECT * FROM orders LIMIT 10;",
+        "why": {
+          "hy": "Պետք է կարդալ բուն տողերը։",
+          "ru": "Нужно прочитать сами строки.",
+          "en": "The rows themselves have to be read."
+        }
+      },
+      {
+        "text": "SELECT city, COUNT(*) FROM orders GROUP BY city;",
+        "why": {
+          "hy": "Metadata-ն չգիտի, թե ամեն քաղաք քանի տող ունի։",
+          "ru": "Сколько строк у каждого города, метаданные не знают.",
+          "en": "Metadata doesn’t know the number of rows for each city."
+        }
+      },
+      {
+        "text": "SELECT COUNT(*) FROM orders;",
+        "correct": true,
+        "why": {
+          "hy": "Տողերի թիվը metadata-ում կա։",
+          "ru": "Число строк есть в метаданных.",
+          "en": "The number of rows is in the metadata."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-13",
+    "ref": "4.3.1#metadata",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions",
+    "text": {
+      "hy": "Մեկ րոպե առաջ COUNT(*)-ը վերադարձրել է 1000։ Հետո 50 տող է բեռնվել, warehouse-ը կանգնած է։ Ի՞նչ կվերադարձնի COUNT(*)-ը հիմա։",
+      "ru": "Минуту назад COUNT(*) вернул 1000. Потом загрузили 50 строк, warehouse остановлен. Что COUNT(*) вернёт сейчас?",
+      "en": "A minute ago COUNT(*) returned 1,000. Then 50 rows were loaded, and the warehouse is suspended. What will COUNT(*) return now?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "1000, մինչև պահված արդյունքի ժամկետն անցնի",
+          "ru": "1000, пока не истечёт сохранённый результат",
+          "en": "1,000 until the saved result expires"
+        },
+        "why": {
+          "hy": "Տվյալները փոխվել են, պահված արդյունքը չի օգտագործվում։",
+          "ru": "Данные изменились, и сохранённый результат не используется.",
+          "en": "The data changed, so the saved result isn’t used."
+        }
+      },
+      {
+        "text": {
+          "hy": "1050՝ առանց warehouse-ը միացնելու",
+          "ru": "1050, без запуска warehouse",
+          "en": "1,050, without starting the warehouse"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Metadata-ն միշտ թարմ է։",
+          "ru": "Метаданные всегда актуальны.",
+          "en": "Metadata is always up to date."
+        }
+      },
+      {
+        "text": {
+          "hy": "1050, բայց միայն երբ warehouse-ը կարդա աղյուսակը",
+          "ru": "1050, но только после того, как warehouse прочитает таблицу",
+          "en": "1,050, but only after the warehouse reads the table"
+        },
+        "why": {
+          "hy": "Տողերի թիվը հայտնի է առանց աղյուսակը կարդալու։",
+          "ru": "Число строк известно и без чтения таблицы.",
+          "en": "The number of rows is known without reading the table."
+        }
+      },
+      {
+        "text": {
+          "hy": "Սխալ, որովհետև ոչ մի warehouse չի աշխատում",
+          "ru": "Ошибку, потому что ни один warehouse не работает",
+          "en": "An error, because no warehouse is running"
+        },
+        "why": {
+          "hy": "Այս հարցմանն այն պետք չէ։",
+          "ru": "Этому запросу он не нужен.",
+          "en": "This query doesn’t need one."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-14",
+    "ref": "4.3.1#warehouse",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/warehouses-considerations",
+    "text": {
+      "hy": "bi_wh warehouse-ն ամբողջ առավոտ կարդացել է orders աղյուսակը։ Ո՞ր հարցմանը կօգնի դրա cache-ը։",
+      "ru": "Warehouse bi_wh всё утро читал таблицу orders. Какому запросу поможет его кэш?",
+      "en": "The warehouse bi_wh has been reading the table orders all morning. Which query will benefit from its cache?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Նույն հարցմանը etl_wh warehouse-ում",
+          "ru": "Такому же запросу на warehouse etl_wh",
+          "en": "The same query on the warehouse etl_wh"
+        },
+        "why": {
+          "hy": "Ամեն warehouse իր cache-ն ունի։",
+          "ru": "У каждого warehouse свой кэш.",
+          "en": "Each warehouse has its own cache."
+        }
+      },
+      {
+        "text": {
+          "hy": "bi_wh-ի հարցմանը՝ գիշերը կանգնելուց հետո",
+          "ru": "Запросу на bi_wh после ночной остановки",
+          "en": "A query on bi_wh after a night’s suspension"
+        },
+        "why": {
+          "hy": "Կանգնելիս cache-ը ջնջվել է։",
+          "ru": "При остановке кэш сбросился.",
+          "en": "The cache was dropped when the warehouse was suspended."
+        }
+      },
+      {
+        "text": {
+          "hy": "orders-ի ուրիշ հարցմանը bi_wh-ում",
+          "ru": "Другому запросу к orders на bi_wh",
+          "en": "Another query on orders on bi_wh"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Տեքստը կարող է ուրիշ լինել։ Կարևորը սկավառակներին եղած տվյալներն են։",
+          "ru": "Текст может быть другим. Важны данные на дисках.",
+          "en": "The text may be different. The data on the disks is what matters."
+        }
+      },
+      {
+        "text": {
+          "hy": "customers աղյուսակի հարցմանը bi_wh-ում",
+          "ru": "Запросу к таблице customers на bi_wh",
+          "en": "A query on the table customers on bi_wh"
+        },
+        "why": {
+          "hy": "Cache-ում միայն արդեն կարդացած տվյալներն են։",
+          "ru": "В кэше есть только уже прочитанные данные.",
+          "en": "The cache has only data that was already read."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-15",
+    "ref": "4.3.1#warehouse",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/warehouses-considerations",
+    "text": {
+      "hy": "Աշխատող Large warehouse-ը փոքրացնում են Small։ Ի՞նչ կլինի դրա cache-ի հետ։",
+      "ru": "Работающий warehouse Large уменьшают до Small. Что станет с его кэшем?",
+      "en": "A running Large warehouse is resized to Small. What happens to its cache?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Մի մասը կկորի",
+          "ru": "Часть пропадёт",
+          "en": "A part of it is lost"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սերվերները հեռանում են իրենց սկավառակների տվյալների հետ։",
+          "ru": "Серверы уходят вместе с данными на своих дисках.",
+          "en": "The servers leave together with the data on their disks."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կտեղափոխվի արդյունքների cache",
+          "ru": "Он перейдёт в кэш результатов",
+          "en": "It’s moved to the result cache"
+        },
+        "why": {
+          "hy": "Դրանք տարբեր cache-եր են, տվյալները մեկից մյուսը չեն անցնում։",
+          "ru": "Это разные кэши, данные между ними не переходят.",
+          "en": "These are different caches, and data isn’t moved between them."
+        }
+      },
+      {
+        "text": {
+          "hy": "Ոչինչ, դրա չափը բոլոր warehouse-ների համար նույնն է",
+          "ru": "Ничего, его размер одинаков для всех warehouses",
+          "en": "Nothing, its size is the same for all warehouses"
+        },
+        "why": {
+          "hy": "Որքան մեծ է warehouse-ը, այնքան մեծ է cache-ը։",
+          "ru": "Чем больше warehouse, тем больше кэш.",
+          "en": "A larger warehouse has a larger cache."
+        }
+      },
+      {
+        "text": {
+          "hy": "24 ժամ կպահվի պահոցում",
+          "ru": "Он сохранится в хранилище на 24 часа",
+          "en": "It’s saved in storage for 24 hours"
+        },
+        "why": {
+          "hy": "Warehouse-ի cache-ը ոչ մի տեղ չի պահվում։",
+          "ru": "Кэш warehouse нигде не сохраняется.",
+          "en": "The warehouse cache isn’t saved anywhere."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-16",
+    "ref": "4.3.1#warehouse",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-warehouse-cache",
+    "text": {
+      "hy": "Ի՞նչ AUTO_SUSPEND է խորհուրդ տալիս documentation-ը BI dashboard-ների warehouse-ի համար։",
+      "ru": "Какой AUTO_SUSPEND документация советует для warehouse с BI-дашбордами?",
+      "en": "Which AUTO_SUSPEND does the documentation suggest for a warehouse with BI dashboards?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Անմիջապես կանգնեցնել",
+          "ru": "Немедленная остановка",
+          "en": "Immediate suspension"
+        },
+        "why": {
+          "hy": "Դա task-երի համար է. դրանց cache պետք չէ։",
+          "ru": "Это для tasks: кэш им не нужен.",
+          "en": "This is for tasks, which don’t need the cache."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մոտ 5 րոպե",
+          "ru": "Около 5 минут",
+          "en": "About 5 minutes"
+        },
+        "why": {
+          "hy": "Դա DevOps-ի և data science-ի համար է, որտեղ հարցումները եզակի են։",
+          "ru": "Это для DevOps и data science, где запросы уникальны.",
+          "en": "This is for DevOps and data science, where queries are unique."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երբեք չկանգնեցնել",
+          "ru": "Никогда не останавливать",
+          "en": "Never suspend"
+        },
+        "why": {
+          "hy": "Գիշերն էլ պետք կլինի վճարել։",
+          "ru": "Платить придётся и ночью.",
+          "en": "The warehouse would be paid for at night too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Առնվազն 10 րոպե",
+          "ru": "Не меньше 10 минут",
+          "en": "At least 10 minutes"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հարցումները հաճախակի են և նման, դրա համար cache-ն արժե պահել։",
+          "ru": "Запросы частые и похожие, поэтому кэш стоит сохранять.",
+          "en": "The queries are frequent and similar, so the cache is worth keeping."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-17",
+    "ref": "4.3.1#warehouse",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-warehouse-cache",
+    "text": {
+      "hy": "Warehouse-ը 30 րոպեն մեկ մեկ հարցում է ստանում, AUTO_SUSPEND-ը 10 րոպե է։ Ո՞րն է ամենախելամիտ փոփոխությունը։",
+      "ru": "Warehouse получает один запрос каждые 30 минут, AUTO_SUSPEND — 10 минут. Какое изменение разумнее всего?",
+      "en": "A warehouse gets one query every 30 minutes, and AUTO_SUSPEND is 10 minutes. What is the most sensible change?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դնել 20 րոպե, որ cache-ն ավելի երկար մնա",
+          "ru": "Поставить 20 минут, чтобы кэш жил дольше",
+          "en": "Set 20 minutes to keep the cache longer"
+        },
+        "why": {
+          "hy": "Cache-ը միևնույն է կջնջվի մինչև հաջորդ հարցումը։",
+          "ru": "Кэш всё равно сбросится до следующего запроса.",
+          "en": "The cache would still be dropped before the next query."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կրճատել, օրինակ՝ մինչև 1 րոպե",
+          "ru": "Сократить, например до 1 минуты",
+          "en": "Shorten it, for example to 1 minute"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Cache-ը միևնույն է չի հասնում մինչև հաջորդ հարցումը, ուրեմն սպասելը միայն վճարովի պարապուրդ է։",
+          "ru": "До следующего запроса кэш всё равно не доживает, и ожидание — лишь оплаченный простой.",
+          "en": "The cache doesn’t survive until the next query anyway, so the wait is only paid idle time."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ը երկու չափով մեծացնել",
+          "ru": "Увеличить warehouse на два размера",
+          "en": "Make the warehouse two sizes larger"
+        },
+        "why": {
+          "hy": "Պարապուրդը չորս անգամ կթանկանար։",
+          "ru": "Простой стал бы в четыре раза дороже.",
+          "en": "Idle time would cost four times more."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ին երկրորդ կլաստեր ավելացնել",
+          "ru": "Добавить warehouse второй кластер",
+          "en": "Add a second cluster to the warehouse"
+        },
+        "why": {
+          "hy": "Կես ժամը մեկ եկող հարցումը հերթ չի ստեղծում։",
+          "ru": "Один запрос в полчаса очереди не создаёт.",
+          "en": "One query every half hour doesn’t create a queue."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-18",
+    "ref": "4.3.1#measure",
+    "difficulty": 1,
+    "docs": "https://docs.snowflake.com/en/sql-reference/parameters",
+    "text": {
+      "hy": "Համեմատում ես հարցման արագությունը փոփոխությունից առաջ և հետո։ Ինչպե՞ս անել, որ պահված արդյունքը չվերադարձվի։",
+      "ru": "Вы сравниваете скорость запроса до и после изменения. Как сделать, чтобы не вернулся сохранённый результат?",
+      "en": "You are comparing the speed of a query before and after a change. How do you make sure that a saved result isn’t returned?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Հարցումը կատարել ուրիշ դերով",
+          "ru": "Выполнить запрос с другой ролью",
+          "en": "Run the query with another role"
+        },
+        "why": {
+          "hy": "Իրավունք ունեցող դերը կստանա նույն արդյունքը։",
+          "ru": "Роль с нужными правами получит тот же результат.",
+          "en": "A role with the privileges can get the same result."
+        }
+      },
+      {
+        "text": {
+          "hy": "Կանգնեցնել warehouse-ը",
+          "ru": "Остановить warehouse",
+          "en": "Suspend the warehouse"
+        },
+        "why": {
+          "hy": "Այդպես կջնջվի միայն warehouse-ի cache-ը։",
+          "ru": "Так сбросится только кэш warehouse.",
+          "en": "This drops only the warehouse cache."
+        }
+      },
+      {
+        "text": {
+          "hy": "USE_CACHED_RESULT = FALSE",
+          "ru": "USE_CACHED_RESULT = FALSE",
+          "en": "USE_CACHED_RESULT = FALSE"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Սա session-ի պարամետր է, դրանով Snowflake-ը կկատարի հարցումը։",
+          "ru": "Это параметр сессии, с ним Snowflake выполнит запрос.",
+          "en": "It’s a session parameter, and it makes Snowflake execute the query."
+        }
+      },
+      {
+        "text": {
+          "hy": "AUTO_SUSPEND = 0",
+          "ru": "AUTO_SUSPEND = 0",
+          "en": "AUTO_SUSPEND = 0"
+        },
+        "why": {
+          "hy": "Warehouse-ը չի կանգնի, բայց արդյունքները կվերաօգտագործվեն։",
+          "ru": "Warehouse не будет останавливаться, но результаты останутся.",
+          "en": "The warehouse will never suspend, but results will still be reused."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-19",
+    "ref": "4.3.1#measure",
+    "difficulty": 3,
+    "docs": "https://docs.snowflake.com/en/sql-reference/parameters",
+    "text": {
+      "hy": "USE_CACHED_RESULT = FALSE է դրված, բայց երկրորդ կատարումը միևնույն է երկու անգամ արագ է։ Warehouse-ն ամբողջ ժամանակ աշխատել է։ Ինչո՞ւ։",
+      "ru": "Задан USE_CACHED_RESULT = FALSE, но второй запуск всё равно вдвое быстрее первого. Warehouse всё это время работал. Почему?",
+      "en": "USE_CACHED_RESULT = FALSE is set, but the second run is still twice as fast as the first. The warehouse has been running all the time. Why?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Տվյալներն արդեն warehouse-ի սկավառակներին են",
+          "ru": "Данные уже лежат на дисках warehouse",
+          "en": "The data is already on the warehouse’s disks"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Պարամետրն անջատում է միայն արդյունքների cache-ը։ Մյուսը ջնջելու համար warehouse-ը կանգնեցրու և միացրու։",
+          "ru": "Параметр выключает только кэш результатов. Чтобы сбросить другой, остановите и запустите warehouse.",
+          "en": "The parameter turns off only the result cache. Suspend and resume the warehouse to drop the other one."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պարամետրն աշխատում է միայն 24 ժամ հետո",
+          "ru": "Параметр начинает действовать только через 24 часа",
+          "en": "The parameter begins to work only after 24 hours"
+        },
+        "why": {
+          "hy": "Այն գործում է հենց հաջորդ հարցումից։",
+          "ru": "Он действует со следующего запроса.",
+          "en": "It works from the next query."
+        }
+      },
+      {
+        "text": {
+          "hy": "Երկրորդ կատարումը պատասխանել է metadata-ից",
+          "ru": "Второй запуск ответил из метаданных",
+          "en": "The second run was answered from metadata"
+        },
+        "why": {
+          "hy": "Այդ դեպքում առաջինն էլ նույն կերպ կպատասխաներ։",
+          "ru": "Тогда так же ответил бы и первый.",
+          "en": "Then the first one would have been answered the same way."
+        }
+      },
+      {
+        "text": {
+          "hy": "Warehouse-ն ինքն իրեն մեծացել է",
+          "ru": "Warehouse сам увеличился",
+          "en": "The warehouse became larger by itself"
+        },
+        "why": {
+          "hy": "Սովորական warehouse-ն ինքն իր չափը չի փոխում։",
+          "ru": "Обычный warehouse сам размер не меняет.",
+          "en": "A standard warehouse doesn’t change its size by itself."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-20",
+    "ref": "4.3.1#measure",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-warehouse-cache",
+    "text": {
+      "hy": "Որտե՞ղ է երևում, թե հարցման տվյալների որ մասն է եկել warehouse-ի cache-ից։",
+      "ru": "Где видно, какая часть данных запроса пришла из кэша warehouse?",
+      "en": "Where do you see what part of a query’s data came from the warehouse cache?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Պրոֆիլի Bytes spilled to local storage-ում",
+          "ru": "Bytes spilled to local storage в профиле",
+          "en": "Bytes spilled to local storage in the profile"
+        },
+        "why": {
+          "hy": "Դա հիշողության մեջ չտեղավորված միջանկյալ տվյալներն են։",
+          "ru": "Это промежуточные данные, не поместившиеся в память.",
+          "en": "This is intermediate data that didn’t fit in memory."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պրոֆիլի Partitions total-ում",
+          "ru": "Partitions total в профиле",
+          "en": "Partitions total in the profile"
+        },
+        "why": {
+          "hy": "Դա աղյուսակի չափն է partition-ներով։",
+          "ru": "Это размер таблицы в партициях.",
+          "en": "This is the size of the table in partitions."
+        }
+      },
+      {
+        "text": {
+          "hy": "Session-ի SHOW PARAMETERS-ի արդյունքում",
+          "ru": "Вывод SHOW PARAMETERS для сессии",
+          "en": "The output of SHOW PARAMETERS for the session"
+        },
+        "why": {
+          "hy": "Այնտեղ կարգավորումներն են, ոչ թե վիճակագրությունը։",
+          "ru": "Там настройки, а не статистика.",
+          "en": "It shows settings, not statistics."
+        }
+      },
+      {
+        "text": {
+          "hy": "Պրոֆիլի Percentage scanned from cache-ում",
+          "ru": "Percentage scanned from cache в профиле",
+          "en": "Percentage scanned from cache in the profile"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Նույն թիվը կա QUERY_HISTORY-ի PERCENTAGE_SCANNED_FROM_CACHE-ում։",
+          "ru": "То же число есть в QUERY_HISTORY, в PERCENTAGE_SCANNED_FROM_CACHE.",
+          "en": "The same number is in QUERY_HISTORY, in PERCENTAGE_SCANNED_FROM_CACHE."
+        }
+      }
+    ]
+  },
+  {
+    "id": "4.3-21",
+    "ref": "4.3.1#measure",
+    "difficulty": 2,
+    "docs": "https://docs.snowflake.com/en/user-guide/performance-query-warehouse-cache",
+    "text": {
+      "hy": "Dashboard-ների warehouse-ը cache-ից կարդում է տվյալների միայն 3%-ը։ Հարցումները նման են և գալիս են 4 րոպեն մեկ, AUTO_SUSPEND-ը 60 վայրկյան է։ Ի՞նչ փորձել նախ։",
+      "ru": "Warehouse дашбордов читает из кэша всего 3% данных. Запросы похожи и приходят каждые 4 минуты, AUTO_SUSPEND — 60 секунд. Что попробовать сначала?",
+      "en": "A dashboard warehouse reads only 3% of its data from cache. The queries are similar and come every 4 minutes, and AUTO_SUSPEND is 60 seconds. What should be tried first?"
+    },
+    "options": [
+      {
+        "text": {
+          "hy": "Դնել USE_CACHED_RESULT = FALSE",
+          "ru": "Задать USE_CACHED_RESULT = FALSE",
+          "en": "Set USE_CACHED_RESULT = FALSE"
+        },
+        "why": {
+          "hy": "Այդպես արդյունքների cache-ն էլ կկորի։",
+          "ru": "Так пропадёт ещё и кэш результатов.",
+          "en": "This would only take away the result cache too."
+        }
+      },
+      {
+        "text": {
+          "hy": "Մեծացնել AUTO_SUSPEND-ը",
+          "ru": "Увеличить AUTO_SUSPEND",
+          "en": "Increase AUTO_SUSPEND"
+        },
+        "correct": true,
+        "why": {
+          "hy": "Հիմա warehouse-ը հարցումների միջև կանգնում է և ամեն անգամ կորցնում cache-ը։ Համեմատիր պարապուրդի գինը շահածի հետ։",
+          "ru": "Сейчас warehouse останавливается между запросами и каждый раз теряет кэш. Сравните цену простоя с выигрышем.",
+          "en": "Now the warehouse is suspended between queries and loses its cache each time. Compare the idle cost with the gain."
+        }
+      },
+      {
+        "text": {
+          "hy": "Dashboard-ները բաժանել չորս warehouse-ի միջև",
+          "ru": "Разделить дашборды между четырьмя warehouses",
+          "en": "Split the dashboards between four warehouses"
+        },
+        "why": {
+          "hy": "Ամեն մեկն իր, ավելի դատարկ cache-ը կունենար։",
+          "ru": "У каждого был бы свой, ещё более пустой кэш.",
+          "en": "Each would have its own, even colder cache."
+        }
+      },
+      {
+        "text": {
+          "hy": "Իջեցնել MAX_CONCURRENCY_LEVEL-ը",
+          "ru": "Снизить MAX_CONCURRENCY_LEVEL",
+          "en": "Lower MAX_CONCURRENCY_LEVEL"
+        },
+        "why": {
+          "hy": "Դա cache-ի վրա չի ազդում։",
+          "ru": "На кэш это не влияет.",
+          "en": "It doesn’t affect the cache."
+        }
+      }
+    ]
+  }
+]

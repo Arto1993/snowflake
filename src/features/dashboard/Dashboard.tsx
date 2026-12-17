@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { authErrorKey, type AuthErrorKey } from '@/features/auth/errors';
 import { RequireAuth } from '@/features/auth/RequireAuth';
+import { Readiness } from '@/features/exam/Readiness';
 import { PartitionMap } from '@/features/course/PartitionMap';
 import { useStats } from '@/features/progress/useStats';
 import { Link } from '@/i18n/navigation';
@@ -33,6 +34,15 @@ export function Dashboard({ ready }: { ready: ReadyModule[] }) {
           {!user.emailVerified && <VerifyEmail user={user} />}
           <NextStep ready={ready} />
           <ExamDate date={profile.examDate} />
+          <section className="panel flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+            <div className="max-w-2xl">
+              <h2 className="mb-1 text-muted">{t('readyTitle')}</h2>
+              <Readiness />
+            </div>
+            <Link href="/exam" className="btn-quiet">
+              {t('toExams')}
+            </Link>
+          </section>
           <section>
             <h2 className="text-2xl font-semibold">{t('progressTitle')}</h2>
             <p className="mt-2 mb-8 text-muted">{t('progressLead')}</p>
@@ -67,7 +77,12 @@ function NextStep({ ready }: { ready: ReadyModule[] }) {
           {label}
         </Link>
       ) : (
-        <p className="mt-1 text-xl font-semibold">{t('nextNone')}</p>
+        <>
+          <p className="mt-1 text-xl font-semibold">{t('nextNone')}</p>
+          <Link href="/exam" className="btn-primary mt-3">
+            {t('nextExam')}
+          </Link>
+        </>
       )}
     </section>
   );

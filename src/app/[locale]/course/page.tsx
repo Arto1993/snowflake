@@ -23,7 +23,6 @@ export default function CoursePage({ params }: PageProps<'/[locale]/course'>) {
           lessons: lessonCount,
         })}
       </p>
-      <p className="mt-4 max-w-2xl border-l-4 border-primary bg-tint px-4 py-3">{t('status')}</p>
 
       {blueprint.domains.map((domain) => (
         <section key={domain.id} className="mt-12">
@@ -58,6 +57,14 @@ export default function CoursePage({ params }: PageProps<'/[locale]/course'>) {
           </ul>
         </section>
       ))}
+
+      <section className="mt-12 border-t border-line pt-10">
+        <h2 className="text-2xl font-semibold">{t('examTitle')}</h2>
+        <p className="mt-2 max-w-2xl text-muted">{t('examLead')}</p>
+        <Link href="/exam" className="btn-primary mt-5">
+          {t('toExams')}
+        </Link>
+      </section>
     </>
   );
 }

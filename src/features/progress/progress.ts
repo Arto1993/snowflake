@@ -1,12 +1,18 @@
 import {
+  collection,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
+  query,
   runTransaction,
   serverTimestamp,
   setDoc,
   type Timestamp,
+  where,
 } from 'firebase/firestore';
+import { localDay } from '@/lib/days';
+import type { ExamId, ExamRecord, Score } from '@/lib/exam';
 import { db } from '@/lib/firebase/client';
 import { addAnswers } from '@/lib/mastery';
 import { updateHistory, type QuestionHistory } from '@/lib/quiz';
@@ -18,13 +24,20 @@ export type UserStats = {
   modules: Record<string, { recent: string; answered: number }>;
 };
 
-export type Attempt = {
-  kind: 'module';
-  module: string;
-  startedAt: number;
-  seconds: number;
-  answers: { id: string; chosen: string[]; right: boolean }[];
+type Finished = { startedAt: number; seconds: number };
+type Answer = { id: string; chosen: string[]; right: boolean };
+
+export type Attempt = Finished & { kind: 'module'; module: string; answers: Answer[] };
+
+export type ExamAttempt = Finished & {
+  kind: 'exam';
+  exam: ExamId;
+  /** `module` is only for the statistics; it isn't stored with the answer. */
+  answers: (Answer & { module: string; seconds: number })[];
+  domains: Record<string, Score>;
 };
+
+export type PastExam = ExamRecord & Finished;
 
 const statsRef = (uid: string) => doc(db, 'userStats', uid);
 const historyRef = (uid: string) => doc(db, 'users', uid, 'review', 'questions');
@@ -53,11 +66,6 @@ export function completeLesson(uid: string, lessonId: string) {
 export async function getHistory(uid: string): Promise<QuestionHistory> {
   return (await getDoc(historyRef(uid))).data()?.items ?? {};
 }
-
-const localDay = (date: Date) =>
-  [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-');
 
 /**
  * Stores a finished quiz and updates the statistics in one step.
@@ -99,4 +107,43 @@ export function saveAttempt(uid: string, attempt: Attempt) {
       items: updateHistory(history.data()?.items ?? {}, attempt.answers, localDay(new Date())),
     });
   });
+}
+
+/**
+ * Stores a finished mock exam. Its answers count towards the mastery of every module,
+ * but its questions stay out of the practice history: they must not turn up in quizzes.
+ */
+export function saveExam(uid: string, { answers, ...exam }: ExamAttempt) {
+  const attemptRef = doc(db, 'users', uid, 'attempts', `exam-${exam.exam}-${exam.startedAt}`);
+  return runTransaction(db, async (transaction) => {
+    const [saved, stats] = await Promise.all([transaction.get(attemptRef), transaction.get(statsRef(uid))]);
+    if (saved.exists()) return;
+
+    // A skipped question costs a point in the exam, but says nothing about what the learner knows.
+    const attempted = answers.filter((answer) => answer.chosen.length > 0);
+    const before = withDefaults(stats.data()).modules;
+    const modules = Object.fromEntries(
+      [...Map.groupBy(attempted, (answer) => answer.module)].map(([module, items]) => [
+        module,
+        {
+          recent: addAnswers(before[module]?.recent ?? '', items.map((item) => item.right)),
+          answered: (before[module]?.answered ?? 0) + items.length,
+        },
+      ]),
+    );
+    transaction.set(attemptRef, {
+      ...exam,
+      answers: answers.map(({ module: _, ...answer }) => answer),
+      right: answers.filter((answer) => answer.right).length,
+      total: answers.length,
+      finishedAt: serverTimestamp(),
+    });
+    transaction.set(statsRef(uid), { modules, updatedAt: serverTimestamp() }, { merge: true });
+  });
+}
+
+/** Every finished mock exam, the latest first. */
+export async function getExams(uid: string): Promise<PastExam[]> {
+  const found = await getDocs(query(collection(db, 'users', uid, 'attempts'), where('kind', '==', 'exam')));
+  return found.docs.map((item) => item.data() as PastExam).sort((a, b) => b.startedAt - a.startedAt);
 }

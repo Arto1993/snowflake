@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import type { Question } from '@/lib/questions';
 import { isRight } from '@/lib/quiz';
+import { OptionList } from './OptionList';
 
 type Props = {
   question: Question;
@@ -42,11 +43,6 @@ export function QuestionCard({
     (checked ? verdict : heading).current?.focus();
   }, [checked]);
 
-  function toggle(id: string) {
-    if (single) onChoose([id]);
-    else onChoose(chosen.includes(id) ? chosen.filter((item) => item !== id) : [...chosen, id]);
-  }
-
   return (
     <form
       className="max-w-3xl"
@@ -68,45 +64,14 @@ export function QuestionCard({
       </h1>
       <p className="mt-3 text-muted">{t('choose', { count: question.choose })}</p>
 
-      <fieldset aria-labelledby="question" className="mt-5 flex flex-col gap-3">
-        {order.map((id) => {
-          const option = question.options.find((item) => item.id === id)!;
-          const picked = chosen.includes(id);
-          const full = !single && !picked && chosen.length >= question.choose;
-          const mark = !checked
-            ? 'border-line has-checked:border-primary has-checked:bg-tint'
-            : option.correct
-              ? 'border-level-strong border-2'
-              : picked
-                ? 'border-level-weak border-2'
-                : 'border-line';
-          return (
-            <div key={id} className={`rounded-lg border bg-surface ${mark}`}>
-              <label className="flex min-h-12 items-start gap-3 px-4 py-3 has-enabled:cursor-pointer">
-                <input
-                  type={single ? 'radio' : 'checkbox'}
-                  name="answer"
-                  className="mt-1.5 size-4 shrink-0 accent-primary"
-                  checked={picked}
-                  disabled={checked || full}
-                  onChange={() => toggle(id)}
-                />
-                <span className={option.code ? 'font-mono text-[0.95em] wrap-anywhere' : ''}>{option.text}</span>
-              </label>
-              {checked && (
-                <div className="px-4 pb-3 pl-11 text-sm">
-                  {(option.correct || picked) && (
-                    <p className="font-semibold">
-                      {[picked && t('yours'), option.correct && t('correct')].filter(Boolean).join(' · ')}
-                    </p>
-                  )}
-                  <p className="text-muted">{option.why}</p>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </fieldset>
+      <OptionList
+        question={question}
+        order={order}
+        chosen={chosen}
+        checked={checked}
+        labelledBy="question"
+        onChoose={onChoose}
+      />
 
       {checked && (
         <p ref={verdict} tabIndex={-1} className="mt-6 text-lg font-semibold outline-none">

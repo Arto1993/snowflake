@@ -1,0 +1,209 @@
+<Goals>
+- tell the three caches apart: result, metadata and warehouse
+- predict whether a repeated query will reuse a saved result
+- choose `AUTO_SUSPEND` with the cache in mind
+- compare query speed honestly, without the cache getting in the way
+</Goals>
+
+<Section id="three" title="Three places to save work">
+
+Snowflake tries not to do the same work twice. For this it has three mechanisms, and they live in different places:
+
+| Cache | What it keeps | How long |
+|---|---|---|
+| Result | The finished answer | 24 hours, up to 31 days |
+| Metadata | Facts about tables | Always current |
+| Warehouse | Table data that was read | Until it's suspended |
+
+The first two live in cloud services and answer **without a warehouse**. The third is on the disks of the warehouse itself.
+
+When a query arrives, the check goes from the cheapest to the most expensive:
+
+1. Is there a saved result for exactly this query?
+2. Is metadata enough for the answer?
+3. If not, the warehouse starts working. It takes what it can from its own disks and reads the rest from storage.
+
+</Section>
+
+<Section id="result" title="Result cache: the finished answer">
+
+Snowflake saves the result of every query for **24 hours**. If the same query comes again, the answer is returned at once. The warehouse isn't needed and can stay suspended.
+
+All of this must be true:
+
+- **The text is exactly the same.** A different letter case or a table alias is already another query.
+- **The data hasn't changed.** It's enough for the table's micro-partitions to change, for example because of reclustering.
+- **The role has the privileges** on all the tables of the query. The user and the warehouse may be different.
+- **There are no functions with a new answer each time**, such as `RANDOM` or `UUID_STRING`, and no external functions.
+- **The query doesn't read hybrid tables.**
+- **Settings that affect the result** are the same.
+
+Even then, reuse isn't guaranteed.
+
+```sql
+SELECT region, SUM(amount) FROM orders GROUP BY region;
+
+-- Reuses the result: the text is the same
+SELECT region, SUM(amount) FROM orders GROUP BY region;
+
+-- Doesn't: lowercase keywords
+select region, sum(amount) from orders group by region;
+
+-- Doesn't: an alias was added
+SELECT region, SUM(amount) FROM orders o GROUP BY region;
+```
+
+Each reuse starts the 24 hours again, but no longer than **31 days** from the first run.
+
+In Query Profile such a query has a single step, `Query Result Reuse`.
+
+</Section>
+
+<Section id="scan" title="Work with a saved result">
+
+`RESULT_SCAN` lets you query the previous result as if it were a table. This is useful after `SHOW`, `DESCRIBE` and `CALL`:
+
+```sql
+SHOW TABLES;
+
+SELECT "name", "rows"
+FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+WHERE "rows" = 0;
+```
+
+- It works for 24 hours after the query.
+- Only the **user** who ran the query can read its result this way. Even `ACCOUNTADMIN` can't read someone else's.
+- The order of the rows isn't guaranteed, so add `ORDER BY`.
+
+The operator `->>` does the same in one statement, without showing the first result:
+
+```sql
+SHOW TABLES
+  ->> SELECT "name", "rows" FROM $1 WHERE "rows" = 0;
+```
+
+</Section>
+
+<Section id="metadata" title="Metadata: an answer without reading the table">
+
+For each micro-partition Snowflake knows the number of rows and the range of values in each column. Sometimes that's enough for an answer:
+
+```sql
+SELECT COUNT(*) FROM orders;
+```
+
+The number of rows is already known, so no warehouse is needed. The profile shows `Metadata-based Result`. For numbers and dates, `MIN` and `MAX` of a whole column can usually be answered the same way.
+
+`SHOW` and `DESCRIBE` commands, and functions such as `CURRENT_DATABASE()`, don't need a warehouse either.
+
+Unlike the result cache, metadata is never out of date. After new rows are loaded, `COUNT(*)` gives the new number at once, again without a warehouse.
+
+But as soon as you need to look at the rows themselves, for example for `GROUP BY` or `SUM`, a warehouse is needed.
+
+</Section>
+
+<Section id="warehouse" title="Warehouse cache: data nearby">
+
+While a warehouse is running, it keeps the table data it has read on its own disks. The next query on the **same warehouse** can take it from there, even if its text is completely different.
+
+| Event | What happens to the cache |
+|---|---|
+| The warehouse is suspended | It's dropped |
+| The size is reduced | The part on the removed servers is dropped |
+| New data is added to the table | Old data stays, new data is read from storage |
+| The query runs on another warehouse | This cache isn't available to it |
+
+The larger the warehouse, the larger its cache.
+
+This gives the choice of `AUTO_SUSPEND`: a short value saves credits, a long one keeps the cache. The documentation suggests:
+
+| Work | `AUTO_SUSPEND` |
+|---|---|
+| Tasks | Immediately |
+| DevOps, DataOps, data science | About 5 minutes |
+| BI and other `SELECT` queries | At least 10 minutes |
+
+But look at the pauses too. If a query arrives every 30 minutes, ten minutes of waiting help nobody: the cache will be dropped before the next query anyway.
+
+</Section>
+
+<Section id="try" title="Will the cache help?">
+
+In the morning a query ran on the warehouse `bi_wh`. Now the next one arrives. Change the conditions and see where the answer comes from:
+
+<CacheSimulator />
+
+</Section>
+
+<Section id="measure" title="Measure honestly">
+
+You changed a table and ran the query again: 40 seconds became 0.1. Maybe it isn't your change but a saved result. Turn it off for the session:
+
+```sql
+ALTER SESSION SET USE_CACHED_RESULT = FALSE;
+```
+
+This turns off only the **result cache**. The warehouse cache is still there. To drop it as well, suspend the warehouse and resume it.
+
+How much a query took from the warehouse's disks is shown by `Percentage scanned from cache` in the profile. For a whole warehouse, use `QUERY_HISTORY`:
+
+```sql
+SELECT warehouse_name,
+       SUM(bytes_scanned * percentage_scanned_from_cache)
+         / SUM(bytes_scanned) AS from_cache
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time > DATEADD('month', -1,
+                           CURRENT_TIMESTAMP())
+  AND bytes_scanned > 0
+GROUP BY warehouse_name
+ORDER BY from_cache;
+```
+
+If the share is low and the queries are similar and frequent, try a longer `AUTO_SUSPEND`.
+
+<Scenarios
+  title="Where does the answer come from?"
+  options={{ result: 'Result cache', meta: 'Metadata', wh: 'Warehouse cache', storage: 'Storage' }}
+  items={[
+    { text: 'An hour later a colleague with the same role runs exactly the same report. The data hasn’t changed.', answer: 'result', why: 'The user may be different. The text, the data and the privileges matter.' },
+    { text: 'The warehouse has been running since morning. The same table is read with a different GROUP BY.', answer: 'wh', why: 'The text is different, but the data is already on the disks of the warehouse.' },
+    { text: 'SELECT COUNT(*) on a table into which rows have just been loaded.', answer: 'meta', why: 'The metadata is already updated, and the rows don’t have to be read.' },
+    { text: 'The warehouse resumed after the night and runs a new query.', answer: 'storage', why: 'Its cache was dropped when it was suspended.' },
+    { text: 'The warehouse is suspended. The query from 20 minutes ago is repeated, and its tables haven’t changed.', answer: 'result', why: 'A saved result doesn’t need a warehouse.' },
+    { text: 'The same query as a minute ago, but on another warehouse that has just started, with USE_CACHED_RESULT = FALSE.', answer: 'storage', why: 'The result cache is turned off, and the new warehouse has no data yet.' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- The result cache doesn't depend on a warehouse. The warehouse cache disappears when it's suspended.
+- The result lives for 24 hours from the last use, but at most 31 days from the first run.
+- `USE_CACHED_RESULT = FALSE` doesn't turn off the warehouse cache.
+- Another user can get the result from the cache. But only the person who ran the query can read it with `RESULT_SCAN`.
+- `COUNT(*)` of a whole table doesn't need a warehouse, `SUM` does.
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="If you only change SELECT to select, the result cache will still work.">
+The text must match exactly, including the letter case.
+</Check>
+
+<Check answer={true} statement="Two different queries can use the same warehouse cache.">
+It keeps the data of tables, not answers. The text of the query doesn't matter.
+</Check>
+
+<Check answer={false} statement="A saved result can be reused for a year if the query is repeated every day.">
+The 24 hours start again each time, but after 31 days from the first run the result is deleted.
+</Check>
+
+</Checks>
+
+<Docs>
+- [Using persisted query results](https://docs.snowflake.com/en/user-guide/querying-persisted-results)
+- [Optimizing the warehouse cache](https://docs.snowflake.com/en/user-guide/performance-query-warehouse-cache)
+- [Warehouse considerations](https://docs.snowflake.com/en/user-guide/warehouses-considerations)
+- [RESULT_SCAN](https://docs.snowflake.com/en/sql-reference/functions/result_scan)
+- [Micro-partitions and their metadata](https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions)
+</Docs>

@@ -1,0 +1,209 @@
+<Goals>
+- տարբերել երեք cache-ը՝ արդյունքների, metadata-ի և warehouse-ի
+- կանխատեսել՝ կրկնվող հարցումը պահված արդյունքը կստանա՞, թե՞ ոչ
+- `AUTO_SUSPEND`-ն ընտրել՝ հաշվի առնելով cache-ը
+- ազնիվ համեմատել հարցումների արագությունը, որ cache-ը չխանգարի
+</Goals>
+
+<Section id="three" title="Երեք տեղ, որտեղ աշխատանք է խնայվում">
+
+Snowflake-ը ձգտում է նույն աշխատանքը երկու անգամ չանել։ Դրա համար երեք մեխանիզմ ունի, և դրանք տարբեր տեղերում են.
+
+| Cache | Ինչ է պահում | Որքան |
+|---|---|---|
+| Արդյունքներ | Պատրաստի պատասխանը | 24 ժամ, ամենաշատը 31 օր |
+| Metadata | Տեղեկություն աղյուսակների մասին | Միշտ թարմ է |
+| Warehouse | Կարդացած տվյալները | Մինչև կանգնի |
+
+Առաջին երկուսը cloud services-ում են և պատասխանում են **առանց warehouse-ի**։ Երրորդը հենց warehouse-ի սկավառակների վրա է։
+
+Երբ հարցում է գալիս, ստուգումը գնում է ամենաէժանից դեպի ամենաթանկը.
+
+1. Հենց այս հարցման պահված արդյունք կա՞։
+2. Պատասխանի համար metadata-ն բավակա՞ն է։
+3. Եթե ոչ, աշխատանքի է անցնում warehouse-ը։ Ինչ կարող է, վերցնում է իր սկավառակներից, մնացածը կարդում է պահոցից։
+
+</Section>
+
+<Section id="result" title="Արդյունքների cache. պատրաստի պատասխանը">
+
+Snowflake-ն ամեն հարցման արդյունքը պահում է **24 ժամ**։ Եթե նույն հարցումը նորից գա, պատասխանը կվերադարձվի միանգամից։ Warehouse պետք չէ, այն կարող է կանգնած մնալ։
+
+Այս ամենը պետք է ճիշտ լինի միասին՝
+
+- **Տեքստը ճիշտ նույնն է։** Մեծատառ-փոքրատառի տարբերությունը կամ աղյուսակի alias-ն արդեն ուրիշ հարցում է։
+- **Տվյալները չեն փոխվել։** Բավական է, որ փոխվեն աղյուսակի micro-partition-ները, օրինակ՝ վերադասավորելու պատճառով։
+- **Դերն իրավունք ունի** հարցման բոլոր աղյուսակների վրա։ Օգտատերն ու warehouse-ը կարող են ուրիշ լինել։
+- **Չկան ֆունկցիաներ, որոնք ամեն անգամ նոր պատասխան են տալիս**, ինչպես `RANDOM`-ը և `UUID_STRING`-ը, և չկան external function-ներ։
+- **Հարցումը hybrid table չի կարդում։**
+- **Արդյունքի վրա ազդող կարգավորումները** նույնն են։
+
+Նույնիսկ այդ դեպքում վերաօգտագործումը երաշխավորված չէ։
+
+```sql
+SELECT region, SUM(amount) FROM orders GROUP BY region;
+
+-- Reuses the result: the text is the same
+SELECT region, SUM(amount) FROM orders GROUP BY region;
+
+-- Doesn't: lowercase keywords
+select region, sum(amount) from orders group by region;
+
+-- Doesn't: an alias was added
+SELECT region, SUM(amount) FROM orders o GROUP BY region;
+```
+
+Ամեն օգտագործում 24 ժամը նորից է սկսում, բայց ոչ ավելի, քան **31 օր** առաջին կատարումից։
+
+Query Profile-ում այդպիսի հարցումը մեկ քայլ ունի՝ `Query Result Reuse`։
+
+</Section>
+
+<Section id="scan" title="Աշխատանք պահված արդյունքի հետ">
+
+`RESULT_SCAN`-ով նախորդ արդյունքին կարող ես դիմել ինչպես աղյուսակի։ Դա հարմար է `SHOW`-ից, `DESCRIBE`-ից և `CALL`-ից հետո.
+
+```sql
+SHOW TABLES;
+
+SELECT "name", "rows"
+FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+WHERE "rows" = 0;
+```
+
+- Աշխատում է հարցումից հետո 24 ժամ։
+- Արդյունքն այսպես կարող է կարդալ միայն այն **օգտատերը**, որը կատարել է հարցումը։ Ուրիշինը չի կարդա նույնիսկ `ACCOUNTADMIN`-ը։
+- Տողերի կարգը երաշխավորված չէ, դրա համար ավելացրու `ORDER BY`։
+
+`->>` օպերատորը նույնն անում է մեկ հրամանով և առաջին արդյունքը ցույց չի տալիս.
+
+```sql
+SHOW TABLES
+  ->> SELECT "name", "rows" FROM $1 WHERE "rows" = 0;
+```
+
+</Section>
+
+<Section id="metadata" title="Metadata. պատասխան առանց աղյուսակը կարդալու">
+
+Ամեն micro-partition-ի համար Snowflake-ը գիտի տողերի թիվը և ամեն սյունակի արժեքների միջակայքը։ Երբեմն պատասխանի համար դա բավական է.
+
+```sql
+SELECT COUNT(*) FROM orders;
+```
+
+Տողերի թիվն արդեն հայտնի է, դրա համար warehouse պետք չէ։ Պրոֆիլը ցույց է տալիս `Metadata-based Result`։ Թվերի և ամսաթվերի դեպքում ամբողջ սյունակի `MIN`-ն ու `MAX`-ը սովորաբար նույնպես այդպես կարելի է ստանալ։
+
+`SHOW` և `DESCRIBE` հրամաններին և `CURRENT_DATABASE()`-ի նման ֆունկցիաներին էլ warehouse պետք չէ։
+
+Ի տարբերություն արդյունքների cache-ի՝ metadata-ն երբեք չի հնանում։ Նոր տողեր բեռնելուց հետո `COUNT(*)`-ը միանգամից նոր թիվն է տալիս՝ նորից առանց warehouse-ի։
+
+Բայց հենց որ պետք է նայել բուն տողերին, օրինակ՝ `GROUP BY`-ի կամ `SUM`-ի համար, առանց warehouse-ի չի ստացվի։
+
+</Section>
+
+<Section id="warehouse" title="Warehouse-ի cache. տվյալները ձեռքի տակ">
+
+Քանի դեռ warehouse-ն աշխատում է, աղյուսակներից կարդացած տվյալները պահում է իր սկավառակների վրա։ **Նույն warehouse-ի** հաջորդ հարցումը կարող է դրանք այնտեղից վերցնել, նույնիսկ եթե դրա տեքստը լրիվ ուրիշ է։
+
+| Իրադարձություն | Ինչ է լինում cache-ի հետ |
+|---|---|
+| Warehouse-ը կանգնել է | Ջնջվում է |
+| Չափը փոքրացրել են | Կորում է հեռացած սերվերների մասը |
+| Աղյուսակում նոր տվյալներ կան | Հինը մնում է, նորը կարդացվում է պահոցից |
+| Հարցումն ուրիշ warehouse-ում է | Այս cache-ը դրան հասանելի չէ |
+
+Որքան մեծ է warehouse-ը, այնքան մեծ է դրա cache-ը։
+
+Այստեղից է գալիս `AUTO_SUSPEND`-ի ընտրությունը. փոքր արժեքը credit է խնայում, մեծը պահում է cache-ը։ Documentation-ը խորհուրդ է տալիս.
+
+| Աշխատանք | `AUTO_SUSPEND` |
+|---|---|
+| Task-եր | Միանգամից |
+| DevOps, DataOps, data science | Մոտ 5 րոպե |
+| BI և այլ `SELECT` հարցումներ | Առնվազն 10 րոպե |
+
+Բայց նայիր նաև դադարներին։ Եթե հարցումը գալիս է 30 րոպեն մեկ, տասը րոպե սպասելը ոչ ոքի չի օգնի. cache-ը միևնույն է կջնջվի մինչև հաջորդ հարցումը։
+
+</Section>
+
+<Section id="try" title="Cache-ը կօգնի՞">
+
+Առավոտյան `bi_wh` warehouse-ում հարցում է կատարվել։ Հիմա գալիս է հաջորդը։ Փոխիր պայմանները և տես, թե որտեղից է գալիս պատասխանը.
+
+<CacheSimulator />
+
+</Section>
+
+<Section id="measure" title="Ազնիվ չափիր">
+
+Փոխեցիր աղյուսակը և կրկնեցիր հարցումը. 40 վայրկյանի փոխարեն 0,1 եղավ։ Գուցե պատճառը քո փոփոխությունը չէ, այլ պահված արդյունքը։ Անջատիր այն session-ի համար.
+
+```sql
+ALTER SESSION SET USE_CACHED_RESULT = FALSE;
+```
+
+Այսպես անջատվում է միայն **արդյունքների cache-ը**։ Warehouse-ի cache-ը մնում է։ Որ այն էլ ջնջվի, կանգնեցրու warehouse-ը և նորից միացրու։
+
+Թե հարցումը որքան է վերցրել warehouse-ի սկավառակներից, պրոֆիլում ցույց է տալիս `Percentage scanned from cache`-ը։ Ամբողջ warehouse-ի համար օգտագործիր `QUERY_HISTORY`-ն.
+
+```sql
+SELECT warehouse_name,
+       SUM(bytes_scanned * percentage_scanned_from_cache)
+         / SUM(bytes_scanned) AS from_cache
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time > DATEADD('month', -1,
+                           CURRENT_TIMESTAMP())
+  AND bytes_scanned > 0
+GROUP BY warehouse_name
+ORDER BY from_cache;
+```
+
+Եթե բաժինը փոքր է, իսկ հարցումները նման են և հաճախակի, փորձիր մեծացնել `AUTO_SUSPEND`-ը։
+
+<Scenarios
+  title="Որտեղի՞ց է գալիս պատասխանը"
+  options={{ result: 'Արդյունքների cache', meta: 'Metadata', wh: 'Warehouse-ի cache', storage: 'Պահոց' }}
+  items={[
+    { text: 'Մեկ ժամ անց նույն դերով գործընկերը կատարում է ճիշտ նույն հաշվետվությունը։ Տվյալները չեն փոխվել։', answer: 'result', why: 'Օգտատերը կարող է ուրիշ լինել։ Կարևոր են տեքստը, տվյալներն ու իրավունքները։' },
+    { text: 'Warehouse-ն առավոտից աշխատում է։ Նույն աղյուսակը կարդում են ուրիշ GROUP BY-ով։', answer: 'wh', why: 'Տեքստն ուրիշ է, բայց տվյալներն արդեն warehouse-ի սկավառակների վրա են։' },
+    { text: 'SELECT COUNT(*) մի աղյուսակից, որտեղ հենց նոր տողեր են բեռնվել։', answer: 'meta', why: 'Metadata-ն արդեն թարմ է, և տողերը կարդալ պետք չէ։' },
+    { text: 'Warehouse-ը գիշերվանից հետո միացել է և նոր հարցում է կատարում։', answer: 'storage', why: 'Cache-ը ջնջվել է, երբ այն կանգնել է։' },
+    { text: 'Warehouse-ը կանգնած է։ Կրկնվում է 20 րոպե առաջվա հարցումը, և դրա աղյուսակները չեն փոխվել։', answer: 'result', why: 'Պահված արդյունքին warehouse պետք չէ։' },
+    { text: 'Մեկ րոպե առաջվա նույն հարցումը, բայց ուրիշ, նոր միացած warehouse-ում և USE_CACHED_RESULT = FALSE-ով։', answer: 'storage', why: 'Արդյունքների cache-ն անջատված է, իսկ նոր warehouse-ը դեռ տվյալներ չունի։' },
+  ]}
+/>
+
+</Section>
+
+<Traps>
+- Արդյունքների cache-ը warehouse-ից կախված չէ։ Warehouse-ի cache-ը կորում է, երբ այն կանգնում է։
+- Արդյունքն ապրում է 24 ժամ վերջին օգտագործումից, բայց ամենաշատը 31 օր առաջին կատարումից։
+- `USE_CACHED_RESULT = FALSE`-ը warehouse-ի cache-ը չի անջատում։
+- Ուրիշ օգտատերը կարող է արդյունքը ստանալ cache-ից։ Բայց `RESULT_SCAN`-ով այն կարող է կարդալ միայն նա, ով կատարել է հարցումը։
+- Ամբողջ աղյուսակի `COUNT(*)`-ին warehouse պետք չէ, `SUM`-ին պետք է։
+</Traps>
+
+<Checks>
+
+<Check answer={false} statement="Եթե միայն SELECT-ը դարձնես select, արդյունքների cache-ը միևնույն է կաշխատի։">
+Տեքստը պետք է ճիշտ նույնը լինի, մեծատառերն ու փոքրատառերն էլ։
+</Check>
+
+<Check answer={true} statement="Երկու տարբեր հարցում կարող են օգտագործել warehouse-ի նույն cache-ը։">
+Այնտեղ աղյուսակների տվյալներն են, ոչ թե պատասխանները։ Հարցման տեքստը կարևոր չէ։
+</Check>
+
+<Check answer={false} statement="Պահված արդյունքը կարող ես մեկ տարի օգտագործել, եթե հարցումն ամեն օր կրկնես։">
+24 ժամն ամեն անգամ նորից է սկսվում, բայց առաջին կատարումից 31 օր հետո արդյունքը ջնջվում է։
+</Check>
+
+</Checks>
+
+<Docs>
+- [Հարցումների պահված արդյունքներ](https://docs.snowflake.com/en/user-guide/querying-persisted-results)
+- [Warehouse-ի cache-ի օպտիմալացում](https://docs.snowflake.com/en/user-guide/performance-query-warehouse-cache)
+- [Խորհուրդներ warehouse-ների մասին](https://docs.snowflake.com/en/user-guide/warehouses-considerations)
+- [RESULT_SCAN](https://docs.snowflake.com/en/sql-reference/functions/result_scan)
+- [Micro-partition-ներ և դրանց metadata-ն](https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions)
+</Docs>
